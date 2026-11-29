@@ -1,70 +1,142 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bikalpa Gautam</title>
-<meta name="description" content="Bikalpa Gautam, civil engineering student at ETH Zurich.">
-<link rel="stylesheet" href="style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f8f3">
+  <meta name="description" content="Bikalpa Gautam, civil engineering MSc student at ETH Zürich. Selected work in structural engineering, circular construction and climate risk.">
+  <link rel="canonical" href="https://www.bikalpagautam.com.np/">
+  <title>Bikalpa Gautam — Civil Engineering</title>
+  <link rel="stylesheet" href="style.css?v=2">
+  <script src="beam.js" defer></script>
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header page-width" id="top">
+    <a class="monogram" href="#top" aria-label="Bikalpa Gautam, home">BG</a>
+    <nav aria-label="Main navigation">
+      <a href="#work">Work</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
 
-<h1>Bikalpa Gautam</h1>
+  <main id="main" class="page-width" tabindex="-1">
+    <section class="hero" aria-labelledby="name">
+      <div class="hero-copy">
+        <p class="eyebrow">Civil engineering · ETH Zürich</p>
+        <h1 id="name">Bikalpa<br>Gautam<span>.</span></h1>
+        <p class="intro">I’m a civil engineering master’s student working on how we assess existing structures, build with reclaimed materials, and model climate risk.</p>
+        <a class="primary-link" href="#work">Explore my work</a>
+      </div>
 
-<p>Hi, I'm Bikalpa. I grew up in Nepal and I'm now doing a master's in civil
-engineering at ETH Zurich, mostly structural engineering with some construction
-management on the side.</p>
+      <section class="beam-card" id="beam-demo" aria-labelledby="beam-title" hidden>
+        <header class="beam-header">
+          <div>
+            <p class="eyebrow">Interactive model</p>
+            <h2 id="beam-title">A moving load</h2>
+          </div>
+          <button class="beam-reset" id="reset-load" type="button">Reset</button>
+        </header>
+        <canvas id="beam-canvas" aria-hidden="true"></canvas>
+        <div class="beam-control">
+          <div class="control-label">
+            <label for="load-position">Load position</label>
+            <output id="load-value" for="load-position">50%</output>
+          </div>
+          <input id="load-position" type="range" min="0" max="100" value="50" aria-describedby="beam-note">
+          <div class="reactions" aria-label="Support reactions as a share of the load">
+            <span>Left support <strong id="left-reaction">50%</strong></span>
+            <span>Right support <strong id="right-reaction">50%</strong></span>
+          </div>
+        </div>
+        <p id="beam-note" class="beam-note">Idealized beam with exaggerated deflection.</p>
+      </section>
+    </section>
 
-<p>I like concrete structures and bridges, and I'm especially curious about
-how we can tell what state a structure is in once it's built. Over the last
-couple of years I've also got into circular construction, which basically means
-designing with what already exists instead of always starting from new material.</p>
+    <section class="work section" id="work" aria-labelledby="work-title">
+      <div class="section-heading">
+        <h2 id="work-title">Selected work</h2>
+      </div>
+      <div class="project-list">
+        <details class="project">
+          <summary>
+            <span class="project-category">Climate risk</span>
+            <span class="project-name">El Uvito & La Palma</span>
+            <span class="project-context">ETH Zürich</span>
+            <span class="project-icon" aria-hidden="true"></span>
+          </summary>
+          <div class="project-body">
+            <p>I built an interactive 3D terrain model for climate-risk training in two hillside neighbourhoods in Medellín. The viewer brings together building footprints, slope, waterways and mapped hazards, and lets visitors compare development scenarios.</p>
+            <div class="project-links">
+              <a href="https://eluvito.netlify.app/">Explore the 3D model</a>
+              <a href="https://github.com/Bikalpa-gautam/Third-Semester-Project">Source code</a>
+            </div>
+          </div>
+        </details>
 
-<p>Before Zurich I studied and worked in India, Singapore, Canada and the UK.
-Moving around that much taught me more than I expected, and it's a big
-part of why I enjoy working in mixed teams.</p>
+        <details class="project">
+          <summary>
+            <span class="project-category">Circular construction</span>
+            <span class="project-name">A pavilion from reclaimed materials</span>
+            <span class="project-context">ETH Zürich</span>
+            <span class="project-icon" aria-hidden="true"></span>
+          </summary>
+          <div class="project-body">
+            <p>Our team designed and built a pavilion from reclaimed materials in Prof. Catherine De Wolf’s <em>Digital Creativity for Circular Construction</em> course. The design received the Student Choice Award.</p>
+          </div>
+        </details>
 
-<h2>What I'm doing now</h2>
+        <details class="project">
+          <summary>
+            <span class="project-category">Structural modelling</span>
+            <span class="project-name">Modelling a 12.2 m footbridge</span>
+            <span class="project-context">Université Laval</span>
+            <span class="project-icon" aria-hidden="true"></span>
+          </summary>
+          <div class="project-body">
+            <p>During a Mitacs research internship, I built an ABAQUS finite element model of a pedestrian bridge and compared its response with experimental measurements.</p>
+          </div>
+        </details>
 
-<ul>
-<li>Writing my master's thesis at the Chair of Sustainable Construction: a 3D
-model of two hillside neighbourhoods in Medellín, used to teach people about flood
-and heat risk.</li>
-<li>Working as a TA for <i>An Introduction to Sustainable Development in the
-Built Environment</i>.</li>
-<li>Research on structural health monitoring.</li>
-<li>Learning German, slowly but surely.</li>
-</ul>
+        <details class="project">
+          <summary>
+            <span class="project-category">Seismic design</span>
+            <span class="project-name">How seven seismic codes shape design</span>
+            <span class="project-context">2024 paper</span>
+            <span class="project-icon" aria-hidden="true"></span>
+          </summary>
+          <div class="project-body">
+            <p>In a 2024 paper, we compared reinforcement, mode shapes and storey displacements for a mid-rise reinforced concrete building designed under seven seismic codes.</p>
+            <div class="project-links">
+              <a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5028618">Read the paper</a>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
 
-<h2>Some things I've worked on</h2>
+    <section class="about section" id="about" aria-labelledby="about-title">
+      <h2 id="about-title">About</h2>
+      <div class="about-copy">
+        <p>I grew up in Nepal and am now based in Zürich, after studying and working in India, Singapore, Canada and the UK. I focus on structural engineering and construction management, with a particular interest in how we assess the condition of bridges and concrete structures.</p>
+        <p>At ETH Zürich, I’m a teaching assistant for <em>An Introduction to Sustainable Development in the Built Environment</em>. My other research has covered how school buildings hold up after disasters, how cements perform in marine conditions, and whether synthetic images help detect concrete defects on bridges.</p>
+        <p>Outside of work, I play table tennis, explore Swiss landscapes and learn German.</p>
+      </div>
+    </section>
 
-<ul>
-<li>A pavilion built from reclaimed materials in Prof. Catherine De Wolf's course
-<i>Digital Creativity for Circular Construction</i>. Our design got the
-Student Choice Award.</li>
-<li>A finite element model of a 12.2 m pedestrian bridge in ABAQUS, compared
-against test data, during a Mitacs research internship at Université Laval.</li>
-<li>A paper (2024) comparing reinforcement and storey drift requirements for
-mid-rise RC buildings across seven seismic codes.</li>
-<li>Research assistant work at UCL on how school buildings hold up after disasters.</li>
-<li>Lab testing on the strength and durability of cements in marine conditions.</li>
-<li>A small study on whether synthetic images of concrete defects actually help
-a model recognise real ones on bridges.</li>
-</ul>
+    <section class="contact section" id="contact" aria-labelledby="contact-title">
+      <h2 id="contact-title">Contact</h2>
+      <div class="contact-copy">
+        <a class="email-link" href="mailto:bgautam@ethz.ch">bgautam@ethz.ch</a>
+        <a class="text-link" href="https://github.com/Bikalpa-gautam">GitHub</a>
+      </div>
+    </section>
+  </main>
 
-<p>Some of my code is on <a href="https://github.com/Bikalpa-gautam">GitHub</a>.</p>
-
-<h2>Outside of work</h2>
-
-<p>I play table tennis when I can. I also love landscapes and
-geography, and Switzerland makes that very easy.</p>
-
-<h2>Contact</h2>
-
-<p>The easiest way to reach me is by email:
-<a href="mailto:bgautam@ethz.ch">bgautam@ethz.ch</a></p>
-
-<footer>Zurich, 2026</footer>
-
+  <footer class="site-footer page-width">
+    <p>Bikalpa Gautam · Zürich</p>
+    <a href="#top">Back to top</a>
+  </footer>
 </body>
 </html>
