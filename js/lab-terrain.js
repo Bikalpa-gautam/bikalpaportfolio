@@ -46,13 +46,13 @@ export async function mount(reduced){
     if(ov){
       c.strokeStyle='rgba(127,211,255,.95)';c.lineWidth=1.6;
       for(const line of ov.rivers){c.beginPath();line.forEach(([x,y],k)=>{const p=P(x,y,zb(x,y)+1);k?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]);});c.stroke();}
-      if(year!=='none'&&ov.pins[year]){c.fillStyle='#ff4f1f';c.strokeStyle='#16181b';c.lineWidth=.8;
+      if(year!=='none'&&ov.pins[year]){c.fillStyle='#d9633b';c.strokeStyle='#1d2230';c.lineWidth=.8;
         for(const [x,y] of ov.pins[year]){const p=P(x,y,zb(x,y)+2),s=Math.max(2.2,scale*.5);c.fillRect(p[0]-s/2,p[1]-s,s,s);c.strokeRect(p[0]-s/2,p[1]-s,s,s);}}
     }
     // compass + readouts
-    const cx=W-48,cy=46;c.strokeStyle='#16181b';c.lineWidth=1.2;c.beginPath();c.arc(cx,cy,22,0,7);c.stroke();
-    const nx=-st,ny=-ct*sp;const nl=Math.hypot(nx,ny)||1;c.fillStyle='#ff4f1f';c.beginPath();c.moveTo(cx+nx/nl*18,cy+ny/nl*18);c.lineTo(cx-ny/nl*5,cy+nx/nl*5);c.lineTo(cx+ny/nl*5,cy-nx/nl*5);c.fill();
-    c.fillStyle='#16181b';c.font='700 11px ui-monospace,monospace';c.fillText('N',cx+nx/nl*30-4,cy+ny/nl*30+4);
+    const cx=W-48,cy=46;c.strokeStyle='#1d2230';c.lineWidth=1.2;c.beginPath();c.arc(cx,cy,22,0,7);c.stroke();
+    const nx=-st,ny=-ct*sp;const nl=Math.hypot(nx,ny)||1;c.fillStyle='#d9633b';c.beginPath();c.moveTo(cx+nx/nl*18,cy+ny/nl*18);c.lineTo(cx-ny/nl*5,cy+nx/nl*5);c.lineTo(cx+ny/nl*5,cy-nx/nl*5);c.fill();
+    c.fillStyle='#1d2230';c.font='700 11px ui-monospace,monospace';c.fillText('N',cx+nx/nl*30-4,cy+ny/nl*30+4);
     c.font='600 11px ui-monospace,monospace';c.fillText('EL UVITO · MEDELLÍN · DEM 2024',20,26);
     const wetCount=mean.reduce((s,m)=>s+(m<level),0);
     c.fillText(`BELOW ${Math.round(+wl.value)} m: ${(wetCount/NC*100).toFixed(1)} % OF CELLS`,20,44);

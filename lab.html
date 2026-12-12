@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab — Bikalpa Gautam</title>
+<meta name="description" content="Three small engineering models you can play with: a three-storey frame, a footbridge and the El Uvito valley.">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/lab.css?v=2">
+</head>
+<body>
+<header class="top"><a href="./">← Back to the world</a><span>Lab</span></header>
+<main>
+  <section class="intro">
+    <small class="kick">Lab</small>
+    <h1>Things you can break <em>without a permit.</em></h1>
+    <p>Three small models of things I work on. Simplified on purpose; each one says what it leaves out.</p>
+  </section>
+
+  <article class="explorable" id="frame-lab">
+    <h2><span class="fig">Fig. 1</span>Pluck a three-storey frame</h2>
+    <p>A shear building with three equal floors sways in exactly three shapes, its <b class="c1">first</b>, <b class="c2">second</b> and <b class="c3">third</b> modes. Grab a floor, pull it sideways and let go. Lower the first-floor stiffness and the frequencies drop: that is how vibration sensors notice damage.</p>
+    <div class="figure"><canvas id="frame-canvas" role="img" aria-label="Three-storey shear frame. Drag a floor, release to watch it vibrate."></canvas>
+      <div class="controls">
+        <div class="btns"><button data-mode="0" class="m1">Mode 1</button><button data-mode="1" class="m2">Mode 2</button><button data-mode="2" class="m3">Mode 3</button><button data-mode="stop">Stop</button></div>
+        <label>Ground shaking <output id="gf-out">off</output><input type="range" id="gf" min="0" max="6" step="0.02" value="0"></label>
+        <label>Stiffness of floor 1 <output id="dmg-out">100%</output><input type="range" id="dmg" min="40" max="100" step="1" value="100"></label>
+      </div></div>
+    <p class="note">Equal masses and storey stiffnesses, scaled so mode 1 rings at about 1.2 Hz; 2% Rayleigh damping.</p>
+  </article>
+
+  <article class="explorable" id="bridge-lab">
+    <h2><span class="fig">Fig. 2</span>Walk across a light footbridge</h2>
+    <p>On a light deck, how fast you step matters as much as how heavy you are. Near the bridge's natural frequency every footfall lands just in time to push it further.</p>
+    <div class="figure"><canvas id="bridge-canvas" role="img" aria-label="Footbridge with a walking pedestrian and a resonance curve."></canvas>
+      <div class="controls">
+        <label>Step rate <output id="pace-out">1.60 Hz</output><input type="range" id="pace" min="1.2" max="2.8" step="0.01" value="1.6"></label>
+        <label>Damping ratio <output id="zeta-out">1.0%</output><input type="range" id="zeta" min="0.3" max="5" step="0.1" value="1"></label>
+      </div></div>
+    <p class="note">An illustrative single-mode bridge (f₁ = 2.0 Hz) with the textbook dynamic amplification factor, not the data from my Laval study.</p>
+  </article>
+
+  <article class="explorable" id="terrain-lab">
+    <h2><span class="fig">Fig. 3</span>Fill the El Uvito valley</h2>
+    <p>The real 2024 terrain of El Uvito in Medellín, the neighbourhood my master thesis model is built around. Drag to turn it, raise the water, and switch the building detections between years.</p>
+    <div class="figure"><canvas id="terrain-canvas" role="img" aria-label="Rotatable relief of El Uvito with a water level and building detections."></canvas>
+      <div class="controls">
+        <label>Water level <output id="wl-out">1 884 m</output><input type="range" id="wl" min="1884" max="2100" step="1" value="1884"></label>
+        <label>Height exaggeration <output id="ex-out">1.0×</output><input type="range" id="ex" min="0.5" max="2.2" step="0.05" value="1"></label>
+        <div class="btns years"><button data-year="none">None</button><button data-year="2010">2010</button><button data-year="2019">2019</button><button data-year="2021" class="on">2021</button></div>
+      </div></div>
+    <p class="note">A bathtub fill, not the flood model. <a href="https://eluvito.netlify.app/">Open the full El Uvito tool ↗</a></p>
+  </article>
+</main>
+<footer><a href="./">← Back to the world</a><a href="mailto:bgautam@ethz.ch">bgautam@ethz.ch</a></footer>
+<script type="module">
+const r=matchMedia('(prefers-reduced-motion: reduce)').matches;
+for(const [id,f] of [['frame-lab','lab-frame'],['bridge-lab','lab-bridge'],['terrain-lab','lab-terrain']]){
+  const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();import(`./js/${f}.js?v=2`).then(m=>m.mount(r));}},{rootMargin:'400px 0px'});io.observe(document.getElementById(id));
+}
+</script>
+</body>
+</html>

@@ -2,227 +2,92 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bikalpa Gautam — Structures, models and the people who use them</title>
-<meta name="description" content="Bikalpa Gautam is a civil engineer from Nepal doing his MSc at ETH Zürich. Structural analysis, climate-risk models, machine learning for concrete defects and interactive engineering.">
-<meta name="theme-color" content="#0a0b0d">
-<meta property="og:type" content="website">
-<meta property="og:title" content="Bikalpa Gautam — Civil engineer, ETH Zürich">
-<meta property="og:description" content="Push his name around like a finite element mesh, shake a three-storey frame and flood a Medellín hillside.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bikalpa Gautam</title>
+<meta name="description" content="Bikalpa Gautam, civil engineer at ETH Zürich. Walk around Zürich and Pokhara.">
+<meta name="theme-color" content="#f4efe6">
+<meta property="og:title" content="Bikalpa Gautam">
+<meta property="og:description" content="Walk around Zürich and Pokhara, paraglide over Phewa, and find the work along the way.">
 <meta property="og:url" content="https://www.bikalpagautam.com.np/">
 <meta property="og:image" content="https://www.bikalpagautam.com.np/assets/portfolio.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://www.bikalpagautam.com.np/">
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
-<link rel="preload" as="font" type="font/woff" href="assets/inter-700.woff" crossorigin>
-<link rel="stylesheet" href="css/site.css?v=1">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Bikalpa Gautam","url":"https://www.bikalpagautam.com.np/","jobTitle":"Civil engineer","affiliation":{"@type":"CollegeOrUniversity","name":"ETH Zürich"},"alumniOf":{"@type":"CollegeOrUniversity","name":"Vellore Institute of Technology"},"sameAs":["https://github.com/Bikalpa-gautam","https://www.linkedin.com/in/bikalpa-gautam/"]}</script>
-<script type="module" src="js/main.js?v=1"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/world.css?v=2">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+<script type="module" src="js/world/app.js?v=2"></script>
 </head>
-<body class="booting">
-<a class="skip" href="#work">Skip to work</a>
+<body>
+<canvas id="world" aria-label="A small 3D world of Zürich and Pokhara. Use W A S D to walk, drag to look around."></canvas>
+<div id="labels" aria-hidden="true"></div>
 
-<div id="boot" aria-hidden="true">
-  <div class="boot-lines"></div>
-  <div class="boot-bar"><i></i></div>
-  <div class="boot-num">000</div>
-</div>
+<section id="gate">
+  <div class="gate-inner">
+    <small class="kick">Civil engineer · ETH Zürich</small>
+    <h1>Bikalpa <em>Gautam</em></h1>
+    <p>Walk around the two places I call home.</p>
+    <div class="gate-actions">
+      <button id="enter-sound" class="solid">Explore with sound</button>
+      <button id="enter-quiet" class="ghost">Explore quietly</button>
+    </div>
+    <small id="gate-status" class="status">Loading…</small>
+  </div>
+  <svg class="contours" viewBox="0 0 800 800" aria-hidden="true"><g fill="none" stroke="currentColor"><circle cx="400" cy="420" r="120"/><circle cx="400" cy="420" r="190"/><circle cx="410" cy="410" r="260"/><circle cx="420" cy="400" r="330"/><circle cx="430" cy="395" r="400"/><circle cx="440" cy="390" r="470"/></g></svg>
+</section>
 
-<div id="cursor" aria-hidden="true"><i class="dot"></i><i class="ring"><span></span></i></div>
-
-<header class="top">
-  <a class="logo" href="#top" data-cursor="top" aria-label="Back to top"><img src="assets/mark.svg" width="44" height="26" alt=""><span>BG/26</span></a>
-  <nav aria-label="Main">
-    <a href="#work" data-scramble>Work</a>
-    <a href="#lab" data-scramble>Lab</a>
-    <a href="#route" data-scramble>Route</a>
-    <a href="#index" data-scramble>Index</a>
-    <a href="cv.html" data-scramble>CV</a>
-  </nav>
-  <div class="hud-time"><span class="blink"></span>ZRH <time id="clock">--:--:--</time></div>
+<header class="hud-top">
+  <a class="brand" href="./" aria-label="Bikalpa Gautam, reload"><b>Bikalpa Gautam</b><small><span id="place-name">Zürich</span> · <span id="place-sub"></span></small></a>
+  <button id="menu-btn" aria-expanded="false" aria-controls="menu"><span>Menu</span><i></i></button>
 </header>
 
-<main>
-<!-- HERO -->
-<section id="top" class="hero" aria-labelledby="hero-title">
-  <canvas id="mesh" aria-hidden="true"></canvas>
-  <h1 id="hero-title" class="sr">Bikalpa Gautam</h1>
-  <div class="frame-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-  <div class="hud hud-tl" aria-hidden="true">
-    <b>MODEL</b> NAME_MESH.INP<br>
-    <b>NODES</b> <span id="h-nodes">0</span> · <b>ELEMENTS</b> <span id="h-els">0</span><br>
-    <b>SOLVER</b> EXPLICIT · Δt 1/60 s
+<div class="hud-bottom">
+  <div class="nav-box"><canvas id="minimap" width="300" height="300" aria-hidden="true"></canvas>
+    <p id="hint"><b>WASD</b> walk · <b>drag</b> look · <b>Shift</b> run · <b>Space</b> jump · <b>F</b> paraglide · <b>E</b> open · <b>M</b> menu</p></div>
+  <button id="prompt" aria-live="polite"></button>
+  <div class="tools">
+    <button id="fly-btn" title="Paraglide (F)" aria-label="Paraglide"><svg viewBox="0 0 24 24"><path d="M3 9c3-4 15-4 18 0M3 9l9 9 9-9M8 8l4 10 4-10"/></svg></button>
+    <button id="night-btn" title="Day / night (N)" aria-label="Day or night" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></button>
+    <button id="sound-btn" title="Sound" aria-label="Sound" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg></button>
+    <button id="ask-btn" title="Ask about me" aria-label="Ask about me"><span class="orb"></span></button>
   </div>
-  <div class="hud hud-tr" aria-hidden="true">
-    <b>MAX STRAIN</b> <span id="h-strain">0.000</span><br>
-    <b>POINTER</b> x <span id="h-x">0</span> · y <span id="h-y">0</span> mm<br>
-    <span class="legend"><i></i>0 <em></em> ε<sub>max</sub></span>
-  </div>
-  <div class="hero-foot">
-    <p class="hero-line">Civil engineer from <span class="hl">Pokhara</span>, MSc at <span class="hl">ETH Zürich</span>.<br>I build models of structures, hillsides and data, then make them easy to poke at.</p>
-    <p class="hint" aria-hidden="true"><span class="key">Move</span> to load the mesh · <span class="key">Click</span> to drop an impulse</p>
-    <a class="scroll-cue" href="#about" aria-label="Scroll down"><span>Scroll</span><i></i></a>
-  </div>
-</section>
+</div>
+<div id="stick" aria-hidden="true"><i></i></div>
+<button id="jump-btn" aria-label="Jump">↑</button>
 
-<div class="marquee" aria-hidden="true"><div class="track">
-  <span>Structural analysis</span><b>✦</b><span>Finite elements</span><b>✦</b><span>Climate risk · Medellín</span><b>✦</b><span>Structural health monitoring</span><b>✦</b><span>Concrete defects × ML</span><b>✦</b><span>Quantum modal analysis</span><b>✦</b><span>Circular construction</span><b>✦</b>
-  <span>Structural analysis</span><b>✦</b><span>Finite elements</span><b>✦</b><span>Climate risk · Medellín</span><b>✦</b><span>Structural health monitoring</span><b>✦</b><span>Concrete defects × ML</span><b>✦</b><span>Quantum modal analysis</span><b>✦</b><span>Circular construction</span><b>✦</b>
-</div></div>
-
-<!-- ABOUT -->
-<section id="about" class="about wrap" aria-labelledby="about-title">
-  <div class="sheet-label"><span>SHT 01</span>About<em>Load case: introduction</em></div>
-  <h2 id="about-title" class="sr">About</h2>
-  <p class="big-read" data-read>I grew up in Nepal, finished first of 145 in civil engineering at VIT, and now study structural engineering at ETH Zürich. I have modelled footbridges in Québec, taught language models to read sustainability reports in Singapore and built a 3D climate-risk model of a Medellín hillside. What ties it together: a model is only useful once someone else can read it.</p>
-  <div class="stats">
-    <div class="stat"><b data-count="9.75" data-dec="2">0</b><span>CGPA out of 10, VIT</span></div>
-    <div class="stat"><b data-count="1" data-pre="#">0</b><span>of 145, University Gold Medal</span></div>
-    <div class="stat"><b data-count="5">0</b><span>countries with research positions</span></div>
-    <div class="stat"><b data-count="18">0</b><span>animated FE assets in one Unity viewer</span></div>
-  </div>
-</section>
-
-<!-- WORK -->
-<section id="work" class="work" aria-labelledby="work-title">
-  <div class="work-pin">
-    <div class="work-head wrap">
-      <div class="sheet-label"><span>SHT 02</span>Selected work<em>Drag, scroll or use ← →</em></div>
-      <h2 id="work-title" class="split-title">Selected<br>work</h2>
-      <div class="work-progress"><i></i></div>
-    </div>
-    <div class="rail" id="rail"></div>
-  </div>
-</section>
-
-<!-- LAB -->
-<section id="lab" class="lab" aria-labelledby="lab-title">
-  <div class="lab-intro narrow">
-    <div class="sheet-label dark"><span>SHT 03</span>The lab<em>Three explorables</em></div>
-    <h2 id="lab-title">Things you can break<br>without a permit.</h2>
-    <p>Most of what I do ends up as numbers on a screen. These three small models are the opposite: physics you can grab. They are simplified on purpose, and each one says what it leaves out.</p>
-  </div>
-
-  <article class="explorable narrow" id="frame-lab">
-    <h3><span class="fig">Fig. 1</span> Pluck a three-storey frame</h3>
-    <p>A shear building with three equal floors has exactly three ways of swaying, its <span class="c1">first</span>, <span class="c2">second</span> and <span class="c3">third</span> modes. Grab any floor, pull it sideways and let go. Whatever shape you release splits into a mix of those three, each ringing at its own frequency. This is the problem my quantum modal analysis paper tries to solve on a quantum computer, and the reason vibration sensors can detect damage: a stiffness change shifts these frequencies.</p>
-    <div class="figure" data-cursor="drag">
-      <canvas id="frame-canvas" aria-label="Three-storey shear frame. Drag a floor to deform it, release to watch it vibrate." role="img"></canvas>
-      <div class="controls">
-        <div class="btns"><button data-mode="0" class="m1">Mode 1</button><button data-mode="1" class="m2">Mode 2</button><button data-mode="2" class="m3">Mode 3</button><button data-mode="stop">Stop</button></div>
-        <label>Ground shaking <output id="gf-out">off</output><input type="range" id="gf" min="0" max="6" step="0.02" value="0"></label>
-        <label>Stiffness of floor 1 <output id="dmg-out">100%</output><input type="range" id="dmg" min="40" max="100" step="1" value="100"></label>
-      </div>
-    </div>
-    <p class="note">Masses and storey stiffnesses are equal and scaled so mode 1 rings at about 1.2 Hz. Damping is 2% Rayleigh. Lower the first-floor stiffness to "damage" it and watch the frequencies in the panel drop, which is the basic idea behind vibration-based monitoring.</p>
-  </article>
-
-  <article class="explorable narrow" id="bridge-lab">
-    <h3><span class="fig">Fig. 2</span> Walk across a light footbridge</h3>
-    <p>In Québec I modelled a 12.2 m footbridge and compared its response to walking with measurements. On a light deck, how fast you step matters as much as how heavy you are. When the step rate gets close to the bridge's natural frequency, each footfall lands just in time to push the swing a little further. Slide the pace and watch the curve.</p>
-    <div class="figure" data-cursor="drag">
-      <canvas id="bridge-canvas" role="img" aria-label="Footbridge animation with a walking pedestrian and a resonance curve."></canvas>
-      <div class="controls">
-        <label>Step rate <output id="pace-out">1.60 Hz</output><input type="range" id="pace" min="1.2" max="2.8" step="0.01" value="1.6"></label>
-        <label>Damping ratio <output id="zeta-out">1.0%</output><input type="range" id="zeta" min="0.3" max="5" step="0.1" value="1"></label>
-      </div>
-    </div>
-    <p class="note">An illustrative single-mode bridge with a first frequency of 2.0 Hz, driven by a harmonic walking force. It uses the textbook dynamic amplification factor, not the Laval data, and leaves out the walker's own mass, lateral sway and higher modes.</p>
-  </article>
-
-  <article class="explorable narrow" id="terrain-lab">
-    <h3><span class="fig">Fig. 3</span> Fill the El Uvito valley</h3>
-    <p>This is the real 2024 terrain of El Uvito in Medellín, the neighbourhood my master's thesis model is built around, reduced to a 160 × 89 grid. Drag to turn it. Raise the water to see which ground sits lowest, and switch the building detections between years to see the settlement climb the slopes along the streams.</p>
-    <div class="figure" data-cursor="drag">
-      <canvas id="terrain-canvas" role="img" aria-label="Rotatable relief of El Uvito with a water level and building detections."></canvas>
-      <div class="controls">
-        <label>Water level <output id="wl-out">1 884 m</output><input type="range" id="wl" min="1884" max="2100" step="1" value="1884"></label>
-        <label>Height exaggeration <output id="ex-out">1.0×</output><input type="range" id="ex" min="0.5" max="2.2" step="0.05" value="1"></label>
-        <div class="btns years"><button data-year="none">No buildings</button><button data-year="2010">2010</button><button data-year="2019">2019</button><button data-year="2021" class="on">2021</button></div>
-      </div>
-    </div>
-    <p class="note">A bathtub fill: everything below the level turns blue, whether or not water could actually reach it. My Unity flood model routes water properly; this is only a way to read the relief. Dots are approximate centres of detected building footprints. <a href="https://eluvito.netlify.app/">Open the full El Uvito tool ↗</a></p>
-  </article>
-</section>
-
-<!-- ROUTE -->
-<section id="route" class="route" aria-labelledby="route-title">
-  <div class="route-pin">
-    <canvas id="route-canvas" aria-hidden="true"></canvas>
-    <div class="route-panel">
-      <div class="sheet-label"><span>SHT 04</span>The route<em>Scroll to travel</em></div>
-      <h2 id="route-title" class="sr">The route</h2>
-      <div class="odo"><b id="odo">0</b><span>km of great-circle arcs</span></div>
-      <ol id="stops"></ol>
+<nav id="menu" aria-label="Menu">
+  <div class="menu-inner">
+    <ol class="menu-main">
+      <li><small>Go to</small></li>
+      <li><a href="#" data-go="zurich">Zürich<span>ETH, the lake, the old town</span></a></li>
+      <li><a href="#" data-go="pokhara">Pokhara<span>Home, Phewa, Sarangkot</span></a></li>
+      <li><small>Read</small></li>
+      <li><a href="#work" data-go="work">Work</a></li>
+      <li><a href="lab.html" data-go="lab">Lab<span>Three things to play with</span></a></li>
+      <li><a href="#about" data-go="about">About</a></li>
+      <li><a href="#contact" data-go="contact">Contact</a></li>
+      <li><a href="#" data-go="ask">Ask me<span>A small on-device assistant</span></a></li>
+    </ol>
+    <div class="menu-side">
+      <p><small>Zürich</small><b id="t-zrh">--:--</b></p>
+      <p><small>Pokhara</small><b id="t-pkr">--:--</b></p>
+      <p class="mlinks"><a href="cv.html">CV</a><a href="https://github.com/Bikalpa-gautam" target="_blank" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/bikalpa-gautam/" target="_blank" rel="noopener">LinkedIn</a><a href="mailto:bgautam@ethz.ch">Email</a></p>
     </div>
   </div>
-</section>
+</nav>
 
-<!-- INDEX -->
-<section id="index" class="index wrap" aria-labelledby="index-title">
-  <div class="sheet-label"><span>SHT 05</span>Index<em>Papers, honours, repositories</em></div>
-  <h2 id="index-title" class="split-title">Everything<br>else</h2>
-  <div class="index-cols">
-    <div>
-      <h3 class="col-h">Publications</h3>
-      <ul class="rows" id="pubs"></ul>
-      <h3 class="col-h">Honours</h3>
-      <ul class="rows" id="awards"></ul>
-    </div>
-    <div>
-      <h3 class="col-h">Research positions</h3>
-      <ul class="rows" id="jobs"></ul>
-      <h3 class="col-h">More on GitHub</h3>
-      <ul class="rows" id="repos"></ul>
-    </div>
-  </div>
-  <div id="peek" aria-hidden="true"></div>
-</section>
-</main>
+<aside id="panel" aria-live="polite"><button id="panel-close" aria-label="Close">✕</button><div id="panel-body"></div></aside>
 
-<footer id="contact" class="contact">
-  <div class="wrap">
-    <div class="sheet-label"><span>SHT 06</span>Contact<em>End of drawing set</em></div>
-    <p class="contact-line">Have a structure, a dataset or a hillside that needs a model?</p>
-    <a class="mega" href="mailto:bgautam@ethz.ch" data-cursor="write"><span data-scramble>bgautam@ethz.ch</span></a>
-    <div class="links">
-      <a class="mag" href="https://github.com/Bikalpa-gautam">GitHub ↗</a>
-      <a class="mag" href="https://www.linkedin.com/in/bikalpa-gautam/">LinkedIn ↗</a>
-      <a class="mag" href="cv.html">CV ↗</a>
-      <button class="mag" id="open-bot2">Ask the site ✦</button>
-    </div>
-    <div class="titleblock">
-      <div><b>PROJECT</b>bikalpagautam.com.np</div>
-      <div><b>DRAWN</b>B. Gautam</div>
-      <div><b>SCALE</b>1:1 (screen)</div>
-      <div><b>REV</b>2026-12</div>
-      <div><b>SHEET</b>06 / 06</div>
-    </div>
-  </div>
-</footer>
+<div id="travel" aria-hidden="true"><div><span id="travel-from"></span><i><b></b></i><span id="travel-to"></span></div><small id="travel-km"></small></div>
 
-<!-- PROJECT OVERLAY -->
-<dialog id="detail" aria-labelledby="d-title">
-  <button class="close" aria-label="Close">✕</button>
-  <article class="d-body"></article>
-</dialog>
-
-<!-- BOT -->
-<button id="bot-btn" aria-haspopup="dialog" data-cursor="ask"><span class="orb"></span>Ask the site</button>
 <section id="bot" role="dialog" aria-labelledby="bot-title" hidden>
-  <div class="bot-head">
-    <span class="orb"></span>
-    <div><h3 id="bot-title">Ask about Bikalpa</h3><small id="bot-status">Keyword search · loading MiniLM…</small></div>
-    <button class="close" id="bot-close" aria-label="Close">✕</button>
-  </div>
+  <div class="bot-head"><span class="orb"></span><div><h3 id="bot-title">Ask about Bikalpa</h3><small id="bot-status">Keyword search</small></div><button class="close" id="bot-close" aria-label="Close">✕</button></div>
   <div id="bot-log" role="log" aria-live="polite"></div>
   <div id="bot-chips"></div>
-  <form id="bot-form"><input id="bot-in" maxlength="240" autocomplete="off" placeholder="e.g. what is his thesis about?" aria-label="Your question"><button aria-label="Send">→</button></form>
-  <div class="bot-foot">
-    <label class="gen"><input type="checkbox" id="gen-toggle"> Write answers with SmolLM2-135M <small>(≈140 MB, once)</small></label>
-    <small>Runs in your browser. Nothing is sent anywhere.</small>
-  </div>
+  <form id="bot-form"><input id="bot-in" maxlength="240" autocomplete="off" placeholder="Ask something…" aria-label="Your question"><button aria-label="Send">→</button></form>
+  <div class="bot-foot"><label class="gen"><input type="checkbox" id="gen-toggle"> Write answers with SmolLM2-135M <small>(≈140 MB, once)</small></label><small>Runs in your browser. Nothing is sent anywhere.</small></div>
 </section>
-<noscript><p style="padding:2em">The interactive parts need JavaScript. The <a href="cv.html">CV</a> works without it.</p></noscript>
+<noscript><p style="position:fixed;inset:auto 0 0;padding:2em;background:#f4efe6">This site needs JavaScript. Here is the <a href="cv.html">CV</a>.</p></noscript>
 </body>
 </html>

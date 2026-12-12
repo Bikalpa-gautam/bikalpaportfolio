@@ -1,4 +1,4 @@
-import {KB,SMALL} from './kb.js?v=1';
+import {KB,SMALL} from './kb.js?v=2';
 const TF='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1';
 const EMB='Xenova/all-MiniLM-L6-v2',LLM='HuggingFaceTB/SmolLM2-135M-Instruct';
 const $=s=>document.querySelector(s);
@@ -49,7 +49,7 @@ async function loadGen(status){
 }
 
 export function mountBot(){
-  const panel=$('#bot'),btn=$('#bot-btn'),log=$('#bot-log'),form=$('#bot-form'),input=$('#bot-in'),chips=$('#bot-chips'),st=$('#bot-status'),gt=$('#gen-toggle');
+  const panel=$('#bot'),btn=$('#ask-btn'),log=$('#bot-log'),form=$('#bot-form'),input=$('#bot-in'),chips=$('#bot-chips'),st=$('#bot-status'),gt=$('#gen-toggle');
   const status=t=>{st.textContent=t;};
   let started=false,ctx=null;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -60,17 +60,17 @@ export function mountBot(){
     if(src)m.innerHTML+=`<span class="src">${src}</span>`;log.scrollTop=log.scrollHeight;return m;
   }
   function open(){
-    panel.hidden=false;btn.hidden=true;input.focus({preventScroll:true});
+    panel.hidden=false;input.focus({preventScroll:true});
     if(!started){started=true;
       say('Namaste! I can answer questions about Bikalpa: his thesis, projects, papers, experience or how to reach him. What would you like to know?');
-      ['What is his thesis about?','Publications?','Experience','How was this site built?','Hobbies'].forEach(q=>{const b=document.createElement('button');b.textContent=q;b.onclick=()=>ask(q);chips.append(b);});
+      ['What is his thesis about?','Publications?','Experience','Where is he from?','How was this site built?'].forEach(q=>{const b=document.createElement('button');b.textContent=q;b.onclick=()=>ask(q);chips.append(b);});
       status('Keyword search · loading MiniLM (23 MB)…');loadEmbed(status);
     }
   }
-  function close(){panel.hidden=true;btn.hidden=false;btn.focus();}
-  btn.onclick=open;$('#open-bot2').onclick=open;$('#bot-close').onclick=close;
-  addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)close();if(e.key==='/'&&panel.hidden&&!e.target.closest('input,textarea')){e.preventDefault();open();}});
-  log.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a&&innerWidth<700)close();});
+  function close(){panel.hidden=true;btn&&btn.focus();}
+  $('#bot-close').onclick=close;
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)close();});
+  log.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a)close();});
   gt.addEventListener('change',()=>{if(gt.checked)loadGen(status).catch(err=>{console.warn(err);gt.checked=false;status('Could not load SmolLM2; using written answers');});});
 
   async function ask(q){
@@ -102,4 +102,5 @@ export function mountBot(){
     say(e.a,'it',src+(semBest?` · match ${semBest.toFixed(2)}`:''));
   }
   form.addEventListener('submit',e=>{e.preventDefault();ask(input.value);});
+  return {open,close};
 }
