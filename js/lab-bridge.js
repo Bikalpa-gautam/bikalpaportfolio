@@ -19,7 +19,7 @@ export function mount(reduced){
     c.fillStyle='#d9d4c6';c.fillRect(x0-50,yb+6,56,H*.2);c.fillRect(x1-6,yb+6,56,H*.2);
     c.fillStyle='rgba(47,123,255,.12)';c.fillRect(x0+6,yb+H*.15,x1-x0-12,H*.07);
     // envelope
-    c.strokeStyle='rgba(255,79,31,.25)';c.setLineDash([4,5]);
+    c.strokeStyle='rgba(217,99,59,.25)';c.setLineDash([4,5]);
     for(const sg of [1,-1]){c.beginPath();for(let i=0;i<=60;i++){const s=i/60,x=x0+(x1-x0)*s,y=yb+sg*A*Math.sin(Math.PI*s);i?c.lineTo(x,y):c.moveTo(x,y);}c.stroke();}
     c.setLineDash([]);
     // deck with stress-ish colour
@@ -32,14 +32,14 @@ export function mount(reduced){
     c.beginPath();for(let i=0;i<=60;i++){const s=i/60;c.lineTo(x0+(x1-x0)*s,yAt(s)-26*Math.max(.7,S));}c.stroke();
     // walker
     const s=walker,wx=x0+(x1-x0)*s,wy=yAt(s)-6,ph=2*Math.PI*fp*t,legs=Math.sin(ph/2)*9*Math.max(.7,S),hs=Math.max(.7,S);
-    c.strokeStyle='#ff4f1f';c.fillStyle='#ff4f1f';c.lineWidth=4*hs;
+    c.strokeStyle='#d9633b';c.fillStyle='#d9633b';c.lineWidth=4*hs;
     c.beginPath();c.moveTo(wx,wy-26*hs);c.lineTo(wx-legs,wy);c.moveTo(wx,wy-26*hs);c.lineTo(wx+legs,wy);c.moveTo(wx,wy-26*hs);c.lineTo(wx,wy-50*hs);c.stroke();
     c.beginPath();c.arc(wx,wy-58*hs,8*hs,0,7);c.fill();
     // labels
-    c.fillStyle='#16181b';c.font='600 11px ui-monospace,monospace';
+    c.fillStyle='#1d2230';c.font='600 11px ui-monospace,monospace';
     c.fillText(`L = ${L} m   f₁ = ${f1.toFixed(1)} Hz   ζ = ${(zeta*100).toFixed(1)} %`,x0,H*.08);
     const nar=W<600,dy=nar?H*.07:0;c.textAlign='right';c.fillText('DYNAMIC AMPLIFICATION',x1,H*.08+dy);c.textAlign='left';
-    c.font='700 '+Math.round(34*Math.max(.7,S))+'px Inter,sans-serif';c.fillStyle=D>8?'#ff4f1f':'#16181b';c.textAlign='right';c.fillText('×'+D.toFixed(1),x1,H*.08+dy+38*Math.max(.7,S));c.textAlign='left';
+    c.font='700 '+Math.round(34*Math.max(.7,S))+'px Inter,sans-serif';c.fillStyle=D>8?'#d9633b':'#1d2230';c.textAlign='right';c.fillText('×'+D.toFixed(1),x1,H*.08+dy+38*Math.max(.7,S));c.textAlign='left';
     // DAF curve
     const gx=x0,gw=x1-x0,gy=H*.95,gh=H*.3,fmin=1.2,fmax=2.8,dmax=Math.min(60,daf(1,zeta)*1.08);
     const X=f=>gx+(f-fmin)/(fmax-fmin)*gw,Y=d=>gy-Math.min(1,d/dmax)*gh;
@@ -47,9 +47,9 @@ export function mount(reduced){
     c.fillStyle='rgba(22,24,27,.55)';c.font='600 10.5px ui-monospace,monospace';c.fillText('TYPICAL WALKING 1.6–2.4 Hz',X(1.6)+6,gy-gh+14);
     c.strokeStyle='rgba(22,24,27,.3)';c.lineWidth=1;c.beginPath();c.moveTo(gx,gy);c.lineTo(gx+gw,gy);c.stroke();
     for(let f=1.2;f<=2.81;f+=nar?.8:.4){c.fillText(f.toFixed(1)+' Hz',X(f)-14,gy+14);}
-    c.strokeStyle='#16181b';c.lineWidth=2;c.beginPath();for(let i=0;i<=300;i++){const f=fmin+(fmax-fmin)*i/300;const y=Y(daf(f/f1,zeta));i?c.lineTo(X(f),y):c.moveTo(X(f),y);}c.stroke();
-    c.fillStyle='#ff4f1f';c.beginPath();c.arc(X(fp),Y(D),7,0,7);c.fill();
-    c.strokeStyle='rgba(255,79,31,.5)';c.setLineDash([3,4]);c.beginPath();c.moveTo(X(fp),Y(D));c.lineTo(X(fp),gy);c.stroke();c.setLineDash([]);
+    c.strokeStyle='#1d2230';c.lineWidth=2;c.beginPath();for(let i=0;i<=300;i++){const f=fmin+(fmax-fmin)*i/300;const y=Y(daf(f/f1,zeta));i?c.lineTo(X(f),y):c.moveTo(X(f),y);}c.stroke();
+    c.fillStyle='#d9633b';c.beginPath();c.arc(X(fp),Y(D),7,0,7);c.fill();
+    c.strokeStyle='rgba(217,99,59,.5)';c.setLineDash([3,4]);c.beginPath();c.moveTo(X(fp),Y(D));c.lineTo(X(fp),gy);c.stroke();c.setLineDash([]);
   }
   function loop(now){
     raf=0;if(!visible)return;const dt=Math.min(.05,(now-(last||now))/1000);last=now;

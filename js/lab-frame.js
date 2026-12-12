@@ -1,5 +1,5 @@
 // Three-storey shear frame: M ü + C u̇ + K u = −M·1·a_g. Unit floor masses, Rayleigh damping.
-const INK='#16181b',MODE=['#ff4f1f','#2f7bff','#0fae7a'];
+const INK='#1d2230',MODE=['#d9633b','#3f6fb5','#3f9a73'];
 function jacobi3(A){ // eigen-decomposition of a symmetric 3×3 matrix
   const a=A.map(r=>r.slice()),V=[[1,0,0],[0,1,0],[0,0,1]];
   for(let sweep=0;sweep<30;sweep++){
@@ -65,11 +65,11 @@ export function mount(reduced){
     // slabs
     for(let i=0;i<3;i++){
       const y=g.base-(i+1)*g.sh,x=X(i);
-      c.fillStyle=i===drag?'#ff4f1f':INK;c.fillRect(x-14,y-7,g.width+28,14);
+      c.fillStyle=i===drag?'#d9633b':INK;c.fillRect(x-14,y-7,g.width+28,14);
       c.fillStyle='rgba(22,24,27,.55)';c.font='600 11px ui-monospace,monospace';c.fillText('m'+(i+1),x+g.width+24,y+4);
     }
     // sensor on roof
-    const ry=g.base-3*g.sh-7;c.fillStyle='#ff4f1f';c.fillRect(X(2)+g.width/2-6,ry-12,12,12);
+    const ry=g.base-3*g.sh-7;c.fillStyle='#d9633b';c.fillRect(X(2)+g.width/2-6,ry-12,12,12);
     // right panel
     const px=g.nar?W*.06:Math.max(W*.52,g.x0+g.width+110),pw=g.nar?W*.88:W-px-W*.05,top=g.nar?H*.62:0,sc=g.nar?.42:1;
     c.fillStyle=INK;c.font='600 11px ui-monospace,monospace';c.fillText('NATURAL FREQUENCIES · MODAL ENERGY',px,top+H*.1*sc+(g.nar?14:0));
@@ -89,7 +89,7 @@ export function mount(reduced){
     if(!g.nar){const ty=g.nar?H*.93:H*.6,th=g.nar?H*.09:H*.26;c.fillStyle=INK;c.font='600 11px ui-monospace,monospace';c.fillText('ROOF ACCELEROMETER',px,ty-th/2-8);
     c.strokeStyle='rgba(22,24,27,.18)';c.beginPath();c.moveTo(px,ty);c.lineTo(px+pw,ty);c.stroke();
     let amax=1;for(let i=0;i<hist.length;i++)amax=Math.max(amax,Math.abs(hist[i]));
-    c.strokeStyle='#ff4f1f';c.lineWidth=1.5;c.beginPath();
+    c.strokeStyle='#d9633b';c.lineWidth=1.5;c.beginPath();
     for(let i=0;i<hist.length;i++){const val=hist[(hi+i)%hist.length],x=px+i/hist.length*pw,y=ty-val/amax*th/2;i?c.lineTo(x,y):c.moveTo(x,y);}c.stroke();}
     if(drag<0&&Math.max(...u.map(Math.abs))<.5&&!+gf.value){c.fillStyle='rgba(22,24,27,.5)';c.font='600 12px ui-monospace,monospace';c.fillText('← DRAG A FLOOR SIDEWAYS',g.x0+g.width+40,g.base-1.5*g.sh);}
   }

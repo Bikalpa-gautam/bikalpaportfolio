@@ -1,0 +1,47 @@
+// Landmarks you can visit. Text is kept short on purpose.
+export const PLACES=[
+  {id:'zurich',name:'Zürich',sub:'Where I study',pos:[-26,-30],r:26,
+   text:'MSc in Civil Engineering at ETH Zürich, structural engineering. I also teach sustainable development in the built environment.',
+   links:[['CV','cv.html']]},
+  {id:'el-uvito',name:'El Uvito',sub:'Master thesis · Medellín',pos:[214,16],r:40,
+   text:'A 3D model of two hillside settlements for talking about climate risk with the people who live there. This hill is the real 2024 terrain; the houses are the 2021 building detections.',
+   links:[['Open the web map','https://eluvito.netlify.app/'],['Code','https://github.com/Bikalpa-gautam/Third-Semester-Project']]},
+  {id:'pokhara',name:'Pokhara',sub:'Home',pos:[-30,-140],r:34,
+   text:'Where I grew up, between Phewa lake and the Annapurnas. Fly from the pagoda hill with F.',
+   links:[]},
+  {id:'footbridge',name:'Footbridge',sub:'Québec · 2023',pos:[-190,24],r:24,
+   text:'A 12.2 m footbridge I modelled in Abaqus at Université Laval. Walk across it: on a light deck, your step rate matters as much as your weight.',
+   links:[['Try the resonance figure','lab.html#bridge-lab']]},
+  {id:'frame',name:'Shake the frame',sub:'Modal analysis',pos:[-26,196],r:14,
+   text:'Three floors, three modes. Bump into it, or pluck it properly in the lab.',
+   links:[['Open the lab','lab.html#frame-lab']]},
+  {id:'unity',name:'Abaqus → Unity',sub:'FE results you can walk on',pos:[4,214],r:14,
+   text:'I moved animated finite element results into Unity without losing the mesh or the colour scale. Stand on this beam and watch it bend.',
+   links:[]},
+  {id:'sciml',name:'Synthetic defects',sub:'Scientific ML',pos:[30,190],r:13,
+   text:'Which generated crack images actually help a model find real concrete defects? Target-aware selection on dacl10k.',
+   links:[['Demo','https://sciml.netlify.app/']]},
+  {id:'qubits',name:'Qubits are not enough',sub:'Quantum modal analysis',pos:[2,170],r:12,
+   text:'How far variational quantum solvers really go for structural modes, and where measurement limits stop them.',
+   links:[['Code','https://github.com/Akil003/QubitsAreNotEnough']]},
+  {id:'tragwerk',name:'Tragwerk',sub:'Side project',pos:[40,226],r:13,
+   text:'Structural analysis as a cloud service with an open API.',
+   links:[['Repository','https://github.com/Bikalpa-gautam/Analysis']]},
+  {id:'pavilion',name:'Reclaimed pavilion',sub:'Circular construction',pos:[-40,48],r:14,
+   text:'Built from salvaged parts that set the geometry. Student Choice Award at ETH.',
+   links:[]},
+  {id:'cld',name:'Two wings',sub:'Retrofit · CLD building',pos:[-70,-10],r:15,
+   text:'One attic holds offices, the other storage, so each roof gets its own insulation strategy. Hempcrete walls.',
+   links:[]}
+];
+export const TRAVEL=[['Zürich','zurich',[-5,-8]],['Medellín','el-uvito',[160,30]],['Pokhara','pokhara',[-5,-128]],['Québec','footbridge',[-170,30]],['Lab yard','frame',[0,165]]];
+export const WORK=[
+  ['El Uvito & La Palma','Master thesis, climate risk','el-uvito','2026'],
+  ['From Abaqus to Unity','Finite elements, visualisation','unity','2026'],
+  ['Not all synthetic defects are useful','Scientific ML','sciml','2026'],
+  ['Qubits are not enough','Quantum computing, manuscript','qubits','2026'],
+  ['Tragwerk','Cloud structural analysis','tragwerk','2026'],
+  ['Two wings, two roof details','Building retrofit','cld','2026'],
+  ['Reclaimed pavilion','Circular construction','pavilion','ETH'],
+  ['A 12.2 m footbridge','Bridge dynamics, Laval','footbridge','2023']
+];

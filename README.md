@@ -6,17 +6,19 @@ Run locally with `python3 -m http.server 8000` and open http://localhost:8000.
 
 ## Layout
 
-| Sheet | Section | File |
-|---|---|---|
-| 00 | Boot screen, cursor, scroll effects | `js/main.js` |
-| 01 | Hero: the name as a spring lattice, coloured by axial strain | `js/hero.js` |
-| 02 | Selected work: pinned horizontal rail and project pages (`#el-uvito`, `#unity`, …) | `js/work.js` |
-| 03 | Lab: three explorables on a paper background | `js/lab-frame.js`, `js/lab-bridge.js`, `js/lab-terrain.js` |
-| 04 | Route: scroll-driven great-circle map with an odometer | `js/route.js` |
-| 05 | Index: publications, honours, positions, repositories | `js/work.js` |
-| 06 | Contact | `index.html` |
+The front page is a small three.js world (three 0.170 from jsDelivr, no 3D model files). Everything else lives in the menu.
 
-Styles are in `css/site.css`. The CV is `cv.html` (prints to A4).
+| File | What it does |
+|---|---|
+| `index.html`, `css/world.css` | Entry gate, HUD, menu, side panel, travel screen, assistant |
+| `js/world/app.js` | Renderer, sky, day and night, labels, minimap, menu and panels, sound, controls |
+| `js/world/maps.js` | Zürich and Pokhara: height fields, colours, buildings, boats, tram, paragliders, the ETH terrace installations |
+| `js/world/player.js` | Walker and paraglider, third-person camera that avoids buildings |
+| `js/world/common.js` | Noise, terrain mesh, water, trees, houses, clouds, stars, prayer flags |
+| `js/world/content.js` | Work list and the about line |
+| `lab.html`, `css/lab.css`, `js/lab-*.js` | The three explorables |
+
+Controls: WASD or arrows to walk, drag to look, Shift to run, Space to jump (or climb while flying), F to paraglide, E to open a place, N for night, M for the menu. Touch devices get a joystick.
 
 ## The explorables
 
