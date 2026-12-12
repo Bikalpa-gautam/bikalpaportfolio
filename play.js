@@ -1,7 +1,7 @@
-import {landscape} from './landscape.js?v=6';
-import {balloonSprite,weather} from './flight.js?v=6';
-import {rally} from './rally.js?v=6';
-import {carbon} from './city.js?v=6';
+import {landscape} from './landscape.js?v=7';
+import {balloonSprite,weather} from './flight.js?v=7';
+import {rally} from './rally.js?v=7';
+import {carbon} from './city.js?v=7';
 export const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 export const tone=notes=>document.dispatchEvent(new CustomEvent('tones',{detail:notes}));
 export function paint(canvas){
@@ -44,12 +44,12 @@ export function playground(scene){
   const host=document.getElementById('game'),section=document.getElementById('playground');
   let current='',frame=0,visible=false,session=null,last=0;
   function run(){
-    cancelAnimationFrame(frame);
+    cancelAnimationFrame(frame);last=performance.now();
     if(visible&&!document.hidden&&session?.draw)frame=requestAnimationFrame(tick);
     else if(!visible||document.hidden)session?.pause?.();
   }
   function tick(now){
-    if(now-last>=1000/55){session.draw(Math.min(.05,(now-last)*.001));last=now}
+    if(now-last>=1000/55){session.draw(Math.min(.19,(now-last)*.001));last=now}
     frame=requestAnimationFrame(tick);
   }
   function route(){
@@ -188,6 +188,12 @@ function postcard({canvas,controls,$,readings,scene,group,choose,slider}){
     c.imageSmoothingEnabled=false;c.drawImage(target,0,0);
     c.drawImage(balloon,Math.round(46+time*7),Math.round(60+15*Math.cos(time/4)),34,49);
     weather(canvas,kind,time);
+    if(scene.won){
+      c.save();c.translate(541,56);c.rotate(.15);c.strokeStyle='#ffd584';c.lineWidth=2;
+      for(const r of [37,33]){c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.stroke()}
+      c.fillStyle='#132844cd';c.fill();c.fillStyle='#ffd584';c.font='bold 11px monospace';c.textAlign='center';
+      c.fillText('★ ★ ★',0,-11);c.fillText('9 / 9',0,4);c.fillText('AIR MAIL',0,18);c.restore();
+    }
     label.textContent=caption.value;
     $('#moment-value').value=time.toFixed(1)+' s';
   }

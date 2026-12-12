@@ -1,4 +1,4 @@
-import {mountLandscape} from './landscape.js?v=6';
+import {mountLandscape} from './landscape.js?v=7';
 const byId=id=>document.getElementById(id);
 const media=matchMedia('(prefers-reduced-motion: reduce)');
 const scene=mountLandscape(byId('art'),media);
@@ -6,9 +6,9 @@ const clock=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Zurich',hour:'2-di
 function time(){byId('clock').textContent=clock.format(new Date())}
 time();setInterval(time,1000);
 
-import {playground} from './play.js?v=6';
-import {mountProjects} from './projects.js?v=6';
-import {mountGuide} from './pico.js?v=6';
+import {playground} from './play.js?v=7';
+import {mountProjects} from './projects.js?v=7';
+import {mountGuide} from './pico.js?v=7';
 playground(scene);
 mountProjects();
 mountGuide(scene);
@@ -69,6 +69,6 @@ sound.onclick=async()=>{
 };
 document.addEventListener('click',e=>{
   const control=e.target.closest('button,a,summary');
-  if(!control||control===sound)return;
+  if(!control||control===sound||control.id==="railway")return;
   play(({ask:[523,784],next:[440,659],previous:[659,440],theme:[587,740,880],walk:[330,494]})[control.id]||[440]);
 });

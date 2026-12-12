@@ -1,7 +1,7 @@
 import {terrain} from './terrain.js';
-import {mapView} from './relief.js?v=6';
-import {mountBeam} from './beam.js?v=6';
-import {reader,soil,surrogate} from './instruments.js?v=6';
+import {mapView} from './relief.js?v=7';
+import {mountBeam} from './beam.js?v=7';
+import {reader,soil,surrogate} from './instruments.js?v=7';
 const group='Group K · Ieva Andrejevaite, Lorenzo Cipelletti, Bikalpa Gautam, Indrit Koka and Nicolò Spinoglio · Materials and Construction, ETH Zürich.';
 const projects={
   'el-uvito':{

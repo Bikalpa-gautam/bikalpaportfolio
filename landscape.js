@@ -483,11 +483,11 @@ function landscape(canvas,scene,night){
   const p=painter(canvas,night);
   c.imageSmoothingEnabled=false;
   const tw=min(round(w*.70),round(205*unit));
-  return function draw(seconds,dx=0,dy=0){
+  return function draw(seconds,dx=0,dy=0,trainTime=seconds){
     c.drawImage(bg,0,0);
     if(scene===0){
       // A second train enters from the left as the first one leaves the valley.
-      const spacing=w*.91, lead=(seconds*14*unit+w*.64)%spacing;
+      const spacing=w*.91, lead=((trainTime*14*unit+w*.64)%spacing+spacing)%spacing;
       for(let i=0;i<=1;i++){
         const x=round(lead+i*spacing)-tw;
         if(x>=w)continue;
@@ -520,7 +520,7 @@ function landscape(canvas,scene,night){
 }
 
 // Browser player
-import {flightController} from './flight.js?v=6';
+import {flightController} from './flight.js?v=7';
 export {landscape};
 export function mountLandscape(canvas, media) {
   const hero=canvas.closest('section');
@@ -531,6 +531,33 @@ export function mountLandscape(canvas, media) {
   const button=id=>document.getElementById(id);
   let index=0,night=false,paused=media.matches,visible=true,draw,frame=0;
   let seconds=0,last=0,target=0,parallax=0;
+  const rail=button('railway');
+  let trainTime=0,speed=1,grab=null,coasting=false;
+  function trainMove(e){
+    if(!grab||e.pointerId!==grab.id)return;
+    const dist=e.clientX-grab.x;
+    if(!grab.dragging && Math.abs(dist)<3)return;
+    grab.dragging=true;
+    const diff=dist*canvas.width/(canvas.clientWidth*14*grab.unit);
+    trainTime+=diff;
+    speed=max(-7,min(7,1000*diff/max(12,e.timeStamp-grab.t)));
+    grab.t=e.timeStamp;grab.x=e.clientX;
+    draw?.(seconds,parallax,0,trainTime);
+  }
+  rail.onpointerdown=e=>{
+    if(!e.isPrimary||e.button!==0)return;
+    const w=canvas.width,h=canvas.height,tall=w/h<1.12;
+    grab={id:e.pointerId,x:e.clientX,t:e.timeStamp,unit:max(.67,min(1.18,min(w/(tall?374:490),h/(tall?694:427))*1.1))};
+    rail.setPointerCapture(e.pointerId);
+  };
+  rail.onpointermove=trainMove;
+  rail.onlostpointercapture=()=>{coasting=!!grab?.dragging;grab=null};
+  rail.onclick=e=>{
+    if(coasting&&e.detail){coasting=false;return}
+    speed=6;
+    if(paused){trainTime+=2;draw?.(seconds,parallax,0,trainTime)}
+    document.dispatchEvent(new CustomEvent('tones',{detail:[659,659,880]}));
+  };
   const flight=flightController(canvas,{choose,setNight,run,toggleLight:()=>setNight(!night)});
   function paint(){
     const {clientWidth:width,clientHeight:height}=canvas;
@@ -540,22 +567,27 @@ export function mountLandscape(canvas, media) {
     canvas.width=w;canvas.height=h;
     draw=landscape(canvas,index,night);
     flight.resetSky(index);
-    draw(seconds);
+    draw(seconds,parallax,0,trainTime);
     canvas.setAttribute('aria-label',descriptions[index]);
   }
   function tick(now){
     if(now-last>=40 && draw){
-      const dt=min(60,now-last)*.001;
+      const dt=min(250,now-last)*.001;
       if(!paused)seconds+=dt;
       parallax+=.13*(target-parallax);
-      draw(seconds,parallax);
+      if(!grab&&!paused){
+        speed+=(1-speed)*(1-Math.exp(-dt*.86));
+        trainTime+=speed*dt;
+      }
+      draw(seconds,parallax,0,trainTime);
       flight.draw(dt);
       last=now;
     }
     frame=requestAnimationFrame(tick);
   }
   function run(){
-    cancelAnimationFrame(frame);
+    cancelAnimationFrame(frame);last=performance.now();
+    if(paused&&!flight.active)draw?.(seconds,parallax,0,trainTime);
     if((!paused||flight.active) && visible && !document.hidden)frame=requestAnimationFrame(tick);
     button('motion').setAttribute('aria-label',paused?'Play animation':'Pause animation');
     button('motion').title=button('motion').getAttribute('aria-label');
@@ -565,7 +597,7 @@ export function mountLandscape(canvas, media) {
     index=(i+names.length)%names.length;
     button('place').textContent=names[index];
     hero.dataset.scene=index;
-    seconds=0;
+    seconds=0;trainTime=0;speed=1;
     paint();
     if(!media.matches)canvas.animate([{opacity:.54},{opacity:1}],{duration:360});
   }

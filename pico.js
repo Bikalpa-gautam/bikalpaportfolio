@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
-import {decode,clean} from './model/net.js?v=6';
-import {examples} from './model/questions.js?v=6';
-import {replies} from './replies.js?v=6';
+import {decode,clean} from './model/net.js?v=7';
+import {examples} from './model/questions.js?v=7';
+import {replies} from './replies.js?v=7';
 const cards=Object.entries(examples).map(([id,q])=>[id,q,...replies[id]]);
 let predict;
 export function install(buffer){predict=decode(buffer,Object.keys(examples))}
@@ -127,6 +127,10 @@ export function answer(question,previous='',turn=0){
   if(/\byour name\b/.test(q))return byKey.pico;
   if(/^(how s|hows|how is) (he|bikalpa) doing$/.test(q))return ['status','','I can’t check in on him in real time. He’s studying at ETH Zürich and working on interactive engineering projects.','Explore the projects','#work'];
   if(/\b(chess|football|soccer|cricket|basketball)\b/.test(q))return ['sport','','I can’t confirm that one. The sport I know he plays is table tennis.','Try a rally','#rally'];
+  if(/^(what s up|how goes it|hows it going|how s it going|how is everything|how have you been)( pico)?$/.test(q))return byKey.mood;
+  if(/^(what about you|about you|introduce yourself|tell me (more )?about yourself)$/.test(q))return byKey.pico;
+  if(/\bgood at (his job|his work|what he does)\b/.test(q))return byKey.standout;
+  if(/\b(railway|train ride|drag the train|train game|red train|train)\b/.test(q)&&!/\b(model|trained)\b/.test(q))return ['scene','','You can drag the red train along the viaduct. Flick it backwards or give it a tap to speed it up.','Visit the Swiss Alps','#top',0];
   if(exact.has(q))return exact.get(q);
   const {best,score}=match(q);
   if(best?.[0]==='bio'&&/^who /.test(q)&&!/\b(he|him|bikalpa|gautam|this)\b/.test(q))return unknown;
@@ -137,7 +141,7 @@ export function answer(question,previous='',turn=0){
 }
 export function mountGuide(scene){
   let previous='',turn=0;
-  fetch('model/pico.bin?v=6').then(r=>r.arrayBuffer()).then(install).catch(()=>{});
+  fetch('model/pico.bin?v=7').then(r=>r.arrayBuffer()).then(install).catch(()=>{});
   const chat=document.getElementById('chat'),log=document.getElementById('history');
   const form=document.getElementById('question'),input=form.querySelector('input');
   const prompts=document.getElementById('prompts');

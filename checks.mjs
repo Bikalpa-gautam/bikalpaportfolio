@@ -22,7 +22,7 @@ const questions=[
 const bytes=readFileSync('model/pico.bin');
 install(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length));
 questions.push(
-  ['Is he smart?', 'smart'],['How clever is your creator?','smart'],['Do you think he is intelligent?', 'smart'],
+  ['Is he smart?', 'smart'],["What's up?", 'mood'],['Can I drag the train?', 'scene'],['Is he good at his job?', 'standout'],['How clever is your creator?','smart'],['Do you think he is intelligent?', 'smart'],
   ['Does Bikalpa know how to code?', 'skills'],['Is he cool?', 'character'],['Is he a good engineer?', 'standout'],
   ['What does he like doing in his free time?', 'fun'],['what is his IQ?','unknown'],['Is he married?', 'unknown'],
   ['How are you today?','mood'],['Tell me a joke!', 'joke'],['Can I work with him?', 'contact'],

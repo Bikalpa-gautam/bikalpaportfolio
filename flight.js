@@ -66,26 +66,32 @@ export function flightController(canvas,scene){
   ];
   let x=.365,y=.27,u=x,v=y,dx=0,dy=0,active=false,kind=0,index=0,elapsed=0,delay=0;
   let found=new Set(),bursts=[],keys=new Set(),trail=[];
-  function guide(){
+  const postcards=[
+    ['Zürich is home while I study structures at ETH.', 'I help teach sustainable development at ETH.', 'Off the clock, you’ll find me at the table tennis table.'],
+    ['I grew up in Nepal. These peaks are a nod to home.', 'I studied civil engineering in Vellore, India.', 'My research has taken me from Québec to Singapore.'],
+    ['I built a terrain model of two Medellín neighbourhoods.', 'The 2010 layer has 110 detected footprints. The 2021 layer has 241.', 'In El Uvito, the relief spans over 900 metres.']
+  ];
+  function guide(fact){
     stars.textContent='★  '+found.size+' / 9';
     tip.replaceChildren();
     if(found.size===9){
       tip.textContent='All nine stars! ';
       const reward=document.createElement('a');reward.href='#postcard';reward.textContent='Make a starry postcard ↗';
-      const again=document.createElement('button');again.textContent='Play again';again.onclick=()=>{found.clear();scene.choose(0);guide()};
+      const again=document.createElement('button');again.textContent='Play again';again.onclick=()=>{found.clear();scene.choose(0);centre()};
       tip.append(reward,again);
     }else if(sites[index].every((_,i)=>found.has(index*3+i))){
-      tip.textContent='Three stars! Next stop in a moment…';delay=1.35;
-    }else tip.textContent=found.size?'Keep flying. Find three stars in each sky.':'Collect the stars. Tap, drag or use the arrow keys.';
+      tip.textContent=(fact||'Three stars!')+'  →';delay=fact?2.3:.65;
+    }else tip.textContent=fact||(found.size?'Find three stars in each sky.':'Collect the stars. Tap, drag or use the arrow keys.');
   }
   function resetSky(i){
+    const changed=i!==index;
     index=i;
     const tall=canvas.width/canvas.height<1.12;
     sky.style.left=(tall?79.6:[60.8,62.5,69.5][i])+'%';
     sky.style.top=(tall?26.2:[28.3,26.3,26.2][i])+'%';
-    delay=0;
-    if(active){x=u=.37;y=v=.42;dx=dy=0;trail=[];guide();position()}
+    if(active&&changed){centre()}
   }
+  function centre(){x=u=.37;y=v=.42;dx=dy=0;delay=0;trail=[];guide();position()}
   function position(){
     balloon.style.left=x*100+'%';balloon.style.top=y*100+'%';
     balloon.style.rotate=clamp(dx*20,-14,14)+'deg';
@@ -96,12 +102,13 @@ export function flightController(canvas,scene){
     active=show;
     root.classList.toggle('flying',show);layer.hidden=!show;
     for(const el of root.querySelectorAll('header,.intro'))el.inert=show;
+    for(const el of document.querySelectorAll("main > section:not(#top),footer"))el.inert=show;
     balloon.inert=show;sky.inert=show;
     keys.clear();bursts=[];trail=[];delay=0;
     if(show){
       root.scrollIntoView({behavior:'instant'});
       if(found.size===9)found.clear();
-      resetSky(index);$('exit-flight').focus({preventScroll:true});
+      centre();$('exit-flight').focus({preventScroll:true});
     }else{
       balloon.style.cssText='';
       if(!location.hash||location.hash==='#top')balloon.focus({preventScroll:true});
@@ -151,9 +158,14 @@ export function flightController(canvas,scene){
       u=clamp(x+(held('d','arrowright')-held('a','arrowleft'))*.105*h/w,.07,.93);
       v=clamp(y+(held('s','arrowdown')-held('w','arrowup'))*.105,.15,.81);
     }
-    const k=1-Math.exp(-dt*10);
+    // Substep inertial steering when the display skips frames.
+    const steps=Math.ceil(dt/.032)||1;
+    for(let j=0;j<steps;j++){
+    const k=1-Math.exp(-dt/steps*10);
     dx+=k*(clamp((u-x)*5,-.75,.75)-dx);dy+=k*(clamp((v-y)*5,-.8,.8)-dy);
-    x=clamp(x+dx*dt,.07,.93);y=clamp(y+dy*dt,.15,.81);position();
+    x=clamp(x+dx*dt/steps,.07,.93);y=clamp(y+dy*dt/steps,.15,.81);
+    }
+    position();
     weather(canvas,kind,elapsed,dx);
     trail.unshift([x*w,y*h]);if(trail.length>18)trail.pop();
     c.fillStyle='#fffadf';
@@ -165,7 +177,7 @@ export function flightController(canvas,scene){
       if(Math.hypot(x*w-px,y*h-py)<Math.max(18,Math.min(h*.062,w*.087))){
         found.add(id);sound([587,740,880,1175].map(f=>f*(1+i*.15)));
         for(let j=0;j<22;j++)bursts.push({px,py,angle:j*2.4,t:0});
-        guide();return;
+        guide(postcards[index][i]);return;
       }
       const z=Math.max(2,Math.round(Math.min(w,h)*.006));
       for(let j=0;j<star.length;j++)for(let l=0;l<star[j].length;l++){
