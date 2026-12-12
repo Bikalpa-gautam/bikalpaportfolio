@@ -1,18 +1,47 @@
-# Bikalpa Gautam
+# bikalpagautam.com.np
 
-[Public portfolio](https://www.bikalpagautam.com.np/) · A static site built with plain JavaScript, Canvas, SVG and CSS. No build step, accounts, tracking or external runtime services.
+Personal site of Bikalpa Gautam. Plain HTML, CSS and JavaScript modules, no build step. The repository root is the GitHub Pages site; keep `CNAME`.
 
-Serve this folder with `python3 -m http.server 8000` and open [localhost](http://localhost:8000). Use Node 22.12+ to run `node checks.mjs`. The checks cover the beam equations, representative guide questions, file references and domain.
+Run locally with `python3 -m http.server 8000` and open http://localhost:8000.
 
-- `index.html` and `cv.html` contain the main page and a print-friendly public CV. Match changes to project links with the keys in `projects.js`.
-- `landscape.js` draws the three places from geometric primitives and seeded detail. Only the moving sprites and composited layers redraw during playback. Reduced motion starts paused. Interface sounds are opt-in.
-- `beam.js` evaluates a simply supported Euler–Bernoulli beam with a point load. Vertical displacement is exaggerated. It illustrates static behaviour and does not reproduce the Laval dynamic study.
-- [Pico](model/) is a locally trained neural intent classifier with retrieval fallback and written replies. The training code, weights and examples are in the repository.
-- `flight.js` adds the balloon flight, nine stars, day and night controls and weather. Use arrows, WASD or touch to fly. Escape lands the balloon.
-- `play.js`, `city.js` and `rally.js` contain the shake table, Carbon city, table tennis and the postcard maker. The skyline is an illustrative oscillator. The city challenge applies Group K’s four equal-resistance insulation options to imaginary 100 m² wall units. Storage and upfront emissions remain separate.
-- `instruments.js` contains the soil trial comparison, a one-dimensional extrapolation example and the drawing loupe. The beam demo lives inside the Unity project. Old links to #lab open it there.
-- `relief.js` projects a height field and overlays stream paths and approximate building locations. `assets/uvito.json` contains footprint vertex means and river lines from the El Uvito project in the reduced grid’s coordinates. The dates change building detections only. The 2024 land surface stays fixed.
-- `assets/terrain.bin` is a 160 × 89 quantised elevation grid derived from the [El Uvito project](https://github.com/Bikalpa-gautam/Third-Semester-Project) using the 2024 Medellín terrain model. The project preview uses illustrative colours. The original live tool contains the full map layers and attribution.
-- Unity captures, the carport detail and Group K lab and building figures come from the credited academic projects. The font licence is in `assets/inter-LICENSE.txt`. Globe data and code credits are in `assets/THIRD-PARTY.txt`.
+## Layout
 
-The repository root is the Pages site. Keep the existing CNAME when updating it.
+| Sheet | Section | File |
+|---|---|---|
+| 00 | Boot screen, cursor, scroll effects | `js/main.js` |
+| 01 | Hero: the name as a spring lattice, coloured by axial strain | `js/hero.js` |
+| 02 | Selected work: pinned horizontal rail and project pages (`#el-uvito`, `#unity`, …) | `js/work.js` |
+| 03 | Lab: three explorables on a paper background | `js/lab-frame.js`, `js/lab-bridge.js`, `js/lab-terrain.js` |
+| 04 | Route: scroll-driven great-circle map with an odometer | `js/route.js` |
+| 05 | Index: publications, honours, positions, repositories | `js/work.js` |
+| 06 | Contact | `index.html` |
+
+Styles are in `css/site.css`. The CV is `cv.html` (prints to A4).
+
+## The explorables
+
+- **Three-storey frame.** Unit floor masses, equal storey stiffness scaled so mode 1 is about 1.2 Hz, 2% Rayleigh damping, semi-implicit Euler with 8 substeps per frame. Eigenpairs come from a Jacobi rotation, so the frequencies update when floor 1 is "damaged".
+- **Footbridge.** Steady-state single-mode response with the textbook dynamic amplification factor, f₁ = 2.0 Hz. Illustrative, not the Laval data.
+- **El Uvito.** `assets/terrain.bin` is a 160 × 89 grid, 8-bit between 1883.69 and 2810.54 m, from the 2024 Medellín terrain model used in the El Uvito project. `assets/uvito.json` holds building-detection centres for 2010, 2019 and 2021 and stream lines in grid coordinates. The water level is a bathtub fill.
+
+## The assistant
+
+`js/bot.js` answers from the notes in `js/kb.js`. It always has a BM25 keyword search. When the page can load them, it adds:
+
+- **all-MiniLM-L6-v2** (`models/Xenova/all-MiniLM-L6-v2`, 23 MB, Apache-2.0) for semantic matching. Note embeddings are precomputed in `models/kb-emb.json` (int8).
+- **SmolLM2-135M-Instruct** (`models/HuggingFaceTB/SmolLM2-135M-Instruct`, q8, ≈137 MB in three chunks under 100 MB, Apache-2.0), only if the visitor ticks "Write answers". It rewrites the best note in one or two sentences and the original note stays one click away.
+
+Both run with transformers.js 3.8.1 from jsDelivr. Files in `models/` are used first; if they are missing, the same models load from the Hugging Face Hub. Nothing typed into the chat leaves the browser.
+
+**After editing `js/kb.js`, regenerate `models/kb-emb.json`** (otherwise the page re-embeds the notes on every visit):
+
+```bash
+npm i @huggingface/transformers@3.8.1
+node tools/embed-kb.mjs
+```
+
+Do not use Git LFS for `models/`: GitHub Pages would serve the pointer files.
+
+## Credits
+
+Inter (`assets/inter-LICENSE.txt`), Natural Earth land outlines (`assets/THIRD-PARTY.txt`), project images from the credited academic projects.
