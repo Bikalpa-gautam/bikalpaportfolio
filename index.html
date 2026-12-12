@@ -6,12 +6,33 @@
   <title>Bikalpa Gautam — Civil Engineering at ETH Zürich</title>
   <meta name="theme-color" content="#91cff2">
   <meta name="description" content="I'm Bikalpa, a civil engineer from Nepal studying at ETH Zürich. Explore my work in structural engineering, interactive terrain models and circular construction.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Bikalpa Gautam — Civil Engineering at ETH Zürich">
+  <meta property="og:description" content="Explore hillside neighbourhoods in Medellín, walk a virtual bridge and see my civil engineering projects.">
+  <meta property="og:url" content="https://www.bikalpagautam.com.np/">
+  <meta property="og:image" content="https://www.bikalpagautam.com.np/assets/portfolio.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Bikalpa Gautam — a red train crossing a Swiss mountain valley.">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Bikalpa Gautam",
+    "url": "https://www.bikalpagautam.com.np/",
+    "jobTitle": "Civil engineer",
+    "affiliation": {"@type": "CollegeOrUniversity", "name": "ETH Zürich"},
+    "alumniOf": {"@type": "CollegeOrUniversity", "name": "Vellore Institute of Technology"},
+    "sameAs": ["https://github.com/Bikalpa-gautam", "https://www.linkedin.com/in/bikalpa-gautam/"]
+  }
+  </script>
   <link rel="canonical" href="https://www.bikalpagautam.com.np/">
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <link rel="preload" as="font" type="font/woff" href="assets/inter-700.woff" crossorigin>
-  <link rel="stylesheet" href="style.css?v=4">
-  <script type="module" src="main.js"></script>
-  <script type="module" src="globe.js"></script>
+  <link rel="stylesheet" href="style.css?v=5">
+  <script type="module" src="main.js?v=5"></script>
+  <script type="module" src="globe.js?v=5"></script>
 </head>
 <body>
   <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -47,7 +68,7 @@
       </header>
       <div class="intro">
         <div class="location"><span class="swiss" aria-hidden="true"></span>Zürich, CH<span class="divider">/</span><time id="clock">Local time</time></div>
-        <h1 id="name">Bikalpa<br>Gautam<span class="stop">.</span></h1>
+        <h1 id="name">Bikalpa<br>Gautam<span class="stop" aria-hidden="true">.</span></h1>
         <p>Civil engineer &amp; MSc student at <strong>ETH Zürich</strong></p>
         <div class="actions">
           <a href="#work" class="primary">Explore projects <svg class="down"><use href="#arrow"/></svg></a>
@@ -123,7 +144,7 @@
                 <path id="curve" stroke-width="10" stroke-linecap="round"/>
               </g>
               <g text-anchor="middle" font-size="20" font-weight="700" fill="currentColor">
-                <text x="48" y="150">A</text><text x="672" y="150">B</text>
+                <text x="17" y="178">A</text><text x="703" y="178">B</text>
                 <text x="360" y="274" id="dimension"></text>
               </g>
               <g id="walker">
@@ -135,9 +156,9 @@
             <div class="lab-buttons"><button class="primary" id="walk">Walk across</button><button class="cv" id="reset">Reset</button></div>
           </div>
           <div class="inputs">
-            <label>Position from A <output for="position" id="pos-out"></output><input id="position" type="range" min="0" max="100" value="50"></label>
-            <label>Load <output for="load" id="load-out"></output><input id="load" type="range" min="200" max="2000" value="800" step="50"></label>
-            <label>Span <output for="span" id="span-out"></output><input id="span" type="range" min="6" max="18" value="12.2" step=".1"></label>
+            <label for="position">Position from A <output aria-hidden="true" for="position" id="pos-out"></output><input aria-label="Position from A" id="position" type="range" min="0" max="100" value="50"></label>
+            <label for="load">Load <output aria-hidden="true" for="load" id="load-out"></output><input aria-label="Load" id="load" type="range" min="200" max="2000" value="800" step="50"></label>
+            <label for="span">Span <output aria-hidden="true" for="span" id="span-out"></output><input aria-label="Span" id="span" type="range" min="6" max="18" value="12.2" step=".1"></label>
             <div class="result">Deflection under Pico <strong id="deflection"></strong></div>
           </div>
         </div>
@@ -164,11 +185,16 @@
         </div>
         <figcaption>
           <p class="place-caption" aria-live="polite"><strong id="place-name">Zürich, Switzerland</strong><span id="place-note">Where I’m based for my master’s at ETH.</span></p>
+          <a id="place-link" href="#top" hidden>See the Swiss Alps ↑</a>
           <div id="place-controls" role="group" aria-label="Choose a place" hidden>
             <button data-place="zurich" aria-pressed="true">Zürich</button>
             <button data-place="nepal" aria-pressed="false">Nepal</button>
             <button data-place="medellin" aria-pressed="false">Medellín</button>
             <button data-place="quebec" aria-pressed="false">Québec City</button>
+            <button data-place="vellore" aria-pressed="false">Vellore</button>
+            <button data-place="chennai" aria-pressed="false">Chennai</button>
+            <button data-place="singapore" aria-pressed="false">Singapore</button>
+            <button data-place="london" aria-pressed="false">London</button>
           </div>
         </figcaption>
       </figure>

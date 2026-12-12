@@ -154,7 +154,7 @@ function sky(p,scene,compact){
   }
   c.globalAlpha=night?.28:.92;
   const clouds=compact?[[.06,.16,.21],[.98,.31,.38],[.63,.43,.29],[.09,.5,.39],[.51,.1,.12]]:
-    [[.016,.29,.156],[.52,.17,.119],[.593,.373,.17],[.422,.47,.15],[.99,.277,.34],[.87,.315,.1],[.077,.575,.15],[.332,.285,.105]];
+    [[.016,.29,.156],[.52,.17,.119],[.593,.373,.17],[.468,.475,.137],[.99,.277,.34],[.87,.315,.1],[.077,.575,.15],[.418,.219,.093]];
   for(let [x,y,s] of clouds)cloud(x,y,round(min(w*s,h*.395)));
   c.globalAlpha=1;
 }
@@ -202,7 +202,7 @@ function peaks(p,scene,compact,u,base){
             if(distance>0 && slope<-.24 && t<.63)shade-=.04;
             idx=shade<.08?0:shade<.24?1:shade<.41?2:shade<.54?3:shade<.75?4:shade<.92?5:6;
             if(far)idx=min(4,max(1,idx));
-            if(t>.72 && idx<4)idx=7;
+            if(t+snow*.36>.72 && idx<4)idx=7;
           }
           if(idx!==last){
             if(last!==-1)rect(start,y,x-start,1,palette[last]);
@@ -482,34 +482,33 @@ function landscape(canvas,scene,night){
   const sprite=train(surface(205,19),night,unit);
   const p=painter(canvas,night);
   c.imageSmoothingEnabled=false;
-  const tw=round(205*unit);
+  const tw=min(round(w*.70),round(205*unit));
   return function draw(seconds,dx=0,dy=0){
     c.drawImage(bg,0,0);
     if(scene===0){
-      // Reverse direction off stage to keep the cab at the front in both directions.
-      const run=w+tw, speed=14*unit, progress=seconds*speed+w*.64;
-      const right=floor(progress/run)%2===0;
-      const x=round(progress%run)-tw;
-      c.save();
-      if(!right){c.translate(w,0);c.scale(-1,1)}
-      c.drawImage(sprite,x,base-round(19*unit),tw,round(19*unit));
-      if(night){
-        c.fillStyle='rgba(255,213,146,.22)';
-        c.beginPath();c.moveTo(x+tw,base-5);c.lineTo(x+tw+38,base-10);c.lineTo(x+tw+38,base);c.fill();
+      // A second train enters from the left as the first one leaves the valley.
+      const spacing=w*.91, lead=(seconds*14*unit+w*.64)%spacing;
+      for(let i=0;i<=1;i++){
+        const x=round(lead+i*spacing)-tw;
+        if(x>=w)continue;
+        c.drawImage(sprite,x,base-round(19*unit),tw,round(19*unit));
+        if(night){
+          c.fillStyle='rgba(255,213,146,.22)';
+          c.beginPath();c.moveTo(x+tw,base-5);c.lineTo(x+tw+38,base-10);c.lineTo(x+tw+38,base);c.fill();
+        }
       }
-      c.restore();
     }
     if(scene===2)gondolas(p,u,base,seconds);
     if(!night){
       for(let i=0;i<5;i++){
-        let x=round(w*(compact?.85:.45)+seconds*4-i*8)%round(w*1.4);
+        let x=round(w*(compact?.89:.495)+seconds*4-i*8)%round(w*1.4);
         if(x>w+8)x-=round(w*1.4);
         const y=round(h*(compact?.16:.306)+i*2+sin(i*2.2)*6+sin(seconds*.64+i)*2);
         const wing=round(sin(seconds*4+i*1.33)*1.45-1);
         p.line(x-2,y+wing,x,y,'#1a3e56');p.line(x,y,x+2,y+wing,'#1a3e56');
       }
     }
-    c.drawImage(fg,round(dx),round(dy));
+    c.drawImage(fg,round(dx)-3,round(dy),w+6,h);
     if(night){
       for(let i=0;i<20;i++){
         c.globalAlpha=.5+.48*sin(seconds*2+i*1.16);

@@ -1,4 +1,4 @@
-import {mountLandscape} from './landscape.js';
+import {mountLandscape} from './landscape.js?v=5';
 const byId=id=>document.getElementById(id);
 const media=matchMedia('(prefers-reduced-motion: reduce)');
 const scene=mountLandscape(byId('art'),media);
@@ -8,10 +8,20 @@ time();setInterval(time,1000);
 
 import {mountBeam} from './beam.js';
 import {mountProjects} from './projects.js';
-import {mountGuide} from './pico.js';
+import {mountGuide} from './pico.js?v=5';
 mountBeam();
 mountProjects();
 mountGuide(scene);
+document.addEventListener('landscape',e=>scene.choose(e.detail));
+
+// Keep the floating guide out of the way of the beam controls and the project gallery.
+const guide=byId('ask');
+new IntersectionObserver(([entry])=>{
+  guide.classList.toggle('compact',entry.intersectionRatio<.72);
+},{threshold:[0,.72]}).observe(byId('top'));
+new IntersectionObserver(([entry])=>{
+  guide.classList.toggle('covered',entry.isIntersecting);
+},{rootMargin:'-2% 0px -1% 0px'}).observe(document.querySelector('.inputs'));
 
 const menu=byId('menu'),nav=byId('nav');
 function openMenu(open){

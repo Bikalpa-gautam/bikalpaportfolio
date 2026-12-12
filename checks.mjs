@@ -15,6 +15,8 @@ const questions=[
  ['How old is he?', 'unknown'],['What is 2+2?', 'unknown'],['Show Nepal', 'scene'],
  ['Tell me about the CLD building','cld'],['What is his gold medal for?', 'awards'],
  ['What did he do at UCL?', 'london'], ['What is SHMP?','earth'],
+ ['What is his student ID?', 'unknown'],['What is his phone number?', 'unknown'],
+ ['Where did he graduate from?', 'education'], ['What is Bikalpa working on?', 'projects'],
  ['What did he use polynomial chaos for?', 'settlement'],['Where does he study?', 'education']
 ];
 let failures=0;

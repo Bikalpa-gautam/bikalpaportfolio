@@ -4,15 +4,15 @@
 const cards=[
  ['bio','who is bikalpa|name|background|introduce yourself|about you|about him|bikalpa gautam|tell me about bikalpa',
   'Bikalpa is a civil engineer from Nepal studying at ETH Zürich. He builds interactive models to explain things like bridge motion and hillside development.','About Bikalpa','#about'],
- ['education','education|study|where does he study|what is he studying|studies|degree|masters|msc|bachelor|college|university|eth zurich|vit vellore|studied|civil engineering|specialization',
+ ['education','education|study|graduate|where did he graduate from|where does he study|what is he studying|studies|degree|masters|msc|bachelor|college|university|eth zurich|vit vellore|studied|civil engineering|specialization',
   'He earned his BTech in Civil Engineering at VIT Vellore, where he ranked first in his department. At ETH Zürich he’s pursuing an MSc in Civil Engineering, focusing on structures and construction management.','Read the CV','cv.html'],
  ['place','where does he live|based|location|where from|where is bikalpa|nepal|switzerland|home|grew up|country|hometown',
   'He grew up in Nepal and is now based in Zürich, Switzerland. The globe shows a few places connected to his work.','Spin the globe','#about'],
  ['cv','cv|resume|curriculum vitae|download cv|qualifications',
   'The public CV covers education, research roles, teaching, awards and publications. Use Print / Save PDF there for a copy.','View CV','cv.html'],
- ['contact','contact|email|reach|hire|connect|talk to bikalpa|work together|collaborate|job|availability|available|how do I get in touch|linkedin|message|recruit',
+ ['contact','contact|email|reach|hire|connect|work together|collaborate|job|availability|available|how do I get in touch|linkedin|message|recruit',
   'Email Bikalpa at bgautam@ethz.ch to ask about a project or availability. His LinkedIn and GitHub are in the contact section.','Contact Bikalpa','#contact'],
- ['projects','projects|project|what has he built|selected work|portfolio|what are his best projects|see his work|what does he do',
+ ['projects','projects|project|working|currently working on|what has he built|selected work|portfolio|what are his best projects|see his work|what does he do',
   'Try the El Uvito terrain model, the Unity viewer or the CLD retrofit. For something hands-on, change the span in the bridge lab.','Browse projects','#work'],
  ['uvito','el uvito|la palma|medellin|colombia|terrain|3d map|climate risk|mapping|hillside|flood|hazards|informal settlements|gis|landslide|urban growth|neighbourhoods|2040',
   'El Uvito and La Palma are hillside neighbourhoods in Medellín. Bikalpa built a 3D tool to compare buildings, streams and hazard layers and explore growth scenarios through 2040.','Explore the project','#el-uvito'],
@@ -46,7 +46,7 @@ const cards=[
   'At University College London he reviewed disaster reports to document damage to schools, injuries and economic losses.','Experience','cv.html#experience'],
  ['teaching','teach|teaching|ta|courses|teaching assistant|sustainable development',
   'At ETH Zürich he is a teaching assistant for An Introduction to Sustainable Development in the Built Environment.','About Bikalpa','#about'],
- ['fun','hobbies|hobby|outside work|spare time|free time|sports|german|table tennis|fun fact',
+ ['fun','like|hobbies|hobby|outside work|spare time|free time|sports|german|table tennis|fun fact',
   'Away from engineering, Bikalpa plays table tennis, explores Switzerland and is learning German.','About Bikalpa','#about'],
  ['code','github|source code|repository|repos',
   'His public GitHub includes this portfolio and the terrain model for El Uvito and La Palma.','Visit GitHub','https://github.com/Bikalpa-gautam'],
@@ -99,7 +99,8 @@ function train(examples){
 const match=train(cards);
 export function answer(question){
   const q=clean(question);
-  if(q==='who are you')return cards.find(c=>c[0]==='pico');
+  if(/\b(student id|student number|phone|home address|birthday|salary|weather|password|age)\b/.test(q))return ['unknown','','I can help with public projects, research and professional contact details.','Contact Bikalpa','#contact'];
+  if(q==='who are you'||q==='what is your name'||q==='tell me your name'||q==='are you artificial intelligence')return cards.find(c=>c[0]==='pico');
   if(/^(hi|hey|hello|hallo|namaste|hi pico|hello pico)$/.test(q))return ['hello','','Hello! Want to see a 3D map, try the bridge lab or find Bikalpa’s CV?'];
   if(/^(thank you|thanks|great|cool|cheers)$/.test(q))return ['thanks','','Glad to help. You can ask about another project anytime.'];
   if(/^(show |take me to |visit |go to |switch to )?(nepal|swiss alps|medellin|night mode|day mode)( scene)?$/.test(q)&&(/mode|scene|show |visit |to /.test(q))){

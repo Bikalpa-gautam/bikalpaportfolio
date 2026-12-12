@@ -6,6 +6,7 @@ const places = {
     label: 'Zürich',
     point: [8.5417, 47.3769],
     view: [34, 32],
+    scene: 0, link: ['See the Swiss Alps ↑','#top'],
     note: 'Where I’m based for my master’s at ETH.',
   },
   nepal: {
@@ -13,6 +14,7 @@ const places = {
     label: 'Nepal',
     point: [84.1, 28.3],
     view: [78, 27],
+    scene: 1, link: ['See the Himalayas ↑','#top'],
     note: 'Where I grew up.',
   },
   medellin: {
@@ -20,6 +22,7 @@ const places = {
     label: 'Medellín',
     point: [-75.5812, 6.2442],
     view: [-66, 8],
+    scene: 2, link: ['See Medellín ↑','#top'],
     note: 'Where two neighbourhoods inspired my 3D mapping project.',
   },
   quebec: {
@@ -27,7 +30,28 @@ const places = {
     label: 'Québec City',
     point: [-71.2082, 46.8139],
     view: [-70, 34],
+    link: ['Read the bridge study ↗','#footbridge'],
     note: 'Where I modelled a footbridge during a research internship.',
+  },
+  vellore: {
+    title: 'Vellore, India', label: 'Vellore', point: [79.13,12.92], view: [76,16],
+    note: 'I earned my civil engineering degree at VIT.',
+    link: ['Education & awards ↗','cv.html#awards'],
+  },
+  chennai: {
+    title: 'Chennai, India', label: 'Chennai', point: [80.27,13.08], view: [88,12],
+    note: 'At IIT Madras I studied transport accident reports.',
+    link: ['Research experience ↗','cv.html#experience'],
+  },
+  singapore: {
+    title: 'Singapore', label: 'Singapore', point: [103.82,1.35], view: [110,4],
+    note: 'At SIMTech I worked on extracting data from sustainability reports.',
+    link: ['Research experience ↗','cv.html#experience'],
+  },
+  london: {
+    title: 'London, United Kingdom', label: 'London', point: [-.13,51.51], view: [-10,47],
+    note: 'My work with UCL focused on how disasters affected schools.',
+    link: ['Research experience ↗','cv.html#experience'],
   },
 };
 
@@ -76,14 +100,14 @@ function render() {
 
   context.beginPath();
   trace(sphere);
-  context.fillStyle = '#eef1ee';
+  context.fillStyle = '#c7e7fa';
   context.fill();
 
   context.beginPath();
   trace(land);
-  context.fillStyle = '#d6dfd3';
+  context.fillStyle = '#7cc2a1';
   context.fill();
-  context.strokeStyle = '#a2b3a5';
+  context.strokeStyle = '#41877d';
   context.lineWidth = .7;
   context.stroke();
 
@@ -95,7 +119,7 @@ function render() {
 
   context.beginPath();
   trace(sphere);
-  context.strokeStyle = '#9eada3';
+  context.strokeStyle = '#82b8c9';
   context.lineWidth = 1;
   context.stroke();
 
@@ -115,7 +139,7 @@ function drawMarker({ id, point: [x, y] }, width) {
   const active = id === selected;
   context.beginPath();
   context.arc(x, y, active ? 5 : 3.25, 0, Math.PI * 2);
-  context.fillStyle = active ? '#9a4234' : '#52675b';
+  context.fillStyle = active ? '#ee402e' : '#162942';
   context.strokeStyle = '#fcfbf7';
   context.lineWidth = 1.5;
   context.fill();
@@ -131,7 +155,7 @@ function drawMarker({ id, point: [x, y] }, width) {
   context.lineJoin = 'round';
   context.lineWidth = 3;
   context.strokeText(places[id].label, labelX, y - 8);
-  context.fillStyle = '#713327';
+  context.fillStyle = '#0c2036';
   context.fillText(places[id].label, labelX, y - 8);
 }
 
@@ -152,9 +176,20 @@ function setView(longitude, latitude) {
   view = [wrapLongitude(longitude), Math.max(-75, Math.min(75, latitude))];
 }
 
+const link = document.querySelector('#place-link');
+function updateLink(place) {
+  link.textContent = place.link[0];
+  link.href = place.link[1];
+  link.hidden = false;
+  link.onclick = () => {
+    if (place.scene !== undefined) document.dispatchEvent(new CustomEvent('landscape', { detail: place.scene }));
+  };
+}
+
 function choosePlace(id) {
   const place = places[id];
   selected = id;
+  updateLink(place);
   captionTitle.textContent = place.title;
   captionNote.textContent = place.note;
   for (const button of buttons) {
@@ -249,6 +284,7 @@ async function showGlobe() {
   document.querySelector('#globe-poster').hidden = true;
   document.querySelector('#globe-hint').hidden = false;
   controls.hidden = false;
+  updateLink(places.zurich);
   render();
 
   for (const button of buttons) {

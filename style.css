@@ -53,14 +53,14 @@ nav a:hover:after,.links a:hover:after{transform:scaleX(1)}
 .bars i:nth-child(5){height:7px;animation-delay:-.1s}
 #sound[aria-pressed=true] i{animation-play-state:running}
 @keyframes equalizer{to{transform:scaleY(.37)}}
-.intro{position:absolute;left:max(8.1vw,(100% - 1500px)/2);top:39%;transform:translateY(-50%)}
+.intro{position:absolute;left:max(8.1vw,(100% - 1500px)/2);top:38.6%;transform:translateY(-50%)}
 .location{font:500 clamp(12px,1vw,16px)/1.2 var(--mono);gap:.76em;letter-spacing:.02em}
 .divider{opacity:.46}
 .swiss{width:1.24em;height:1.24em;background:#f53829;display:grid;place-items:center}
 .swiss:before,.swiss:after{content:"";grid-area:1/1;background:white;width:68%;height:22%}
 .swiss:after{transform:rotate(90deg)}
-h1{font-size:clamp(84px,min(9.55vw,15.05svh),208px);line-height:.91;font-weight:700;letter-spacing:-.087em;margin:.166em 0 .181em -.056em}
-.stop{display:inline-block;background:var(--red);font-size:.136em;width:1em;height:1em;margin-left:.29em;line-height:0;color:transparent;vertical-align:baseline;overflow:hidden}
+h1{font-size:clamp(84px,min(9.55vw,15.05svh),208px);line-height:.91;font-weight:700;letter-spacing:-.061em;margin:.166em 0 .181em -.056em}
+.stop{display:inline-block;background:var(--red);font-size:.136em;width:1em;height:1em;margin-left:.36em;line-height:0;color:transparent;vertical-align:baseline;overflow:hidden}
 .intro p{font-size:clamp(17px,min(1.52vw,2.6svh),28px);line-height:1.4;letter-spacing:-.04em}
 .actions{gap:clamp(23px,2.1vw,40px);margin-top:clamp(22px,3.4svh,42px)}
 .primary{background:var(--ink);color:var(--paper);padding:0 1.46em;min-height:3.42em;gap:1em;border-radius:4em;width:fit-content;transition:transform .2s,box-shadow .2s}
@@ -89,7 +89,7 @@ h1{font-size:clamp(84px,min(9.55vw,15.05svh),208px);line-height:.91;font-weight:
 .eyebrow,.tag{font:400 .79rem/1.55 var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--sub)}
 .eyebrow{display:flex;align-items:center;gap:11px;font-weight:bold;color:inherit}
 .eyebrow span{width:10px;height:10px;background:var(--red)}
-h2{font-size:clamp(46px,5.8vw,92px);letter-spacing:-.079em;line-height:1.02;margin:.26em 0 .69em -.046em}
+h2{font-size:clamp(46px,5.8vw,92px);letter-spacing:-.059em;line-height:1.02;margin:.26em 0 .69em -.046em}
 h2 span{color:var(--red)}
 .projects{display:grid;grid-template-columns:1fr 1fr;gap:clamp(44px,5.2vw,84px) 3vw}
 .project{display:block;min-width:0}
@@ -97,11 +97,16 @@ h2 span{color:var(--red)}
 .frame img,.frame canvas{height:100%;width:100%;object-fit:contain;transition:transform .45s cubic-bezier(.24,.66,.3,1);min-height:0;min-width:0}
 .frame{grid-template:100%/100%}
 .project:hover .frame>*{transform:scale(1.045)}
+#ask.compact{width:50px;height:50px;gap:0;font-size:0;padding:0;right:max(13px,1.25vw);bottom:20px}
+#ask.compact img{width:30px}
+#ask.covered{opacity:0;pointer-events:none}
+#ask.covered:focus-visible{opacity:1}
+#ask{transition:opacity .18s,transform .2s,box-shadow .2s}
 .frame.unity{background:#15211f}
 .frame.terrain{background:#c8e6f5}
 .frame.steel{background:#dae4f3}
 .frame.steel img,.frame.cld img{mix-blend-mode:multiply;width:92%;height:92%}
-h3{font-size:clamp(23px,2.07vw,35px);line-height:1.2;letter-spacing:-.058em}
+h3{font-size:clamp(23px,2.07vw,35px);line-height:1.2;letter-spacing:-.046em}
 .project h3{display:flex;justify-content:space-between;margin:8px 0;align-items:center}
 .project h3 svg{width:1em;height:1em}
 .project p,.lead,#about p,#detail p,details p{color:var(--sub);font-size:clamp(16px,1.28vw,20px);line-height:1.62}
@@ -141,7 +146,8 @@ details a,#detail p a{text-decoration:underline;text-underline-offset:3px}
 #globe{cursor:grab;touch-action:pan-y}
 #globe.is-dragging{cursor:grabbing}
 #about #globe-hint{font:12px var(--mono);margin:0 0 10px}
-#about .place-caption{display:grid;font-size:15px;margin-bottom:14px}
+#about .place-caption{display:grid;font-size:15px;margin-bottom:8px;min-height:74px}
+#place-link{display:inline-block;text-decoration:underline;text-underline-offset:4px;font-weight:700;margin:0 0 16px;font-size:14px}
 .place-caption strong{font-size:18px;color:var(--ink)}
 #place-controls,#prompts,.gallery{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
 #place-controls button,#prompts button,.gallery button{min-height:38px;border:1px solid var(--rule);font-size:14px;padding:.42em .9em;border-radius:30px}
@@ -259,7 +265,7 @@ dialog[open]{animation:enter .22s both}
 }
 @media(max-width:380px){
   #ask{font-size:0;width:46px;padding:0;gap:0}
-  .intro p{max-width:79vw}
+  .intro p{max-width:85vw;font-size:14px}
   .location{font-size:11px}
   .links{flex-wrap:wrap}
 }
