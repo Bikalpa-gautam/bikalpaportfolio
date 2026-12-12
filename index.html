@@ -8,7 +8,7 @@
   <meta name="description" content="I'm Bikalpa, a civil engineer from Nepal studying at ETH Zürich. Explore my work in structural engineering, interactive terrain models and circular construction.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Bikalpa Gautam — Civil Engineering at ETH Zürich">
-  <meta property="og:description" content="Explore hillside neighbourhoods in Medellín, walk a virtual bridge and see my civil engineering projects.">
+  <meta property="og:description" content="Explore hillside neighbourhoods in Medellín, shake a skyline and see my civil engineering projects.">
   <meta property="og:url" content="https://www.bikalpagautam.com.np/">
   <meta property="og:image" content="https://www.bikalpagautam.com.np/assets/portfolio.png">
   <meta property="og:image:width" content="1200">
@@ -30,9 +30,10 @@
   <link rel="canonical" href="https://www.bikalpagautam.com.np/">
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <link rel="preload" as="font" type="font/woff" href="assets/inter-700.woff" crossorigin>
-  <link rel="stylesheet" href="style.css?v=5">
-  <script type="module" src="main.js?v=5"></script>
-  <script type="module" src="globe.js?v=5"></script>
+  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="play.css?v=6">
+  <script type="module" src="main.js?v=6"></script>
+  <script type="module" src="globe.js?v=6"></script>
 </head>
 <body>
   <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -50,8 +51,9 @@
         <a class="brand" href="#top" aria-label="Bikalpa Gautam home"><img src="assets/mark.svg" width="59" height="34" alt=""></a>
         <nav id="nav" aria-label="Main">
           <a href="#work">Projects</a>
-          <a href="#lab">Bridge lab</a>
+          <a href="#playground">Playground</a>
           <a href="#about">About</a>
+          <a href="cv.html">CV</a>
           <a href="#contact">Contact <svg class="mini"><use href="#out"/></svg></a>
         </nav>
         <div class="settings">
@@ -71,9 +73,15 @@
         <h1 id="name">Bikalpa<br>Gautam<span class="stop" aria-hidden="true">.</span></h1>
         <p>Civil engineer &amp; MSc student at <strong>ETH Zürich</strong></p>
         <div class="actions">
-          <a href="#work" class="primary">Explore projects <svg class="down"><use href="#arrow"/></svg></a>
-          <a class="cv" href="cv.html">View CV <svg class="mini"><use href="#out"/></svg></a>
+          <a href="#work" class="primary">View projects <svg class="down"><use href="#arrow"/></svg></a>
+          <a class="flight-link" href="#fly"><svg viewBox="0 0 24 24"><path d="M5 9a7 7 0 1 1 14 0c0 4-4 6-4 8H9c0-2-4-4-4-8zm5 11v2h4v-2M12 2q-5 6-1 14m1-14q5 6 1 14"/></svg>Fly with Pico</a>
         </div>
+      </div>
+      <a href="#fly" id="balloon" aria-label="Fly the balloon with Pico" title="Fly the balloon with Pico"><canvas width="42" height="60"></canvas></a>
+      <button id="sky-light" aria-label="Change daylight" title="Change daylight"></button>
+      <div id="flight" hidden>
+        <div class="flight-head"><button id="exit-flight">← Land</button><span id="stars" aria-live="polite">0 / 9</span><button id="forecast">Clear sky</button></div>
+        <div id="flight-tip" role="status"></div>
       </div>
       <div class="scenes" role="group" aria-label="Landscape controls">
         <button class="circle" id="previous" aria-label="Previous landscape"><svg class="back"><use href="#arrow"/></svg></button>
@@ -87,31 +95,32 @@
           <svg class="play" viewBox="0 0 24 24"><path d="M6 4v16l13-8z" fill="currentColor"/></svg>
         </button>
       </div>
+      <a href="#postcard" class="camera" title="Create a postcard" aria-label="Make a postcard"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/></svg></a>
     </section>
     <section class="wrap block" id="work" aria-labelledby="work-title">
       <div class="eyebrow"><span></span>01 / Portfolio</div>
       <h2 id="work-title">Selected projects<span>.</span></h2>
       <div class="projects">
         <a class="project" href="#el-uvito">
-          <div class="frame terrain"><canvas width="960" height="580" id="terrain" role="img" aria-label="Elevation model of the El Uvito hillside"></canvas></div>
+          <div class="frame terrain"><span class="peek">Orbit the terrain ↗</span><canvas width="960" height="580" id="terrain" role="img" aria-label="Elevation model of the El Uvito hillside"></canvas></div>
           <div class="tag">Climate risk · Medellín · 2026</div>
           <h3>El Uvito &amp; La Palma <svg><use href="#out"/></svg></h3>
           <p>A 3D map for exploring how hillside neighbourhoods grow.</p>
         </a>
         <a class="project" href="#unity">
-          <div class="frame unity"><img loading="lazy" src="assets/viewer.webp" width="1120" height="626" alt="The deformed beam in my Unity displacement viewer"></div>
+          <div class="frame unity"><span class="peek">Explore the beam ↗</span><img loading="lazy" src="assets/viewer.webp" width="1120" height="626" alt="The deformed beam in my Unity displacement viewer"></div>
           <div class="tag">Structural analysis · ETH Zürich · 2026</div>
           <h3>From Abaqus to Unity <svg><use href="#out"/></svg></h3>
           <p>Making stress and displacement fields easier to explore.</p>
         </a>
         <a class="project" href="#cld">
-          <div class="frame cld"><img loading="lazy" src="assets/house.webp" alt="Axonometric view of the two wings of the CLD building"></div>
+          <div class="frame cld"><span class="peek">Try Carbon city ↗</span><img loading="lazy" src="assets/house.webp" alt="Axonometric view of the two wings of the CLD building"></div>
           <div class="tag">Building retrofit · ETH Zürich · 2026</div>
           <h3>Two wings, two roof details <svg><use href="#out"/></svg></h3>
           <p>A thermal refurbishment proposal for the CLD building.</p>
         </a>
         <a class="project" href="#steel">
-          <div class="frame steel"><img loading="lazy" src="assets/carport.webp" alt="Axonometric drawing of a steel carport frame and foundation"></div>
+          <div class="frame steel"><span class="peek">Inspect the drawing ↗</span><img loading="lazy" src="assets/carport.webp" alt="Axonometric drawing of a steel carport frame and foundation"></div>
           <div class="tag">Steel detailing · ETH Zürich · 2026</div>
           <h3>Steel carport <svg><use href="#out"/></svg></h3>
           <p>From a Tekla model to formwork and connection details.</p>
@@ -126,11 +135,12 @@
         <a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5028618">Comparing seven seismic codes <small>Research paper</small><svg><use href="#out"/></svg></a>
       </div>
     </section>
+    <template id="beam-template">
     <section id="lab" aria-labelledby="lab-title">
-      <div class="wrap block">
-        <div class="eyebrow"><span></span>02 / Bridge lab</div>
-        <h2 id="lab-title">Take a walk<span>.</span></h2>
-        <p class="lead">Where does a bridge bend the most? Drag Pico along the deck, then try a longer span.</p>
+      <div>
+
+        <h3 id="lab-title">Take a walk</h3>
+        <p class="lead">A separate sketch of a simply supported beam. Drag Pico along the deck, then try a longer span.</p>
         <div class="experiment">
           <div id="beam">
             <svg id="diagram" viewBox="0 0 720 300" role="img" aria-label="Simply supported beam under a single point load">
@@ -166,6 +176,21 @@
           <p>For a simply supported beam, the deflection under a point load P is Pa²b² / (3EIL). Here, a and b are the distances to the ends, L is the span and EI is fixed at 8 MN·m². At midspan, doubling the span makes the deflection eight times larger.</p>
           <p>The drawing exaggerates vertical movement. Each step is a static calculation. This illustration leaves out vibration, self-weight and other loads. My <a href="#footbridge">footbridge study</a> looked at the dynamic response to walking.</p>
         </details>
+      </div>
+    </section>
+    </template>
+    <section id="playground" aria-labelledby="play-title">
+      <div class="wrap">
+        <div class="eyebrow"><span></span>02 / Playground</div>
+        <div class="play-heading"><h2 id="play-title">Give it a go<span>.</span></h2><a class="flight-link" href="#fly">Fly with Pico ↗</a></div>
+        <div class="selector" aria-label="Choose an activity" role="group">
+          <a href="#shake"><span>01</span> Shake table</a>
+          <a href="#carbon"><span>02</span> Carbon city</a>
+          <a href="#rally"><span>03</span> Table tennis</a>
+          <a href="#postcard"><span>04</span> Postcards</a>
+        </div>
+        <div id="game"></div>
+        <noscript>Enable JavaScript to run the experiments.</noscript>
       </div>
     </section>
     <section class="wrap block" id="about" aria-labelledby="about-title">
@@ -210,16 +235,16 @@
   </footer>
   <button id="ask" aria-label="Ask Pico" aria-haspopup="dialog"><img width="31" height="29" src="assets/pico.svg" alt="">Ask Pico</button>
   <dialog id="chat" aria-labelledby="chat-title">
-    <div class="dialog-head"><img src="assets/pico.svg" width="38" height="36" alt=""><div><h3 id="chat-title">Pico</h3><small>Local portfolio guide</small></div><button class="x" aria-label="Close guide"><svg><use href="#close"/></svg></button></div>
-    <div id="history" role="log" aria-live="polite"><p>Hi! I’m Pico. Ask me about Bikalpa’s projects, research or studies.</p></div>
+    <div class="dialog-head"><img src="assets/pico.svg" width="38" height="36" alt=""><div><h3 id="chat-title">Pico</h3><small>On-device AI guide</small></div><button class="x" aria-label="Close guide"><svg><use href="#close"/></svg></button></div>
+    <div id="history" role="log" aria-live="polite"><p>Namaste! I’m Pico. Ask me about Bikalpa, try a little maths, or challenge me to table tennis.</p></div>
     <div id="prompts"></div>
     <form id="question" method="dialog"><input type="text" maxlength="250" placeholder="Ask about Bikalpa…" aria-label="Ask a question" required autocomplete="off"><button aria-label="Send"><svg><use href="#arrow"/></svg></button></form>
-    <small>Questions stay in your browser.</small>
+    <small>Questions stay here. <a href="https://github.com/Bikalpa-gautam/bikalpaportfolio/tree/main/model">How I work ↗</a></small>
   </dialog>
   <dialog id="study" aria-labelledby="project-title">
     <div class="dialog-head"><div id="project-tag" class="tag"></div><button class="x" aria-label="Close project"><svg><use href="#close"/></svg></button></div>
     <article id="detail"></article>
   </dialog>
-  <noscript>Enable JavaScript for the animated scenes, project details, bridge lab and guide. You can also <a href="cv.html">read my CV</a>.</noscript>
+  <noscript>Enable JavaScript for the animated scenes, project details, experiments and guide. You can also <a href="cv.html">read my CV</a>.</noscript>
 </body>
 </html>

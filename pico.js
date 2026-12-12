@@ -1,60 +1,11 @@
 // SPDX-License-Identifier: MIT
-// A small, local nearest-neighbour model. Each example represents a question
-// a visitor might ask. Answers and destinations are curated independently.
-const cards=[
- ['bio','who is bikalpa|name|background|introduce yourself|about you|about him|bikalpa gautam|tell me about bikalpa',
-  'Bikalpa is a civil engineer from Nepal studying at ETH Zürich. He builds interactive models to explain things like bridge motion and hillside development.','About Bikalpa','#about'],
- ['education','education|study|graduate|where did he graduate from|where does he study|what is he studying|studies|degree|masters|msc|bachelor|college|university|eth zurich|vit vellore|studied|civil engineering|specialization',
-  'He earned his BTech in Civil Engineering at VIT Vellore, where he ranked first in his department. At ETH Zürich he’s pursuing an MSc in Civil Engineering, focusing on structures and construction management.','Read the CV','cv.html'],
- ['place','where does he live|based|location|where from|where is bikalpa|nepal|switzerland|home|grew up|country|hometown',
-  'He grew up in Nepal and is now based in Zürich, Switzerland. The globe shows a few places connected to his work.','Spin the globe','#about'],
- ['cv','cv|resume|curriculum vitae|download cv|qualifications',
-  'The public CV covers education, research roles, teaching, awards and publications. Use Print / Save PDF there for a copy.','View CV','cv.html'],
- ['contact','contact|email|reach|hire|connect|work together|collaborate|job|availability|available|how do I get in touch|linkedin|message|recruit',
-  'Email Bikalpa at bgautam@ethz.ch to ask about a project or availability. His LinkedIn and GitHub are in the contact section.','Contact Bikalpa','#contact'],
- ['projects','projects|project|working|currently working on|what has he built|selected work|portfolio|what are his best projects|see his work|what does he do',
-  'Try the El Uvito terrain model, the Unity viewer or the CLD retrofit. For something hands-on, change the span in the bridge lab.','Browse projects','#work'],
- ['uvito','el uvito|la palma|medellin|colombia|terrain|3d map|climate risk|mapping|hillside|flood|hazards|informal settlements|gis|landslide|urban growth|neighbourhoods|2040',
-  'El Uvito and La Palma are hillside neighbourhoods in Medellín. Bikalpa built a 3D tool to compare buildings, streams and hazard layers and explore growth scenarios through 2040.','Explore the project','#el-uvito'],
- ['unity','finite element|fem|fea|unity|abaqus|ar|augmented reality|simulation results|glb|stress|displacement|visualisation|visualization|blender|paraview',
-  'Bikalpa converted Abaqus results into 18 animated GLB files with ParaView and Blender. Unity lets you compare three loads, three result fields and two mesh settings. AR deployment is a future extension.','See the viewer','#unity'],
- ['cld','cld|retrofit|roof|thermal|refurbishment|hempcrete|building envelope|insulation|attic|renovation|facade|payback',
-  'Group K proposed two insulation strategies for the CLD building. They placed insulation at the south roof slope above offices and at floor level below the unheated north attic.','See the details','#cld'],
- ['steel','steel|carport|tekla|connections|drawing|formwork|detailing',
-  'The carport drawing connects a steel frame to its concrete base and an existing wall. Bikalpa prepared plans, sections and connection details in Tekla Structures.','Open the steel study','#steel'],
- ['earth','earth|soil|shmp|water demand|dispersant|materials testing|shrinkage|building material|laboratory',
-  'In Group K’s earth tests, average water demand fell from 18.9% to 10.0% with a dispersant at a comparable consistency. Each mix was tested three times.','See the tests','#earth'],
- ['pavilion','student choice award|pavilion|circular|reclaimed|reuse|recycled|circular construction|sustainable construction',
-  'Bikalpa and his team designed and built a pavilion from reclaimed materials in Prof. Catherine De Wolf’s course. It received the Student Choice Award.','Read about the pavilion','#pavilion'],
- ['settlement','settlement|uncertainty|pce|surrogate|polynomial chaos|geotechnical',
-  'He fitted a polynomial chaos surrogate to a five-input settlement model. It worked well for typical cases and underestimated some larger settlements.','Read about the model','#settlement'],
- ['bridge','bridge|bridges|footbridge|pedestrian|walking loads|quebec|canada|laval|vibration|dynamics|moving force|mitacs',
-  'At Université Laval, Bikalpa studied a 12.2 m footbridge. He compared simulated midspan accelerations at different walking speeds with measurements.','Read about the study','#footbridge'],
- ['lab','bridge lab|play|demo|take a walk|walk across|interactive bridge|experiment|deflection|span|bend|load position|formula|how does the lab work',
-  'Drag me along the beam. Try a centred load with a 6 m span, then change it to 12 m. The static deflection becomes eight times as large.','Open bridge lab','#lab'],
- ['awards','awards|medal|medals|gold medal|prize|scholarship|honours|achievements|rank|recognition',
-  'His awards include the VIT University Gold Medal in Civil Engineering, a Mitacs Globalink internship and the Singapore International Pre-Graduate Award.','Selected awards','cv.html#awards'],
- ['skills','skills|software|programming|technical skills|tools|coding|languages|tech stack|python|javascript|c++|matlab|revit',
-  'Bikalpa uses Python and MATLAB for modelling, Abaqus for finite elements, ParaView and Blender for visualisation, and Unity and JavaScript for interactive work.','Tools and experience','cv.html'],
- ['papers','publication|publications|seismic|earthquake|paper|papers|published|worker safety|scream|conference',
-  'His publications cover reinforcement and displacement under seven seismic codes, and detecting and locating distress calls on construction sites.','View publications','cv.html#publications'],
- ['research','research experience|research|experience|work history|internships|internship|positions|previous jobs|universities',
-  'His research has taken him from accident reports at IIT Madras to bridge dynamics at Université Laval, sustainability reports at SIMTech and school vulnerability at UCL.','Research experience','cv.html#experience'],
- ['singapore','singapore|simtech|machine learning|ai|bert|llama|sustainability reports|knowledge graph|nlp',
-  'At SIMTech, he used BERT and Llama 2 to extract sustainability information, compared the results with manual keywords and helped build a knowledge graph.','Experience','cv.html#experience'],
- ['london','ucl|london|school buildings|school|schools|disaster|vulnerability|uk',
-  'At University College London he reviewed disaster reports to document damage to schools, injuries and economic losses.','Experience','cv.html#experience'],
- ['teaching','teach|teaching|ta|courses|teaching assistant|sustainable development',
-  'At ETH Zürich he is a teaching assistant for An Introduction to Sustainable Development in the Built Environment.','About Bikalpa','#about'],
- ['fun','like|hobbies|hobby|outside work|spare time|free time|sports|german|table tennis|fun fact',
-  'Away from engineering, Bikalpa plays table tennis, explores Switzerland and is learning German.','About Bikalpa','#about'],
- ['code','github|source code|repository|repos',
-  'His public GitHub includes this portfolio and the terrain model for El Uvito and La Palma.','Visit GitHub','https://github.com/Bikalpa-gautam'],
- ['pico','pico|bot|who are you|how do you work|privacy|what can you do|help|guide',
-  'I’m a small local guide. I match your question to a collection of project and CV notes. I can also show you a scene. Try “show Nepal” or “night mode”.','Explore projects','#work']
-];
+import {decode,clean} from './model/net.js?v=6';
+import {examples} from './model/questions.js?v=6';
+import {replies} from './replies.js?v=6';
+const cards=Object.entries(examples).map(([id,q])=>[id,q,...replies[id]]);
+let predict;
+export function install(buffer){predict=decode(buffer,Object.keys(examples))}
 const ignore=new Set('a an and are at by can could did do does for give has have he her him his how i in is it its me more of on please s show tell the to was what which with you your bikalpa gautam about'.split(' '));
-const clean=text=>text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9+]+/g,' ').trim();
 function features(text){
   const words=clean(text).split(' ').filter(x=>x&&!ignore.has(x));
   const tokens=new Map();
@@ -93,24 +44,100 @@ function train(examples){
       for(const [k,v] of vec)sim+=v*(q.get(k)||0);
       if(sim>score){score=sim;best=card}
     }
-    return score>=.32?best:null;
+    return {best,score};
   };
 }
 const match=train(cards);
-export function answer(question){
-  const q=clean(question);
-  if(/\b(student id|student number|phone|home address|birthday|salary|weather|password|age)\b/.test(q))return ['unknown','','I can help with public projects, research and professional contact details.','Contact Bikalpa','#contact'];
-  if(q==='who are you'||q==='what is your name'||q==='tell me your name'||q==='are you artificial intelligence')return cards.find(c=>c[0]==='pico');
-  if(/^(hi|hey|hello|hallo|namaste|hi pico|hello pico)$/.test(q))return ['hello','','Hello! Want to see a 3D map, try the bridge lab or find Bikalpa’s CV?'];
-  if(/^(thank you|thanks|great|cool|cheers)$/.test(q))return ['thanks','','Glad to help. You can ask about another project anytime.'];
-  if(/^(show |take me to |visit |go to |switch to )?(nepal|swiss alps|medellin|night mode|day mode)( scene)?$/.test(q)&&(/mode|scene|show |visit |to /.test(q))){
-    let id=q.includes('nepal')?1:q.includes('medellin')?2:q.includes('night')?'night':q.includes('day')?'day':0;
-    return ['scene','','Here’s the view you asked for.','Show '+(['the Swiss Alps','Nepal','Medellín'][id]||id+' mode'),'#top',id];
+const byKey=Object.fromEntries(cards.map(c=>[c[0],c]));
+const exact=new Map(cards.flatMap(c=>c[1].split('|').map(q=>[clean(q),c])));
+const more={
+ smart:['Abaqus showed the edges of the mesh, but they disappeared on export. He converted them into tiny tubes so the edges travelled with the animation. That’s the sort of practical fix I had in mind.','He also compared two ways to model pedestrians on a footbridge and checked them against measured motion in Québec.'],
+ bio:['He grew up in Nepal, earned a University Gold Medal at VIT in India and now studies structures and construction management in Zürich.'],
+ uvito:['Start at 2010, then move to 2021. The mapped footprint count goes from 110 to 241 on the same terrain. Those are detections, so they don’t tell us how many people live there.'],
+ unity:['Three loads multiplied by three result fields and two mesh settings gave 18 files. He turned mesh lines into thin tubes so they survived the trip from ParaView to Unity.'],
+ projects:['For his Unity project he turned engineering simulations into animated objects. For the pavilion his team started with reclaimed parts and let those dimensions guide the design.'],
+ research:['In Singapore he compared BERT and Llama 2 with manual keywords in sustainability reports. In Québec he checked bridge simulations against measurements.'],
+ fun:['He’s learning German. Here’s one for the table tennis table. “Du bist dran” means “It’s your turn.”'],
+ joke:['What did the structural engineer bring to the picnic? A cantilever, in case the table needed a little extra support.','My first design for a bridge was a complete failure. I got over it.'],
+ cld:['Keeping the north attic unheated meant they could insulate its floor. Their estimated greenhouse gas payback with district heat was 2.2 years for that floor.'],
+ bridge:['His model included five natural frequencies. Varying the walking pace helped him compare the acceleration at midspan with what the instruments measured.'],
+ standout:['The other example I’d pick is the circular pavilion. His team fitted a design to the reclaimed parts they could actually get and won the Student Choice Award.'],
+ education:['At ETH Zürich, he also helps teach sustainable development in the built environment.'],
+ awards:['His team also won the Student Choice Award at ETH for a pavilion built from reclaimed materials.'],
+ character:['As a programme representative at VIT, he brought student concerns to the department and helped put together its newsletter.'],
+ skills:['For example, he used Python to process Abaqus outputs, Blender to animate them and Unity to let someone explore them.'],
+ pico:['A neural classifier recognises the topic of a question and a text matcher checks for familiar wording. My replies are written in advance.']
+};
+const unknown=['unknown','','I’m not sure about that one. I know Bikalpa’s work, studies and a few things he enjoys. You can also ask me for a joke or a game.','Browse his CV','cv.html'];
+function math(input){
+  let s=input.toLowerCase().trim().replace(/^(?:what(?:'s| is)|calculate|solve|compute|how much is)\s+/,'').replace(/[?=]+$/,'')
+    .replace(/plus/g,'+').replace(/minus/g,'-').replace(/times|×|multiplied by|x/g,'*').replace(/÷|divided by/g,'/').replace(/\s/g,'');
+  if(!/^[\d.+*/()-]{3,80}$/.test(s)||!/[+*/-]/.test(s))return;
+  let i=0;
+  function atom(){
+    if(s[i]==='-'){i++;return -atom()}
+    if(s[i]==='('){i++;const v=sum();return s[i++]===')'?v:NaN}
+    const m=s.slice(i).match(/^(?:\d+\.?\d*|\.\d+)/);
+    if(!m)return NaN;
+    i+=m[0].length;return Number(m[0]);
   }
-  if(/^(who (is|s) (he|bikalpa.*)|bikalpa( gautam)?|about( him| bikalpa)?|tell me about (him|bikalpa.*))$/.test(q)&&q.split(' ').length<=5)return cards[0];
-  return match(question)||['unknown','','I don’t have a reliable answer for that. Try a project name, “research experience” or “contact”.','Browse the CV','cv.html'];
+  function term(){
+    let v=atom();
+    while(s[i]==='*'||s[i]==='/'){const op=s[i++],n=atom();v=op==='*'?v*n:v/n}
+    return v;
+  }
+  function sum(){
+    let v=term();
+    while(s[i]==='+'||s[i]==='-'){const op=s[i++],n=term();v+=op==='+'?n:-n}
+    return v;
+  }
+  const value=sum();
+  if(i===s.length&&Number.isFinite(value))return ['math','',s+' = '+Number(value.toPrecision(12))];
+}
+export function answer(question,previous='',turn=0){
+  const q=clean(question);
+  if(!q&&question.trim()==='नमस्ते')return byKey.hello;
+  const calculation=math(question);if(calculation)return calculation;
+  if(/\b(student id|student number|phone|address|birthday|salary|weather forecast|weather today|weather like|password|age|old|height|tall|iq|net worth|rich|married|dating|single|girlfriend|boyfriend|religion|wife|private|personal number|family|favourite food|favorite food|favourite color|favorite color)\b/.test(q)&&!/\b(email address|mail address)\b/.test(q)){
+    return ['unknown','','I don’t have that information to share. For a professional enquiry, you can reach Bikalpa by email.','Contact Bikalpa','#contact'];
+  }
+  if(/^(why|how so|really|why so|are you sure|example|give me an example|tell me more|more|go on|yes|and|and why|continue|prove it|what else|another|another one|why do you (think|say) (that|so)|what happened|what did he do|explain|and then|what makes you say that)$/.test(q)){
+    if(more[previous]){
+      const lines=more[previous];
+      return [previous,'',lines[turn%lines.length],...byKey[previous].slice(3)];
+    }
+    return previous==='play'?byKey.rally:previous==='place'?byKey.road:previous==='hello'?byKey.bio:byKey.projects;
+  }
+  if(/\b(what time|local time|time in|time is it|current time)\b/.test(q)){
+    const [place,timeZone]=q.includes('nepal')?['Nepal','Asia/Kathmandu']:q.includes('medellin')?['Medellín','America/Bogota']:['Zürich','Europe/Zurich'];
+    return ['clock','','It’s '+new Intl.DateTimeFormat('en-GB',{timeZone,timeStyle:'short'}).format(new Date())+' in '+place+'.'];
+  }
+  if(/^(show (me )?|take me to |visit |go to |switch to )?(nepal|swiss alps|medellin|night mode|day mode)( scene)?$/.test(q)&&(/mode|scene|show |visit |to /.test(q))){
+    const id=q.includes('nepal')?1:q.includes('medellin')?2:q.includes('night')?'night':q.includes('day')?'day':0;
+    return ['scene','','Ready when you are.','Show '+(['the Swiss Alps','Nepal','Medellín'][id]||id+' mode'),'#top',id];
+  }
+  if(/^(who (is|s) (he|bikalpa( gautam)?)|bikalpa( gautam)?|about( him| bikalpa)?|tell me about (him|bikalpa( gautam)?))$/.test(q))return byKey.bio;
+  if(/^(how are (you|u)|how r u)\b/.test(q))return byKey.mood;
+  if(/^(how is he|what does he do for a living|what does bikalpa do for a living)$/.test(q))return byKey.bio;
+  if(q==='are you artificial intelligence')return byKey.maker;
+  if(/\b(smart|clever|brilliant|intelligent|genius)\b/.test(q)&&/\b(he|bikalpa|gautam|guy|creator)\b/.test(q))return byKey.smart;
+  if(/\b(work (with|for) (him|bikalpa)|collaborate|available for hire)\b/.test(q))return byKey.contact;
+  if(/\b(medellin|colombia|el uvito|la palma)\b/.test(q))return byKey.uvito;
+  if(/\b(tell me|know) (a (bit|little) |more )?about (bikalpa( gautam)?|him)$/.test(q))return byKey.bio;
+  if(/\byour name\b/.test(q))return byKey.pico;
+  if(/^(how s|hows|how is) (he|bikalpa) doing$/.test(q))return ['status','','I can’t check in on him in real time. He’s studying at ETH Zürich and working on interactive engineering projects.','Explore the projects','#work'];
+  if(/\b(chess|football|soccer|cricket|basketball)\b/.test(q))return ['sport','','I can’t confirm that one. The sport I know he plays is table tennis.','Try a rally','#rally'];
+  if(exact.has(q))return exact.get(q);
+  const {best,score}=match(q);
+  if(best?.[0]==='bio'&&/^who /.test(q)&&!/\b(he|him|bikalpa|gautam|this)\b/.test(q))return unknown;
+  const neural=predict?.(q);
+  if(neural&&neural.probability>.63&&score>.20)return byKey[neural.label];
+  if(score>.40 || (score>.28&&neural?.label===best?.[0]))return best;
+  return unknown;
 }
 export function mountGuide(scene){
+  let previous='',turn=0;
+  fetch('model/pico.bin?v=6').then(r=>r.arrayBuffer()).then(install).catch(()=>{});
   const chat=document.getElementById('chat'),log=document.getElementById('history');
   const form=document.getElementById('question'),input=form.querySelector('input');
   const prompts=document.getElementById('prompts');
@@ -128,13 +155,15 @@ export function mountGuide(scene){
   function ask(text){
     if(!text.trim())return;
     add(text,'sent');
-    const [id,,reply,label,url,action]=answer(text);
+    const [id,,reply,label,url,action]=answer(text,previous,turn);
+    turn=previous===id?turn+1:0;
+    previous=id;
     const p=add(reply);
     if(url){
       const link=document.createElement('a');link.href=url;link.textContent=label+' ↗';
       link.onclick=()=>{
         chat.close();
-        if(id==='scene'){
+        if(action!==undefined){
           if(typeof action==='number')scene.choose(action);
           else scene.setNight(action==='night');
         }
@@ -142,9 +171,10 @@ export function mountGuide(scene){
       p.append(link);
     }
     input.value='';
-    suggest(id==='projects'?['Unity','El Uvito','Bridge lab']:['Show Nepal','Experience','Email'].filter(x=>clean(x)!==clean(text)));
+    const follow={projects:['El Uvito','Unity','Carbon city'],smart:['Why?','Awards','Can he code?'],joke:['Another one','Play a game'],hello:['Is he smart?','Projects','Fun fact'],play:['Rally','Shake table','Fly']};
+    suggest((follow[id]||[more[id]?'Tell me more':'Is he smart?','Show Nepal','Contact']).filter(x=>clean(x)!==clean(text)));
     log.scrollTop=log.scrollHeight;
   }
   form.onsubmit=e=>{e.preventDefault();ask(input.value)};
-  suggest(['Who is Bikalpa?','Projects','Contact']);
+  suggest(['Is he smart?','Projects','Tell a joke']);
 }

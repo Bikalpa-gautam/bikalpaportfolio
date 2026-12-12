@@ -60,6 +60,9 @@ export function mountBeam(){
   };
   diagram.onpointermove=move;
   diagram.onlostpointercapture=()=>grab=null;
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+  const resetMotion=()=>{if(document.hidden)stop()};
+  document.addEventListener('visibilitychange',resetMotion);
   update();
+  return ()=>{cancelAnimationFrame(frame);document.removeEventListener('visibilitychange',resetMotion)};
+
 }

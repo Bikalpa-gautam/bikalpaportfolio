@@ -520,6 +520,8 @@ function landscape(canvas,scene,night){
 }
 
 // Browser player
+import {flightController} from './flight.js?v=6';
+export {landscape};
 export function mountLandscape(canvas, media) {
   const hero=canvas.closest('section');
   const names=['Swiss Alps','Nepal','Medellín'];
@@ -529,6 +531,7 @@ export function mountLandscape(canvas, media) {
   const button=id=>document.getElementById(id);
   let index=0,night=false,paused=media.matches,visible=true,draw,frame=0;
   let seconds=0,last=0,target=0,parallax=0;
+  const flight=flightController(canvas,{choose,setNight,run,toggleLight:()=>setNight(!night)});
   function paint(){
     const {clientWidth:width,clientHeight:height}=canvas;
     const scale=max(width/820, height/575, width<700?1.55:2.12);
@@ -536,21 +539,24 @@ export function mountLandscape(canvas, media) {
     if(!w||!h)return;
     canvas.width=w;canvas.height=h;
     draw=landscape(canvas,index,night);
+    flight.resetSky(index);
     draw(seconds);
     canvas.setAttribute('aria-label',descriptions[index]);
   }
   function tick(now){
     if(now-last>=40 && draw){
-      seconds+=min(100,now-last)*.001;
+      const dt=min(60,now-last)*.001;
+      if(!paused)seconds+=dt;
       parallax+=.13*(target-parallax);
       draw(seconds,parallax);
+      flight.draw(dt);
       last=now;
     }
     frame=requestAnimationFrame(tick);
   }
   function run(){
     cancelAnimationFrame(frame);
-    if(!paused && visible && !document.hidden)frame=requestAnimationFrame(tick);
+    if((!paused||flight.active) && visible && !document.hidden)frame=requestAnimationFrame(tick);
     button('motion').setAttribute('aria-label',paused?'Play animation':'Pause animation');
     button('motion').title=button('motion').getAttribute('aria-label');
     hero.classList.toggle('paused',paused);
@@ -589,5 +595,7 @@ export function mountLandscape(canvas, media) {
     if(!draw)paint(); else timeout=setTimeout(paint,140);
   }).observe(canvas);
   run();
-  return {choose,setNight};
+  flight.route();
+  return {choose,setNight,get index(){return index},get night(){return night},get won(){return flight.won}};
+
 }
