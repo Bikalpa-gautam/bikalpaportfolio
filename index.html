@@ -2,107 +2,198 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#fcfbf7">
-  <meta name="description" content="Bikalpa Gautam, a civil engineering master’s student at ETH Zürich. Work on bridges, reuse and climate risk.">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Bikalpa Gautam — Civil Engineering at ETH Zürich</title>
+  <meta name="theme-color" content="#91cff2">
+  <meta name="description" content="I'm Bikalpa, a civil engineer from Nepal studying at ETH Zürich. Explore my work in structural engineering, interactive terrain models and circular construction.">
   <link rel="canonical" href="https://www.bikalpagautam.com.np/">
-  <title>Bikalpa Gautam</title>
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="preload" as="font" type="font/woff" href="assets/inter-700.woff" crossorigin>
+  <link rel="stylesheet" href="style.css?v=4">
+  <script type="module" src="main.js"></script>
   <script type="module" src="globe.js"></script>
 </head>
-<body id="top">
-  <a class="skip-link" href="#main">Skip to content</a>
-
-  <header class="site-header page-width">
-    <a class="site-name" href="#top">Bikalpa Gautam</a>
-    <nav aria-label="Main navigation">
-      <a href="#work">Work</a>
-      <a href="#about">About</a>
-      <a href="mailto:bgautam@ethz.ch">Email</a>
-    </nav>
-  </header>
-
-  <main class="page-width" id="main" tabindex="-1">
-    <section class="intro" aria-labelledby="intro-title">
-      <div class="intro-copy">
-        <h1 id="intro-title">Hi, I’m Bikalpa.</h1>
-        <p>I grew up in Nepal and now live in Zürich, where I’m doing a master’s in civil engineering at ETH.</p>
-        <p>I like figuring out how bridges behave and how we can build with materials we already have. Lately, I’ve also been making maps that help people talk about climate risk.</p>
+<body>
+  <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+    <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M20.9 14.1A9 9 0 0 1 9.9 3.1a9 9 0 1 0 11 11Z"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+  </svg>
+  <a class="skip" href="#work">Skip to projects</a>
+  <main>
+    <section id="top" aria-labelledby="name">
+      <canvas id="art" role="img" aria-label="A red Swiss train crossing an Alpine valley."></canvas>
+      <header>
+        <a class="brand" href="#top" aria-label="Bikalpa Gautam home"><img src="assets/mark.svg" width="59" height="34" alt=""></a>
+        <nav id="nav" aria-label="Main">
+          <a href="#work">Projects</a>
+          <a href="#lab">Bridge lab</a>
+          <a href="#about">About</a>
+          <a href="#contact">Contact <svg class="mini"><use href="#out"/></svg></a>
+        </nav>
+        <div class="settings">
+          <button id="sound" aria-label="Sound effects" aria-pressed="false" title="Turn on sound">
+            <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+            <span id="sound-label">Sound off</span>
+          </button>
+          <span class="sep"></span>
+          <button id="theme" title="Switch to night" aria-label="Night mode" aria-pressed="false">
+            <svg class="day-icon"><use href="#moon"/></svg><svg class="night-icon"><use href="#sun"/></svg>
+          </button>
+          <button id="menu" aria-expanded="false" aria-controls="nav" aria-label="Navigation"><span></span><span></span></button>
+        </div>
+      </header>
+      <div class="intro">
+        <div class="location"><span class="swiss" aria-hidden="true"></span>Zürich, CH<span class="divider">/</span><time id="clock">Local time</time></div>
+        <h1 id="name">Bikalpa<br>Gautam<span class="stop">.</span></h1>
+        <p>Civil engineer &amp; MSc student at <strong>ETH Zürich</strong></p>
+        <div class="actions">
+          <a href="#work" class="primary">Explore projects <svg class="down"><use href="#arrow"/></svg></a>
+          <a class="cv" href="cv.html">View CV <svg class="mini"><use href="#out"/></svg></a>
+        </div>
       </div>
-
+      <div class="scenes" role="group" aria-label="Landscape controls">
+        <button class="circle" id="previous" aria-label="Previous landscape"><svg class="back"><use href="#arrow"/></svg></button>
+        <button class="circle" id="next" aria-label="Next landscape"><svg><use href="#arrow"/></svg></button>
+        <div class="scene-label">
+          <span id="place" aria-live="polite">Swiss Alps</span>
+          <span class="indicator" aria-hidden="true"><i></i><i></i><i></i></span>
+        </div>
+        <button id="motion" aria-label="Pause animation" title="Pause animation">
+          <svg class="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></svg>
+          <svg class="play" viewBox="0 0 24 24"><path d="M6 4v16l13-8z" fill="currentColor"/></svg>
+        </button>
+      </div>
+    </section>
+    <section class="wrap block" id="work" aria-labelledby="work-title">
+      <div class="eyebrow"><span></span>01 / Portfolio</div>
+      <h2 id="work-title">Selected projects<span>.</span></h2>
+      <div class="projects">
+        <a class="project" href="#el-uvito">
+          <div class="frame terrain"><canvas width="960" height="580" id="terrain" role="img" aria-label="Elevation model of the El Uvito hillside"></canvas></div>
+          <div class="tag">Climate risk · Medellín · 2026</div>
+          <h3>El Uvito &amp; La Palma <svg><use href="#out"/></svg></h3>
+          <p>A 3D map for exploring how hillside neighbourhoods grow.</p>
+        </a>
+        <a class="project" href="#unity">
+          <div class="frame unity"><img loading="lazy" src="assets/viewer.webp" width="1120" height="626" alt="The deformed beam in my Unity displacement viewer"></div>
+          <div class="tag">Structural analysis · ETH Zürich · 2026</div>
+          <h3>From Abaqus to Unity <svg><use href="#out"/></svg></h3>
+          <p>Making stress and displacement fields easier to explore.</p>
+        </a>
+        <a class="project" href="#cld">
+          <div class="frame cld"><img loading="lazy" src="assets/house.webp" alt="Axonometric view of the two wings of the CLD building"></div>
+          <div class="tag">Building retrofit · ETH Zürich · 2026</div>
+          <h3>Two wings, two roof details <svg><use href="#out"/></svg></h3>
+          <p>A thermal refurbishment proposal for the CLD building.</p>
+        </a>
+        <a class="project" href="#steel">
+          <div class="frame steel"><img loading="lazy" src="assets/carport.webp" alt="Axonometric drawing of a steel carport frame and foundation"></div>
+          <div class="tag">Steel detailing · ETH Zürich · 2026</div>
+          <h3>Steel carport <svg><use href="#out"/></svg></h3>
+          <p>From a Tekla model to formwork and connection details.</p>
+        </a>
+      </div>
+      <h3 class="more">More studies</h3>
+      <div id="studies">
+        <a href="#earth">Earth as a building material <small>Material testing</small><svg><use href="#out"/></svg></a>
+        <a href="#pavilion">A pavilion built from reclaimed materials <small>Circular construction</small><svg><use href="#out"/></svg></a>
+        <a href="#settlement">Predicting settlement with a surrogate model <small>Uncertainty</small><svg><use href="#out"/></svg></a>
+        <a href="#footbridge">A 12.2 m footbridge under footsteps <small>Bridge dynamics</small><svg><use href="#out"/></svg></a>
+        <a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5028618">Comparing seven seismic codes <small>Research paper</small><svg><use href="#out"/></svg></a>
+      </div>
+    </section>
+    <section id="lab" aria-labelledby="lab-title">
+      <div class="wrap block">
+        <div class="eyebrow"><span></span>02 / Bridge lab</div>
+        <h2 id="lab-title">Take a walk<span>.</span></h2>
+        <p class="lead">Where does a bridge bend the most? Drag Pico along the deck, then try a longer span.</p>
+        <div class="experiment">
+          <div id="beam">
+            <svg id="diagram" viewBox="0 0 720 300" role="img" aria-label="Simply supported beam under a single point load">
+              <defs><pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="9" cy="9" r="1" fill="currentColor" opacity=".14"/></pattern></defs>
+              <rect width="720" height="300" fill="url(#dots)"/>
+              <g stroke="currentColor" fill="none" stroke-width="2">
+                <path d="M48 162H672" stroke-dasharray="7 7" opacity=".4"/>
+                <path d="M48 168l-16 24h32ZM672 168l-16 24h32Z" fill="currentColor"/>
+                <circle cx="664" cy="197" r="4"/><circle cx="680" cy="197" r="4"/>
+                <path d="M25 196h46m578 9h46M48 233v18M672 233v18M48 242h624"/>
+                <path id="curve" stroke-width="10" stroke-linecap="round"/>
+              </g>
+              <g text-anchor="middle" font-size="20" font-weight="700" fill="currentColor">
+                <text x="48" y="150">A</text><text x="672" y="150">B</text>
+                <text x="360" y="274" id="dimension"></text>
+              </g>
+              <g id="walker">
+                <image href="assets/pico.svg" width="54" height="50" x="-27" y="-60"/>
+                <path d="M0-104v35m-8-8 8 8 8-8" stroke="#ee4633" fill="none" stroke-width="4"/>
+                <text id="force" text-anchor="middle" font-size="20" font-weight="700" fill="currentColor" y="-113"></text>
+              </g>
+            </svg>
+            <div class="lab-buttons"><button class="primary" id="walk">Walk across</button><button class="cv" id="reset">Reset</button></div>
+          </div>
+          <div class="inputs">
+            <label>Position from A <output for="position" id="pos-out"></output><input id="position" type="range" min="0" max="100" value="50"></label>
+            <label>Load <output for="load" id="load-out"></output><input id="load" type="range" min="200" max="2000" value="800" step="50"></label>
+            <label>Span <output for="span" id="span-out"></output><input id="span" type="range" min="6" max="18" value="12.2" step=".1"></label>
+            <div class="result">Deflection under Pico <strong id="deflection"></strong></div>
+          </div>
+        </div>
+        <details><summary>How the model works</summary>
+          <p>For a simply supported beam, the deflection under a point load P is Pa²b² / (3EIL). Here, a and b are the distances to the ends, L is the span and EI is fixed at 8 MN·m². At midspan, doubling the span makes the deflection eight times larger.</p>
+          <p>The drawing exaggerates vertical movement. Each step is a static calculation. This illustration leaves out vibration, self-weight and other loads. My <a href="#footbridge">footbridge study</a> looked at the dynamic response to walking.</p>
+        </details>
+      </div>
+    </section>
+    <section class="wrap block" id="about" aria-labelledby="about-title">
+      <div>
+        <div class="eyebrow"><span></span>03 / About</div>
+        <h2 id="about-title">Hi, I’m Bikalpa<span>.</span></h2>
+        <p>I grew up in Nepal and now live in Zürich. I’m doing my master’s in civil engineering at ETH Zürich, where I also help teach sustainable development in the built environment.</p>
+        <p>In Québec, I spent a summer studying what happens when someone walks across a lightweight bridge. These days, I’m interested in how to show other people what a model can tell us, whether it’s a beam bending or a neighbourhood growing up a hillside.</p>
+        <p>Away from my desk, I play table tennis, explore Switzerland and slowly learn German.</p>
+        <a class="cv" href="cv.html">Education, research &amp; awards <svg class="mini"><use href="#out"/></svg></a>
+      </div>
       <figure class="places" aria-label="Places in my life and work">
         <div class="globe-art">
-          <img id="globe-poster" src="assets/zurich-globe.webp" alt="Globe centred on Europe and Asia, with a marker at Zürich." width="440" height="330" fetchpriority="high">
-          <canvas id="globe" role="img" aria-label="Globe showing places in Bikalpa’s life and work. Use the arrow keys to turn it." tabindex="0" hidden></canvas>
-          <p class="globe-hint" id="globe-hint" aria-hidden="true" hidden>Drag to turn</p>
+          <img id="globe-poster" src="assets/zurich-globe.webp" alt="Globe centred on Europe and Asia with a marker at Zürich" width="440" height="330" loading="lazy">
+          <canvas id="globe" role="img" aria-label="Places in my life and work. Drag or use the arrow keys to turn the globe." tabindex="0" hidden></canvas>
+          <p id="globe-hint" aria-hidden="true" hidden>Drag to turn</p>
         </div>
         <figcaption>
-          <p class="place-caption" aria-live="polite">
-            <strong id="place-name">Zürich, Switzerland</strong>
-            <span id="place-note">Where I’m based for my master’s at ETH.</span>
-          </p>
-          <div class="place-controls" id="place-controls" role="group" aria-label="Choose a place" hidden>
-            <button type="button" data-place="zurich" aria-pressed="true">Zürich</button>
-            <button type="button" data-place="nepal" aria-pressed="false">Nepal</button>
-            <button type="button" data-place="medellin" aria-pressed="false">Medellín</button>
-            <button type="button" data-place="quebec" aria-pressed="false">Québec City</button>
+          <p class="place-caption" aria-live="polite"><strong id="place-name">Zürich, Switzerland</strong><span id="place-note">Where I’m based for my master’s at ETH.</span></p>
+          <div id="place-controls" role="group" aria-label="Choose a place" hidden>
+            <button data-place="zurich" aria-pressed="true">Zürich</button>
+            <button data-place="nepal" aria-pressed="false">Nepal</button>
+            <button data-place="medellin" aria-pressed="false">Medellín</button>
+            <button data-place="quebec" aria-pressed="false">Québec City</button>
           </div>
         </figcaption>
       </figure>
     </section>
-
-    <section class="section" id="work" aria-labelledby="work-title">
-      <h2 id="work-title">Selected work</h2>
-
-      <div class="project-list">
-        <article class="project">
-          <div>
-            <h3><a href="https://eluvito.netlify.app/">El Uvito &amp; La Palma</a></h3>
-            <p>A 3D map of two hillside neighbourhoods in Medellín. It layers buildings, slopes, streams and mapped hazards so people can explore what could change as the neighbourhoods grow.</p>
-            <a class="project-link" href="https://github.com/Bikalpa-gautam/Third-Semester-Project">Source code</a>
-          </div>
-          <p class="project-context">Climate risk · ETH Zürich</p>
-        </article>
-
-        <article class="project">
-          <div>
-            <h3>A pavilion from reclaimed materials</h3>
-            <p>Our team designed and built a pavilion in Prof. Catherine De Wolf’s circular construction course. Our design received the Student Choice Award.</p>
-          </div>
-          <p class="project-context">Circular construction · ETH Zürich</p>
-        </article>
-
-        <article class="project">
-          <div>
-            <h3>Modelling a 12.2 m footbridge</h3>
-            <p>At Université Laval, I built an ABAQUS model of a pedestrian bridge and compared its response with measurements from physical tests.</p>
-          </div>
-          <p class="project-context">Mitacs internship · Université Laval</p>
-        </article>
-
-        <article class="project">
-          <div>
-            <h3><a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5028618">How seven seismic codes shape design</a></h3>
-            <p>We compared how different codes affect the reinforcement and movement of a mid-rise concrete building under earthquake loading.</p>
-          </div>
-          <p class="project-context">Seismic design · 2024 paper</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="section about" id="about" aria-labelledby="about-title">
-      <h2 id="about-title">A bit more about me</h2>
-      <div class="about-copy">
-        <p>Before Zürich, I studied and worked in India, Singapore, Canada and the UK. At ETH, I’m a teaching assistant for <em>An Introduction to Sustainable Development in the Built Environment</em>.</p>
-        <p>I’m especially interested in how we tell what condition a structure is in years after it was built. I’ve also worked on school buildings after disasters, the durability of cement in marine conditions, and using synthetic images to detect defects in concrete.</p>
-        <p>Away from my desk, I play table tennis, explore Switzerland and slowly learn German.</p>
-      </div>
-    </section>
   </main>
-
-  <footer class="site-footer page-width" id="contact">
-    <a href="mailto:bgautam@ethz.ch">bgautam@ethz.ch</a>
-    <a href="https://github.com/Bikalpa-gautam">GitHub</a>
+  <footer id="contact">
+    <div class="wrap">
+      <div class="eyebrow"><span></span>04 / Contact</div>
+      <h2>Get in touch<span>.</span></h2>
+      <a class="email" href="mailto:bgautam@ethz.ch">bgautam@ethz.ch <svg><use href="#out"/></svg></a>
+      <div class="links"><a href="https://github.com/Bikalpa-gautam">GitHub ↗</a><a href="https://www.linkedin.com/in/bikalpa-gautam/">LinkedIn ↗</a><a href="cv.html">CV ↗</a><a href="#top">Back to top ↑</a></div>
+    </div>
   </footer>
+  <button id="ask" aria-label="Ask Pico" aria-haspopup="dialog"><img width="31" height="29" src="assets/pico.svg" alt="">Ask Pico</button>
+  <dialog id="chat" aria-labelledby="chat-title">
+    <div class="dialog-head"><img src="assets/pico.svg" width="38" height="36" alt=""><div><h3 id="chat-title">Pico</h3><small>Local portfolio guide</small></div><button class="x" aria-label="Close guide"><svg><use href="#close"/></svg></button></div>
+    <div id="history" role="log" aria-live="polite"><p>Hi! I’m Pico. Ask me about Bikalpa’s projects, research or studies.</p></div>
+    <div id="prompts"></div>
+    <form id="question" method="dialog"><input type="text" maxlength="250" placeholder="Ask about Bikalpa…" aria-label="Ask a question" required autocomplete="off"><button aria-label="Send"><svg><use href="#arrow"/></svg></button></form>
+    <small>Questions stay in your browser.</small>
+  </dialog>
+  <dialog id="study" aria-labelledby="project-title">
+    <div class="dialog-head"><div id="project-tag" class="tag"></div><button class="x" aria-label="Close project"><svg><use href="#close"/></svg></button></div>
+    <article id="detail"></article>
+  </dialog>
+  <noscript>Enable JavaScript for the animated scenes, project details, bridge lab and guide. You can also <a href="cv.html">read my CV</a>.</noscript>
 </body>
 </html>

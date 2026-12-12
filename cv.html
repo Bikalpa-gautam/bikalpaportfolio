@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bikalpa Gautam — Curriculum vitae</title>
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=4">
+<style>
+main{width:min(890px,88%);margin:0 auto;padding:40px 0 90px}
+.tools,.item{display:flex;align-items:center;justify-content:space-between;gap:1em}
+.tools{margin-bottom:65px}
+h1{font-size:clamp(42px,8vw,84px);margin-bottom:20px}
+h2{margin:1.48em 0 .7em;font-size:28px;letter-spacing:-.05em;border-bottom:2px solid var(--ink);padding-bottom:.35em}
+h3{font-size:18px;letter-spacing:-.035em}
+article{break-inside:avoid;margin-top:18px}
+.item{margin-bottom:4px}
+small{font:14px var(--mono);white-space:nowrap}
+p{color:var(--sub)}
+a:not(.primary){text-decoration:underline;text-underline-offset:3px}
+.links{justify-content:flex-start;gap:1.3em;margin:12px 0 0;padding:0;flex-wrap:wrap}
+.links a:last-child{margin:0}
+.links a:after{display:none}
+@media(max-width:640px){.item{display:grid;gap:4px}.tools .primary{padding:0 14px}.links{gap:12px}}
+@page{size:A4;margin:13mm}
+@media print{
+  :root,body{background:white;font-size:9.8pt;line-height:1.34;letter-spacing:-.014em}
+  main{padding:0;width:100%}
+  .tools{display:none}
+  h1{font-size:29pt;margin:0 0 6pt}
+  h2{font-size:13pt;margin:10pt 0 4pt;padding-bottom:2pt;border-width:1px;break-after:avoid}
+  h3{font-size:10.2pt}
+  .item{display:flex;margin:0 0 2pt}
+  article{margin:6pt 0}
+  .links{margin:2pt 0}
+  .links a,small{font-size:9pt;padding:0}
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="tools"><a href="./">← Portfolio</a><button class="primary" onclick="window.print()">Print / Save PDF</button></div>
+  <h1>Bikalpa Gautam<span class="stop">.</span></h1>
+  <p>Civil engineering · Zürich, Switzerland</p>
+  <div class="links">
+    <a href="mailto:bgautam@ethz.ch">bgautam@ethz.ch</a><a href="https://www.linkedin.com/in/bikalpa-gautam/">LinkedIn ↗</a><a href="https://github.com/Bikalpa-gautam">GitHub ↗</a>
+  </div>
+  <h2>Education &amp; teaching</h2>
+  <article><div class="item"><h3>ETH Zürich · MSc Civil Engineering</h3><small>Sep 2025 – present</small></div>
+    <p>Structural Engineering and Construction Management. Teaching assistant for An Introduction to Sustainable Development in the Built Environment.</p></article>
+  <article><div class="item"><h3>Vellore Institute of Technology · BTech Civil Engineering</h3><small>Dec 2020 – Aug 2024</small></div>
+    <p>First in the department, graduating with the University Gold Medal.</p></article>
+  <h2 id="experience">Research experience</h2>
+  <article><div class="item"><h3>University College London · Graduate Research Assistant</h3><small>Oct 2024 – Aug 2026</small></div>
+    <p>Reviewed disaster reports to assess school building vulnerability, documenting affected schools, student injuries and economic losses.</p></article>
+  <article><div class="item"><h3>Singapore Institute of Manufacturing Technology · Research Officer</h3><small>Jan – Jun 2024</small></div>
+    <p>Used BERT and Llama 2 to identify sustainability disclosures and compared them with manually selected keywords for a construction industry knowledge graph.</p></article>
+  <article><div class="item"><h3>Université Laval · Visiting Research Intern</h3><small>May – Aug 2023</small></div>
+    <p>Modelled a 12.2 m footbridge in Abaqus and compared its response to pedestrian loads with experimental measurements.</p></article>
+  <article><div class="item"><h3>IIT Madras · Summer Research Intern</h3><small>May – Jul 2022</small></div>
+    <p>Analysed US transport accident reports using natural language processing to identify operational risk factors.</p></article>
+  <h2>Selected projects</h2>
+  <article><h3><a href="./#el-uvito">El Uvito &amp; La Palma</a> · ETH Zürich</h3>
+    <p>Built an interactive bilingual terrain model for climate-risk education in Medellín.</p></article>
+  <article><h3><a href="./#unity">AR-Assisted Finite Element Modelling</a> · ETH Zürich</h3>
+    <p>Converted Abaqus results into 18 animated assets for an interactive Unity viewer using Python, ParaView and Blender.</p></article>
+  <h2 id="publications">Selected publications</h2>
+  <article><a href="https://doi.org/10.1007/978-981-95-6386-9_3">Real-Time Scream Detection and Position Estimation for Worker Safety in Construction Sites</a> · Springer</article>
+  <article><a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5028618">Comparative Analysis of Seismic Code Provisions for Structural Design in Mid-Rise RC Buildings</a> · SSRN</article>
+  <h2 id="awards">Selected honours</h2>
+  <p>Student Choice Award for the circular pavilion, ETH Zürich · University Gold Medal, VIT · McCall MacBain Regional Award · Singapore International Pre-Graduate Award · Mitacs Globalink Research Internship</p>
+  <h2>Tools</h2>
+  <p>Python, MATLAB, C/C++, JavaScript, R, Abaqus, SOFiSTiK, STAAD.Pro, AutoCAD, Revit, Tekla Structures, ParaView, Blender and Unity.</p>
+</main>
+</body>
+</html>
