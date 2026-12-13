@@ -175,7 +175,7 @@ export class Roads{
 }
 // things that drive along curves (cars, buses, trams); one instanced mesh per part
 export function traffic(scene,upd,map,curves,n,parts,o={}){
-  const list=[];for(let i=0;i<n;i++){const k=i%curves.length,cv=curves[k];list.push({cv,u:rnd(),dir:rnd()<.5?1:-1,sp:(o.speed||9)*(.75+rnd()*.5),c:i});}
+  const list=[];for(let i=0;i<n;i++){const k=i%curves.length,cv=curves[k];list.push({cv,u:rnd(),dir:rnd()<.5?1:-1,sp:(o.speed||9)*(.75+rnd()*.5),c:i,sd:rnd()<.5?1:-1});}
   // head and tail lights that come on at night
   if(o.night&&o.lights){const [len,w,y]=o.lights,hg=new THREE.BoxGeometry(w,.28,.12);hg.translate(0,0,len/2+.02);const tg=new THREE.BoxGeometry(w,.24,.12);tg.translate(0,0,-len/2-.02);
     const hm=std('#fff4d6',{emissive:0xfff0c8,emissiveIntensity:0}),tm=std('#a8261d',{emissive:0xff2a1a,emissiveIntensity:0});
@@ -183,7 +183,7 @@ export function traffic(scene,upd,map,curves,n,parts,o={}){
   const meshes=parts.map(p=>{const m=inst(p.geo,p.mat||std('#ffffff'),list.map(()=>({x:0,y:-50,z:0})),!p.mat);list.forEach((v,i)=>m.setColorAt(i,C(p.colors[i%p.colors.length])));scene.add(m);return {m,p};});
   const P=new THREE.Vector3(),T=new THREE.Vector3(),tmp={x:0,y:0,z:0,ry:0};
   upd.push((t,dt)=>{list.forEach((v,i)=>{v.u+=v.dir*v.sp*dt/v.cv.L;if(v.u>1||v.u<0){if(v.cv.closed)v.u=(v.u+1)%1;else{v.dir*=-1;v.u=Math.min(1,Math.max(0,v.u));}}
-      const u2=Math.min(1,v.u+.002),u1=u2-.002;v.cv.curve.getPointAt(u2,T);v.cv.curve.getPointAt(u1,P);T.sub(P).normalize();const side=(o.side??1)*v.dir,lat=v.cv.w*.22*side;
+      const u2=Math.min(1,v.u+.002),u1=u2-.002;v.cv.curve.getPointAt(u2,T);v.cv.curve.getPointAt(u1,P);T.sub(P).normalize();const side=o.lat!=null?v.sd:(o.side??1)*v.dir,lat=(o.lat!=null?v.cv.w/2+o.lat:v.cv.w*.22)*side;
       const x=P.x-T.z*lat,z=P.z+T.x*lat,ry=Math.atan2(T.x*v.dir,T.z*v.dir);
       for(const {m,p} of meshes){tmp.x=x;tmp.z=z;tmp.y=meshH(map,x,z)+p.y;tmp.ry=ry;setInst(m,i,tmp);}});
     for(const {m} of meshes)m.instanceMatrix.needsUpdate=true;});
@@ -435,4 +435,9 @@ export function lamps(scene,night,curves,map,every=22){
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
   const m=new THREE.PointsMaterial({map:glowTex,size:7,color:0xffffff,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending});
   const p=new THREE.Points(g,m);p.visible=false;scene.add(p);night.push(k=>{m.opacity=k;p.visible=k>.03;});
+}
+
+// people walking along the streets
+export function walkers(scene,upd,map,curves,n,shirts){
+  traffic(scene,upd,map,curves,n,[{geo:new THREE.BoxGeometry(.36,.72,.24),y:.42,colors:['#2b3340','#3b3330','#4a5160','#6b5440']},{geo:new THREE.BoxGeometry(.5,.62,.3),y:1.08,colors:shirts},{geo:new THREE.BoxGeometry(.28,.3,.28),y:1.56,colors:['#c99a74','#b07a55','#e0b48f','#8a5a3c']}],{speed:1.4,lat:1.1});
 }

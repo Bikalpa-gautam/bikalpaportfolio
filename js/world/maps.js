@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {hipRoof,std,rnd,reseed,pick,ss,mix,hash,fbm,ridge,ellipse,polyDist,lineDist,nearAny,inst,setInst,add,terrainMesh,meshH,waterMesh,Roads,traffic,trees,clouds,stars,houses,bunting,smoke,herd,birds,sway,hullGeo,ranges,mist,boulders,bananas,lamps,paint,paint2,shade,field,alpine,WIND} from './common.js?v=4';
+import {hipRoof,std,rnd,reseed,pick,ss,mix,hash,fbm,ridge,ellipse,polyDist,lineDist,nearAny,inst,setInst,add,terrainMesh,meshH,waterMesh,Roads,traffic,trees,clouds,stars,houses,bunting,smoke,herd,birds,sway,hullGeo,ranges,mist,boulders,bananas,lamps,walkers,paint,paint2,shade,field,alpine,WIND} from './common.js?v=4';
 
 const FLAGS=['#2f6fb3','#f4f2ec','#d9453a','#3a9a6a','#f2c84b'];
 const T=new THREE.Vector3(),T2=new THREE.Vector3();
@@ -117,6 +117,7 @@ export const ZURICH={
     roads.build(scene);
     traffic(scene,upd,this,[lw,le,ring,...country].map(cv=>roads.curves.find(c=>c.curve===cv)),40,[{geo:carGeo(),y:.75,colors:['#f4f2ec','#c7cbd1','#2f3b52','#b8352c','#1d2230','#3a6ea5','#e2b13c','#7d8590']},{geo:cabGeo(),y:1.55,colors:['#2a2f3a']}],{speed:11,night,lights:[4.1,1.5,.85]});
     lamps(scene,night,roads.curves.slice(0,6),this,20);
+    walkers(scene,upd,this,roads.curves.slice(0,6),90,['#d9633b','#2f6fb3','#f4efe6','#3a9a6a','#e2b13c','#1d2230','#b8352c','#8fb3d9']);
     /* ---------- trees ---------- */
     const extra=[];for(let t=.03;t<1;t+=.045){for(const s of [1,-1]){const [x,z]=shore(0,t,s,9.5);extra.push({x,z,c:pick(['#7fa857','#6f9c4c','#8bb35f']),s:1.15,fixed:1});}}
     for(let i=0;i<14;i++){const a=i/14*6.28;extra.push({x:LIND[0]+Math.cos(a)*6.5,z:LIND[1]+Math.sin(a)*6.5,c:'#6f9c4c',s:.95,fixed:1});}
@@ -452,6 +453,7 @@ export const POKHARA={
     traffic(scene,upd,this,roads.curves.slice(0,9),16,[{geo:new THREE.BoxGeometry(2.4,2.5,8),y:1.55,colors:['#e94b3c','#2f6fb3','#f2c84b','#3a9a6a','#f08a3c','#9b59b6','#e8a0a0','#3fb0c9']},{geo:new THREE.BoxGeometry(2.46,.75,7.3),y:2.05,colors:['#2b303b']},{geo:new THREE.BoxGeometry(2.48,.35,8.05),y:1.1,colors:['#f4efe6','#f2c84b','#f4efe6']},{geo:new THREE.BoxGeometry(2,.4,5),y:3,colors:['#6b5440','#3b3330']}],{speed:8,night,lights:[8,2.1,1.1]});
     traffic(scene,upd,this,[...roads.curves.slice(0,9),...country.map(rc)],22,[{geo:carGeo(),y:.75,colors:['#f4f2ec','#f4f2ec','#d9453a','#c7cbd1','#2f6fb3']},{geo:cabGeo(),y:1.55,colors:['#2a2f3a']}],{speed:10,night,lights:[4.1,1.5,.85]});
     lamps(scene,night,roads.curves.slice(0,9),this,24);
+    walkers(scene,upd,this,roads.curves.slice(0,13),90,['#d9453a','#f2c84b','#2f6fb3','#e98b8b','#3a9a6a','#f4efe6','#9b59b6','#f08a3c']);
     /* ---------- trees ---------- */
     trees(scene,this,3900,(x,z,h,sl)=>{
       if(h<1.6||h>190||sl>1.25)return null;if(Math.hypot((x-185)*.8,z-50)<60&&rnd()<.6)return null;if(Math.hypot((x-340)*.75,z-40)<190&&rnd()<.86)return null;
