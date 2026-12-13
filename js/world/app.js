@@ -201,12 +201,15 @@ function cue(on){$('#cue').classList.toggle('on',on);}
 
 /* ---------- sound ---------- */
 const sfx=(()=>{
-  let ac=null,wind=null,windF=null,motor=null,on=false,bellT=0;
+  let ac=null,wind=null,windF=null,motor=null,on=false,bellT=0,water=null,waterF=null,wT=0;
   function start(){
     ac=new (window.AudioContext||window.webkitAudioContext)();
     const len=ac.sampleRate*2,buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);let last=0;for(let i=0;i<len;i++){const w=Math.random()*2-1;last=(last+.02*w)/1.02;d[i]=last*3.5;}
     const src=ac.createBufferSource();src.buffer=buf;src.loop=true;windF=ac.createBiquadFilter();windF.type='lowpass';windF.frequency.value=420;wind=ac.createGain();wind.gain.value=0;
     src.connect(windF).connect(wind).connect(ac.destination);src.start();
+    // water: the same noise through a band-pass, louder near lakes and rivers, loudest at the falls
+    const ws=ac.createBufferSource();ws.buffer=buf;ws.loop=true;ws.playbackRate.value=1.7;waterF=ac.createBiquadFilter();waterF.type='bandpass';waterF.frequency.value=700;waterF.Q.value=.6;water=ac.createGain();water.gain.value=0;
+    ws.connect(waterF).connect(water).connect(ac.destination);ws.start();
     const o=ac.createOscillator();o.type='sawtooth';o.frequency.value=70;const mf=ac.createBiquadFilter();mf.type='lowpass';mf.frequency.value=300;motor=ac.createGain();motor.gain.value=0;o.connect(mf).connect(motor).connect(ac.destination);o.start();motor.o=o;
     setInterval(()=>{if(!on)return;env.night>.5?cricket():Math.random()<.5&&chirp();},1700);
   }
@@ -219,6 +222,9 @@ const sfx=(()=>{
     toggle(v=!on){on=v;if(on&&!ac)start();if(ac)(on?ac.resume():ac.suspend());$('#sound-btn').setAttribute('aria-pressed',on);},
     frame(dt){if(!ac||!on)return;const f=player.mode==='fly',t=ac.currentTime;wind.gain.setTargetAtTime((f?.1:.03)+WIND.speed*.006,t,.4);windF.frequency.setTargetAtTime(f?900+player.air*20:380+WIND.speed*20,t,.4);
       motor.gain.setTargetAtTime(f?player.throttle*.05:0,t,.15);motor.o.frequency.setTargetAtTime(60+player.throttle*50,t,.2);
+      if((wT-=dt)<0){wT=.5;let wet=0;const px=player.pos.x,pz=player.pos.z;for(let i=0;i<8;i++){const a=i*Math.PI/4;if(map.height(px+Math.cos(a)*18,pz+Math.sin(a)*18)<-.5)wet++;}
+        const agl=player.pos.y-map.height(px,pz),fall=map.id==='zurich'?ss(140,20,Math.hypot(px+120,pz-(-860+Math.sin(-120*.004)*45))):0;
+        water.gain.setTargetAtTime((wet/8*.05+fall*.16)*ss(60,5,agl+fall*40),t,.6);waterF.frequency.setTargetAtTime(500+fall*500+Math.sin(t*.7)*120,t,.4);}
       if(ctx.bells&&(bellT-=dt)<0){bellT=.25;let best=1e9;for(const herd of ctx.bells)for(const c of herd){const d=Math.hypot(c.x-player.pos.x,(c.y||0)-player.pos.y,c.z-player.pos.z);if(d<best)best=d;}
         if(best<60&&Math.random()<.35)bell(ss(60,6,best));}},
     step(){if(!ac||!on)return;const t=ac.currentTime,n=ac.createBufferSource(),b=ac.createBuffer(1,ac.sampleRate*.06,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);n.buffer=b;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=700;const g=ac.createGain();g.gain.value=.12;n.connect(f).connect(g).connect(ac.destination);n.start(t);},

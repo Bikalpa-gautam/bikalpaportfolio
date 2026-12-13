@@ -176,7 +176,11 @@ export class Roads{
 // things that drive along curves (cars, buses, trams); one instanced mesh per part
 export function traffic(scene,upd,map,curves,n,parts,o={}){
   const list=[];for(let i=0;i<n;i++){const k=i%curves.length,cv=curves[k];list.push({cv,u:rnd(),dir:rnd()<.5?1:-1,sp:(o.speed||9)*(.75+rnd()*.5),c:i});}
-  const meshes=parts.map(p=>{const m=inst(p.geo,std('#ffffff'),list.map(()=>({x:0,y:-50,z:0})),true);list.forEach((v,i)=>m.setColorAt(i,C(p.colors[i%p.colors.length])));scene.add(m);return {m,p};});
+  // head and tail lights that come on at night
+  if(o.night&&o.lights){const [len,w,y]=o.lights,hg=new THREE.BoxGeometry(w,.28,.12);hg.translate(0,0,len/2+.02);const tg=new THREE.BoxGeometry(w,.24,.12);tg.translate(0,0,-len/2-.02);
+    const hm=std('#fff4d6',{emissive:0xfff0c8,emissiveIntensity:0}),tm=std('#a8261d',{emissive:0xff2a1a,emissiveIntensity:0});
+    parts=[...parts,{geo:hg,y,colors:['#ffffff'],mat:hm},{geo:tg,y,colors:['#ffffff'],mat:tm}];o.night.push(k=>{hm.emissiveIntensity=k*2.2;tm.emissiveIntensity=k*1.6;});}
+  const meshes=parts.map(p=>{const m=inst(p.geo,p.mat||std('#ffffff'),list.map(()=>({x:0,y:-50,z:0})),!p.mat);list.forEach((v,i)=>m.setColorAt(i,C(p.colors[i%p.colors.length])));scene.add(m);return {m,p};});
   const P=new THREE.Vector3(),T=new THREE.Vector3(),tmp={x:0,y:0,z:0,ry:0};
   upd.push((t,dt)=>{list.forEach((v,i)=>{v.u+=v.dir*v.sp*dt/v.cv.L;if(v.u>1||v.u<0){if(v.cv.closed)v.u=(v.u+1)%1;else{v.dir*=-1;v.u=Math.min(1,Math.max(0,v.u));}}
       const u2=Math.min(1,v.u+.002),u1=u2-.002;v.cv.curve.getPointAt(u2,T);v.cv.curve.getPointAt(u1,P);T.sub(P).normalize();const side=(o.side??1)*v.dir,lat=v.cv.w*.22*side;
@@ -417,4 +421,18 @@ export function bananas(scene,map,spots){
   for(let i=0;i<6;i++){const a=i/6*Math.PI*2+.3;parts.push([new THREE.BoxGeometry(.5,.05,2.4),Math.sin(a)*1,2.5,Math.cos(a)*1,-.45,a,0]);}
   const list=spots.map(([x,z])=>({x,y:map.height(x,z)-.1,z,ry:rnd()*6,s:.8+rnd()*.6,c:pick(['#6fae3c','#7fbf45','#5f9f38'])}));
   scene.add(inst(merge(parts),sway(std('#ffffff'),.3),list));
+}
+
+// street lamps: dark poles by day, warm glows at night
+let glowTex=null;
+export function lamps(scene,night,curves,map,every=22){
+  if(!glowTex){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,240,210,1)');gr.addColorStop(.18,'rgba(255,205,140,.75)');gr.addColorStop(1,'rgba(255,170,90,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);glowTex=new THREE.CanvasTexture(c);}
+  const pts=[],poles=[],P=new THREE.Vector3(),Q=new THREE.Vector3();
+  for(const cv of curves){const n=Math.floor(cv.L/every);for(let i=0;i<=n;i++){const u=i/Math.max(1,n);cv.curve.getPointAt(u,P);cv.curve.getPointAt(Math.min(1,u+.001),Q);Q.sub(P).normalize();
+    const side=i%2?1:-1,x=P.x-Q.z*(cv.w/2+.9)*side,z=P.z+Q.x*(cv.w/2+.9)*side,h=meshH(map,x,z);if(h<.4)continue;pts.push(x,h+5.2,z);poles.push({x,y:h+2.6,z,sx:1,sy:1,sz:1});}}
+  if(!pts.length)return;
+  scene.add(inst(new THREE.CylinderGeometry(.07,.1,5.2,5),std('#3a3f48'),poles,false));
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
+  const m=new THREE.PointsMaterial({map:glowTex,size:7,color:0xffffff,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending});
+  const p=new THREE.Points(g,m);p.visible=false;scene.add(p);night.push(k=>{m.opacity=k;p.visible=k>.03;});
 }
