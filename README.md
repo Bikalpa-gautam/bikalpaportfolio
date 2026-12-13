@@ -6,22 +6,25 @@ Run locally with `python3 -m http.server 8000` and open http://localhost:8000.
 
 ## Layout
 
-The front page is a small three.js world (three 0.170 from jsDelivr, no 3D model files). Everything else lives in the menu.
+The front page is a small three.js world (three 0.170 from jsDelivr, no 3D model files). There is no text inside the 3D scene: place names live on the minimap. Everything else lives in the menu.
 
 | File | What it does |
 |---|---|
-| `index.html`, `css/world.css` | Entry gate, HUD, menu, side panel, travel screen, assistant |
-| `js/world/app.js` | Renderer, sky, day and night, labels, minimap, menu and panels, sound, controls |
-| `js/world/maps.js` | Zürich (city, lake to Rapperswil, Uetliberg, Rhine Falls, Alps) and Pokhara (Phewa, Lakeside, Seti gorge, airport, Begnas, Sarangkot, Annapurna Sanctuary) |
+| `index.html`, `css/world.css` | Entry gate, HUD, minimap and the full map, menu, side panel, travel screen, assistant |
+| `js/world/app.js` | Renderer, sky, sun and sun rays, day and night, minimap (nearest place written around the rim, click for the whole map with every place), menu and panels, travel route map, sound (wind, motor, birds, cowbells, water), controls, adaptive resolution |
+| `js/world/maps.js` | Zürich (old town, Hauptbahnhof, Lindenhof, St. Peter, Polybahn, ETH terrace, lake promenades, Chinagarten, swans, steamers, vineyards, lake to Rapperswil, Uetliberg, Rhine Falls, alpine pastures with chalets and cows, Glärnisch) and Pokhara (Phewa with doonga boats, Lakeside, Bindhyabasini, Seti gorge with suspension bridges, airport, buses, Begnas, Sarangkot, Peace Pagoda, terraces and paddies, tea houses and stupas on the trails, Annapurna Base Camp) |
+| `js/world/common.js` | Noise, terrain mesh with crisp fields and terraces drawn in the shader, water with depth colour, shore foam and sky reflections, roads and traffic, people, street lamps, trees, houses with windows that light up at night, clouds, distant ranges, mist, birds, prayer flags |
 | `js/world/gate.js` | The entry screen: the name as a spring lattice |
 | `js/world/player.js` | Walker and paramotor wing (banked turns, sink polar, thermals and ridge lift from `app.js`, wind drift) |
-| `js/world/common.js` | Noise, terrain mesh, water, trees, houses, clouds, stars, prayer flags |
-| `js/world/content.js` | Work list and the about line |
+| `js/world/content.js` | Work list and generative covers |
+| `cv.html`, `js/world/cvflight.js` | The CV as a flight: scrolling glides the same wing down a valley, one turnpoint per entry, from a morning launch to a sunset landing. Without motion (or without WebGL) it is a plain page; printing gives an A4 CV from the same data |
 | `lab.html`, `css/lab.css`, `js/lab-*.js` | The three explorables |
 
-Controls: WASD or arrows to walk or steer, drag to look, Shift to run (or spiral down), Space to jump (or throttle), F to fly, E at a place, T to jump the clock, M for the menu. Touch devices get a joystick.
+Controls: WASD or arrows to walk or steer, drag to look, Shift to run (or spiral down), Space to jump (or throttle), F to fly, T to jump the clock, M for the menu. Click the minimap for the whole map and jump to any place. Touch devices get a joystick. On the CV, scroll (or use the arrow keys) to fly.
 
-The sun follows a day cycle (one hour every 50 s) from each place's latitude. Thermals only work while the sun is up, and wind direction and gusts change slowly; trees, flags, smoke, boats, clouds and the wing all respond to it.
+The sun follows a day cycle (one hour every 50 s) from each place's latitude. Thermals only work while the sun is up, and wind direction and gusts change slowly; trees, flags, smoke, boats, clouds and the wing all respond to it. Cumulus clouds sit on top of the thermals, drifted downwind like the rising air.
+
+When editing the maps: `map.color()` returns the ground colour in sRGB (the terrain converts it), plus two weights for the shader, `o[3]` for fields and `o[4]` for terraces. Each map sets its field palette (`fieldPal`, a `*` marks flooded paddies that shine).
 
 ## The explorables
 
