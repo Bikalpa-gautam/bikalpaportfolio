@@ -73,6 +73,17 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.25)}
 .years button{font:400 34px/1 var(--serif);color:var(--mute);padding-bottom:6px;border-bottom:2px solid transparent;transition:color .25s,border-color .25s}
 .years button:hover{color:var(--ink)}
 .years button.on{color:var(--ink);border-color:var(--acc)}
+.verdict{font:italic 400 clamp(26px,min(2.2vw,4vh),34px)/1.15 var(--serif);margin:0;min-height:1.2em}
+.things{list-style:none;margin:2px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.things button{display:inline-flex;align-items:baseline;gap:8px;border:1px solid rgba(29,34,48,.2);border-radius:99px;padding:6px 14px 8px;font:400 21px/1 var(--serif);background:rgba(244,239,230,.7);transition:background .2s,color .2s,border-color .2s,transform .25s var(--ease)}
+.things button em{font-style:italic;color:var(--mute);font-size:19px}
+.things button b{font-weight:400;font-style:italic;color:var(--acc)}
+.things button b:empty{display:none}
+.things button:hover:not(:disabled){background:var(--ink);color:var(--cream);border-color:var(--ink);transform:translateY(-2px)}
+.things button:hover:not(:disabled) em{color:rgba(244,239,230,.7)}
+.things button:active:not(:disabled){transform:scale(.96)}
+.things button:disabled{opacity:.4;cursor:default}
+#balcony-lab .panel{width:min(38vw,600px)}
 .nogl .scene{display:none}
 
 footer{display:flex;justify-content:space-between;padding:40px clamp(16px,3vw,32px) 48px;border-top:1px solid var(--line)}

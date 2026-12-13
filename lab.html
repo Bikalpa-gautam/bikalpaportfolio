@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Lab — Bikalpa Gautam</title>
-<meta name="description" content="Three small engineering models you can play with: a three-storey frame, a footbridge and the El Uvito valley.">
+<meta name="description" content="Small engineering models you can play with: a three-storey frame, a footbridge, the El Uvito valley and a balcony you can overload.">
 <meta name="theme-color" content="#f4efe6">
 <meta property="og:title" content="Lab — Bikalpa Gautam">
 <meta property="og:image" content="https://www.bikalpagautam.com.np/assets/og.jpg">
@@ -23,6 +23,7 @@
     <a href="#frame-lab"><i>01</i>Three floors</a>
     <a href="#bridge-lab"><i>02</i>Footbridge</a>
     <a href="#terrain-lab"><i>03</i>El Uvito</a>
+    <a href="#balcony-lab"><i>04</i>Load test</a>
   </nav>
 </section>
 
@@ -80,10 +81,23 @@
   </div>
 </section>
 
+<section class="lab" id="balcony-lab">
+  <canvas class="scene" id="balcony-canvas" role="img" aria-label="A house with a concrete balcony. Things you add land on it and it sags."></canvas>
+  <div class="panel">
+    <h2>Load test</h2>
+    <p class="lede">Put things on the balcony.</p>
+    <div class="big"><b id="bal-u">0%</b><span id="bal-kg">of what it can take</span></div>
+    <p class="verdict" id="bal-v" aria-live="polite">Empty. Nothing to report.</p>
+    <ul class="things" id="bal-list"></ul>
+    <button class="txt" id="bal-reset" type="button">Empty it</button>
+    <p class="note">A made-up balcony with a made-up limit. Things land where they land, and the farther from the wall, the more they count.</p>
+  </div>
+</section>
+
 <footer><a href="./">← World</a><a href="cv.html">CV</a></footer>
 <script type="module">
 const r=matchMedia('(prefers-reduced-motion: reduce)').matches;
-for(const [id,f] of [['frame-lab','lab-frame'],['bridge-lab','lab-bridge'],['terrain-lab','lab-terrain']]){
+for(const [id,f] of [['frame-lab','lab-frame'],['bridge-lab','lab-bridge'],['terrain-lab','lab-terrain'],['balcony-lab','lab-balcony']]){
   const el=document.getElementById(id);
   const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();import(`./js/${f}.js?v=4`).then(m=>m.mount(r)).then(ok=>{if(ok===false)el.classList.add('nogl');}).catch(err=>{console.error(err);el.classList.add('nogl');});}},{rootMargin:'600px 0px'});io.observe(el);
 }
