@@ -38,7 +38,7 @@ export function startFlight(canvas,o){
     h+=108*Math.exp(-((x-px(-30))**2)/2600-((s+30)**2)/5200);
     const lake=W6[4];if(lake>0)h=mix(h,-5,ss(1.15,.75,Math.hypot((x-p)/150,0))*lake*ss(.3,.9,lake));
     const land=ss(LAND-700,LAND-420,s);if(land>0)h=mix(h,4+fbm(x*.03,z*.03)*1.5,ss(170,90,dv)*land*(1-ss(LAND+260,LAND+420,s)));
-    const rx=p+34*Math.sin(s/190);h=mix(h,Math.min(h,-3),ss(10,4.5,Math.abs(x-rx))*(1-wall)*(1-land));
+    const rx=p+34*Math.sin(s/190),dr=Math.abs(x-rx),flood=(1-wall)*(1-land);h=mix(h,Math.min(h,2.2+dr*.04),ss(60,18,dr)*flood);h=mix(h,Math.min(h,-2.2),ss(15,7,dr)*flood);
     h+=ss(LAND+180,LAND+900,s)*(120+ridge(x*.004,z*.004)*280);
     return h;
   }
@@ -102,9 +102,9 @@ export function startFlight(canvas,o){
   // a turnpoint: a faint column of light that fades away when the camera comes close
   const tpMat=(x,z)=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{uG:{value:.3},uC:{value:new THREE.Color('#d9633b')},uCtr:{value:new THREE.Vector2(x,z)}},
     vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader:'uniform float uG;uniform vec3 uC;uniform vec2 uCtr;varying vec2 vU;void main(){float a=pow(1.-vU.y,2.2)*.42+smoothstep(.985,1.,1.-vU.y)*.5;float band=step(.5,fract(vU.x*24.))*.3+.7;float near=smoothstep(22.,90.,length(cameraPosition.xz-uCtr));gl_FragColor=vec4(uC*(1.+uG),a*uG*band*near);\n#include <colorspace_fragment>\n}'});
-  const tps=[];for(let i=0;i<n;i++){const s=D0+i*SEG,x=px(s),y=gy(x,s),m=new THREE.Mesh(new THREE.CylinderGeometry(16,16,240,48,1,true),tpMat(x,-s));m.position.set(x,y+120,-s);m.renderOrder=2;scene.add(m);
-    const ring=new THREE.Mesh(new THREE.TorusGeometry(16,.6,6,48),std('#d9633b',{emissive:0xd9633b,emissiveIntensity:.5}));ring.rotation.x=Math.PI/2;ring.position.set(x,y+.6,-s);scene.add(ring);tps.push({m,s});}
+    fragmentShader:'uniform float uG;uniform vec3 uC;uniform vec2 uCtr;varying vec2 vU;void main(){float a=pow(1.-vU.y,2.4)*.3+smoothstep(.985,1.,1.-vU.y)*.45;float band=step(.5,fract(vU.x*24.))*.35+.65;float near=smoothstep(22.,90.,length(cameraPosition.xz-uCtr));gl_FragColor=vec4(uC*(1.+uG),a*uG*band*near);\n#include <colorspace_fragment>\n}'});
+  const tps=[];for(let i=0;i<n;i++){const s=D0+i*SEG,x=px(s),y=gy(x,s),m=new THREE.Mesh(new THREE.CylinderGeometry(13,13,240,48,1,true),tpMat(x,-s));m.position.set(x,y+120,-s);m.renderOrder=2;scene.add(m);
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(13,.55,6,48),std('#d9633b',{emissive:0xd9633b,emissiveIntensity:.5}));ring.rotation.x=Math.PI/2;ring.position.set(x,y+.6,-s);scene.add(ring);tps.push({m,s});}
 
   /* ---------- clouds and birds ---------- */
   const puffs=[];for(let k=0;k<(small?36:70);k++){const s=rnd()*(D+400),side=rnd()<.5?-1:1,x=px(s)+side*(45+rnd()*420),y=95+rnd()*130,sc=1+rnd()*1.8;
@@ -150,7 +150,7 @@ export function startFlight(canvas,o){
     if(snap){camera.position.copy(camT);lookS.copy(look);}else{camera.position.lerp(camT,.12);lookS.lerp(look,.15);}
     camera.lookAt(lookS);sky.position.copy(camera.position);
     sun.position.copy(P).addScaledVector(sd,300);sun.target.position.copy(P);
-    for(const tp of tps){const g=Math.exp(-(((s-tp.s)/90)**2));tp.m.material.uniforms.uG.value=.38+g*.8;}
+    for(const tp of tps){const g=Math.exp(-(((s-tp.s)/90)**2));tp.m.material.uniforms.uG.value=.34+g*.62;}
     birds.forEach((b,i)=>{const a=t*.4+b.p;b.x=b.ox+Math.sin(a*.3)*20;b.y=b.oy+Math.sin(a)*2;b.z=b.oz-t*6%600;b.ry=Math.PI;b.sx=.9+Math.abs(Math.sin(t*5+i))*.5;setInst(birdMesh,i,b);});birdMesh.instanceMatrix.needsUpdate=true;
     sock.rotation.y=Math.sin(t*.4)*.3+.6;
   }

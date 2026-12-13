@@ -66,18 +66,18 @@ export function mount(reduced){
     for(let i=0;i<3;i++){
       const y=g.base-(i+1)*g.sh,x=X(i);
       c.fillStyle=i===drag?'#d9633b':INK;c.fillRect(x-14,y-7,g.width+28,14);
-      c.fillStyle='rgba(22,24,27,.55)';c.font='600 11px ui-monospace,monospace';c.fillText('m'+(i+1),x+g.width+24,y+4);
+      c.fillStyle='rgba(22,24,27,.6)';c.font='italic 400 19px "Instrument Serif",Georgia,serif';c.fillText('m'+(i+1),x+g.width+24,y+6);
     }
     // sensor on roof
     const ry=g.base-3*g.sh-7;c.fillStyle='#d9633b';c.fillRect(X(2)+g.width/2-6,ry-12,12,12);
     // right panel
     const px=g.nar?W*.06:Math.max(W*.52,g.x0+g.width+110),pw=g.nar?W*.88:W-px-W*.05,top=g.nar?H*.62:0,sc=g.nar?.42:1;
-    c.fillStyle=INK;c.font='600 11px ui-monospace,monospace';c.fillText('NATURAL FREQUENCIES · MODAL ENERGY',px,top+H*.1*sc+(g.nar?14:0));
+    c.fillStyle=INK;c.font='italic 400 21px "Instrument Serif",Georgia,serif';c.fillText('Natural frequencies and modal energy',px,top+H*.1*sc+(g.nar?14:0));
     let Es=modes.map(m=>{let q=0,qd=0;for(let i=0;i<3;i++){q+=m.v[i]*u[i];qd+=m.v[i]*v[i];}return .5*(m.w*m.w*q*q+qd*qd);});
     const Emax=Math.max(1e-6,...Es,4000);
     modes.forEach((m,i)=>{
-      const y=top+(g.nar?34:0)+H*.16*sc+i*H*.12*sc*(g.nar?1.25:1);
-      c.fillStyle=MODE[i];c.font='700 '+Math.round(15*Math.max(.8,S))+'px Inter,sans-serif';c.fillText(`Mode ${i+1}  ${m.f.toFixed(2)} Hz`,px,y);
+      const y=top+(g.nar?40:0)+H*.16*sc+i*(g.nar?48:H*.12*sc);
+      c.fillStyle=MODE[i];c.font='400 '+Math.round(23*Math.max(.8,S))+'px "Instrument Serif",Georgia,serif';c.fillText(`Mode ${i+1}  ${m.f.toFixed(2)} Hz`,px,y);
       c.fillStyle='rgba(22,24,27,.08)';c.fillRect(px,y+8,pw*(g.nar?.6:.7),8);
       c.fillStyle=MODE[i];c.fillRect(px,y+8,pw*(g.nar?.6:.7)*Math.sqrt(Es[i]/Emax),8);
       // mini mode shape
@@ -86,12 +86,12 @@ export function mount(reduced){
       c.strokeStyle='rgba(22,24,27,.2)';c.lineWidth=1;c.beginPath();c.moveTo(mx,y+18);c.lineTo(mx,y+18-mh);c.stroke();
     });
     // accelerometer trace
-    if(!g.nar){const ty=g.nar?H*.93:H*.6,th=g.nar?H*.09:H*.26;c.fillStyle=INK;c.font='600 11px ui-monospace,monospace';c.fillText('ROOF ACCELEROMETER',px,ty-th/2-8);
+    if(!g.nar){const ty=g.nar?H*.93:H*.6,th=g.nar?H*.09:H*.26;c.fillStyle=INK;c.font='italic 400 21px "Instrument Serif",Georgia,serif';c.fillText('Roof accelerometer',px,ty-th/2-10);
     c.strokeStyle='rgba(22,24,27,.18)';c.beginPath();c.moveTo(px,ty);c.lineTo(px+pw,ty);c.stroke();
     let amax=1;for(let i=0;i<hist.length;i++)amax=Math.max(amax,Math.abs(hist[i]));
     c.strokeStyle='#d9633b';c.lineWidth=1.5;c.beginPath();
     for(let i=0;i<hist.length;i++){const val=hist[(hi+i)%hist.length],x=px+i/hist.length*pw,y=ty-val/amax*th/2;i?c.lineTo(x,y):c.moveTo(x,y);}c.stroke();}
-    if(drag<0&&Math.max(...u.map(Math.abs))<.5&&!+gf.value){c.fillStyle='rgba(22,24,27,.5)';c.font='600 12px ui-monospace,monospace';c.fillText('← DRAG A FLOOR SIDEWAYS',g.x0+g.width+40,g.base-1.5*g.sh);}
+    if(drag<0&&Math.max(...u.map(Math.abs))<.5&&!+gf.value){c.fillStyle='rgba(22,24,27,.6)';c.font='italic 400 24px "Instrument Serif",Georgia,serif';c.fillText('← drag a floor sideways',g.x0+g.width+40,g.base-1.5*g.sh);}
   }
   function loop(now){
     raf=0;if(!visible)return;

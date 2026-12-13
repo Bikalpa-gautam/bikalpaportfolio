@@ -52,11 +52,11 @@ export async function mount(reduced){
     // compass + readouts
     const cx=W-48,cy=46;c.strokeStyle='#1d2230';c.lineWidth=1.2;c.beginPath();c.arc(cx,cy,22,0,7);c.stroke();
     const nx=-st,ny=-ct*sp;const nl=Math.hypot(nx,ny)||1;c.fillStyle='#d9633b';c.beginPath();c.moveTo(cx+nx/nl*18,cy+ny/nl*18);c.lineTo(cx-ny/nl*5,cy+nx/nl*5);c.lineTo(cx+ny/nl*5,cy-nx/nl*5);c.fill();
-    c.fillStyle='#1d2230';c.font='700 11px ui-monospace,monospace';c.fillText('N',cx+nx/nl*30-4,cy+ny/nl*30+4);
-    c.font='600 11px ui-monospace,monospace';c.fillText('EL UVITO · MEDELLÍN · DEM 2024',20,26);
+    c.fillStyle='#1d2230';c.font='italic 400 20px "Instrument Serif",Georgia,serif';c.fillText('N',cx+nx/nl*32-5,cy+ny/nl*32+6);
+    c.font='italic 400 21px "Instrument Serif",Georgia,serif';c.fillText('El Uvito, Medellín, 2024 terrain',20,30);
     const wetCount=mean.reduce((s,m)=>s+(m<level),0);
-    c.fillText(`BELOW ${Math.round(+wl.value)} m: ${(wetCount/NC*100).toFixed(1)} % OF CELLS`,20,44);
-    if(year!=='none'&&ov)c.fillText(`${ov.pins[year].length} BUILDING DETECTIONS · ${year}`,20,62);
+    c.fillText(`Below ${Math.round(+wl.value)} m: ${(wetCount/NC*100).toFixed(1)} % of cells`,20,56);
+    if(year!=='none'&&ov)c.fillText(`${ov.pins[year].length} buildings detected in ${year}`,20,82);
   }
   let queued=false;const req=()=>{if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;draw();});}};
   function spin(){raf=0;if(!visible||!auto)return;theta+=.0035;draw();raf=requestAnimationFrame(spin);}
