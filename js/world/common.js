@@ -208,8 +208,10 @@ export function trees(scene,map,n,pickFn,extra=[]){
 const cloudMat=()=>new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,flatShading:true,transparent:true,opacity:.95,emissive:0x4a5670,emissiveIntensity:.25});
 function puff(g,mat,s,n,flat=.6){for(let k=0;k<n;k++){const r=(5+rnd()*8)*s,m=new THREE.Mesh(new THREE.IcosahedronGeometry(r,0),mat);
   m.position.set((k-n/2)*6.5*s+(rnd()-.5)*4*s,r*.35+(k>0&&k<n-1?rnd()*4*s:0),(rnd()-.5)*9*s);m.scale.y=flat;m.rotation.y=rnd()*6;g.add(m);}}
-export function clouds(scene,upd,size,thermals=[]){
+export function clouds(scene,upd,size,thermals=[],bands=[]){
   const mat=cloudMat(),list=[];
+  // banks of cloud that sit on the high ridges
+  const bank=[];for(const [cx,cz,y,R,n] of bands)for(let i=0;i<n;i++){const g=new THREE.Group(),s=1.6+rnd()*1.4;puff(g,mat,s,4+rnd()*4|0,.5);g.position.set(cx+(rnd()-.5)*R,y+rnd()*40,cz+(rnd()-.5)*R*.35);g.rotation.y=rnd()*.6-.3;scene.add(g);bank.push({g,x:g.position.x,p:rnd()*6});}
   for(let i=0;i<26;i++){const g=new THREE.Group(),s=.8+rnd()*1.6;puff(g,mat,s,3+rnd()*5|0,.45+rnd()*.25);
     g.position.set((rnd()-.5)*size*1.3,230+rnd()*150,(rnd()-.5)*size*1.3);scene.add(g);list.push(g);}
   // cumulus that sit on top of the thermals, downwind like the rising air, and grow with the sun
@@ -228,6 +230,7 @@ export function clouds(scene,upd,size,thermals=[]){
     const sun=env?env.sun:1;
     cu.forEach(c=>{const up=c.top,s=.15+sun*.95;c.g.position.set(c.th.x+WIND.x*WIND.speed*up*.12,c.th.y+up,c.th.z+WIND.z*WIND.speed*up*.12);c.g.scale.setScalar(s);c.g.visible=s>.2;});
     cir.forEach((m,i)=>{m.position.x+=WIND.x*dt*2;m.position.z+=WIND.z*dt*2;if(Math.abs(m.position.x)>L*1.2)m.position.x*=-.98;if(Math.abs(m.position.z)>L*1.2)m.position.z*=-.98;});
+    bank.forEach(b=>{b.g.position.x=b.x+Math.sin(t*.01+b.p)*30;});
     if(env){cm.opacity=.55*(1-env.night*.7);mat.emissiveIntensity=.25*(1-env.night);}
   });
 }
@@ -388,17 +391,30 @@ export function ranges(scene,upd,layers){
 let mistTex=null;
 export function mist(scene,upd,spots){
   if(!mistTex){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');
-    for(let i=0;i<14;i++){const x=30+Math.random()*68,y=30+Math.random()*68,r=22+Math.random()*30,gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(255,255,255,.35)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);}
+    for(let i=0;i<22;i++){const x=24+Math.random()*80,y=24+Math.random()*80,r=10+Math.random()*26,gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(255,255,255,.3)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);}
     mistTex=new THREE.CanvasTexture(c);}
   const mat=new THREE.MeshBasicMaterial({map:mistTex,transparent:true,depthWrite:false,opacity:0,color:0xffffff});mat.userData.mist=1;
   const list=spots.map(([x,y,z,s])=>({x,y,z,rx:-Math.PI/2,rz:rnd()*6,s,sz:1}));
   const m=inst(new THREE.PlaneGeometry(1,1),mat,list,false);m.receiveShadow=false;m.renderOrder=1;scene.add(m);
   upd.push((t,dt,pl,env)=>{if(!env)return;const h=env.hour,morning=ss(4.2,6.2,h)*(1-ss(8.6,11,h)),evening=ss(18.5,20.5,h)*(1-ss(22,23.5,h))*.5;
-    mat.opacity=Math.max(morning,evening)*.5;m.visible=mat.opacity>.01;if(m.visible){mat.color.copy(env.light).lerp(env.hor,.5);}});
+    mat.opacity=Math.max(morning,evening)*.42;m.visible=mat.opacity>.01;if(m.visible){mat.color.copy(env.light).lerp(env.hor,.5);}});
 }
 
 // boulders and scree
 export function boulders(scene,map,spots,color='#8d8780'){
   const list=[];for(const [cx,cz,R,n] of spots)for(let i=0;i<n;i++){const a=rnd()*6.28,d=Math.sqrt(rnd())*R,x=cx+Math.cos(a)*d,z=cz+Math.sin(a)*d,s=.4+rnd()*rnd()*2.6;list.push({x,y:map.height(x,z)+s*.3,z,s,sy:s*.7,rx:rnd()*3,ry:rnd()*3,c:pick(['#8d8780','#9b958c','#7d776f','#a7a199'])});}
   scene.add(inst(new THREE.DodecahedronGeometry(1,0),std(color),list));
+}
+
+// merge simple geometries (each with its own matrix) into one non-indexed geometry
+export function merge(parts){const pos=[],nor=[];const m=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler();
+  for(const [g0,x,y,z,rx,ry,rz,sx=1,sy=1,sz=1] of parts){const g=g0.index?g0.toNonIndexed():g0.clone();m.compose(new THREE.Vector3(x,y,z),q.setFromEuler(e.set(rx,ry,rz)),new THREE.Vector3(sx,sy,sz));g.applyMatrix4(m);g.computeVertexNormals();
+    pos.push(...g.attributes.position.array);nor.push(...g.attributes.normal.array);}
+  const out=new THREE.BufferGeometry();out.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));out.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));return out;}
+// banana plants: a short trunk and a crown of long drooping leaves
+export function bananas(scene,map,spots){
+  const parts=[[new THREE.CylinderGeometry(.16,.22,2.4,5),0,1.2,0,0,0,0]];
+  for(let i=0;i<6;i++){const a=i/6*Math.PI*2+.3;parts.push([new THREE.BoxGeometry(.5,.05,2.4),Math.sin(a)*1,2.5,Math.cos(a)*1,-.45,a,0]);}
+  const list=spots.map(([x,z])=>({x,y:map.height(x,z)-.1,z,ry:rnd()*6,s:.8+rnd()*.6,c:pick(['#6fae3c','#7fbf45','#5f9f38'])}));
+  scene.add(inst(merge(parts),sway(std('#ffffff'),.3),list));
 }

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {hipRoof,std,rnd,reseed,pick,ss,mix,hash,fbm,ridge,ellipse,polyDist,lineDist,nearAny,inst,setInst,add,terrainMesh,meshH,waterMesh,Roads,traffic,trees,clouds,stars,houses,bunting,smoke,herd,birds,sway,hullGeo,ranges,mist,boulders,paint,paint2,shade,field,alpine,WIND} from './common.js?v=4';
+import {hipRoof,std,rnd,reseed,pick,ss,mix,hash,fbm,ridge,ellipse,polyDist,lineDist,nearAny,inst,setInst,add,terrainMesh,meshH,waterMesh,Roads,traffic,trees,clouds,stars,houses,bunting,smoke,herd,birds,sway,hullGeo,ranges,mist,boulders,bananas,paint,paint2,shade,field,alpine,WIND} from './common.js?v=4';
 
 const FLAGS=['#2f6fb3','#f4f2ec','#d9453a','#3a9a6a','#f2c84b'];
 const T=new THREE.Vector3(),T2=new THREE.Vector3();
@@ -531,7 +531,14 @@ export const POKHARA={
       scene.add(g);const th=i<8?ctx.thermals[i%2]:ctx.thermals[i%ctx.thermals.length];gliders.push({g,th,r:25+rnd()*35,y:th.y+40+rnd()*110,s:.08+rnd()*.06,p:rnd()*6});}
     upd.push((t,dt,pl,env)=>gliders.forEach(o=>{const a=t*o.s+o.p;o.g.position.set(o.th.x+Math.cos(a)*o.r+WIND.x*8,o.y+Math.sin(t*.2+o.p)*6+(env?env.sun:1)*20,o.th.z+Math.sin(a)*o.r+WIND.z*8);o.g.rotation.y=-a;o.g.rotation.z=.25;}));
     /* ---------- sky, haze, far mountains ---------- */
-    birds(scene,upd,ctx.thermals,{per:4,flocks:3,raptors:true});clouds(scene,upd,this.size,ctx.thermals);stars(scene,night);
+    birds(scene,upd,ctx.thermals,{per:4,flocks:3,raptors:true});clouds(scene,upd,this.size,ctx.thermals,[[0,-1000,330,900,16],[-300,-900,290,500,8]]);stars(scene,night);
+    // banana plants around Lakeside and the villages, and prayer flags strung between rooftops
+    const ban=[];for(let k=0;k<900&&ban.length<120;k++){const c=k%3===0?[175,50,70]:pick(V.map(([x,z])=>[x,z,45])),x=c[0]+(rnd()-.5)*c[2]*2,z=c[1]+(rnd()-.5)*c[2]*2,h=this.height(x,z);
+      if(h<1.6||h>80||list.some(b=>Math.hypot(b.x-x,b.z-z)<4)||lineDist(x,z,lakeside)<4)continue;ban.push([x,z]);}
+    bananas(scene,this,ban);
+    const lk=list.filter(b=>b.x>140&&b.x<240&&b.z>-30&&b.z<130&&b.type==='flat');
+    for(let i=0;i<12&&lk.length>2;i++){const a=pick(lk),b=lk.filter(o=>o!==a&&Math.hypot(o.x-a.x,o.z-a.z)<22&&Math.hypot(o.x-a.x,o.z-a.z)>8)[0];if(!b)continue;
+      bunting(scene,upd,new THREE.Vector3(a.x,this.height(a.x,a.z)+a.h+.2,a.z),new THREE.Vector3(b.x,this.height(b.x,b.z)+b.h+.2,b.z),.7,FLAGS);}
     const north=a=>Math.max(0,-Math.sin(a));
     ranges(scene,upd,[
       {r:2100,f:2.6,seed:5,haze:.38,hazeY:90,rock:'#5f7d5a',dark:'#4f6a4c',amp:a=>70+60*Math.max(0,Math.sin(a))+120*north(a)},

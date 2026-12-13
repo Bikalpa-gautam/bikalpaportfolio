@@ -91,7 +91,7 @@ const nameEl=$('#mini-name textPath'),atlas=$('#atlas'),acv=$('#atlas-map');
 function mapImage(S){
   const R=map.bound,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d'),img=g.createImageData(S,S),o=[0,0,0,0,0],st=R*2/S;
   for(let j=0;j<S;j++)for(let i=0;i<S;i++){const x=(i/S*2-1)*R,z=(j/S*2-1)*R,h=map.height(x,z);let r,gg,b;
-    if(h<-.5){const d=Math.min(1,-h/5);r=mix(.62,.33,d);gg=mix(.82,.6,d);b=mix(.82,.74,d);}else{o[3]=o[4]=0;map.color(x,z,h,0,o,0,0);if(o[3]>0&&map.fieldPal){const f=field(x,z,map.fieldPal,...(map.fieldSize||[46,30]));if(f.on<.84)paint(o,f.c.replace('*',''),Math.min(1,o[3]*1.3));}if(o[4]>0)paint(o,(map.terrPal||['#a6cf5a'])[0],o[4]);[r,gg,b]=o;const s=.86+Math.max(-.25,Math.min(.25,(map.height(x-st,z-st)-h)*.6/st));r*=s;gg*=s;b*=s;}
+    if(h<-.5){const d=Math.min(1,-h/5);r=mix(.62,.33,d);gg=mix(.82,.6,d);b=mix(.82,.74,d);}else{o[3]=o[4]=0;map.color(x,z,h,0,o,0,0);if(o[3]>0&&map.fieldPal){const f=field(x,z,map.fieldPal,...(map.fieldSize||[46,30]));if(f.on<.84)paint(o,f.c.replace('*',''),Math.min(1,o[3]*1.3));}if(o[4]>0)paint(o,'#8fb653',o[4]*.6);[r,gg,b]=o;const s=.86+Math.max(-.25,Math.min(.25,(map.height(x-st,z-st)-h)*.6/st));r*=s;gg*=s;b*=s;}
     const k=(j*S+i)*4;img.data[k]=r*255;img.data[k+1]=gg*255;img.data[k+2]=b*255;img.data[k+3]=255;}
   g.putImageData(img,0,0);return c;
 }
@@ -111,8 +111,18 @@ function updateMinimap(){
   if(atlas.classList.contains('on'))drawAtlas();
 }
 function openAtlas(){if(!mini.big)mini.big=mapImage(460);atlas.classList.add('on');syncUi();
-  $('#atlas-names').innerHTML=map.places.map((p,i)=>{if(p.far)return '';const [x,y]=P2(...p.pos,100);return `<button style="left:${x}%;top:${y}%" data-p="${i}"><span>${esc(p.name)}</span></button>`;}).join('');
-  drawAtlas();}
+  const box=$('#atlas-names');box.innerHTML=map.places.map((p,i)=>{if(p.far)return '';const [x,y]=P2(...p.pos,100);return `<i style="left:${x}%;top:${y}%"></i><button data-p="${i}" data-x="${x}" data-y="${y}"><span>${esc(p.name)}</span></button>`;}).join('');
+  drawAtlas();requestAnimationFrame(()=>declutter(box));}
+// labels go above their dot when there is room, otherwise below, beside or further out with a leader line
+function declutter(box){const W=box.clientWidth,placed=[],gap=6;
+  for(const b of box.querySelectorAll('button')){const w=b.offsetWidth,h=b.offsetHeight,x=+b.dataset.x/100*W,y=+b.dataset.y/100*W;let best=null;
+    const C=[[0,-1],[0,1],[1,0],[-1,0]];for(let k=1;k<9;k++)for(let a=0;a<16;a++){const an=a/16*Math.PI*2-Math.PI/2;C.push([Math.cos(an)*k*.9,Math.sin(an)*k*1.25]);}
+    for(const [dx,dy] of C){
+      const cx=x+dx*(w/2+12),cy=y+dy*(h/2+10),r={l:cx-w/2,t:cy-h/2,r:cx+w/2,b:cy+h/2};
+      if(r.l<4||r.r>W-4||r.t<4||r.b>W-4)continue;if(placed.some(q=>r.l<q.r+gap&&r.r>q.l-gap&&r.t<q.b+gap&&r.b>q.t-gap))continue;best={r,cx,cy};break;}
+    if(!best){const cx=x,cy=y-h/2-10;best={r:{l:cx-w/2,t:cy-h/2,r:cx+w/2,b:cy+h/2},cx,cy};}
+    placed.push(best.r);b.style.left=best.cx+'px';b.style.top=best.cy+'px';
+    const far=Math.hypot(best.cx-x,best.cy-y)>h*1.2;if(far){const ln=document.createElement('u');const a=Math.atan2(best.cy-y,best.cx-x),L=Math.hypot(best.cx-x,best.cy-y)-h/2;ln.style.cssText=`left:${x}px;top:${y}px;width:${Math.max(0,L)}px;transform:rotate(${a}rad)`;box.prepend(ln);}}}
 function drawAtlas(){const W=acv.width,g=acv.getContext('2d');g.clearRect(0,0,W,W);g.save();g.beginPath();g.arc(W/2,W/2,W/2-2,0,7);g.clip();g.drawImage(mini.big,0,0,W,W);arrow(g,W,2.4);g.restore();}
 function closeAtlas(){atlas.classList.remove('on');syncUi();}
 $('#minimap-btn').onclick=openAtlas;$('#atlas-close').onclick=closeAtlas;
