@@ -193,6 +193,8 @@ let last='';track.innerHTML=WP.map((e,i)=>{const gap=e.ch!==last&&i>0?'<i></i>':
 const scrollToS=s=>scrollTo({top:s/D*maxScroll(),behavior:'smooth'});
 track.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)scrollToS(sOf(+b.dataset.i));});
 $('#again').onclick=()=>scrollTo({top:0,behavior:'smooth'});
+addEventListener('keydown',e=>{if(reduced||e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key;if(k!=='ArrowRight'&&k!=='ArrowLeft'&&k!=='j'&&k!=='k')return;e.preventDefault();
+  const s=scrollY/maxScroll()*D,i=Math.round((s-D0)/SEG),next=(k==='ArrowRight'||k==='j')?Math.min(WP.length,i+1):Math.max(-1,i-1);scrollToS(next<0?0:next>=WP.length?D:sOf(next));});
 const dots=[...track.querySelectorAll('button')];
 
 let cur=-2;

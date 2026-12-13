@@ -43,7 +43,8 @@ export function alpine(o,x,z,h,sl,gx,gz,P){
     if(P.granite)paint(o,P.granite,rk*ss(P.snow0-40,P.snow0+60,h)*.55);}
   const big=fbm(x*.011+3,z*.011-7);
   const sn=ss(P.snow0,P.snow1,h+(big-.5)*70+n*10)*(1-ss(P.snowSteep,P.snowSteep+.8,sl)*.85);
-  if(sn>0)paint2(o,'#fbfaf7','#bccfee',ss(-.05,.7,gz)*.9+ss(.5,1.4,sl)*.25,sn);
+  const deep=ss(P.snow1+20,P.snow1+120,h)*(1-ss(P.snowSteep+.6,P.snowSteep+1.4,sl)*.6);
+  const snow=Math.max(sn,deep);if(snow>0)paint2(o,'#fbfaf7','#bccfee',ss(-.05,.7,gz)*.9+ss(.5,1.4,sl)*.25,snow);
 }
 export const lin=c=>c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4);
 

@@ -408,8 +408,9 @@ export const POKHARA={
     // red earth on bare slopes
     const red=ss(.62,.76,fbm(x*.03+9,z*.03))*ss(.3,.5,sl)*(1-ss(.8,1.1,sl))*ss(14,26,h)*(1-ss(110,140,h))*ss(1.5,2.2,pLake(x,z));paint(o,'#b9714a',red*.6);
     const abc=ss(150,60,Math.hypot(x+40,z+880));
-    alpine(o,x,z,h,sl,gx,gz,{steep0:.85,steep1:1.45,rock0:130,rock1:175,snow0:205*(1-abc)+400*abc,snow1:245*(1-abc)+440*abc,snowSteep:1.25,minH:40,granite:'#a3a7ad',rockA:'#8a817a',rockB:'#a8987f',rockC:'#5f5853'});
+    alpine(o,x,z,h,sl,gx,gz,{steep0:.85,steep1:1.45,rock0:130,rock1:175,snow0:205*(1-abc)+400*abc,snow1:245*(1-abc)+440*abc,snowSteep:1.25+ss(260,380,h)*1.1,minH:40,granite:'#9a9ea6',rockA:'#7a726b',rockB:'#988a78',rockC:'#55504c'});
     if(abc>0){paint2(o,'#9a907f','#8f9a5c',n,abc*.75*(1-ss(.6,1,sl)));}
+    if(z>-700&&Math.abs(x-seti(z))<18)paint2(o,'#8d8478','#a8a092',n,ss(.8,1.5,sl)*.9);
     if(city>0){paint2(o,'#cfc6b6','#b9ae9c',n,city*.85*ss(1.2,2.4,h));paint(o,'#8bb05a',city*ss(.52,.64,fbm(x*.045+2,z*.045+7))*.7);}
     if(lake>0&&h>1.3){paint2(o,'#d2c4a4','#bfae8c',n,lake*.7);paint(o,'#8cb35a',lake*ss(.48,.6,fbm(x*.05+4,z*.05))*.75);}
     if(h<1.5)paint(o,'#d2c39e',ss(1.5,.3,h));

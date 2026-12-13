@@ -14,7 +14,13 @@ const gate=mountGate($('#gate-canvas'));
 /* ---------- renderer ---------- */
 const canvas=$('#world');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,touch?1.5:1.75));
+const PR_MAX=Math.min(devicePixelRatio,touch?1.5:1.75);let pr=PR_MAX;renderer.setPixelRatio(pr);
+// keep the frame rate up on slower GPUs: step the resolution down (or back up) from the measured frame time
+const perf={n:0,sum:0,last:0},ADAPT=!/[?&]debug/.test(location.search)||/[?&]adapt/.test(location.search);
+function adapt(dt){if(!ADAPT||document.hidden||!started)return;perf.n++;perf.sum+=dt;const now=performance.now();if(now-perf.last<2500||perf.n<40)return;
+  const avg=perf.sum/perf.n;perf.n=0;perf.sum=0;perf.last=now;let next=pr;
+  if(avg>.034&&pr>.75)next=Math.max(.75,pr-.25);else if(avg<.018&&pr<PR_MAX)next=Math.min(PR_MAX,pr+.25);
+  if(next!==pr){pr=next;renderer.setPixelRatio(pr);resize();}}
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.outputColorSpace=THREE.SRGBColorSpace;
 const camera=new THREE.PerspectiveCamera(60,1,.4,7000);
@@ -260,7 +266,7 @@ player.onStep=()=>sfx.step();$('#sound-btn').onclick=()=>sfx.toggle();
 const lookAt=new THREE.Vector3();
 function frame(){
   requestAnimationFrame(frame);if(!scene)return;
-  const dt=Math.min(.05,clock.getDelta()),t=clock.elapsedTime;
+  const raw=clock.getDelta(),dt=Math.min(.05,raw),t=clock.elapsedTime;adapt(raw);
   if(hourTarget!==null){hour+=Math.min(hourTarget-hour,dt*7);if(hourTarget-hour<.01){hour=hourTarget%24;hourTarget=null;}}else hour=(hour+dt/50)%24;
   lightAt(hour%24);windAt(t);
   const kb=k=>keys.has(k);
