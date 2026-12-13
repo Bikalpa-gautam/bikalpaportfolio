@@ -156,7 +156,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt=s=>s==='now'?'now':new Date(+s.slice(0,4),+s.slice(5,7)-1).toLocaleString('en-GB',{month:'short',year:'numeric'});
 const span=i=>fmt(i.s)+(i.e?' – '+fmt(i.e):'');
-const host=u=>u.includes('doi.org')?'Springer':u.includes('ssrn')?'SSRN':'Code';
+const host=u=>u.includes('github.com')?'Code':'Paper';
 
 /* the flight: one waypoint per entry */
 const WP=[];
