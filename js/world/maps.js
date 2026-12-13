@@ -131,7 +131,7 @@ export const ZURICH={
       return forest>.55||h>60?{pine:rnd()<.72,c:pick(['#2f5a3e','#3c6a47','#4c7a55','#2b4f38']),s:1.15}:{c:pick(['#7da557','#6a9850','#8cb262','#9fb85a','#5f8f45']),s:1.05};
     },extra);
     /* ---------- the old town ---------- */
-    const list=[],avoid=[[66,-44,40],[22,-22,13],[zRiver(-6)-16,-6,10],[LIND[0],LIND[1],12],[HB[0],HB[1],28],[HB[0]-50,HB[1]-6,28],[-48,-26,6],[CHINA[0],CHINA[1],18]];
+    const list=[],avoid=[[66,-44,40],[22,-22,13],[zRiver(-6)-16,-6,10],[LIND[0],LIND[1],12],[24,30,14],[HB[0],HB[1],28],[HB[0]-50,HB[1]-6,28],[-48,-26,6],[CHINA[0],CHINA[1],18]];
     for(let k=0;k<3200&&list.length<230;k++){
       const x=(rnd()-.5)*170-5,z=(rnd()-.5)*200-50,h=this.height(x,z);
       if(h<1.4||h>14||this.water(x,z))continue;if(z<35&&Math.abs(x-zRiver(z))<14)continue;
@@ -208,6 +208,14 @@ export const ZURICH={
     upd.push((t,dt)=>steam.forEach(s=>{s.u+=s.dir*dt*2.8/LL;if(s.u>1||s.u<0){s.dir*=-1;s.u=Math.min(1,Math.max(0,s.u));}lc.getPointAt(s.u,T);lc.getPointAt(Math.min(1,Math.max(0,s.u+.002*s.dir)),T2);
       s.g.position.set(T.x+(s.dir>0?14:-14),.25+Math.sin(t)*.05,T.z);s.g.lookAt(T2.x+(s.dir>0?14:-14),.25,T2.z);}));
     swans(scene,upd,this);
+    const moor=[];for(const [i,t0,t1,sd] of [[0,.12,.42,1],[0,.15,.5,-1],[1,.05,.3,1]])for(let t=t0;t<t1;t+=.022){const [x,z]=shore(i,t,sd,-4.5),[ax,az]=LAKE[i],[bx,bz]=LAKE[i+1];if(this.height(x,z)>-.8)continue;
+      moor.push({x,y:.1,z,ry:Math.atan2(bx-ax,bz-az)+Math.PI/2*sd+(rnd()-.5)*.15,c:pick(['#f4f2ec','#f4f2ec','#e8e2d6','#2f6fb3','#b8352c'])});}
+    const mb=inst(hullGeo(4.2,1.5,.6),std('#ffffff'),moor);scene.add(mb);
+    const op=[24,30],og=new THREE.Group();og.position.set(op[0],this.height(...op)-.3,op[1]);og.rotation.y=-.6;
+    add(og,new THREE.BoxGeometry(18,9,12),std('#efe6d3'),0,4.5,0);add(og,hipRoof(18.6,3.4,12.6),std('#6f9c8d'),0,10.6,0);
+    for(let i=-3;i<=3;i++)add(og,new THREE.CylinderGeometry(.35,.38,6,8),std('#f6f1e6'),i*2.2,3.6,6.4);
+    add(og,new THREE.BoxGeometry(16,1,1.4),std('#e6dcc8'),0,7.1,6.6);add(og,new THREE.ConeGeometry(4.4,2,3),std('#efe6d3'),0,8.4,6.4,Math.PI).scale.set(1.6,1,.35);
+    scene.add(og);col.push([op[0],op[1],9]);
     /* ---------- Rapperswil castle and the wooden footbridge ---------- */
     const cx=458,cz=618,cy=this.height(cx,cz),cs=new THREE.Group();cs.position.set(cx,cy-.5,cz);
     const st2=std('#cbbfa9');add(cs,new THREE.BoxGeometry(22,7,14),st2,0,3.5,0);
@@ -511,6 +519,9 @@ export const POKHARA={
     /* ---------- the lake: doonga boats ---------- */
     const boats=[];for(let i=0;i<30;i++){const L=i<23?[0,40,145,58]:[760,-60,110,40],a=rnd()*Math.PI*2,r=.25+rnd()*.55;boats.push({L,x:L[0]+Math.cos(a)*L[2]*r,y:.1,z:L[1]+Math.sin(a)*L[3]*r,ry:rnd()*6,c:pick(['#d9453a','#2f6fb3','#f2c84b','#3a9a6a','#e07a3a','#3fb0c9','#e8a0a0']),can:i%3===0});}
     const bm=inst(hullGeo(4.6,1.25,.5),std('#ffffff'),boats);scene.add(bm);
+    const stand=[];for(let a=-.32;a<.42;a+=.026){const c=Math.cos(.12),sn=Math.sin(.12),u=Math.cos(a)*145*.95,v=Math.sin(a)*58*.95,x=u*c-v*sn,z=40+u*sn+v*c;if(this.height(x,z)>-.6)continue;
+      stand.push({x,y:.05,z,ry:Math.atan2(-x,40-z)+(rnd()-.5)*.12,c:pick(['#d9453a','#2f6fb3','#f2c84b','#3a9a6a','#e07a3a','#3fb0c9','#e8a0a0','#f4efe6'])});}
+    scene.add(inst(hullGeo(4.6,1.25,.5),std('#ffffff'),stand));
     const cans=boats.filter(b=>b.can),cm=inst(new THREE.BoxGeometry(1.4,.12,2.2),std('#ffffff'),cans.map(b=>({...b,c:pick(['#f4efe6','#d9453a','#2f6fb3','#f2c84b'])})),true);scene.add(cm);
     const pm=inst(new THREE.CylinderGeometry(.05,.05,1.2,4),std('#5a4636'),cans.flatMap(b=>[b,b,b,b]),false);scene.add(pm);
     const O={x:0,y:0,z:0,ry:0,rx:0};
