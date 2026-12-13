@@ -129,12 +129,14 @@ kbd.wide{min-width:100px}
 .mail{display:block;font:400 clamp(30px,3.4vw,40px) var(--serif);font-style:italic;color:var(--acc);text-decoration:none;margin:4px 0 6px}
 
 /* ---------- travel + fade ---------- */
-#travel{position:fixed;inset:0;z-index:55;background:var(--cream);display:grid;place-content:center;justify-items:center;gap:16px;clip-path:inset(100% 0 0 0);transition:clip-path .8s cubic-bezier(.77,0,.18,1)}
+#travel{position:fixed;inset:0;z-index:55;background:var(--cream);display:grid;place-content:end center;justify-items:center;gap:10px;padding-bottom:12vh;clip-path:inset(100% 0 0 0);transition:clip-path .8s cubic-bezier(.77,0,.18,1)}
+#travel-map{position:absolute;inset:0;width:100%;height:100%}
+#travel>div,#travel>em{position:relative}
 #travel.on{clip-path:inset(0 0 0 0)}
 #travel div{display:flex;align-items:center;gap:22px;font:400 clamp(44px,7.5vw,110px) var(--serif)}
 #travel i{display:block;width:clamp(60px,14vw,220px);height:2px;background:rgba(29,34,48,.2);position:relative;overflow:hidden}
 #travel i b{position:absolute;inset:0;background:var(--acc);transform:scaleX(0);transform-origin:left}
-#travel.on i b{animation:fly 1.1s .3s var(--ease) forwards}
+#travel.on i b{animation:fly 1.5s var(--ease) forwards}
 @keyframes fly{to{transform:scaleX(1)}}
 #travel em{font:400 30px var(--serif);color:var(--mute)}
 #fade{position:fixed;inset:0;z-index:54;background:var(--cream);opacity:0;pointer-events:none;transition:opacity .35s}

@@ -163,9 +163,32 @@ setInterval(()=>{$('#t-zrh').textContent=fz.format(new Date());$('#t-pkr').textC
 /* ---------- travel and fades ---------- */
 const hav=(a,b)=>{const r=Math.PI/180,dl=(b[0]-a[0])*r,dn=(b[1]-a[1])*r,x=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dn/2)**2;return 2*6371*Math.asin(Math.sqrt(x));};
 const KM=Math.round(hav([47.3769,8.5417],[28.2096,83.9856]));
+// the route between the two places on a dotted map, drawn while the next place loads
+let land=null;fetch('assets/world-land.json').then(r=>r.ok?r.json():null).then(j=>{land=j;}).catch(()=>{});
+const LL={zurich:[8.54,47.38],pokhara:[83.99,28.21]};
+function routeMap(from,to,dur){
+  const cv=$('#travel-map'),dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+  const k=Math.cos(38*Math.PI/180),L0=-6,L1=102,B0=8,B1=62,sc=Math.min(W*.92/((L1-L0)*k),H*.62/(B1-B0)),ox=(W-(L1-L0)*k*sc)/2,oy=H*.08;
+  const P=(lon,lat)=>[ox+(lon-L0)*k*sc,oy+(B1-lat)*sc];
+  const off=document.createElement('canvas');off.width=W;off.height=H;const o=off.getContext('2d');o.fillStyle='#000';
+  if(land)for(const poly of land.coordinates){o.beginPath();for(const ring of poly){ring.forEach(([lo,la],i)=>{const [x,y]=P(lo,la);i?o.lineTo(x,y):o.moveTo(x,y);});o.closePath();}o.fill('evenodd');}
+  const img=o.getImageData(0,0,W,H).data,step=Math.max(7,Math.round(sc*.95)),dots=[];
+  for(let y=step/2;y<H;y+=step)for(let x=step/2;x<W;x+=step)if(img[((y|0)*W+(x|0))*4+3]>100)dots.push(x,y);
+  const v=([lo,la])=>{const a=lo*Math.PI/180,b=la*Math.PI/180;return [Math.cos(b)*Math.cos(a),Math.cos(b)*Math.sin(a),Math.sin(b)];};
+  const A=v(LL[from]),B=v(LL[to]),om=Math.acos(A[0]*B[0]+A[1]*B[1]+A[2]*B[2]);
+  const at=t=>{const s1=Math.sin((1-t)*om)/Math.sin(om),s2=Math.sin(t*om)/Math.sin(om),q=[A[0]*s1+B[0]*s2,A[1]*s1+B[1]*s2,A[2]*s1+B[2]*s2];return P(Math.atan2(q[1],q[0])*180/Math.PI,Math.asin(q[2])*180/Math.PI);};
+  const t0=performance.now();
+  (function draw(){const u=Math.min(1,(performance.now()-t0)/dur),e=u<.5?2*u*u:1-(-2*u+2)**2/2;g.clearRect(0,0,W,H);
+    g.fillStyle='rgba(29,34,48,.26)';const dr=Math.max(1.3,step*.2);for(let i=0;i<dots.length;i+=2){g.beginPath();g.arc(dots[i],dots[i+1],dr,0,7);g.fill();}
+    g.strokeStyle='#d9633b';g.lineWidth=2.5;g.beginPath();for(let i=0;i<=60;i++){const [x,y]=at(e*i/60);i?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();
+    for(const [pt,on] of [[LL[from],1],[LL[to],e>.98]]){const [x,y]=P(...pt);g.fillStyle=on?'#d9633b':'rgba(29,34,48,.35)';g.beginPath();g.arc(x,y,6,0,7);g.fill();g.strokeStyle='#f4efe6';g.lineWidth=2;g.stroke();}
+    const [hx,hy]=at(e),[nx,ny]=at(Math.min(1,e+.01)),ang=Math.atan2(ny-hy,nx-hx);g.save();g.translate(hx,hy);g.rotate(ang+Math.PI/2);
+    g.strokeStyle='#d9633b';g.lineWidth=5;g.lineCap='round';g.beginPath();g.arc(0,8,13,Math.PI*1.18,Math.PI*1.82);g.stroke();g.strokeStyle='#1d2230';g.lineWidth=1;g.beginPath();g.moveTo(-10,1);g.lineTo(0,14);g.lineTo(10,1);g.stroke();g.fillStyle='#1d2230';g.beginPath();g.arc(0,15,2.6,0,7);g.fill();g.restore();
+    if(u<1&&$('#travel').classList.contains('on'))requestAnimationFrame(draw);})();
+}
 function travel(id){
   const t=$('#travel');$('#travel-from').textContent=map.name;$('#travel-to').textContent=MAPS[id].name;$('#travel-km').textContent=KM.toLocaleString('en').replace(',',' ')+' km';
-  t.classList.add('on');setTimeout(()=>{load(id);setTimeout(()=>t.classList.remove('on'),500);},1100);
+  t.classList.add('on');routeMap(map.id,id,1500);setTimeout(()=>{load(id);setTimeout(()=>t.classList.remove('on'),400);},1750);
 }
 function fade(fn){const f=$('#fade');f.classList.add('on');setTimeout(()=>{fn();setTimeout(()=>f.classList.remove('on'),250);},350);}
 
