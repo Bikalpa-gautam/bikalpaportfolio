@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Bikalpa Gautam</title>
-<meta name="description" content="Bikalpa Gautam, civil engineer at ETH Zürich. Walk around Zürich and Pokhara.">
+<meta name="description" content="Bikalpa Gautam, civil engineer at ETH Zürich.">
 <meta name="theme-color" content="#f4efe6">
 <meta property="og:title" content="Bikalpa Gautam">
-<meta property="og:description" content="Walk around Zürich and Pokhara, paraglide over Phewa, and find the work along the way.">
+<meta property="og:description" content="Walk and fly around Zürich and Pokhara.">
 <meta property="og:url" content="https://www.bikalpagautam.com.np/">
 <meta property="og:image" content="https://www.bikalpagautam.com.np/assets/portfolio.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -15,78 +15,71 @@
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/world.css?v=2">
+<link rel="stylesheet" href="css/world.css?v=3">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
-<script type="module" src="js/world/app.js?v=2"></script>
+<script type="module" src="js/world/app.js?v=3"></script>
 </head>
 <body>
-<canvas id="world" aria-label="A small 3D world of Zürich and Pokhara. Use W A S D to walk, drag to look around."></canvas>
-<div id="labels" aria-hidden="true"></div>
+<canvas id="world" aria-label="Zürich and Pokhara in 3D"></canvas>
+<div id="labels"></div>
+<div id="card" role="dialog" aria-live="polite"></div>
 
 <section id="gate">
-  <div class="gate-inner">
-    <small class="kick">Civil engineer · ETH Zürich</small>
-    <h1>Bikalpa <em>Gautam</em></h1>
-    <p>Walk around the two places I call home.</p>
-    <div class="gate-actions">
-      <button id="enter-sound" class="solid">Explore with sound</button>
-      <button id="enter-quiet" class="ghost">Explore quietly</button>
-    </div>
-    <small id="gate-status" class="status">Loading…</small>
+  <canvas id="gate-canvas" aria-label="Bikalpa Gautam"></canvas>
+  <h1 class="sr">Bikalpa Gautam</h1>
+  <div class="gate-actions">
+    <button id="enter-sound" class="solid">Explore with sound</button>
+    <button id="enter-quiet" class="ghost">Explore quietly</button>
   </div>
-  <svg class="contours" viewBox="0 0 800 800" aria-hidden="true"><g fill="none" stroke="currentColor"><circle cx="400" cy="420" r="120"/><circle cx="400" cy="420" r="190"/><circle cx="410" cy="410" r="260"/><circle cx="420" cy="400" r="330"/><circle cx="430" cy="395" r="400"/><circle cx="440" cy="390" r="470"/></g></svg>
+  <i class="gate-bar"></i>
 </section>
 
 <header class="hud-top">
-  <a class="brand" href="./" aria-label="Bikalpa Gautam, reload"><b>Bikalpa Gautam</b><small><span id="place-name">Zürich</span> · <span id="place-sub"></span></small></a>
+  <a class="brand" href="./">Bikalpa Gautam</a>
   <button id="menu-btn" aria-expanded="false" aria-controls="menu"><span>Menu</span><i></i></button>
 </header>
-
 <div class="hud-bottom">
-  <div class="nav-box"><canvas id="minimap" width="300" height="300" aria-hidden="true"></canvas>
-    <p id="hint"><b>WASD</b> walk · <b>drag</b> look · <b>Shift</b> run · <b>Space</b> jump · <b>F</b> paraglide · <b>E</b> open · <b>M</b> menu</p></div>
-  <button id="prompt" aria-live="polite"></button>
+  <canvas id="minimap" width="300" height="300" aria-hidden="true"></canvas>
+  <div id="cue" aria-hidden="true"><span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span class="keys"><kbd class="wide">Space</kbd></span><span class="keys"><kbd>F</kbd></span></div>
   <div class="tools">
-    <button id="fly-btn" title="Paraglide (F)" aria-label="Paraglide"><svg viewBox="0 0 24 24"><path d="M3 9c3-4 15-4 18 0M3 9l9 9 9-9M8 8l4 10 4-10"/></svg></button>
-    <button id="night-btn" title="Day / night (N)" aria-label="Day or night" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></button>
+    <button id="fly-btn" title="Fly" aria-label="Fly"><svg viewBox="0 0 24 24"><path d="M3 9c3-4 15-4 18 0M3 9l9 9 9-9M8 8l4 10 4-10"/></svg></button>
+    <button id="time-btn" title="Day and night" aria-label="Day and night" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></button>
     <button id="sound-btn" title="Sound" aria-label="Sound" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg></button>
-    <button id="ask-btn" title="Ask about me" aria-label="Ask about me"><span class="orb"></span></button>
+    <button id="ask-btn" title="Ask" aria-label="Ask"><span class="orb"></span></button>
   </div>
 </div>
 <div id="stick" aria-hidden="true"><i></i></div>
-<button id="jump-btn" aria-label="Jump">↑</button>
+<button id="jump-btn" aria-label="Jump or climb">↑</button>
 
 <nav id="menu" aria-label="Menu">
   <div class="menu-inner">
-    <ol class="menu-main">
-      <li><small>Go to</small></li>
-      <li><a href="#" data-go="zurich">Zürich<span>ETH, the lake, the old town</span></a></li>
-      <li><a href="#" data-go="pokhara">Pokhara<span>Home, Phewa, Sarangkot</span></a></li>
-      <li><small>Read</small></li>
-      <li><a href="#work" data-go="work">Work</a></li>
-      <li><a href="lab.html" data-go="lab">Lab<span>Three things to play with</span></a></li>
-      <li><a href="#about" data-go="about">About</a></li>
-      <li><a href="#contact" data-go="contact">Contact</a></li>
-      <li><a href="#" data-go="ask">Ask me<span>A small on-device assistant</span></a></li>
-    </ol>
-    <div class="menu-side">
-      <p><small>Zürich</small><b id="t-zrh">--:--</b></p>
-      <p><small>Pokhara</small><b id="t-pkr">--:--</b></p>
-      <p class="mlinks"><a href="cv.html">CV</a><a href="https://github.com/Bikalpa-gautam" target="_blank" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/bikalpa-gautam/" target="_blank" rel="noopener">LinkedIn</a><a href="mailto:bgautam@ethz.ch">Email</a></p>
+    <div class="m-left">
+      <div class="m-places"><a href="#" data-go="zurich">Zürich</a><a href="#" data-go="pokhara">Pokhara</a></div>
+      <div class="m-read"><a href="#" data-go="work">Work</a><a href="cv.html">CV</a><a href="lab.html">Lab</a><a href="#" data-go="contact">Contact</a><a href="#" data-go="ask">Ask</a></div>
+    </div>
+    <div class="m-right">
+      <div id="m-goto"></div>
+      <div class="m-time"><span>Zürich <b id="t-zrh">--:--</b></span><span>Pokhara <b id="t-pkr">--:--</b></span></div>
     </div>
   </div>
 </nav>
 
-<aside id="panel" aria-live="polite"><button id="panel-close" aria-label="Close">✕</button><div id="panel-body"></div></aside>
+<section id="work" aria-label="Work">
+  <button id="w-close" class="x" aria-label="Close">✕</button>
+  <button id="w-back" class="x back" aria-label="Back">←</button>
+  <ol id="w-list"></ol>
+  <div id="w-view"></div>
+</section>
 
-<div id="travel" aria-hidden="true"><div><span id="travel-from"></span><i><b></b></i><span id="travel-to"></span></div><small id="travel-km"></small></div>
+<aside id="panel"><button id="panel-close" class="x" aria-label="Close">✕</button><div id="panel-body"></div></aside>
+<div id="travel" aria-hidden="true"><div><span id="travel-from"></span><i><b></b></i><span id="travel-to"></span></div><em id="travel-km"></em></div>
+<div id="fade" aria-hidden="true"></div>
 
 <section id="bot" role="dialog" aria-labelledby="bot-title" hidden>
-  <div class="bot-head"><span class="orb"></span><div><h3 id="bot-title">Ask about Bikalpa</h3><small id="bot-status">Keyword search</small></div><button class="close" id="bot-close" aria-label="Close">✕</button></div>
+  <div class="bot-head"><span class="orb"></span><h3 id="bot-title">Ask</h3><button class="x" id="bot-close" aria-label="Close">✕</button></div>
   <div id="bot-log" role="log" aria-live="polite"></div>
   <div id="bot-chips"></div>
   <form id="bot-form"><input id="bot-in" maxlength="240" autocomplete="off" placeholder="Ask something…" aria-label="Your question"><button aria-label="Send">→</button></form>
-  <div class="bot-foot"><label class="gen"><input type="checkbox" id="gen-toggle"> Write answers with SmolLM2-135M <small>(≈140 MB, once)</small></label><small>Runs in your browser. Nothing is sent anywhere.</small></div>
 </section>
 <noscript><p style="position:fixed;inset:auto 0 0;padding:2em;background:#f4efe6">This site needs JavaScript. Here is the <a href="cv.html">CV</a>.</p></noscript>
 </body>

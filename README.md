@@ -12,13 +12,16 @@ The front page is a small three.js world (three 0.170 from jsDelivr, no 3D model
 |---|---|
 | `index.html`, `css/world.css` | Entry gate, HUD, menu, side panel, travel screen, assistant |
 | `js/world/app.js` | Renderer, sky, day and night, labels, minimap, menu and panels, sound, controls |
-| `js/world/maps.js` | Zürich and Pokhara: height fields, colours, buildings, boats, tram, paragliders, the ETH terrace installations |
-| `js/world/player.js` | Walker and paraglider, third-person camera that avoids buildings |
+| `js/world/maps.js` | Zürich (city, lake to Rapperswil, Uetliberg, Rhine Falls, Alps) and Pokhara (Phewa, Lakeside, Seti gorge, airport, Begnas, Sarangkot, Annapurna Sanctuary) |
+| `js/world/gate.js` | The entry screen: the name as a spring lattice |
+| `js/world/player.js` | Walker and paramotor wing (banked turns, sink polar, thermals and ridge lift from `app.js`, wind drift) |
 | `js/world/common.js` | Noise, terrain mesh, water, trees, houses, clouds, stars, prayer flags |
 | `js/world/content.js` | Work list and the about line |
 | `lab.html`, `css/lab.css`, `js/lab-*.js` | The three explorables |
 
-Controls: WASD or arrows to walk, drag to look, Shift to run, Space to jump (or climb while flying), F to paraglide, E to open a place, N for night, M for the menu. Touch devices get a joystick.
+Controls: WASD or arrows to walk or steer, drag to look, Shift to run (or spiral down), Space to jump (or throttle), F to fly, E at a place, T to jump the clock, M for the menu. Touch devices get a joystick.
+
+The sun follows a day cycle (one hour every 50 s) from each place's latitude. Thermals only work while the sun is up, and wind direction and gusts change slowly; trees, flags, smoke, boats, clouds and the wing all respond to it.
 
 ## The explorables
 
@@ -28,12 +31,11 @@ Controls: WASD or arrows to walk, drag to look, Shift to run, Space to jump (or 
 
 ## The assistant
 
-`js/bot.js` answers from the notes in `js/kb.js`. It always has a BM25 keyword search. When the page can load them, it adds:
+`js/bot.js` answers from the notes in `js/kb.js`. It always has a BM25 keyword search. When the page can load it, it adds:
 
 - **all-MiniLM-L6-v2** (`models/Xenova/all-MiniLM-L6-v2`, 23 MB, Apache-2.0) for semantic matching. Note embeddings are precomputed in `models/kb-emb.json` (int8).
-- **SmolLM2-135M-Instruct** (`models/HuggingFaceTB/SmolLM2-135M-Instruct`, q8, ≈137 MB in three chunks under 100 MB, Apache-2.0), only if the visitor ticks "Write answers". It rewrites the best note in one or two sentences and the original note stays one click away.
 
-Both run with transformers.js 3.8.1 from jsDelivr. Files in `models/` are used first; if they are missing, the same models load from the Hugging Face Hub. Nothing typed into the chat leaves the browser.
+It runs with transformers.js 3.8.1 from jsDelivr. The files in `models/` are used first; if they are missing, the model loads from the Hugging Face Hub. Nothing typed into the chat leaves the browser.
 
 **After editing `js/kb.js`, regenerate `models/kb-emb.json`** (otherwise the page re-embeds the notes on every visit):
 
