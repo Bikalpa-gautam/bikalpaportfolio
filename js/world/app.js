@@ -30,6 +30,15 @@ const skyMat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:
   float low=1.-smoothstep(.0,.35,sd.y);c+=sunCol*(smoothstep(.9994,.9997,s)*3.+pow(s,12.)*.25+pow(s,3.)*.12*low*(1.-smoothstep(0.,.25,vP.y)));
   float m=max(dot(vP,-sd*vec3(1.,-1.,1.)),0.);c+=vec3(.85,.88,1.)*smoothstep(.9993,.9996,m)*moon;gl_FragColor=vec4(c,1.);}`});
 const sky=new THREE.Mesh(new THREE.SphereGeometry(3200,32,16),skyMat);sky.renderOrder=-3;
+// crepuscular rays: a camera-facing fan around a low sun
+const rayMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false,uniforms:{uCol:{value:new THREE.Color()},uK:{value:0},uT:{value:0}},
+  vertexShader:'varying vec2 vU;void main(){vU=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:`uniform vec3 uCol;uniform float uK,uT;varying vec2 vU;
+  float h(float x){return fract(sin(x*91.17)*4375.85);}float n(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(h(i),h(i+1.),f);}
+  void main(){float r=length(vU),a=atan(vU.y,vU.x);float k=n(a*9.+uT*.05)*.6+n(a*23.-uT*.03)*.4;k=smoothstep(.45,.95,k);
+  float fall=(1.-smoothstep(.04,1.,r))*smoothstep(.0,.06,r);float down=.55+.45*smoothstep(.3,-.6,vU.y);
+  gl_FragColor=vec4(uCol*k*fall*down*uK,1.);}`});
+const rays=new THREE.Mesh(new THREE.PlaneGeometry(1,1),rayMat);rays.frustumCulled=false;rays.renderOrder=-1;
 const hemi=new THREE.HemisphereLight(0xe6eef7,0x6b7a4f,1.1),sun=new THREE.DirectionalLight(0xfff0d8,2.6);
 sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-95,right:95,top:95,bottom:-95,near:1,far:700});sun.shadow.bias=-.0006;sun.shadow.normalBias=.5;
 const fog=new THREE.Fog(0xffffff,320,2900);
@@ -43,10 +52,10 @@ let scene=null,map=null,ctx=null,started=false,uiOpen=false,clock=new THREE.Cloc
 const env={sun:1,night:0,wind:WIND,lift:()=>0,hour:15,el:30,hor:new THREE.Color(),light:new THREE.Color(1,1,1)};
 const input={x:0,y:0,run:false,jump:false};const keys=new Set();
 
-function dispose(s){s.traverse(o=>{if(o===player.group)return;o.geometry&&o.geometry.dispose();const m=o.material;if(m)(Array.isArray(m)?m:[m]).forEach(x=>{x.map&&x.map.dispose();x.dispose();});});}
+function dispose(s){s.traverse(o=>{if(o===player.group||o===sky||o===rays)return;o.geometry&&o.geometry.dispose();const m=o.material;if(m)(Array.isArray(m)?m:[m]).forEach(x=>{x.map&&x.map.dispose();x.dispose();});});}
 function load(id){
   if(scene){scene.remove(player.group);dispose(scene);map&&map.depthTex&&map.depthTex.dispose();}
-  map=MAPS[id];scene=new THREE.Scene();scene.fog=fog;scene.add(sky,hemi,sun,sun.target,player.group);
+  map=MAPS[id];scene=new THREE.Scene();scene.fog=fog;scene.add(sky,rays,hemi,sun,sun.target,player.group);
   ctx={upd:[],night:[],col:[],plat:[],thermals:map.thermals.map(([x,z])=>({x,z,y:map.height(x,z)}))};
   map.build(scene,ctx);player.setMap(map,ctx);drawMinimap();buildGoto();lightAt(hour);nearName='';
   document.body.dataset.place=id;camera.position.copy(player.pos).add(new THREE.Vector3(0,160,40));intro=1;
@@ -225,6 +234,8 @@ function frame(){
   else{const a=t*.04;camera.position.set(player.pos.x+Math.sin(a)*110,player.pos.y+70,player.pos.z+Math.cos(a)*110);camera.lookAt(lookAt.set(player.pos.x,player.pos.y+10,player.pos.z));}
   for(const f of ctx.upd)f(t,dt,started?player:null,env,camera);
   sky.position.copy(camera.position);
+  rayMat.uniforms.uK.value=ss(-3,2,env.el)*(1-ss(6,16,env.el))*.42;rays.visible=rayMat.uniforms.uK.value>.005;
+  if(rays.visible){rays.position.copy(camera.position).addScaledVector(sunDir,2600);rays.quaternion.copy(camera.quaternion);rays.scale.setScalar(3400);rayMat.uniforms.uCol.value.set('#ffc890');rayMat.uniforms.uT.value=t;}
   sun.position.copy(player.pos).addScaledVector(sun.userData.dir,300);sun.target.position.copy(player.pos);
   if(started){updateMinimap();sfx.frame(dt);}
   renderer.render(scene,camera);

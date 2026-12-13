@@ -30,8 +30,8 @@ export function paint2(o,h1,h2,t,k=1){if(k<=0)return;const a=rgb(h1),b=rgb(h2);f
 // field patchwork: a slowly turning, warped grid of plots; writes into a shared object
 export const FIELD={c:'',k:0,edge:0,on:0};
 export function field(x,z,pal,sx=46,sz=30){
-  const a=.5+fbm(x*.0021,z*.0021)*1.1,c=Math.cos(a),s=Math.sin(a);
-  const u=(x*c-z*s)/sx+fbm(x*.011,z*.011)*.7,v=(x*s+z*c)/sz+fbm(x*.011+5,z*.011-3)*.7;
+  const rx=Math.floor(x/330+fbm(x*.0042,z*.0042)*.7),rz=Math.floor(z/330+fbm(x*.0042+3,z*.0042+3)*.7),a=hash(rx+.5,rz+.5)*3.1416,c=Math.cos(a),s=Math.sin(a),lx=x-rx*330,lz=z-rz*330;
+  const u=(lx*c-lz*s)/sx+fbm(x*.011,z*.011)*.7+rx*131,v=(lx*s+lz*c)/sz+fbm(x*.011+5,z*.011-3)*.7+rz*131;
   const iu=Math.floor(u),iv=Math.floor(v),fu=u-iu,fv=v-iv,h=hash(iu*1.71+.3,iv*3.13+.9);
   FIELD.c=pal[Math.floor(h*pal.length)];FIELD.k=h;FIELD.edge=Math.min(fu,1-fu)*sx>Math.min(fv,1-fv)*sz?Math.min(fv,1-fv)*sz:Math.min(fu,1-fu)*sx;FIELD.on=hash(iu+.37,iv+.71);return FIELD;
 }
@@ -39,11 +39,13 @@ export function field(x,z,pal,sx=46,sz=30){
 export function alpine(o,x,z,h,sl,gx,gz,P){
   const n=fbm(x*.05,z*.05);
   const rk=Math.max(ss(P.steep0,P.steep1,sl)*ss(P.minH||0,(P.minH||0)+25,h),ss(P.rock0,P.rock1,h+n*24));
-  if(rk>0){const st=.5+.5*Math.sin(h*.38+fbm(x*.013,z*.013)*7);paint2(o,P.rockA||'#8c847c',P.rockB||'#ab9d8a',st,rk);if(st<.16)paint(o,P.rockC||'#665f5b',rk*.7);}
-  const sn=ss(P.snow0,P.snow1,h+n*34)*(1-ss(P.snowSteep,P.snowSteep+.8,sl)*.85);
+  if(rk>0){const st=.5+.5*Math.sin(h*.38+fbm(x*.013,z*.013)*7);paint2(o,P.rockA||'#8c847c',P.rockB||'#ab9d8a',st,rk);if(st<.16)paint(o,P.rockC||'#665f5b',rk*.7);
+    if(P.granite)paint(o,P.granite,rk*ss(P.snow0-40,P.snow0+60,h)*.55);}
+  const big=fbm(x*.011+3,z*.011-7);
+  const sn=ss(P.snow0,P.snow1,h+(big-.5)*70+n*10)*(1-ss(P.snowSteep,P.snowSteep+.8,sl)*.85);
   if(sn>0)paint2(o,'#fbfaf7','#bccfee',ss(-.05,.7,gz)*.9+ss(.5,1.4,sl)*.25,sn);
 }
-const lin=c=>c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4);
+export const lin=c=>c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4);
 
 const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),S=new THREE.Vector3(),P=new THREE.Vector3(),E=new THREE.Euler();
 export function setInst(m,i,o){E.set(o.rx||0,o.ry||0,o.rz||0,o.order||'XYZ');Q.setFromEuler(E);P.set(o.x,o.y,o.z);S.set(o.sx||o.s||1,o.sy||o.s||1,o.sz||o.s||1);M.compose(P,Q,S);m.setMatrixAt(i,M);}
@@ -73,21 +75,10 @@ export function sway(mat,amount){
 // The heights are kept on the map so roads and water can follow the exact triangles that are drawn.
 // Fields and terraces are drawn in the fragment shader so their edges stay crisp at any distance;
 // map.color() writes the ground colour into o[0..2], and how much field (o[3]) and terrace (o[4]) to lay on top.
-const GLSL_NOISE=`float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+const GLSL_NOISE=`float h2(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+vec2(1.,1.)),f.x),f.y);}
 float fb(vec2 p){return (.5*n2(p)+.25*n2(p*2.03)+.125*n2(p*4.12)+.0625*n2(p*8.36))/.9375;}`;
-export function terrainMesh(map){
-  const N=map.res,size=map.size,geo=new THREE.PlaneGeometry(size,size,N,N);geo.rotateX(-Math.PI/2);
-  const pos=geo.attributes.position,H=new Float32Array(pos.count),col=new Float32Array(pos.count*3),mask=new Float32Array(pos.count*2),tmp=[0,0,0,0,0],cell=size/N;
-  for(let i=0;i<pos.count;i++){H[i]=map.height(pos.getX(i),pos.getZ(i));pos.setY(i,H[i]);}
-  for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){const k=j*(N+1)+i,h=H[k];
-    const gx=(H[j*(N+1)+Math.min(N,i+1)]-H[j*(N+1)+Math.max(0,i-1)])/(cell*(i>0&&i<N?2:1)),gz=(H[Math.min(N,j+1)*(N+1)+i]-H[Math.max(0,j-1)*(N+1)+i])/(cell*(j>0&&j<N?2:1));
-    tmp[3]=tmp[4]=0;map.color(pos.getX(k),pos.getZ(k),h,Math.hypot(gx,gz),tmp,gx,gz);col[k*3]=lin(tmp[0]);col[k*3+1]=lin(tmp[1]);col[k*3+2]=lin(tmp[2]);mask[k*2]=tmp[3];mask[k*2+1]=tmp[4];}
-  geo.setAttribute('color',new THREE.BufferAttribute(col,3));geo.setAttribute('aMask',new THREE.BufferAttribute(mask,2));geo.computeVertexNormals();
-  map.H=H;map.N=N;map.cell=cell;
-  // heights as a texture for the water shader (-8 … 40 m in one byte)
-  const tex=new Uint8Array((N+1)*(N+1)*4);for(let i=0;i<H.length;i++){const v=Math.max(0,Math.min(255,(H[i]+8)/48*255));tex[i*4]=v;tex[i*4+3]=255;}
-  map.depthTex=new THREE.DataTexture(tex,N+1,N+1,THREE.RGBAFormat);map.depthTex.magFilter=map.depthTex.minFilter=THREE.LinearFilter;map.depthTex.needsUpdate=true;
+export function groundMaterial(map){
   const fp=(map.fieldPal||['#88aa55']).slice(0,12),tp=(map.terrPal||['#a6cf5a']).slice(0,4);
   const U={uFP:{value:Array.from({length:12},(_,i)=>{const c=C(fp[i%fp.length].replace('*',''));return new THREE.Vector4(c.r,c.g,c.b,fp[i%fp.length].includes('*')?1:0);})},uFN:{value:fp.length},uFS:{value:new THREE.Vector2(...(map.fieldSize||[46,30]))},
     uTP:{value:Array.from({length:4},(_,i)=>C(tp[i%tp.length]))},uHedge:{value:C(map.hedge||'#5c7f3e')},uBund:{value:C(map.bund||'#9b6e45')}};
@@ -98,8 +89,8 @@ export function terrainMesh(map){
       .replace('#include <color_fragment>',`#include <color_fragment>
       float wet=0.;
       if(vMask.x>.01){
-        float a=.5+fb(vW.xz*.0021)*1.1,c=cos(a),s=sin(a);vec2 r=vec2(vW.x*c-vW.z*s,vW.x*s+vW.z*c);
-        vec2 g=r/uFS+vec2(fb(vW.xz*.011),fb(vW.xz*.011+vec2(5.,-3.)))*.7,id=floor(g),f=fract(g);
+        vec2 rg=floor(vW.xz/330.+vec2(fb(vW.xz*.0042),fb(vW.xz*.0042+3.))*.7);float a=h2(rg+.5)*3.1416,c=cos(a),s=sin(a);vec2 lp=vW.xz-rg*330.;vec2 r=vec2(lp.x*c-lp.y*s,lp.x*s+lp.y*c);
+        vec2 g=r/uFS+vec2(fb(vW.xz*.011),fb(vW.xz*.011+vec2(5.,-3.)))*.7,id=floor(g)+rg*131.,f=fract(g);
         float hh=h2(id*vec2(1.71,3.13)+.3);vec4 pc=uFP[int(min(hh*uFN,uFN-1.))];
         float e=min(min(f.x,1.-f.x)*uFS.x,min(f.y,1.-f.y)*uFS.y);
         float q=(h2(id+7.1)>.5?r.x:r.y)*2.4,amp=1.-smoothstep(.6,1.8,fwidth(q));
@@ -113,6 +104,21 @@ export function terrainMesh(map){
         tc=mix(uBund,tc,smoothstep(.05,.13,fr));diffuseColor.rgb=mix(diffuseColor.rgb,tc,clamp(vMask.y*1.2,0.,1.));
       }`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.16,wet);');};
   mat.customProgramCacheKey=()=>'terrain';
+  return mat;
+}
+export function terrainMesh(map){
+  const N=map.res,size=map.size,geo=new THREE.PlaneGeometry(size,size,N,N);geo.rotateX(-Math.PI/2);
+  const pos=geo.attributes.position,H=new Float32Array(pos.count),col=new Float32Array(pos.count*3),mask=new Float32Array(pos.count*2),tmp=[0,0,0,0,0],cell=size/N;
+  for(let i=0;i<pos.count;i++){H[i]=map.height(pos.getX(i),pos.getZ(i));pos.setY(i,H[i]);}
+  for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){const k=j*(N+1)+i,h=H[k];
+    const gx=(H[j*(N+1)+Math.min(N,i+1)]-H[j*(N+1)+Math.max(0,i-1)])/(cell*(i>0&&i<N?2:1)),gz=(H[Math.min(N,j+1)*(N+1)+i]-H[Math.max(0,j-1)*(N+1)+i])/(cell*(j>0&&j<N?2:1));
+    tmp[3]=tmp[4]=0;map.color(pos.getX(k),pos.getZ(k),h,Math.hypot(gx,gz),tmp,gx,gz);col[k*3]=lin(tmp[0]);col[k*3+1]=lin(tmp[1]);col[k*3+2]=lin(tmp[2]);mask[k*2]=tmp[3];mask[k*2+1]=tmp[4];}
+  geo.setAttribute('color',new THREE.BufferAttribute(col,3));geo.setAttribute('aMask',new THREE.BufferAttribute(mask,2));geo.computeVertexNormals();
+  map.H=H;map.N=N;map.cell=cell;
+  // heights as a texture for the water shader (-8 … 40 m in one byte)
+  const tex=new Uint8Array((N+1)*(N+1)*4);for(let i=0;i<H.length;i++){const v=Math.max(0,Math.min(255,(H[i]+8)/48*255));tex[i*4]=v;tex[i*4+3]=255;}
+  map.depthTex=new THREE.DataTexture(tex,N+1,N+1,THREE.RGBAFormat);map.depthTex.magFilter=map.depthTex.minFilter=THREE.LinearFilter;map.depthTex.needsUpdate=true;
+  const mat=groundMaterial(map);
   const m=new THREE.Mesh(geo,mat);m.receiveShadow=true;return m;
 }
 // height of the drawn triangles (matches PlaneGeometry's split of each cell)
@@ -384,9 +390,15 @@ export function mist(scene,upd,spots){
   if(!mistTex){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');
     for(let i=0;i<14;i++){const x=30+Math.random()*68,y=30+Math.random()*68,r=22+Math.random()*30,gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(255,255,255,.35)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);}
     mistTex=new THREE.CanvasTexture(c);}
-  const mat=new THREE.MeshBasicMaterial({map:mistTex,transparent:true,depthWrite:false,opacity:0,color:0xffffff});
+  const mat=new THREE.MeshBasicMaterial({map:mistTex,transparent:true,depthWrite:false,opacity:0,color:0xffffff});mat.userData.mist=1;
   const list=spots.map(([x,y,z,s])=>({x,y,z,rx:-Math.PI/2,rz:rnd()*6,s,sz:1}));
   const m=inst(new THREE.PlaneGeometry(1,1),mat,list,false);m.receiveShadow=false;m.renderOrder=1;scene.add(m);
   upd.push((t,dt,pl,env)=>{if(!env)return;const h=env.hour,morning=ss(4.2,6.2,h)*(1-ss(8.6,11,h)),evening=ss(18.5,20.5,h)*(1-ss(22,23.5,h))*.5;
-    mat.opacity=Math.max(morning,evening)*.85;m.visible=mat.opacity>.01;if(m.visible){mat.color.copy(env.light).lerp(env.hor,.5);}});
+    mat.opacity=Math.max(morning,evening)*.5;m.visible=mat.opacity>.01;if(m.visible){mat.color.copy(env.light).lerp(env.hor,.5);}});
+}
+
+// boulders and scree
+export function boulders(scene,map,spots,color='#8d8780'){
+  const list=[];for(const [cx,cz,R,n] of spots)for(let i=0;i<n;i++){const a=rnd()*6.28,d=Math.sqrt(rnd())*R,x=cx+Math.cos(a)*d,z=cz+Math.sin(a)*d,s=.4+rnd()*rnd()*2.6;list.push({x,y:map.height(x,z)+s*.3,z,s,sy:s*.7,rx:rnd()*3,ry:rnd()*3,c:pick(['#8d8780','#9b958c','#7d776f','#a7a199'])});}
+  scene.add(inst(new THREE.DodecahedronGeometry(1,0),std(color),list));
 }

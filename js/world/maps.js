@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {hipRoof,std,rnd,reseed,pick,ss,mix,hash,fbm,ridge,ellipse,polyDist,lineDist,nearAny,inst,setInst,add,terrainMesh,meshH,waterMesh,Roads,traffic,trees,clouds,stars,houses,bunting,smoke,herd,birds,sway,hullGeo,ranges,mist,paint,paint2,shade,field,alpine,WIND} from './common.js?v=4';
+import {hipRoof,std,rnd,reseed,pick,ss,mix,hash,fbm,ridge,ellipse,polyDist,lineDist,nearAny,inst,setInst,add,terrainMesh,meshH,waterMesh,Roads,traffic,trees,clouds,stars,houses,bunting,smoke,herd,birds,sway,hullGeo,ranges,mist,boulders,paint,paint2,shade,field,alpine,WIND} from './common.js?v=4';
 
 const FLAGS=['#2f6fb3','#f4f2ec','#d9453a','#3a9a6a','#f2c84b'];
 const T=new THREE.Vector3(),T2=new THREE.Vector3();
@@ -77,7 +77,7 @@ export const ZURICH={
     paint(o,'#3f6a3d',forest*.9);if(forest>.5)shade(o,.92+n*.15);
     // alpine pasture with flowers
     const alp=ss(55,85,h)*(1-ss(.7,1.1,sl));if(alp>0){paint(o,'#a6b866',alp*.8);const fl=hash(Math.floor(x/4),Math.floor(z/4));if(fl>.9)paint(o,['#f2efe6','#e6a6b8','#ecd25a','#b9a3d9'][(fl*40|0)%4],alp*.7);}
-    alpine(o,x,z,h,sl,gx,gz,{steep0:.8,steep1:1.35,rock0:110,rock1:150,snow0:165,snow1:200,snowSteep:1.05,minH:30});
+    alpine(o,x,z,h,sl,gx,gz,{steep0:.8,steep1:1.35,rock0:110,rock1:150,snow0:165,snow1:200,snowSteep:1.15,minH:30,granite:'#a2a5aa'});
     if(city>0)paint2(o,'#d4c8b4','#c1b39d',n,city*ss(1.2,2.4,h)*.95);
     if(h<1.5)paint(o,'#d8cdb0',ss(1.5,.4,h));
     if(z<-680&&z>-1040&&Math.abs(z-rhineZ(x))<30&&h>-1&&h<17&&x>FALLS-60)paint(o,'#8a8378',ss(30,16,Math.abs(z-rhineZ(x)))*.6);
@@ -145,7 +145,7 @@ export const ZURICH={
     const bells=[];ctx.bells=bells;
     herd(scene,upd,this,V.map(([x,z])=>[x+45,z-30,26]),44,['#f4f2ec','#3b3330','#8a5a3c','#f4f2ec','#b07a4a'],{bells});
     herd(scene,upd,this,ALPS.map(([x,z,r])=>[x+8,z+6,r*.55]),34,['#8a5a3c','#f4f2ec','#6b4a35','#b07a4a'],{bells});
-    vineyards(scene,this);
+    vineyards(scene,this);boulders(scene,this,[[150,800,40,16],[-150,715,60,14],[250,960,90,30]]);
     /* ---------- ETH, churches, bridges ---------- */
     const eth=new THREE.Group();eth.position.set(72,12.4,-44);eth.rotation.y=Math.PI/2;
     const sand=std('#efe6d3'),copper=std('#7fa497',{roughness:.6}),dark=std('#4a5160');
@@ -406,7 +406,7 @@ export const POKHARA={
     // red earth on bare slopes
     const red=ss(.62,.76,fbm(x*.03+9,z*.03))*ss(.3,.5,sl)*(1-ss(.8,1.1,sl))*ss(14,26,h)*(1-ss(110,140,h))*ss(1.5,2.2,pLake(x,z));paint(o,'#b9714a',red*.6);
     const abc=ss(150,60,Math.hypot(x+40,z+880));
-    alpine(o,x,z,h,sl,gx,gz,{steep0:.85,steep1:1.45,rock0:130,rock1:175,snow0:205*(1-abc)+400*abc,snow1:245*(1-abc)+440*abc,snowSteep:1.1,minH:40,rockA:'#8a817a',rockB:'#a8987f',rockC:'#5f5853'});
+    alpine(o,x,z,h,sl,gx,gz,{steep0:.85,steep1:1.45,rock0:130,rock1:175,snow0:205*(1-abc)+400*abc,snow1:245*(1-abc)+440*abc,snowSteep:1.25,minH:40,granite:'#a3a7ad',rockA:'#8a817a',rockB:'#a8987f',rockC:'#5f5853'});
     if(abc>0){paint2(o,'#9a907f','#8f9a5c',n,abc*.75*(1-ss(.6,1,sl)));}
     if(city>0){paint2(o,'#cfc6b6','#b9ae9c',n,city*.85*ss(1.2,2.4,h));paint(o,'#8bb05a',city*ss(.52,.64,fbm(x*.045+2,z*.045+7))*.7);}
     if(lake>0&&h>1.3){paint2(o,'#d2c4a4','#bfae8c',n,lake*.7);paint(o,'#8cb35a',lake*ss(.48,.6,fbm(x*.05+4,z*.05))*.75);}
@@ -494,7 +494,7 @@ export const POKHARA={
     add(tb,new THREE.BoxGeometry(4,3,4),std('#f2e6d0'),0,1.5,0);add(tb,new THREE.ConeGeometry(4.2,2,4),std('#b8442f'),0,3.8,0,Math.PI/4);
     add(tb,new THREE.BoxGeometry(2.4,1.6,2.4),std('#f2e6d0'),0,5,0);add(tb,new THREE.ConeGeometry(2.6,1.6,4),std('#b8442f'),0,6.4,0,Math.PI/4);add(tb,new THREE.ConeGeometry(.3,1.6,6),std('#d8b04f',{metalness:.4}),0,7.8,0);
     scene.add(tb);
-    bindhyabasini(scene,this,ctx);
+    bindhyabasini(scene,this,ctx);boulders(scene,this,[[-40,-880,110,90],[-150,-640,40,14],[-96,-760,40,14]]);
     for(const [x,z,s] of [[440,-40,1],[520,120,.8],[470,-120,.9],[300,170,.8]])pagoda(scene,this,x,z,s,col);
     for(const [x,z,s] of [[-46,-110,.5],[-232,-412,.55],[-28,-866,.6],[600,-60,.7],[-120,-700,.4],[60,250,.45]])stupa(scene,this,x,z,s,col);
     /* ---------- the lake: doonga boats ---------- */
