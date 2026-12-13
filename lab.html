@@ -2,62 +2,90 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Lab — Bikalpa Gautam</title>
 <meta name="description" content="Three small engineering models you can play with: a three-storey frame, a footbridge and the El Uvito valley.">
+<meta name="theme-color" content="#f4efe6">
+<meta property="og:title" content="Lab — Bikalpa Gautam">
+<meta property="og:image" content="https://www.bikalpagautam.com.np/assets/og.jpg">
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/lab.css?v=3">
+<link rel="stylesheet" href="css/lab.css?v=4">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
 </head>
 <body>
-<header class="top"><a href="./">← World</a></header>
-<main>
-  <section class="intro">
-    <h1>Things you can break <em>without a permit.</em></h1>
-    
-  </section>
+<header class="top"><a href="./">← World</a><a href="cv.html">CV</a></header>
 
-  <article class="explorable" id="frame-lab">
-    <h2><span class="fig">Fig. 1</span>Pluck a three-storey frame</h2>
-    <p>A shear building with three equal floors sways in exactly three shapes, its <b class="c1">first</b>, <b class="c2">second</b> and <b class="c3">third</b> modes. Grab a floor, pull it sideways and let go. Lower the first-floor stiffness and the frequencies drop: that is how vibration sensors notice damage.</p>
-    <div class="figure"><canvas id="frame-canvas" role="img" aria-label="Three-storey shear frame. Drag a floor, release to watch it vibrate."></canvas>
-      <div class="controls">
-        <div class="btns"><button data-mode="0" class="m1">Mode 1</button><button data-mode="1" class="m2">Mode 2</button><button data-mode="2" class="m3">Mode 3</button><button data-mode="stop">Stop</button></div>
-        <label>Ground shaking <output id="gf-out">off</output><input type="range" id="gf" min="0" max="6" step="0.02" value="0"></label>
-        <label>Stiffness of floor 1 <output id="dmg-out">100%</output><input type="range" id="dmg" min="40" max="100" step="1" value="100"></label>
-      </div></div>
-    <p class="note">Equal masses and storey stiffnesses, scaled so mode 1 rings at about 1.2 Hz; 2% Rayleigh damping.</p>
-  </article>
+<section class="hero">
+  <h1>Lab</h1>
+  <nav class="index" aria-label="Models">
+    <a href="#frame-lab"><i>01</i>Three floors</a>
+    <a href="#bridge-lab"><i>02</i>Footbridge</a>
+    <a href="#terrain-lab"><i>03</i>El Uvito</a>
+  </nav>
+</section>
 
-  <article class="explorable" id="bridge-lab">
-    <h2><span class="fig">Fig. 2</span>Walk across a light footbridge</h2>
-    <p>On a light deck, how fast you step matters as much as how heavy you are. Near the bridge's natural frequency every footfall lands just in time to push it further.</p>
-    <div class="figure"><canvas id="bridge-canvas" role="img" aria-label="Footbridge with a walking pedestrian and a resonance curve."></canvas>
-      <div class="controls">
-        <label>Step rate <output id="pace-out">1.60 Hz</output><input type="range" id="pace" min="1.2" max="2.8" step="0.01" value="1.6"></label>
-        <label>Damping ratio <output id="zeta-out">1.0%</output><input type="range" id="zeta" min="0.3" max="5" step="0.1" value="1"></label>
-      </div></div>
-    <p class="note">An illustrative single-mode bridge (f₁ = 2.0 Hz) with the textbook dynamic amplification factor, not the data from my Laval study.</p>
-  </article>
+<section class="lab" id="frame-lab">
+  <canvas class="scene" id="frame-canvas" role="img" aria-label="A three-storey frame on a plinth. Drag a floor sideways and let go."></canvas>
+  <div class="panel">
+    <h2>Three floors</h2>
+    <p class="lede">Pull a floor and let go.</p>
+    <div class="freqs">
+      <button class="fq" id="fq0" type="button" aria-label="Ring mode 1"><svg viewBox="0 0 30 62" aria-hidden="true"><line x1="15" y1="58" x2="15" y2="4"/><polyline points=""/></svg><b>1.20</b><i>Hz</i><span class="bar"><s></s></span></button>
+      <button class="fq" id="fq1" type="button" aria-label="Ring mode 2"><svg viewBox="0 0 30 62" aria-hidden="true"><line x1="15" y1="58" x2="15" y2="4"/><polyline points=""/></svg><b>3.36</b><i>Hz</i><span class="bar"><s></s></span></button>
+      <button class="fq" id="fq2" type="button" aria-label="Ring mode 3"><svg viewBox="0 0 30 62" aria-hidden="true"><line x1="15" y1="58" x2="15" y2="4"/><polyline points=""/></svg><b>4.86</b><i>Hz</i><span class="bar"><s></s></span></button>
+    </div>
+    <div class="ctl">
+      <label class="sl"><span>Shake the ground</span><output id="gf-out">off</output><input type="range" id="gf" min="0" max="6" step="0.02" value="0"></label>
+      <label class="sl"><span>Weaken floor 1</span><output id="dmg-out">100%</output><input type="range" id="dmg" min="40" max="100" step="1" value="100"></label>
+      <button class="txt" id="frame-still" type="button">Still</button>
+    </div>
+    <p class="note">Equal floors, 2% damping. Tap a frequency to ring that mode.</p>
+  </div>
+</section>
 
-  <article class="explorable" id="terrain-lab">
-    <h2><span class="fig">Fig. 3</span>Fill the El Uvito valley</h2>
-    <p>The real 2024 terrain of El Uvito in Medellín, the neighbourhood my master thesis model is built around. Drag to turn it, raise the water, and switch the building detections between years.</p>
-    <div class="figure"><canvas id="terrain-canvas" role="img" aria-label="Rotatable relief of El Uvito with a water level and building detections."></canvas>
-      <div class="controls">
-        <label>Water level <output id="wl-out">1 884 m</output><input type="range" id="wl" min="1884" max="2100" step="1" value="1884"></label>
-        <label>Height exaggeration <output id="ex-out">1.0×</output><input type="range" id="ex" min="0.5" max="2.2" step="0.05" value="1"></label>
-        <div class="btns years"><button data-year="none">None</button><button data-year="2010">2010</button><button data-year="2019">2019</button><button data-year="2021" class="on">2021</button></div>
-      </div></div>
-    <p class="note">A bathtub fill, not the flood model. <a href="https://eluvito.netlify.app/">Open the full El Uvito tool ↗</a></p>
-  </article>
-</main>
-<footer><a href="./">← World</a></footer>
+<section class="lab" id="bridge-lab">
+  <canvas class="scene" id="bridge-canvas" role="img" aria-label="A footbridge over a stream with a walker crossing it."></canvas>
+  <div class="panel">
+    <h2>Footbridge</h2>
+    <p class="lede">Set the walker’s pace.</p>
+    <div class="big"><b id="bridge-d">×1.0</b><span>amplification</span></div>
+    <svg id="daf" viewBox="-6 -4 312 132" role="img" aria-label="Amplification against step rate">
+      <rect id="daf-band" x="75" y="0" width="150" height="100"/>
+      <line class="ax" x1="0" y1="100" x2="300" y2="100"/>
+      <path id="daf-curve" d=""/>
+      <circle id="daf-dot" r="6.5" cx="0" cy="100"/>
+      <text x="0" y="124">1.2</text><text x="150" y="124" text-anchor="middle">2.0 Hz</text><text x="300" y="124" text-anchor="end">2.8</text>
+    </svg>
+    <div class="ctl">
+      <label class="sl"><span>Step rate</span><output id="pace-out">1.60 Hz</output><input type="range" id="pace" min="1.2" max="2.8" step="0.01" value="1.6"></label>
+      <label class="sl"><span>Damping</span><output id="zeta-out">1.0%</output><input type="range" id="zeta" min="0.3" max="5" step="0.1" value="1"></label>
+    </div>
+    <p class="note">A 12.2 m deck that rings at 2.0 Hz. Illustrative, not the Laval measurements.</p>
+  </div>
+</section>
+
+<section class="lab" id="terrain-lab">
+  <canvas class="scene" id="terrain-canvas" role="img" aria-label="A model of the El Uvito valley with a water level and buildings."></canvas>
+  <div class="panel">
+    <h2>El Uvito</h2>
+    <p class="lede">Raise the water. Change the year.</p>
+    <div class="big"><b id="wl-big">1 884 m</b><span id="uv-under"></span></div>
+    <div class="ctl">
+      <label class="sl"><span>Water level</span><output id="wl-out">1 884 m</output><input type="range" id="wl" min="1884" max="2300" step="1" value="1884"></label>
+      <div class="years" role="group" aria-label="Buildings detected in"><button type="button" data-year="2010">2010</button><button type="button" data-year="2019">2019</button><button type="button" data-year="2021" class="on">2021</button></div>
+    </div>
+    <p class="note">Medellín, 2024 terrain. A bathtub fill, not the flood model. <a href="https://eluvito.netlify.app/" target="_blank" rel="noopener">The full model ↗</a></p>
+  </div>
+</section>
+
+<footer><a href="./">← World</a><a href="cv.html">CV</a></footer>
 <script type="module">
 const r=matchMedia('(prefers-reduced-motion: reduce)').matches;
 for(const [id,f] of [['frame-lab','lab-frame'],['bridge-lab','lab-bridge'],['terrain-lab','lab-terrain']]){
-  const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();import(`./js/${f}.js?v=3`).then(m=>m.mount(r));}},{rootMargin:'400px 0px'});io.observe(document.getElementById(id));
+  const el=document.getElementById(id);
+  const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();import(`./js/${f}.js?v=4`).then(m=>m.mount(r)).then(ok=>{if(ok===false)el.classList.add('nogl');}).catch(err=>{console.error(err);el.classList.add('nogl');});}},{rootMargin:'600px 0px'});io.observe(el);
 }
 </script>
 </body>
