@@ -67,13 +67,16 @@ a{color:inherit}
 .tools span{font:400 clamp(34px,3.6vw,58px)/1.05 var(--serif);letter-spacing:-.01em}
 .tools span:nth-child(3n+2){font-style:italic;color:var(--acc)}
 /* waypoints along the right edge */
-#track{position:fixed;right:clamp(14px,2.4vw,34px);top:50%;transform:translateY(-50%);z-index:4;display:flex;flex-direction:column;gap:9px}
+#track{position:fixed;right:clamp(14px,2.4vw,34px);top:50%;transform:translateY(-50%);z-index:4;display:flex;flex-direction:column;gap:9px;padding:10px 2px;border-radius:99px;background:rgba(244,239,230,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 #track i{display:block;height:14px}
 #track button{width:28px;height:22px;border:0;background:none;cursor:pointer;display:grid;place-items:center;padding:0}
-#track button:before{content:"";width:9px;height:9px;border-radius:50%;background:rgba(29,34,48,.3);transition:transform .35s var(--ease),background .25s}
+#track button:before{content:"";width:9px;height:9px;border-radius:50%;background:rgba(29,34,48,.32);transition:transform .35s var(--ease),background .25s}
 #track button.done:before{background:var(--ink)}
 #track button.on:before{background:var(--acc);transform:scale(1.9)}
 #track button:hover:before{transform:scale(1.6)}
+#track button{position:relative}
+#track button:after{content:attr(data-t);position:absolute;right:34px;top:50%;translate:0 -50%;white-space:nowrap;font:italic 400 22px/1 var(--serif);color:var(--ink);background:rgba(244,239,230,.94);border:1px solid rgba(29,34,48,.12);border-radius:99px;padding:7px 14px 8px;opacity:0;transform:translateX(8px);transition:opacity .25s,transform .35s var(--ease);pointer-events:none;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
+@media(hover:hover){#track button:hover:after,#track button:focus-visible:after{opacity:1;transform:none}}
 #runway{position:relative}
 #runway b{position:absolute;left:0;width:1px;height:1px;scroll-snap-align:start}
 /* without motion, or without WebGL: the same entries as a plain page */
@@ -194,7 +197,7 @@ const runway=$('#runway'),track=$('#track');
 const maxScroll=()=>Math.max(1,document.documentElement.scrollHeight-innerHeight);
 function layout(){runway.style.height=(WP.length+2.4)*86+'vh';runway.innerHTML=WP.map((e,i)=>{const f=sOf(i)/D*100;return `<b style="top:calc(${f}% - ${f}vh)"></b>`;}).join('');}
 layout();
-let last='';track.innerHTML=WP.map((e,i)=>{const gap=e.ch!==last&&i>0?'<i></i>':'';last=e.ch;return `${gap}<button type="button" data-i="${i}" aria-label="${esc(e.ch+': '+(e.t||'Tools'))}"></button>`;}).join('');
+let last='';track.innerHTML=WP.map((e,i)=>{const gap=e.ch!==last&&i>0?'<i></i>':'';last=e.ch;return `${gap}<button type="button" data-i="${i}" data-t="${esc(e.t||e.ch)}" aria-label="${esc(e.ch+': '+(e.t||'Tools'))}"></button>`;}).join('');
 const scrollToS=s=>scrollTo({top:s/D*maxScroll(),behavior:'smooth'});
 track.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)scrollToS(sOf(+b.dataset.i));});
 $('#again').onclick=()=>scrollTo({top:0,behavior:'smooth'});
