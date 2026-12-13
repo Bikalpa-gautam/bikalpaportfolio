@@ -18,7 +18,7 @@ The front page is a small three.js world (three 0.170 from jsDelivr, no 3D model
 | `js/world/player.js` | Walker and paramotor wing (banked turns, sink polar, thermals and ridge lift from `app.js`, wind drift) |
 | `js/world/content.js` | Work list and generative covers |
 | `cv.html`, `js/world/cvflight.js` | The CV as a flight: scrolling glides the same wing down a valley, one turnpoint per entry, from a morning launch to a sunset landing. Without motion (or without WebGL) it is a plain page; printing gives an A4 CV from the same data |
-| `lab.html`, `css/lab.css`, `js/lab-*.js`, `js/lab/` | The three explorables, each a low-poly diorama in the world's light: a three-storey frame on a plinth, a footbridge over a stream cut out of the ground, and El Uvito as a terrain model that fills with water. `js/lab/stage.js` is the shared renderer and light, `js/lab/block.js` builds the cut-out ground with its soil layers |
+| `lab.html`, `css/lab.css`, `js/lab-*.js`, `js/lab/` | Four low-poly dioramas in the world's light: a three-storey frame on a plinth, a footbridge over a stream cut out of the ground, El Uvito as a terrain model that fills with water, and a balcony load test. `js/lab/stage.js` is the shared renderer and light, `js/lab/block.js` builds the cut-out ground with its soil layers |
 
 Controls: WASD or arrows to walk or steer, drag to look, Shift to run (or spiral down), Space to jump (or throttle), F to fly, T to jump the clock, M for the menu. Click the minimap for the whole map and jump to any place. Touch devices get a joystick. On the CV, scroll (or use the arrow keys) to fly.
 
@@ -31,6 +31,7 @@ When editing the maps: `map.color()` returns the ground colour in sRGB (the terr
 - **Three-storey frame.** Unit floor masses, equal storey stiffness scaled so mode 1 is about 1.2 Hz, 2% Rayleigh damping, semi-implicit Euler with 8 substeps per frame. Eigenpairs come from a Jacobi rotation, so the frequencies update when floor 1 is weakened. Columns bend in double curvature between the floors; pull a floor with the pointer, or tap a frequency to ring that mode.
 - **Footbridge.** Steady-state single-mode response with the textbook dynamic amplification factor, f₁ = 2.0 Hz. Illustrative, not the Laval data.
 - **El Uvito.** `assets/terrain.bin` is a 160 × 89 grid, 8-bit between 1883.69 and 2810.54 m, from the 2024 Medellín terrain model used in the El Uvito project. `assets/uvito.json` holds building-detection centres for 2010, 2019 and 2021 and stream lines in grid coordinates. The water level is a bathtub fill; the model counts the detected buildings below it.
+- **Load test.** A made-up cantilever balcony. Each item lands at a random free spot; utilisation is Σ m·g·d / 30 kNm, with d its distance from the wall. Past 100% the slab folds and everything falls off. A joke with a moment diagram behind it, not a design check.
 
 ## The assistant
 
