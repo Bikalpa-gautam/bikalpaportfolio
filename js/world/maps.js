@@ -158,7 +158,13 @@ export const ZURICH={
     for(let i=-6;i<=6;i++)add(eth,new THREE.BoxGeometry(1.1,2.2,.3),dark,i*4.1,10,-6.6);
     add(eth,new THREE.BoxGeometry(58,.8,14),std('#c9bda6'),0,12.2,0);scene.add(eth);
     col.push([72,-44,10],[72,-30,10],[72,-58,10],[72,-18,8],[72,-70,8]);
-    const terr=add(scene,new THREE.BoxGeometry(18,1,62),std('#d8d0c2'),46,12.1,-44);terr.castShadow=false;
+    // the Polyterrasse: stone slabs, planters with trees, benches
+    const pc=document.createElement('canvas');pc.width=pc.height=128;const pg=pc.getContext('2d');pg.fillStyle='#ddd5c7';pg.fillRect(0,0,128,128);
+    for(let i=0;i<4;i++)for(let j=0;j<4;j++){pg.fillStyle=['#d8cfc0','#e1d9cb','#d3cab9'][(i*3+j*5)%3];pg.fillRect(i*32+1,j*32+1,30,30);}
+    const ptex=new THREE.CanvasTexture(pc);ptex.wrapS=ptex.wrapT=THREE.RepeatWrapping;ptex.repeat.set(4.5,15.5);ptex.colorSpace=THREE.SRGBColorSpace;
+    const terr=add(scene,new THREE.BoxGeometry(18,1,62),new THREE.MeshStandardMaterial({map:ptex,roughness:.95}),46,12.1,-44);terr.castShadow=false;
+    for(const z of [-72,-56,-22,-14]){add(scene,new THREE.BoxGeometry(2.4,.9,2.4),std('#9a9286'),39,13.05,z);add(scene,new THREE.IcosahedronGeometry(1.5,0),sway(std('#6f9c4c'),.2),39,15.6,z);add(scene,new THREE.CylinderGeometry(.14,.18,1.6,5),std('#6e5240'),39,14.1,z);col.push([39,z,1.4]);}
+    for(const z of [-68,-52,-28])for(const x of [53.5]){add(scene,new THREE.BoxGeometry(.7,.45,3),std('#7a5b43'),x,12.85,z);add(scene,new THREE.BoxGeometry(.12,.6,3),std('#7a5b43'),x+.32,13.3,z);}
     const gm=new THREE.Group();gm.position.set(22,this.height(22,-22),-22);gm.rotation.y=-.35;const stone=std('#ddd2bf');
     add(gm,new THREE.BoxGeometry(10,9,20),stone,0,4.5,3);add(gm,hipRoof(11,5,21),std('#8f6e5a'),0,11.5,3);
     for(const x of [-3.2,3.2]){add(gm,new THREE.BoxGeometry(4,22,4),stone,x,11,-7);add(gm,new THREE.CylinderGeometry(1.9,2.2,3,8),stone,x,23.5,-7);add(gm,new THREE.SphereGeometry(1.9,8,6,0,Math.PI*2,0,Math.PI/2),std('#53545a'),x,25,-7);add(gm,new THREE.ConeGeometry(.3,2,6),std('#c8a64b'),x,27.5,-7);}
