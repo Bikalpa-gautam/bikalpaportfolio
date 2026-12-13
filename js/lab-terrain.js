@@ -36,8 +36,8 @@ export async function mount(reduced){
     body.instanceMatrix.needsUpdate=roof.instanceMatrix.needsUpdate=true;return moving;}
   const wl=$('#wl');
   function read(){const m=+wl.value,lv=toV(m)*HS,bottom=-.7;water.scale.y=Math.max(.001,lv-bottom+.02);water.position.y=bottom+(lv-bottom)/2;water.visible=m>1885;
-    const under=shown.filter(([x,y])=>zb(x,y)<toV(m)).length;$('#wl-big').textContent=Math.round(m).toLocaleString('en').replace(',',' ')+' m';
-    $('#uv-under').textContent=shown.length?`${under} of ${shown.length} buildings under water`:'No buildings shown';}
+    const under=shown.filter(([x,y])=>zb(x,y)<toV(m)).length,big=$('#wl-big');big.textContent=under;big.classList.toggle('hot',under>0);
+    $('#uv-under').textContent=`of ${shown.length} buildings under water`;}
   bindRange(wl,$('#wl-out'),x=>Math.round(x).toLocaleString('en').replace(',',' ')+' m',()=>{read();st.wake();});
   document.querySelectorAll('#terrain-lab [data-year]').forEach(b=>b.addEventListener('click',()=>setYear(b.dataset.year)));
   // turn it by hand; it turns slowly by itself until touched
