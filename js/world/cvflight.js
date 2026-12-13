@@ -48,7 +48,7 @@ export function startFlight(canvas,o){
     paint(c,'#86ad55',1);for(let i=0;i<6;i++)if(W6[i]>0)paint(c,GRASS[i],W6[i]/(W6.slice(0,i+1).reduce((a,b)=>a+b,0)||1));
     paint(c,'#a3bd5f',m*.5);c[0]*=.9+n1*.18;c[1]*=.9+n1*.18;c[2]*=.9+n1*.18;
     const p=px(s),wall=ss(80,470,Math.abs(x-p)),forest=ss(.5,.6,fbm(x*.012+7,z*.012))*ss(10,18,h);
-    const fw=dot(FIELDW);c[3]=ss(.3,.15,sl)*(1-wall*1.4)*fw*ss(1.6,2.6,h)*(1-forest);
+    const fw=dot(FIELDW),lw=ss(LAND-760,LAND-480,s)*ss(200,110,Math.abs(x-p));c[3]=ss(.3,.15,sl)*(1-wall*1.4)*fw*ss(1.6,2.6,h)*(1-forest)*(1-lw);paint(c,'#9cbf5c',lw*.7);
     c[4]=W6[0]*ss(.12,.2,sl)*(1-ss(.55,.75,sl))*ss(18,28,h)*(1-ss(90,110,h))*(1-forest);
     paint(c,W6[3]>.5?'#9c7a3c':'#3f6a3d',forest*.85);
     alpine(c,x,z,h,sl,gx,gz,{steep0:.8,steep1:1.35,rock0:120,rock1:160,snow0:175,snow1:210,snowSteep:1.15,minH:30,granite:'#a2a5aa'});
@@ -128,7 +128,7 @@ export function startFlight(canvas,o){
   const sky=new THREE.Mesh(new THREE.SphereGeometry(3000,32,16),skyMat);scene.add(sky);
   const hemi=new THREE.HemisphereLight(0xe6eef7,0x6b7a4f,1.05),sun=new THREE.DirectionalLight(0xfff0d8,2.5);scene.add(hemi,sun,sun.target);
   const cTop=new THREE.Color(),cHor=new THREE.Color(),sd=new THREE.Vector3();
-  function light(s){const u=s/D,el=mix(16,40,ss(0,.42,u))-38*ss(.5,1,u)+2,az=mix(.2,-1.45,u);
+  function light(s){const u=s/D,el=mix(16,40,ss(0,.42,u))-35*ss(.5,1,u)+2,az=mix(.2,-1.45,u);
     sd.set(Math.cos(az)*Math.cos(el*Math.PI/180),Math.sin(el*Math.PI/180),Math.sin(az)*Math.cos(el*Math.PI/180)).normalize();
     let i=0;while(i<KEYS.length-2&&el>KEYS[i+1][0])i++;const t=ss(KEYS[i][0],KEYS[i+1][0],el);cTop.copy(KEYS[i][1]).lerp(KEYS[i+1][1],t);cHor.copy(KEYS[i][2]).lerp(KEYS[i+1][2],t);
     skyMat.uniforms.top.value.copy(cTop);skyMat.uniforms.hor.value.copy(cHor);skyMat.uniforms.sunDir.value.copy(sd);skyMat.uniforms.sunCol.value.set(el<12?'#ffb070':'#fff1d6');fog.color.copy(cHor);
@@ -145,9 +145,9 @@ export function startFlight(canvas,o){
     pilot.prop.rotation.z+=.6;
     const gh=gy(x,sp);shadow.position.set(x,gh+.25,-sp);const hgt=Math.max(1,y-gh);shadow.scale.setScalar(6+hgt*.05);shadow.material.opacity=Math.max(0,1-hgt/140);
     F.set(Math.sin(yaw),0,Math.cos(yaw));
-    const back=small?30:26,up=small?10:8;camT.copy(P).addScaledVector(F,-back);camT.y+=up+(landed?4:0);camT.x+=F.z*(small?0:-5);
+    const lk=ss(LAND-300,LAND,s),back=(small?30:26)+lk*10,up=(small?10:8)+lk*4;camT.copy(P).addScaledVector(F,-back);camT.y+=up;camT.x+=F.z*(small?0:-5);
     const cg=gy(camT.x,-camT.z)+4;if(camT.y<cg)camT.y=cg;
-    look.copy(P).addScaledVector(F,30);look.y-=4;
+    look.copy(P).addScaledVector(F,30+lk*130);look.y+=-4+lk*26;
     if(snap){camera.position.copy(camT);lookS.copy(look);}else{camera.position.lerp(camT,.12);lookS.lerp(look,.15);}
     camera.lookAt(lookS);sky.position.copy(camera.position);
     sun.position.copy(P).addScaledVector(sd,300);sun.target.position.copy(P);

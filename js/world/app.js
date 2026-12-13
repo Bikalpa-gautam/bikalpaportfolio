@@ -46,7 +46,7 @@ const rayMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blendin
   gl_FragColor=vec4(uCol*k*fall*down*uK,1.);}`});
 const rays=new THREE.Mesh(new THREE.PlaneGeometry(1,1),rayMat);rays.frustumCulled=false;rays.renderOrder=-1;
 const hemi=new THREE.HemisphereLight(0xe6eef7,0x6b7a4f,1.1),sun=new THREE.DirectionalLight(0xfff0d8,2.6);
-sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-95,right:95,top:95,bottom:-95,near:1,far:700});sun.shadow.bias=-.0006;sun.shadow.normalBias=.5;
+sun.castShadow=true;sun.shadow.mapSize.set(touch?1024:2048,touch?1024:2048);Object.assign(sun.shadow.camera,{left:-95,right:95,top:95,bottom:-95,near:1,far:700});sun.shadow.bias=-.0006;sun.shadow.normalBias=.5;
 const fog=new THREE.Fog(0xffffff,320,2900);
 const KEYS=[[-14,'#0a1430','#1f2a4c'],[-6,'#26335f','#b07a78'],[0,'#5b78b4','#f0a070'],[10,'#7395cc','#f6cfa3'],[25,'#6f9fd8','#f1e3cf'],[90,'#5e93d6','#eef0ec']].map(([e,a,b])=>[e,new THREE.Color(a),new THREE.Color(b)]);
 const cTop=new THREE.Color(),cHor=new THREE.Color(),cTmp=new THREE.Color(),sunDir=new THREE.Vector3(),lightDir=new THREE.Vector3();

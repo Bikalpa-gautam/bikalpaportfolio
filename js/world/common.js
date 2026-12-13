@@ -107,8 +107,9 @@ export function groundMaterial(map){
   mat.customProgramCacheKey=()=>'terrain';
   return mat;
 }
+const LITE=typeof matchMedia!=='undefined'&&matchMedia('(pointer:coarse)').matches;
 export function terrainMesh(map){
-  const N=map.res,size=map.size,geo=new THREE.PlaneGeometry(size,size,N,N);geo.rotateX(-Math.PI/2);
+  const N=LITE?Math.round(map.res*.72):map.res,size=map.size,geo=new THREE.PlaneGeometry(size,size,N,N);geo.rotateX(-Math.PI/2);
   const pos=geo.attributes.position,H=new Float32Array(pos.count),col=new Float32Array(pos.count*3),mask=new Float32Array(pos.count*2),tmp=[0,0,0,0,0],cell=size/N;
   for(let i=0;i<pos.count;i++){H[i]=map.height(pos.getX(i),pos.getZ(i));pos.setY(i,H[i]);}
   for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){const k=j*(N+1)+i,h=H[k];
@@ -134,7 +135,7 @@ export function meshH(map,x,z){
 export const SKY={top:{value:new THREE.Color('#6f9fd8')},hor:{value:new THREE.Color('#f1e3cf')},sun:{value:new THREE.Vector3(0,1,0)},sunCol:{value:new THREE.Color(1,1,1)}};
 /* ---------- water: waves, depth colour and shore foam in the shader ---------- */
 export function waterMesh(scene,map,upd,o={}){
-  const y=o.y||0,wg=o.geo||new THREE.PlaneGeometry(map.size,map.size,170,170);if(!o.geo)wg.rotateX(-Math.PI/2);
+  const y=o.y||0,wg=o.geo||new THREE.PlaneGeometry(map.size,map.size,LITE?110:170,LITE?110:170);if(!o.geo)wg.rotateX(-Math.PI/2);
   const mat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.16,metalness:.1,transparent:true,opacity:.9,flatShading:true});
   const U={uT:WIND.t,uW:WIND.w,uDepth:{value:map.depthTex},uSize:{value:map.size},uN:{value:map.N},uY:{value:y},
     uShallow:{value:C(o.shallow||'#7fc4c4')},uDeep:{value:C(o.deep||'#2f6f93')},uFoam:{value:C('#f6f3ea')},uAmp:{value:o.amp||1},uSkyTop:SKY.top,uSkyHor:SKY.hor,uSun:SKY.sun,uSunCol:SKY.sunCol};
