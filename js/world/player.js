@@ -26,7 +26,7 @@ export class Player{
   setMap(map,ctx){this.map=map;this.col=ctx.col;this.plat=ctx.plat;this.teleport(map.spawn[0],map.spawn[1],map.yaw);this.camPitch=.2;}
   teleport(x,z,yaw){this.pos.set(x,0,z);this.pos.y=this.ground(x,z,1e9)+.1;this.vel.set(0,0,0);if(yaw!==undefined)this.yaw=this.camYaw=yaw;this.mode='walk';this.wing.visible=false;}
   platY(p,x,z){
-    if(p.seg){const [ax,az,bx,bz]=p.seg,dx=bx-ax,dz=bz-az,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz)));return Math.hypot(x-ax-dx*t,z-az-dz*t)<p.w/2?p.y:null;}
+    if(p.seg){const [ax,az,bx,bz]=p.seg,dx=bx-ax,dz=bz-az,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz)));return Math.hypot(x-ax-dx*t,z-az-dz*t)<p.w/2?(p.yf?p.yf(x,z):p.y):null;}
     return x>=p.x0&&x<=p.x1&&z>=p.z0&&z<=p.z1?p.y+(p.dy?p.dy(z):0):null;
   }
   ground(x,z,maxY){

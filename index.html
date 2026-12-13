@@ -15,14 +15,12 @@
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/world.css?v=3">
+<link rel="stylesheet" href="css/world.css?v=4">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
-<script type="module" src="js/world/app.js?v=3"></script>
+<script type="module" src="js/world/app.js?v=4"></script>
 </head>
 <body>
 <canvas id="world" aria-label="Zürich and Pokhara in 3D"></canvas>
-<div id="labels"></div>
-<div id="card" role="dialog" aria-live="polite"></div>
 
 <section id="gate">
   <canvas id="gate-canvas" aria-label="Bikalpa Gautam"></canvas>
@@ -35,11 +33,10 @@
 </section>
 
 <header class="hud-top">
-  <a class="brand" href="./">Bikalpa Gautam</a>
   <button id="menu-btn" aria-expanded="false" aria-controls="menu"><span>Menu</span><i></i></button>
 </header>
 <div class="hud-bottom">
-  <canvas id="minimap" width="300" height="300" aria-hidden="true"></canvas>
+  <button id="minimap-btn" aria-label="Map"><canvas id="minimap" width="300" height="300"></canvas><svg id="mini-name" viewBox="0 0 220 220" aria-hidden="true"><defs><path id="rim" d="M 22,110 A 88,88 0 0 1 198,110"/></defs><text><textPath href="#rim" startOffset="50%" text-anchor="middle"></textPath></text></svg></button>
   <div id="cue" aria-hidden="true"><span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span class="keys"><kbd class="wide">Space</kbd></span><span class="keys"><kbd>F</kbd></span></div>
   <div class="tools">
     <button id="fly-btn" title="Fly" aria-label="Fly"><svg viewBox="0 0 24 24"><path d="M3 9c3-4 15-4 18 0M3 9l9 9 9-9M8 8l4 10 4-10"/></svg></button>
@@ -48,6 +45,7 @@
     <button id="ask-btn" title="Ask" aria-label="Ask"><span class="orb"></span></button>
   </div>
 </div>
+<section id="atlas" aria-label="Map"><div class="atlas-in"><div class="atlas-disc"><canvas id="atlas-map" width="920" height="920"></canvas><div id="atlas-names"></div></div></div><button id="atlas-close" class="x" aria-label="Close">✕</button></section>
 <div id="stick" aria-hidden="true"><i></i></div>
 <button id="jump-btn" aria-label="Jump or climb">↑</button>
 
