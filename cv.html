@@ -3,82 +3,154 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bikalpa Gautam — Curriculum vitae</title>
+<title>Bikalpa Gautam — CV</title>
+<meta name="description" content="Curriculum vitae of Bikalpa Gautam, civil engineer at ETH Zürich.">
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <style>
 @font-face{font-family:Inter;src:url(assets/inter-400.woff) format("woff");font-weight:400}
 @font-face{font-family:Inter;src:url(assets/inter-700.woff) format("woff");font-weight:700}
-:root{--ink:#16181b;--sub:#55575c;--acc:#ff4f1f;--line:#d8d4c9;--mono:ui-monospace,Menlo,Consolas,monospace}
-body{margin:0;background:#f2efe6;color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
-main{width:min(860px,90%);margin:0 auto;padding:36px 0 90px}
-.tools{display:flex;justify-content:space-between;align-items:center;margin-bottom:60px;font:12px var(--mono);text-transform:uppercase;letter-spacing:.1em}
-.tools a{color:var(--ink)}
-.tools button{font:inherit;letter-spacing:inherit;border:1px solid var(--ink);background:var(--ink);color:#f2efe6;padding:10px 16px;border-radius:99px;cursor:pointer}
-h1{font-size:clamp(44px,8vw,86px);line-height:.9;letter-spacing:-.06em;margin:0 0 14px;text-transform:uppercase}
-h1 span{color:var(--acc)}
-.contact{display:flex;flex-wrap:wrap;gap:6px 22px;font:13px var(--mono)}
-.contact a{color:var(--ink)}
-h2{font:12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--acc);border-top:1px solid var(--ink);padding-top:10px;margin:46px 0 14px;font-weight:600}
-article{margin:0 0 16px;break-inside:avoid}
-.row{display:flex;justify-content:space-between;gap:16px;align-items:baseline}
-h3{font-size:17px;margin:0;letter-spacing:-.015em}
-small{font:12.5px var(--mono);color:var(--sub);white-space:nowrap}
-p{margin:4px 0 0;color:var(--sub)}
-a{text-underline-offset:3px}
-ul{margin:0;padding-left:18px;color:var(--sub)}
-li{margin:3px 0}
-@media(max-width:620px){.row{display:block}}
-@page{size:A4;margin:12mm}
-@media print{body{background:#fff;font-size:9.6pt;line-height:1.36}main{width:100%;padding:0}.tools{display:none}h1{font-size:30pt}h2{margin:12pt 0 5pt}article{margin:0 0 6pt}h3{font-size:10.2pt}}
+:root{--ink:#1d2230;--ink2:#3a4152;--cream:#f4efe6;--paper:#ebe3d4;--acc:#d9633b;--mute:#767b8a;--line:rgba(29,34,48,.13);--serif:"Instrument Serif",Georgia,serif;--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:400 17px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.top{display:flex;justify-content:space-between;align-items:center;padding:22px clamp(20px,5vw,60px)}
+.top a,.top button{font:400 22px var(--serif);text-decoration:none;background:none;border:0;cursor:pointer;color:var(--ink)}
+.top a:hover,.top button:hover{color:var(--acc);font-style:italic}
+header{padding:6vh clamp(20px,5vw,60px) 2vh}
+h1{font:400 clamp(70px,13vw,190px)/.85 var(--serif);letter-spacing:-.035em;margin:0}
+h1 em{color:var(--acc)}
+.role{font:400 clamp(24px,2.6vw,34px) var(--serif);font-style:italic;color:var(--ink2);margin:16px 0 0}
+/* timeline */
+.tl-wrap{position:relative;margin:7vh 0 0;overflow-x:auto;overflow-y:hidden;cursor:grab;scrollbar-width:none;padding:0 clamp(20px,5vw,60px)}
+.tl-wrap::-webkit-scrollbar{display:none}
+.tl-wrap.drag{cursor:grabbing}
+.tl{position:relative;min-width:1100px;height:380px}
+.year{position:absolute;top:0;bottom:0;border-left:1px solid var(--line);font:400 30px var(--serif);color:var(--mute);padding-left:10px}
+.lane{position:absolute;left:0;right:0;height:64px}
+.lane>span{position:absolute;left:0;top:12px;font:400 20px var(--serif);font-style:italic;color:var(--mute)}
+.item{position:absolute;height:52px;border-radius:99px;border:0;background:var(--ink);color:var(--cream);font:400 20px var(--serif);padding:0 18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;transition:transform .35s var(--ease),background .25s,box-shadow .35s;transform-origin:left center;text-align:left}
+.item.short{padding:0}
+.item.dot{width:22px!important;height:22px;padding:0;margin:15px 0 0 -11px;background:var(--acc)}
+.item.study{background:#3a4152}.item.research{background:var(--ink)}.item.teach{background:#5a6378}
+.item:hover,.item.on{background:var(--acc);transform:translateY(-4px);box-shadow:0 14px 30px -14px rgba(217,99,59,.8)}
+.item.dot:hover,.item.dot.on{transform:scale(1.35);background:var(--ink)}
+.item{opacity:0;animation:grow .9s var(--ease) forwards}
+@keyframes grow{from{opacity:0;clip-path:inset(0 100% 0 0)}to{opacity:1;clip-path:inset(0 0 0 0)}}
+.now{position:absolute;top:30px;bottom:0;width:2px;background:var(--acc)}
+.now:after{content:"now";position:absolute;top:-34px;left:-14px;font:400 22px var(--serif);font-style:italic;color:var(--acc)}
+.probe{position:absolute;top:30px;bottom:0;width:1px;background:rgba(29,34,48,.35);pointer-events:none;opacity:0;transition:opacity .2s}
+.probe b{position:absolute;bottom:-34px;left:8px;font:400 20px var(--serif);white-space:nowrap}
+.tl-wrap:hover .probe{opacity:1}
+/* detail */
+.detail{display:grid;grid-template-columns:1fr 1.3fr;gap:clamp(20px,5vw,80px);padding:7vh clamp(20px,5vw,60px) 4vh;align-items:start;min-height:42vh}
+.d-when{font:400 clamp(30px,3vw,44px) var(--serif);font-style:italic;color:var(--acc)}
+.d-title{font:400 clamp(44px,5.4vw,82px)/.95 var(--serif);letter-spacing:-.02em;margin:6px 0 0}
+.d-where{font:400 clamp(24px,2.2vw,30px) var(--serif);color:var(--ink2);margin:10px 0 0}
+.d-text{font-size:19px;line-height:1.65;color:var(--ink2);margin:0}
+.detail.swap>*{animation:rise .6s var(--ease)}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+/* lists */
+section.more{padding:4vh clamp(20px,5vw,60px) 10vh;display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,5vw,80px)}
+h2{font:400 clamp(40px,4.4vw,64px)/1 var(--serif);margin:0 0 18px;letter-spacing:-.02em}
+.pubs a{display:block;text-decoration:none;font:400 clamp(22px,2vw,28px)/1.25 var(--serif);padding:14px 0;border-top:1px solid var(--line);transition:color .25s,padding .4s var(--ease)}
+.pubs a:hover{color:var(--acc);padding-left:10px}
+.pubs a:after{content:" ↗";color:var(--acc)}
+.tools{display:flex;flex-wrap:wrap;gap:10px}
+.tools span{font:400 22px var(--serif);border:1px solid rgba(29,34,48,.25);border-radius:99px;padding:8px 18px;transition:transform .3s var(--ease),background .2s,color .2s;display:inline-block}
+.tools span:hover{background:var(--ink);color:var(--cream);transform:translateY(-4px) rotate(-3deg)}
+.honours{list-style:none;padding:0;margin:0}
+.honours li{font:400 clamp(22px,2vw,27px)/1.3 var(--serif);padding:12px 0;border-top:1px solid var(--line)}
+.honours li em{color:var(--mute)}
+#print{display:none}
+@media(max-width:800px){.detail,section.more{grid-template-columns:1fr}.tl{min-width:1300px}}
+@page{size:A4;margin:14mm}
+@media print{
+  body{background:#fff;font-size:10pt;line-height:1.4}
+  .top,.tl-wrap,.detail,section.more,.role{display:none}
+  header{padding:0}h1{font-size:34pt}
+  #print{display:block}#print h3{font:400 15pt var(--serif);border-bottom:1px solid #000;margin:14pt 0 6pt}
+  #print p{margin:0 0 5pt}#print b{font-weight:700}
+}
 </style>
 </head>
 <body>
-<main>
-<div class="tools"><a href="./">← Portfolio</a><button onclick="window.print()">Print / save PDF</button></div>
-<h1>Bikalpa<br>Gautam<span>.</span></h1>
-<div class="contact"><span>Zürich, Switzerland</span><a href="mailto:bgautam@ethz.ch">bgautam@ethz.ch</a><a href="https://www.linkedin.com/in/bikalpa-gautam/">LinkedIn</a><a href="https://github.com/Bikalpa-gautam">GitHub</a><a href="https://www.bikalpagautam.com.np/">bikalpagautam.com.np</a></div>
-
-<h2>Education</h2>
-<article><div class="row"><h3>ETH Zürich · MSc Civil Engineering</h3><small>Sep 2025 – present</small></div>
-<p>Structural Engineering and Construction Management. Master thesis on a 3D climate-risk model of informal settlements in Medellín (Chair of Sustainable Construction).</p></article>
-<article><div class="row"><h3>Vellore Institute of Technology · BTech Civil Engineering</h3><small>Dec 2020 – Aug 2024</small></div>
-<p>CGPA 9.75/10, rank 1 of 145, University Gold Medal.</p></article>
-
-<h2>Research and teaching</h2>
-<article><div class="row"><h3>ETH Zürich · Teaching Assistant</h3><small>2025 – present</small></div>
-<p>An Introduction to Sustainable Development in the Built Environment.</p></article>
-<article><div class="row"><h3>University College London · Graduate Research Assistant</h3><small>Oct 2024 – Aug 2026</small></div>
-<p>Reviewed disaster reports to assess school building vulnerability: affected schools, student injuries and economic losses.</p></article>
-<article><div class="row"><h3>Singapore Institute of Manufacturing Technology · Research Officer</h3><small>Jan – Jun 2024</small></div>
-<p>Used BERT and Llama 2 to identify sustainability disclosures and compared them with manually selected keywords for a construction-industry knowledge graph.</p></article>
-<article><div class="row"><h3>Université Laval · Visiting Research Intern (Mitacs Globalink)</h3><small>May – Aug 2023</small></div>
-<p>Modelled a 12.2 m footbridge in Abaqus and compared its response to pedestrian loading with experimental measurements.</p></article>
-<article><div class="row"><h3>IIT Madras · Summer Research Intern</h3><small>May – Jul 2022</small></div>
-<p>Applied natural language processing to US transport accident reports to identify operational risk factors.</p></article>
-
-<h2>Selected projects</h2>
-<article><h3><a href="./#el-uvito">El Uvito &amp; La Palma</a> · ETH Zürich, 2026</h3><p>Bilingual web map and Unity model for climate-risk training in two Medellín settlements, with a flood simulation and nature-based solutions.</p></article>
-<article><h3><a href="./#unity">AR-Assisted Finite Element Modelling</a> · ETH Zürich, 2026</h3><p>Converted Abaqus results into 18 animated assets for an interactive Unity viewer using Python, ParaView and Blender.</p></article>
-<article><h3><a href="./#sciml">Not All Synthetic Defects Are Useful</a> · ETH Zürich, 2026</h3><p>Target-aware selection of synthetic concrete-defect images for real defect recognition (dacl10k, CODEBRIM).</p></article>
-<article><h3><a href="./#cld">CLD thermal refurbishment</a> · ETH Zürich, 2026</h3><p>Group proposal with separate roof strategies for the two wings and hempcrete wall insulation; GHG payback 2.0 to 9.4 years.</p></article>
-
-<h2>Publications</h2>
-<article><a href="https://doi.org/10.1007/978-981-95-6386-9_3">Real-Time Scream Detection and Position Estimation for Worker Safety in Construction Sites</a> · Springer, AIRISE’25 · first author</article>
-<article><a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5028618">Comparative Analysis of Seismic Code Provisions for Structural Design in Mid-Rise RC Buildings</a> · SSRN · first author</article>
-<article>Qubits Are Not Enough: Deflation and Measurement Limits in Variational Quantum Modal Analysis · manuscript in revision</article>
-
-<h2>Honours</h2>
-<ul>
-<li>University Gold Medal, VIT, 2024 · Chancellor’s Special Award, VIT, 2024</li>
-<li>McCall MacBain Regional Award, 2024</li>
-<li>Singapore International Pre-Graduate Award (A*STAR), 2023</li>
-<li>Mitacs Globalink Research Internship, 2023</li>
-<li>COMPEX Scholarship for the BTech, Embassy of India, 2020–2024</li>
-<li>Student Choice Award for a circular pavilion from reclaimed materials, ETH Zürich</li>
-</ul>
-
-<h2>Tools</h2>
-<p>Python, MATLAB, C/C++, JavaScript, R · Abaqus, SOFiSTiK, STAAD.Pro, AutoCAD, Revit, Tekla Structures, ParaView, Blender, Unity.</p>
-</main>
+<div class="top"><a href="./">← World</a><button onclick="print()">Print</button></div>
+<header>
+  <h1>Bikalpa <em>Gautam</em></h1>
+  <p class="role">Civil engineer, MSc at ETH Zürich. bgautam@ethz.ch</p>
+</header>
+<div class="tl-wrap" id="wrap"><div class="tl" id="tl"><div class="probe" id="probe"><b></b></div></div></div>
+<div class="detail" id="detail"></div>
+<section class="more">
+  <div>
+    <h2>Publications</h2>
+    <div class="pubs">
+      <a href="https://doi.org/10.1007/978-981-95-6386-9_3" target="_blank" rel="noopener">Real-Time Scream Detection and Position Estimation for Worker Safety in Construction Sites</a>
+      <a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5028618" target="_blank" rel="noopener">Comparative Analysis of Seismic Code Provisions for Structural Design in Mid-Rise RC Buildings</a>
+      <a href="https://github.com/Akil003/QubitsAreNotEnough" target="_blank" rel="noopener">Qubits Are Not Enough: Deflation and Measurement Limits in Variational Quantum Modal Analysis</a>
+    </div>
+    <h2 style="margin-top:56px">Honours</h2>
+    <ul class="honours">
+      <li>University Gold Medal <em>VIT, 2024</em></li>
+      <li>Chancellor’s Special Award <em>VIT, 2024</em></li>
+      <li>McCall MacBain Regional Award <em>2024</em></li>
+      <li>Singapore International Pre-Graduate Award <em>A*STAR, 2023</em></li>
+      <li>Mitacs Globalink Research Internship <em>2023</em></li>
+      <li>COMPEX Scholarship <em>2020–2024</em></li>
+      <li>Student Choice Award <em>ETH Zürich</em></li>
+    </ul>
+  </div>
+  <div>
+    <h2>Tools</h2>
+    <div class="tools"><span>Python</span><span>MATLAB</span><span>C/C++</span><span>JavaScript</span><span>R</span><span>Abaqus</span><span>SOFiSTiK</span><span>STAAD.Pro</span><span>Tekla</span><span>Revit</span><span>AutoCAD</span><span>ParaView</span><span>Blender</span><span>Unity</span><span>three.js</span></div>
+  </div>
+</section>
+<div id="print"></div>
+<script>
+const items=[
+ {lane:'Study',k:'study',s:'2020-12',e:'2024-08',t:'BTech Civil Engineering',w:'Vellore Institute of Technology',d:'First of 145 in the department with a CGPA of 9.75/10, on a full COMPEX scholarship. Graduated with the University Gold Medal.'},
+ {lane:'Study',k:'study',s:'2025-09',e:'now',t:'MSc Civil Engineering',w:'ETH Zürich',d:'Structural Engineering and Construction Management. Master thesis: a 3D climate-risk model of El Uvito and La Palma in Medellín, with Prof. Guillaume Habert and Ricardo Pérez-Restrepo.'},
+ {lane:'Research',k:'research',s:'2022-05',e:'2022-07',t:'IIT Madras',w:'Summer research intern',d:'Natural language processing on US transport accident reports to find operational risk factors.'},
+ {lane:'Research',k:'research',s:'2023-05',e:'2023-08',t:'Université Laval',w:'Visiting research intern, Mitacs Globalink',d:'Modelled a 12.2 m footbridge in Abaqus and compared its response to walking with measurements.'},
+ {lane:'Research',k:'research',s:'2024-01',e:'2024-06',t:'SIMTech Singapore',w:'Research officer',d:'Used BERT and Llama 2 to find sustainability disclosures for a construction-industry knowledge graph.'},
+ {lane:'Research',k:'research',s:'2024-10',e:'2026-08',t:'University College London',w:'Graduate research assistant',d:'Reviewed disaster reports to assess how school buildings fare: affected schools, injuries and losses.'},
+ {lane:'Teaching',k:'teach',s:'2025-09',e:'now',t:'Teaching assistant',w:'ETH Zürich',d:'An Introduction to Sustainable Development in the Built Environment.'},
+ {lane:'Honours',k:'dot',s:'2023-02',t:'Mitacs Globalink',w:'Research internship award',d:'Selected for a funded research internship in Canada.'},
+ {lane:'Honours',k:'dot',s:'2023-10',t:'Singapore International Pre-Graduate Award',w:'A*STAR',d:'Funded research attachment in Singapore.'},
+ {lane:'Honours',k:'dot',s:'2024-03',t:'Chancellor’s Special Award',w:'VIT',d:'Best outgoing foreign student.'},
+ {lane:'Honours',k:'dot',s:'2024-08',t:'University Gold Medal',w:'VIT',d:'Highest rank in BTech Civil Engineering.'},
+ {lane:'Honours',k:'dot',s:'2024-11',t:'McCall MacBain Regional Award',w:'McCall MacBain Scholarships',d:'Regional awardee.'}
+];
+const lanes=['Study','Research','Teaching','Honours'],T0=2019.75,T1=2027.1,nowY=2026+11/12;
+const yr=s=>s==='now'?nowY:+s.slice(0,4)+(+s.slice(5,7)-1)/12;
+const tl=document.getElementById('tl'),wrap=document.getElementById('wrap'),detail=document.getElementById('detail'),probe=document.getElementById('probe');
+const X=y=>(y-T0)/(T1-T0)*100+'%';
+for(let y=2021;y<=2026;y++){const d=document.createElement('div');d.className='year';d.style.left=X(y);d.textContent=y;tl.append(d);}
+lanes.forEach((l,i)=>{const d=document.createElement('div');d.className='lane';d.style.top=(90+i*72)+'px';d.innerHTML=`<span>${l}</span>`;tl.append(d);});
+const now=document.createElement('div');now.className='now';now.style.left=X(nowY);tl.append(now);
+const fmt=s=>s==='now'?'now':new Date(+s.slice(0,4),+s.slice(5,7)-1).toLocaleString('en-GB',{month:'short',year:'numeric'});
+const btns=items.map((it,i)=>{const b=document.createElement('button');b.className='item '+it.k;b.textContent=it.k==='dot'?'':it.t;b.title=it.t;
+  const a=yr(it.s),e=it.e?yr(it.e):a;b.style.left=X(a);if(it.k!=='dot')b.style.width=`calc(${(e-a)/(T1-T0)*100}% - 4px)`;b.style.top=(90+lanes.indexOf(it.lane)*72+6)+'px';b.style.animationDelay=(i*.06)+'s';
+  b.onmouseenter=()=>show(i);b.onclick=()=>show(i,true);tl.append(b);return b;});
+let cur=-1;
+function show(i){if(i===cur)return;cur=i;const it=items[i];btns.forEach((b,k)=>b.classList.toggle('on',k===i));
+  detail.innerHTML=`<div><div class="d-when">${fmt(it.s)}${it.e?' – '+fmt(it.e):''}</div><h3 class="d-title">${it.t}</h3><p class="d-where">${it.w}</p></div><p class="d-text">${it.d}</p>`;
+  detail.classList.remove('swap');void detail.offsetWidth;detail.classList.add('swap');}
+show(1);
+function fit(){btns.forEach((b,i)=>{const it=items[i];if(it.k==='dot')return;const short=b.offsetWidth<130;b.textContent=short?'':it.t;b.classList.toggle('short',short);});}
+fit();addEventListener('resize',fit);
+tl.addEventListener('pointermove',e=>{const r=tl.getBoundingClientRect(),f=(e.clientX-r.left)/r.width,y=T0+f*(T1-T0);probe.style.left=f*100+'%';probe.querySelector('b').textContent=new Date(Math.floor(y),Math.floor((y%1)*12)).toLocaleString('en-GB',{month:'long',year:'numeric'});});
+let d=null;wrap.addEventListener('pointerdown',e=>{if(e.target.closest('.item'))return;d={x:e.clientX,s:wrap.scrollLeft};wrap.classList.add('drag');});
+addEventListener('pointermove',e=>{if(d)wrap.scrollLeft=d.s-(e.clientX-d.x);});addEventListener('pointerup',()=>{d=null;wrap.classList.remove('drag');});
+addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();show((cur+(e.key==='ArrowRight'?1:items.length-1))%items.length);}});
+// printable version from the same data
+document.getElementById('print').innerHTML='<p>Zürich, Switzerland · bgautam@ethz.ch · linkedin.com/in/bikalpa-gautam · github.com/Bikalpa-gautam</p>'+
+  lanes.slice(0,3).map(l=>`<h3>${l==='Study'?'Education':l}</h3>`+items.filter(i=>i.lane===l).map(i=>`<p><b>${i.t}</b>, ${i.w} (${fmt(i.s)}${i.e?' – '+fmt(i.e):''}). ${i.d}</p>`).join('')).join('')+
+  '<h3>Publications</h3>'+[...document.querySelectorAll('.pubs a')].map(a=>`<p>${a.textContent}</p>`).join('')+
+  '<h3>Honours</h3><p>'+[...document.querySelectorAll('.honours li')].map(l=>l.textContent).join(' · ')+'</p>'+
+  '<h3>Tools</h3><p>'+[...document.querySelectorAll('.tools span')].map(s=>s.textContent).join(', ')+'</p>';
+</script>
 </body>
 </html>

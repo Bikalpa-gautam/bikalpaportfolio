@@ -1,5 +1,4 @@
 The route map uses Natural Earth public-domain 1:110m land (v5.1.2), stored in assets/world-land.json.
 
 models/Xenova/all-MiniLM-L6-v2: sentence-transformers/all-MiniLM-L6-v2, Apache-2.0, ONNX conversion by Xenova.
-models/HuggingFaceTB/SmolLM2-135M-Instruct: Hugging Face SmolLM2, Apache-2.0. The q8 ONNX weights are split into external-data chunks under 100 MB without changing their bytes.
 transformers.js 3.8.1 (Apache-2.0) is loaded from jsDelivr at runtime.

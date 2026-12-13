@@ -54,7 +54,7 @@ export const KB=[
  {id:'cv',t:'CV',q:['cv','resume','download cv','curriculum vitae'],
   a:'Here is the <a href="cv.html">CV</a>. It prints cleanly to PDF.'},
  {id:'site',t:'This website',q:['how was this site built','how does this chatbot work','what model are you','are you chatgpt','is this ai','how does the hero work'],
-  a:'A small three.js world of Zürich and Pokhara, built from code rather than 3D models, on GitHub Pages. I match your question against notes with all-MiniLM-L6-v2 (23 MB) in your browser; optionally SmolLM2-135M rewrites the answer. Nothing you type leaves the page.'},
+  a:'A small three.js world of Zürich and Pokhara built entirely from code, on GitHub Pages. This assistant matches your question to written notes with all-MiniLM-L6-v2, a 23 MB model that runs in your browser.'},
  {id:'lab',t:'The lab',q:['lab','explorables','interactive demos','games','what can i play with'],
   a:'The <a href="lab.html">lab</a> has three explorables: pluck a three-storey frame, walk across a footbridge and fill the El Uvito valley. In Zürich you can also run into the frame and walk the beam on the ETH terrace.'}
 ];
