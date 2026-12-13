@@ -4,6 +4,7 @@ import {Player} from './player.js?v=4';
 import {WORK,cover} from './content.js?v=4';
 import {WIND,SKY,ss,mix,field,paint} from './common.js?v=4';
 import {mountGate} from './gate.js?v=4';
+import {people} from './people.js?v=4';
 import {mountBot} from '../bot.js?v=4';
 
 const $=s=>document.querySelector(s);
@@ -60,7 +61,7 @@ const input={x:0,y:0,run:false,jump:false};const keys=new Set();
 
 function dispose(s){s.traverse(o=>{if(o===player.group||o===sky||o===rays)return;o.geometry&&o.geometry.dispose();const m=o.material;if(m)(Array.isArray(m)?m:[m]).forEach(x=>{x.map&&x.map.dispose();x.dispose();});});}
 function load(id){
-  if(scene){scene.remove(player.group);dispose(scene);map&&map.depthTex&&map.depthTex.dispose();}
+  if(scene){scene.remove(player.group);dispose(scene);map&&map.depthTex&&map.depthTex.dispose();folk&&folk.stop();}
   map=MAPS[id];scene=new THREE.Scene();scene.fog=fog;scene.add(sky,rays,hemi,sun,sun.target,player.group);
   ctx={upd:[],night:[],col:[],plat:[],thermals:map.thermals.map(([x,z])=>({x,z,y:map.height(x,z)}))};
   map.build(scene,ctx);player.setMap(map,ctx);drawMinimap();buildGoto();lightAt(hour);nearName='';
@@ -249,7 +250,8 @@ const sfx=(()=>{
   // a cowbell: a few inharmonic partials with a fast decay
   function bell(vol){const t=ac.currentTime,f=520+Math.random()*260;for(const [r,a] of [[1,1],[2.76,.5],[5.4,.25]]){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f*r;env_(g,t,.004,.05*vol*a,.7/r+.3);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+1.2);}}
   return{
-    toggle(v=!on){on=v;if(on&&!ac)start();if(ac)(on?ac.resume():ac.suspend());$('#sound-btn').setAttribute('aria-pressed',on);},
+    get on(){return on;},
+    toggle(v=!on){on=v;if(on&&!ac)start();if(ac)(on?ac.resume():ac.suspend());$('#sound-btn').setAttribute('aria-pressed',on);if(on)folk.unlock();else folk.stop();},
     frame(dt){if(!ac||!on)return;const f=player.mode==='fly',t=ac.currentTime;wind.gain.setTargetAtTime((f?.1:.03)+WIND.speed*.006,t,.4);windF.frequency.setTargetAtTime(f?900+player.air*20:380+WIND.speed*20,t,.4);
       motor.gain.setTargetAtTime(f?player.throttle*.05:0,t,.15);motor.o.frequency.setTargetAtTime(60+player.throttle*50,t,.2);
       if((wT-=dt)<0){wT=.5;let wet=0;const px=player.pos.x,pz=player.pos.z;for(let i=0;i<8;i++){const a=i*Math.PI/4;if(map.height(px+Math.cos(a)*18,pz+Math.sin(a)*18)<-.5)wet++;}
@@ -261,6 +263,7 @@ const sfx=(()=>{
     whoosh(){if(!ac||!on)return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(180,t);o.frequency.exponentialRampToValueAtTime(70,t+.4);env_(g,t,.02,.05,.4);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.5);}
   };
 })();
+const folk=people();
 player.onStep=()=>sfx.step();$('#sound-btn').onclick=()=>sfx.toggle();
 
 /* ---------- loop ---------- */
@@ -283,13 +286,13 @@ function frame(){
   rayMat.uniforms.uK.value=ss(-3,2,env.el)*(1-ss(6,16,env.el))*.42;rays.visible=rayMat.uniforms.uK.value>.005;
   if(rays.visible){rays.position.copy(camera.position).addScaledVector(sunDir,2600);rays.quaternion.copy(camera.quaternion);rays.scale.setScalar(3400);rayMat.uniforms.uCol.value.set('#ffc890');rayMat.uniforms.uT.value=t;}
   sun.position.copy(player.pos).addScaledVector(sun.userData.dir,300);sun.target.position.copy(player.pos);
-  if(started){updateMinimap();sfx.frame(dt);}
+  if(started){updateMinimap();sfx.frame(dt);if(!uiOpen)folk.frame(dt,ctx.people,player,map.id,sfx.on);}
   renderer.render(scene,camera);
 }
 
 /* ---------- boot ---------- */
 const bot=mountBot();$('#ask-btn').onclick=()=>bot.open();
-if(/[?&]debug/.test(location.search))window.__w={player,camera,load,setHour:h=>{hour=h;},get map(){return map;},get scene(){return scene;},get ctx(){return ctx;},renderer};
+if(/[?&]debug/.test(location.search))window.__w={player,camera,load,folk,setHour:h=>{hour=h;},get map(){return map;},get scene(){return scene;},get ctx(){return ctx;},renderer};
 function begin(sound){
   started=true;gate.stop();document.body.classList.add('started');$('#gate').classList.add('gone');setTimeout(()=>$('#gate').remove(),1400);
   if(sound)sfx.toggle(true);if(touch)document.body.classList.add('touch');else{cue(true);setTimeout(()=>cue(false),9000);}
