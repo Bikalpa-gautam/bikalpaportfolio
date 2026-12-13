@@ -1,9 +1,9 @@
-// Load test: a 1.8 m concrete balcony with a made-up capacity. The moment at the wall is Σ m·g·z, so where things land matters.
+// Load test: a 2 m concrete balcony with a made-up capacity. The moment at the wall is Σ m·g·z, so where things land matters.
 import * as THREE from 'three';
 import {stage,mesh,mat,INK} from './lab/stage.js';
 import {block} from './lab/block.js';
 import {Player} from './world/player.js?v=4';
-const G=9.81,MU=30000,DEPTH=1.8,HALF=1.6,FLOOR=3;
+const G=9.81,MU=30000,DEPTH=2,HALF=2.6,FLOOR=3;
 const box=(w,h,d,c,x,y,z,p)=>mesh(new THREE.BoxGeometry(w,h,d),mat(c),x,y,z,p);
 const cyl=(rt,rb,h,c,x,y,z,p,seg=14)=>mesh(new THREE.CylinderGeometry(rt,rb,h,seg),mat(c),x,y,z,p);
 const ball=(r,c,x,y,z,p)=>mesh(new THREE.IcosahedronGeometry(r,0),mat(c),x,y,z,p);
@@ -14,23 +14,23 @@ const ITEMS=[
  {n:'Geranium',one:'geranium',kg:8,r:.22,h:.62,make:g=>{cyl(.17,.12,.26,'#c2663f',0,.13,0,g);ball(.24,'#5f8f45',0,.42,0,g);for(let i=0;i<6;i++){const a=i*1.1;ball(.06,'#d9453a',Math.cos(a)*.18,.5+(i%2)*.08,Math.sin(a)*.18,g);}}},
  {n:'Structural engineer',one:'structural engineer',kg:75,r:.3,h:2,make:g=>{const p=new Player();p.group.remove(p.light);p.group.scale.setScalar(.95);g.add(p.group);p.armL.rotation.z=-.15;p.armR.rotation.z=.15;}},
  {n:'Wheel of Emmental',one:'wheel of Emmental',kg:95,r:.42,h:.24,make:g=>{cyl(.4,.4,.22,'#f0cf72',0,.11,0,g,24);for(const [x,z,r] of [[.1,.12,.06],[-.18,.05,.05],[.05,-.2,.07],[-.05,.27,.04]])cyl(r,r,.01,'#d6ad4f',x,.225,z,g,10);}},
- {n:'Royal Enfield',one:'Royal Enfield',kg:195,r:.62,h:1.1,make:g=>{for(const z of [-.62,.62]){const w=mesh(new THREE.TorusGeometry(.3,.07,6,16),mat(INK),0,.34,z,g);w.rotation.y=Math.PI/2;}
+ {n:'Royal Enfield',one:'Royal Enfield',kg:195,r:.4,L:.95,h:1.1,make:g=>{for(const z of [-.62,.62]){const w=mesh(new THREE.TorusGeometry(.3,.07,6,16),mat(INK),0,.34,z,g);w.rotation.y=Math.PI/2;}
    box(.22,.3,1.0,'#2b3340',0,.5,0,g);box(.26,.2,.4,'#7a2a2a',0,.78,.18,g);box(.24,.08,.42,'#3b3330',0,.86,-.22,g);box(.7,.05,.05,'#8b8f98',0,1.02,.48,g);cyl(.06,.06,.4,'#c7cbd1',.16,.42,-.2,g,8).rotation.x=Math.PI/2;}},
- {n:'Grand piano',one:'grand piano',kg:480,r:.78,h:1.4,make:g=>{const top=box(1.45,.32,1.5,INK,0,.8,0,g);for(const [x,z] of [[-.6,-.6],[.6,-.6],[0,.6]])cyl(.06,.06,.66,INK,x,.33,z,g,6);
+ {n:'Grand piano',one:'grand piano',kg:480,r:.78,sq:1,h:1.4,make:g=>{const top=box(1.45,.32,1.5,INK,0,.8,0,g);for(const [x,z] of [[-.6,-.6],[.6,-.6],[0,.6]])cyl(.06,.06,.66,INK,x,.33,z,g,6);
    const lid=box(1.4,.04,1.4,INK,-.1,1.25,0,g);lid.rotation.z=.55;box(1.3,.08,.2,'#f4f2ec',0,.98,.78,g);}},
- {n:'Yak',one:'yak',kg:450,r:.75,h:1.5,make:g=>{box(.72,.66,1.35,'#3b2a22',0,.86,0,g);box(.86,.36,1.45,'#2e211b',0,.62,0,g);box(.36,.42,.42,'#2e211b',0,1.0,.84,g);
+ {n:'Yak',one:'yak',kg:450,r:.5,L:1.05,h:1.5,make:g=>{box(.72,.66,1.35,'#3b2a22',0,.86,0,g);box(.86,.36,1.45,'#2e211b',0,.62,0,g);box(.36,.42,.42,'#2e211b',0,1.0,.84,g);
    for(const s of [-1,1]){const h=mesh(new THREE.ConeGeometry(.05,.34,5),mat('#efe7d8'),s*.26,1.26,.84,g);h.rotation.z=-s*.9;}for(const [x,z] of [[-.25,-.5],[.25,-.5],[-.25,.5],[.25,.5]])box(.14,.5,.14,'#2e211b',x,.25,z,g);}},
- {n:'Swiss cow',one:'Swiss cow',kg:700,r:.8,h:1.6,make:g=>{box(.7,.72,1.5,'#f4f2ec',0,1.0,0,g);box(.72,.4,.5,'#8a5a3c',0,1.12,-.25,g);box(.4,.44,.5,'#f4f2ec',0,1.22,.95,g);box(.42,.2,.2,'#e8a0a0',0,1.06,1.22,g);
+ {n:'Swiss cow',one:'Swiss cow',kg:700,r:.45,L:1.35,h:1.6,make:g=>{box(.7,.72,1.5,'#f4f2ec',0,1.0,0,g);box(.72,.4,.5,'#8a5a3c',0,1.12,-.25,g);box(.4,.44,.5,'#f4f2ec',0,1.22,.95,g);box(.42,.2,.2,'#e8a0a0',0,1.06,1.22,g);
    for(const s of [-1,1])mesh(new THREE.ConeGeometry(.04,.2,5),mat('#efe7d8'),s*.18,1.5,.92,g).rotation.z=-s*.6;for(const [x,z] of [[-.25,-.55],[.25,-.55],[-.25,.55],[.25,.55]])box(.14,.64,.14,'#f4f2ec',x,.32,z,g);
    cyl(.09,.12,.18,'#d8b04f',0,.86,.98,g,8);}},
  {n:'Water tank, full',one:'water tank',kg:1000,r:.62,h:1.3,make:g=>{cyl(.56,.56,1.18,'#2a2d33',0,.59,0,g,18);cyl(.24,.24,.1,'#2a2d33',0,1.23,0,g,12);for(const y of [.3,.6,.9])cyl(.575,.575,.04,'#3a3f48',0,y,0,g,18);}},
- {n:'Hot tub, full',one:'hot tub',kg:1600,r:.9,h:.8,make:g=>{box(1.6,.74,1.6,'#8a5a3c',0,.37,0,g);const w=box(1.36,.04,1.36,'#6fb6c4',0,.7,0,g);w.material.roughness=.2;box(1.66,.06,1.66,'#6e4a33',0,.76,0,g);}}
+ {n:'Hot tub, full',one:'hot tub',kg:1600,r:.9,sq:1,h:.8,make:g=>{box(1.6,.74,1.6,'#8a5a3c',0,.37,0,g);const w=box(1.36,.04,1.36,'#6fb6c4',0,.7,0,g);w.material.roughness=.2;box(1.66,.06,1.66,'#6e4a33',0,.76,0,g);}}
 ];
 const VERDICT=[[.0001,'Empty. Nothing to report.'],[.2,'Barely noticed.'],[.45,'Comfortably within the design load.'],[.65,'The neighbours below have questions.'],[.82,'The safety factor is doing a lot of work.']];
 
 export function mount(reduced){
   const $=s=>document.querySelector(s);
-  const st=stage($('#balcony-canvas'),{target:[0,3.1,.4],dist:27,az:.6,el:.2,fov:30,shadow:9,sun:[-9,16,12],floorY:-1,shiftX:.2,narrowFov:1.55});if(!st)return false;
+  const st=stage($('#balcony-canvas'),{target:[0,3.1,.4],dist:27,az:.6,el:.2,fov:30,shadow:9,sun:[-9,16,12],floorY:-1,shiftX:.2,narrowFov:1.2});if(!st)return false;
   /* ---------- the house, the lawn, the balcony ---------- */
   st.scene.add(block({w:12,d:10,nx:36,nz:30,h:(x,z)=>Math.sin(x*1.7)*Math.cos(z*1.3)*.03,bottom:-1,colorAt:(x,z)=>Math.abs(x-2.6)<.45&&z>0?'#d8ccb0':(Math.sin(x*3.1+z*2.3)>.82?'#93b45c':'#86ad55')}));
   const house=new THREE.Group();st.scene.add(house);
@@ -43,20 +43,20 @@ export function mount(reduced){
   const pivot=new THREE.Group();pivot.position.set(0,FLOOR,-.4);st.scene.add(pivot);
   const slab=box(HALF*2,.22,DEPTH,'#cfc6b6',0,-.11,DEPTH/2,pivot);
   const crack=box(HALF*2,.03,.05,'#2a2d33',0,.005,.04,pivot);crack.visible=false;
-  for(let i=0;i<=8;i++)box(.05,.95,.05,INK,-HALF+.05+i*(HALF*2-.1)/8,.475,DEPTH-.05,pivot);
-  for(const s of [-1,1])for(let i=1;i<=4;i++)box(.05,.95,.05,INK,s*(HALF-.05),.475,DEPTH-.05-i*.42,pivot);
+  for(let i=0;i<=12;i++)box(.05,.95,.05,INK,-HALF+.05+i*(HALF*2-.1)/12,.475,DEPTH-.05,pivot);
+  for(const s of [-1,1])for(let i=1;i<=4;i++)box(.05,.95,.05,INK,s*(HALF-.05),.475,DEPTH-.05-i*.47,pivot);
   box(HALF*2,.05,.07,INK,0,.97,DEPTH-.05,pivot);for(const s of [-1,1])box(.07,.05,DEPTH,INK,s*(HALF-.05),.97,DEPTH/2,pivot);
   /* ---------- loading ---------- */
   const placed=[],counts=ITEMS.map(()=>0);let theta=0,omega=0,failed=false;
   const util=()=>placed.reduce((s,p)=>s+p.it.kg*G*p.z,0)/MU;
   // things land at random, but prefer a free spot over the top of a pile
-  function spot(r){const x=(Math.random()*2-1)*Math.max(0,HALF-.1-r),z=r+.08+Math.random()*Math.max(0,DEPTH-2*r-.16);let y=0;
-    for(const p of placed){if(Math.hypot(p.x-x,p.z-z)<(p.r+r)*.78)y=Math.max(y,p.y+p.it.h);}return {x,z,y};}
-  function add(k){if(failed)return;const it=ITEMS[k],g=new THREE.Group(),r=Math.min(it.r,.88);
-    let best=null;for(let i=0;i<14;i++){const c=spot(r);if(!best||c.y<best.y)best=c;if(c.y===0)break;}
+  function spot(r,L){const lx=L||r,x=(Math.random()*2-1)*Math.max(0,HALF-.1-lx),z=r+.08+Math.random()*Math.max(0,DEPTH-2*r-.16);let y=0;
+    for(const p of placed){if(Math.abs(p.x-x)<(p.lx+lx)*.8&&Math.abs(p.z-z)<(p.r+r)*.8)y=Math.max(y,p.y+p.it.h);}return {x,z,y};}
+  function add(k){if(failed)return;const it=ITEMS[k],g=new THREE.Group(),r=Math.min(it.r,.88),lx=it.L||r;
+    let best=null;for(let i=0;i<24;i++){const c=spot(r,it.L);if(!best||c.y<best.y)best=c;if(c.y===0)break;}
     const {x,z,y}=best;
-    it.make(g);g.position.set(x,y+(reduced?0:.9),z);g.rotation.y=Math.random()*6.28;pivot.add(g);
-    placed.push({it,g,x,z,y,r,drop:reduced?0:.9,k});counts[k]++;refresh();st.wake();}
+    it.make(g);g.position.set(x,y+(reduced?0:.9),z);g.rotation.y=it.L?(Math.random()<.5?1:-1)*Math.PI/2+(Math.random()-.5)*.25:it.sq?Math.floor(Math.random()*4)*Math.PI/2+(Math.random()-.5)*.16:Math.random()*6.28;pivot.add(g);
+    placed.push({it,g,x,z,y,r,lx,drop:reduced?0:.9,k});counts[k]++;refresh();st.wake();}
   function empty(){for(const p of placed)p.g.removeFromParent();placed.length=0;counts.fill(0);failed=false;theta=0;omega=0;pivot.rotation.x=0;crack.visible=false;$('#bal-reset').textContent='Empty it';refresh();st.wake();}
   const chips=$('#bal-list');chips.innerHTML=ITEMS.map((it,k)=>`<li><button type="button" data-k="${k}"><span>${it.n}</span><em>${it.kg<1?(it.kg*1000)+' g':it.kg.toLocaleString('en').replace(',',' ')+' kg'}</em><b></b></button></li>`).join('');
   chips.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)add(+b.dataset.k);});
