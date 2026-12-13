@@ -22,7 +22,7 @@ export const KB=[
  {id:'steel',t:'Steel carport',q:['steel carport','tekla','steel detailing','drawings','connection details'],
   a:'A Tekla Structures exercise: a steel carport traced from the concrete slab to the roof purlins, with a 1:25 plan and 1:5 details where the new frame meets the existing wall.'},
  {id:'bridge',t:'Footbridge at Laval',q:['footbridge','laval','quebec','what did he do in canada','canada','mitacs','pedestrian vibration','bridge dynamics','internship canada'],
-  a:'On a Mitacs Globalink internship at Université Laval (2023, with Prof. Pampa Dey) he modelled a 12.2 m footbridge in Abaqus, extracted its first five modes and compared walking-induced response with measurements. The <a href="lab.html#bridge-lab">resonance figure</a> in the lab is a simplified take on it.'},
+  a:'On a Mitacs Globalink internship at Université Laval (2023, with Prof. Pampa Dey) he modelled a 12.2 m footbridge in Abaqus, extracted its first five modes and compared walking-induced response with measurements. The <a href="lab.html#bridge-lab">footbridge model</a> in the lab is a simplified take on it.'},
  {id:'pavilion',t:'Circular pavilion',q:['pavilion','reclaimed materials','reuse','circular construction','student choice award','de wolf'],
   a:'In Prof. Catherine De Wolf’s circular construction course, his team designed and built a pavilion from reclaimed materials, letting the recovered pieces set the geometry. It won the Student Choice Award.'},
  {id:'pce',t:'Settlement surrogate',q:['polynomial chaos','uncertainty quantification','surrogate model','settlement prediction','pce'],
@@ -44,7 +44,7 @@ export const KB=[
  {id:'teach',t:'Teaching',q:['teaching','teaching assistant','ta','sustainable development course','does he teach'],
   a:'Since September 2026 he has been a teaching assistant at ETH Zürich for An Introduction to Sustainable Development in the Built Environment.'},
  {id:'shm',t:'Structural health monitoring',q:['structural health monitoring','shm','damage detection','sensors','vibration monitoring'],
-  a:'Structural health monitoring is one of his research interests: vibration-based damage detection, modal parameters and machine learning on sensor data. <a href="lab.html#frame-lab">Fig. 1</a> in the lab shows the core idea: damage lowers stiffness, which lowers natural frequencies.'},
+  a:'Structural health monitoring is one of his research interests: vibration-based damage detection, modal parameters and machine learning on sensor data. The <a href="lab.html#frame-lab">three-floor model</a> in the lab shows the core idea: damage lowers stiffness, which lowers natural frequencies.'},
  {id:'home',t:'Background',q:['where is he from','nepal','pokhara','hometown','where does he live','zurich','location'],
   a:'He is from Pokhara, Nepal, and lives in Zürich for his master’s. You can walk around both places on this site.'},
  {id:'fun',t:'Outside work',q:['hobbies','free time','fun facts','what does he like','table tennis','german','interests outside work'],
@@ -55,8 +55,8 @@ export const KB=[
   a:'Here is the <a href="cv.html">CV</a>. It prints cleanly to PDF.'},
  {id:'site',t:'This website',q:['how was this site built','how does this chatbot work','what model are you','are you chatgpt','is this ai','how does the hero work'],
   a:'A small three.js world of Zürich and Pokhara built entirely from code, on GitHub Pages. This assistant matches your question to written notes with all-MiniLM-L6-v2, a 23 MB model that runs in your browser.'},
- {id:'lab',t:'The lab',q:['lab','explorables','interactive demos','games','what can i play with'],
-  a:'The <a href="lab.html">lab</a> has three explorables: pluck a three-storey frame, walk across a footbridge and fill the El Uvito valley. In Zürich you can also run into the frame and walk the beam on the ETH terrace.'}
+ {id:'lab',t:'The lab',q:['lab','explorables','interactive demos','games','what can i play with','load test','balcony','something funny'],
+  a:'The <a href="lab.html">lab</a> has four models: pull a three-storey frame, walk across a footbridge, fill the El Uvito valley, and the <a href="lab.html#balcony-lab">load test</a>, where you put things on a balcony (momos, a yak, a Swiss cow) until it folds. In Zürich you can also run into the frame and walk the beam on the ETH terrace.'}
 ];
 export const SMALL=[
  [/^(hi|hello|hey|namaste|hallo|gr[üu]ezi|servus|yo)\b/i,'Namaste! Ask me anything about Bikalpa’s work, studies or projects.'],
