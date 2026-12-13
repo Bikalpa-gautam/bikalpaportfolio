@@ -130,24 +130,30 @@ export function meshH(map,x,z){
   return u+v<=1?a+u*(d-a)+v*(b-a):cc+(1-u)*(b-cc)+(1-v)*(d-cc);
 }
 
+/* sky colours shared with the water so the lakes can reflect the sky; the app updates them every frame */
+export const SKY={top:{value:new THREE.Color('#6f9fd8')},hor:{value:new THREE.Color('#f1e3cf')},sun:{value:new THREE.Vector3(0,1,0)},sunCol:{value:new THREE.Color(1,1,1)}};
 /* ---------- water: waves, depth colour and shore foam in the shader ---------- */
 export function waterMesh(scene,map,upd,o={}){
   const y=o.y||0,wg=o.geo||new THREE.PlaneGeometry(map.size,map.size,170,170);if(!o.geo)wg.rotateX(-Math.PI/2);
   const mat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.16,metalness:.1,transparent:true,opacity:.9,flatShading:true});
   const U={uT:WIND.t,uW:WIND.w,uDepth:{value:map.depthTex},uSize:{value:map.size},uN:{value:map.N},uY:{value:y},
-    uShallow:{value:C(o.shallow||'#7fc4c4')},uDeep:{value:C(o.deep||'#2f6f93')},uFoam:{value:C('#f6f3ea')},uAmp:{value:o.amp||1}};
+    uShallow:{value:C(o.shallow||'#7fc4c4')},uDeep:{value:C(o.deep||'#2f6f93')},uFoam:{value:C('#f6f3ea')},uAmp:{value:o.amp||1},uSkyTop:SKY.top,uSkyHor:SKY.hor,uSun:SKY.sun,uSunCol:SKY.sunCol};
   mat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);
     sh.vertexShader='uniform float uT,uAmp;uniform vec2 uW;varying vec2 vWP;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
       vec4 wp4=modelMatrix*vec4(transformed,1.);vWP=wp4.xz;
       float A=(.07+length(uW)*.6)*uAmp;vec2 wd=length(uW)>0.?normalize(uW):vec2(1.,0.);
       float p=dot(wp4.xz,wd)*.09;
       transformed.y+=sin(p-uT*1.7)*A+cos(wp4.x*.11-wp4.z*.07+uT*.9)*A*.55+sin(wp4.x*.031+wp4.z*.043-uT*.6)*A*.8;`);
-    sh.fragmentShader='uniform float uT,uSize,uY,uN;uniform sampler2D uDepth;uniform vec3 uShallow,uDeep,uFoam;varying vec2 vWP;\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+    sh.fragmentShader='uniform float uT,uSize,uY,uN;uniform sampler2D uDepth;uniform vec3 uShallow,uDeep,uFoam,uSkyTop,uSkyHor,uSun,uSunCol;varying vec2 vWP;\nfloat gFoam=0.;\n'+sh.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+      vec3 vd=normalize(vViewPosition),rv=reflect(-vd,normal),rw=normalize((vec4(rv,0.)*viewMatrix).xyz);
+      float fr=pow(1.-clamp(dot(normal,vd),0.,1.),3.5)*.8+.04;
+      vec3 skyc=mix(uSkyHor,uSkyTop,pow(clamp(rw.y,0.,1.),.5))*.52+uSunCol*pow(max(dot(rw,normalize(uSun)),0.),180.)*2.5;
+      totalEmissiveRadiance+=skyc*fr*(1.-gFoam);`).replace('#include <color_fragment>',`#include <color_fragment>
       float gh=texture2D(uDepth,(vWP/uSize+.5)*(uN/(uN+1.))+.5/(uN+1.)).r*48.-8.;float dep=uY-gh;
       vec3 wc=mix(uShallow,uDeep,smoothstep(.2,4.6,dep));
       float ripple=.5+.5*sin(dep*7.-uT*1.9+sin(vWP.x*.21)*1.4+cos(vWP.y*.17)*1.4);
       float foam=(1.-smoothstep(.05,.9,dep))*(.55+.45*ripple)+(1.-smoothstep(.9,1.5,dep))*smoothstep(.82,.98,ripple)*.6;
-      diffuseColor.rgb=mix(wc,uFoam,clamp(foam,0.,1.)*.9);
+      gFoam=clamp(foam,0.,1.);diffuseColor.rgb=mix(wc,uFoam,gFoam*.9);
       diffuseColor.a*=mix(.78,1.,smoothstep(.1,2.5,dep));`);};
   mat.customProgramCacheKey=()=>'water';
   const water=new THREE.Mesh(wg,mat);water.position.y=y;water.receiveShadow=true;scene.add(water);

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {MAPS} from './maps.js?v=4';
 import {Player} from './player.js?v=4';
 import {WORK,cover} from './content.js?v=4';
-import {WIND,ss,mix,field,paint} from './common.js?v=4';
+import {WIND,SKY,ss,mix,field,paint} from './common.js?v=4';
 import {mountGate} from './gate.js?v=4';
 import {mountBot} from '../bot.js?v=4';
 
@@ -70,6 +70,7 @@ function lightAt(h){
   const maxEl=90-map.lat,el=maxEl*Math.sin(Math.PI*(h-6)/12),az=Math.PI*(h-6)/12;
   const er=el*Math.PI/180;sunDir.set(Math.cos(az)*Math.cos(er),Math.sin(er),Math.sin(az)*Math.cos(er)).normalize();
   skyAt(el);skyMat.uniforms.top.value.copy(cTop);skyMat.uniforms.hor.value.copy(cHor);skyMat.uniforms.sunDir.value.copy(sunDir);
+  SKY.top.value.copy(cTop);SKY.hor.value.copy(cHor);SKY.sun.value.copy(sunDir);SKY.sunCol.value.set(el<10?'#ffb070':'#fff1d6').multiplyScalar(ss(-2,3,el));
   const k=ss(4,-8,el);env.night=k;env.sun=ss(3,25,el);env.hour=h;env.el=el;
   skyMat.uniforms.sunCol.value.set(el<12?'#ffb070':'#fff1d6').multiplyScalar(ss(-3,2,el));skyMat.uniforms.moon.value=k;
   fog.color.copy(cHor);fog.far=mix(2900,1600,k);fog.near=mix(320,180,k);env.hor.copy(cHor);
