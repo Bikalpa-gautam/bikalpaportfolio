@@ -52,8 +52,9 @@ export class Player{
       this.vel.y-=28*dt;
     }else{
       const target=inp.y>0?15.5:inp.y<0?8.5:11.5;this.air+=(target-this.air)*Math.min(1,dt*1.2);
-      this.bank+=((-inp.x*.62)-this.bank)*Math.min(1,dt*2.4);
-      this.yaw+=9.81*Math.tan(-this.bank)/this.air*dt*1.6;
+      // right on the keys or the stick banks the wing right and turns right (screen right is -x when looking along +z)
+      this.bank+=((inp.x*.62)-this.bank)*Math.min(1,dt*2.4);
+      this.yaw-=9.81*Math.tan(this.bank)/this.air*dt*1.6;
       let d=this.yaw-this.camYaw;d=Math.atan2(Math.sin(d),Math.cos(d));this.camYaw+=d*Math.min(1,dt*1.4);
       const sink=(1+.022*(this.air-10.5)**2)/Math.pow(Math.cos(this.bank),1.6)+(inp.run?6:0);
       this.throttle+=((inp.jump?1:0)-this.throttle)*Math.min(1,dt*3);
