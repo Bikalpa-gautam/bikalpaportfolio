@@ -8,6 +8,10 @@
 }
 *,*:before,*:after{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+/* a game screen: dragging and long presses steer, they never select text or pop up the iOS callout; reading panels and inputs stay selectable */
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+button{touch-action:manipulation}
+#work,#panel,#bot-log,input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
 a{color:inherit}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -51,7 +55,7 @@ a{color:inherit}
 #mini-name text{font:italic 400 29px var(--serif);fill:var(--ink);paint-order:stroke;stroke:rgba(var(--bg-rgb),.92);stroke-width:5px;stroke-linejoin:round;letter-spacing:.01em}
 #mini-name.in text{animation:nameIn .7s var(--ease)}
 @keyframes nameIn{from{opacity:0;letter-spacing:.12em}}
-.tools{display:flex;gap:8px}
+.tools{display:flex;gap:8px;margin-left:auto}
 .tools button{width:50px;height:50px;border-radius:50%;background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);display:grid;place-items:center;transition:transform .25s var(--ease),background .25s,color .25s}
 .tools button:hover{transform:translateY(-3px)}
 .tools button[aria-pressed=true]{background:var(--ink);color:var(--cream)}
@@ -145,13 +149,14 @@ kbd.wide{min-width:100px}
 /* ---------- touch ---------- */
 #stick,#jump-btn{display:none}
 .touch.started #stick,.touch.started #jump-btn{display:block}
-#stick{position:fixed;left:26px;bottom:120px;z-index:22;width:124px;height:124px;border-radius:50%;background:rgba(var(--bg-rgb),.35);border:1px solid rgba(29,34,48,.2);backdrop-filter:blur(6px);touch-action:none}
+.touch #minimap-btn{position:fixed;top:max(14px,env(safe-area-inset-top));left:max(4px,env(safe-area-inset-left));margin:0}
+@media(max-width:760px){.touch #minimap-btn{top:max(8px,env(safe-area-inset-top));left:-4px}}
+#stick{position:fixed;left:max(26px,env(safe-area-inset-left));bottom:max(30px,calc(env(safe-area-inset-bottom) + 16px));z-index:22;width:124px;height:124px;border-radius:50%;background:rgba(var(--bg-rgb),.35);border:1px solid rgba(29,34,48,.2);backdrop-filter:blur(6px);touch-action:none}
 #stick i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:var(--glass);border:1px solid var(--line);box-shadow:0 6px 18px -6px rgba(29,34,48,.5)}
-#jump-btn{position:fixed;right:26px;bottom:110px;z-index:22;width:68px;height:68px;border-radius:50%;background:var(--glass);border:1px solid var(--line);font-size:24px}
+#jump-btn{touch-action:none;position:fixed;right:max(26px,env(safe-area-inset-right));bottom:calc(max(20px,env(safe-area-inset-bottom)) + 84px);z-index:22;width:68px;height:68px;border-radius:50%;background:var(--glass);border:1px solid var(--line);font-size:24px}
 @media(max-width:760px){
   .hud-bottom{padding:14px}.tools{gap:6px}.tools button{width:44px;height:44px}
   #minimap-btn{width:150px;height:150px;margin:-34px -22px -20px}#minimap{width:100px;height:100px}
-  .touch #minimap-btn{position:fixed;top:max(8px,env(safe-area-inset-top));left:-4px;margin:0}
 }
 
 /* ---------- assistant ---------- */
