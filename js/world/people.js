@@ -5,13 +5,15 @@ const LINES={
   zurich:{
     langs:['de-ch','de'],
     greet:['Grüezi!','Hoi!','Sali zäme!','Hallo!','Grüezi mitenand!','Hoi, wie gahts?','En schöne Tag no!','Ciao zäme!'],
-    sorry:['Äxgüsi!','Oh, Entschuldigung!','Hoppla!','Entschuldigung!','Sorry, gäll!']
+    sorry:['Äxgüsi!','Oh, Entschuldigung!','Hoppla!','Entschuldigung!','Sorry, gäll!'],
+    lend:['Kei Problem!','Nimm nur, aber vorsichtig, gäll!','Guet, viel Spass!'],thanks:['Merci vilmal!','Danke, schöne Tag no!'],ssh:['Rueh jetzt!','Es isch Nachtrueh!']
   },
   pokhara:{
     // [Devanagari for a Nepali or Hindi voice, romanised for any other voice]
     langs:['ne','hi'],roman:['en-in','en'],
     greet:[['नमस्ते!','Namaste!'],['के छ?','K cha?'],['ओहो, धेरै दिन पछि भेट भयो!','Oho, dherai din pachhi bhet bhayo!'],['सन्चै हुनुहुन्छ?','Sanchai hunuhunchha?'],['कता जाने?','Kata jaane?'],['नमस्ते दाइ!','Namaste dai!'],['खाना खानु भयो?','Khana khanu bhayo?']],
-    sorry:[['बाटो हेरेर हिँड्नुस् न!','Bato herera hidnus na!'],['माफ पाऊँ!','Maaf paun!'],['ओहो, सरी है!','Oho, sorry hai!'],['बिस्तारै, बिस्तारै!','Bistarai, bistarai!']]
+    sorry:[['बाटो हेरेर हिँड्नुस् न!','Bato herera hidnus na!'],['माफ पाऊँ!','Maaf paun!'],['ओहो, सरी है!','Oho, sorry hai!'],['बिस्तारै, बिस्तारै!','Bistarai, bistarai!']],
+    lend:[['लैजानुस्, लैजानुस्!','Laijanus, laijanus!'],['बिस्तारै चलाउनुस् है!','Bistarai chalaunus hai!']],thanks:[['धन्यवाद!','Dhanyabad!'],['धन्यवाद दाइ!','Dhanyabad dai!']],ssh:[['चुप लाग्नुस् न!','Chup lagnus na!']]
   }
 };
 const quality=v=>(/natural|neural|premium|enhanced|google|siri/i.test(v.name)?2:0)+(v.localService?1:0);
@@ -33,9 +35,9 @@ export function people(){
     const L=LINES[id];if(!L)return;
     if(w.pitch===undefined){w.pitch=.82+Math.random()*.42;w.rate=.9+Math.random()*.16;w.vi=Math.random()*3|0;w.gi=Math.random()*L.greet.length|0;w.si=Math.random()*L.sorry.length|0;}
     if(!sound||!synth||document.hidden)return;
-    const {vs,roman}=voices(id),line=kind==='greet'?L.greet[w.gi%L.greet.length]:L.sorry[w.si%L.sorry.length];
+    const {vs,roman}=voices(id),A=L[kind]||L.greet,line=kind==='greet'?A[w.gi%A.length]:kind==='sorry'?A[w.si%A.length]:A[Math.random()*A.length|0];
     const text=Array.isArray(line)?line[roman?1:0]:line;
-    if(kind==='sorry')synth.cancel();else if(synth.speaking||synth.pending)return;
+    if(kind!=='greet')synth.cancel();else if(synth.speaking||synth.pending)return;
     const u=new SpeechSynthesisUtterance(text);
     if(vs.length){u.voice=vs[w.vi%vs.length];u.lang=u.voice.lang;}
     u.pitch=w.pitch;u.rate=w.rate;u.volume=Math.max(.35,Math.min(1,1.15-d/7));synth.speak(u);
@@ -60,6 +62,8 @@ export function people(){
         }
       }
     },
+    // drivers, passengers and annoyed neighbours
+    shout(id,kind,sound,w={},d=2){say(w,id,kind,d,sound);},
     stop(){if(synth)synth.cancel();},
     // iOS only lets a page speak after a tap has started speech once
     unlock(){if(!synth||unlocked)return;unlocked=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;synth.speak(u);}catch(e){}}

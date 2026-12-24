@@ -1,0 +1,63 @@
+import {WIND,ss} from './common.js?v=5';
+import {radio,STATIONS} from './radio.js?v=5';
+// All the sound: wind, water, birds, cowbells, engines, horns, tyres, thunder and the radio. h gives access to the world.
+export function sound(h){
+  const {env,player}=h;let ac=null,out=null,wind,windF,motor,water,waterF,rain,rainG,eng,screech,on=false,bellT=0,wT=0,radioI=0,R=null,mus=3;
+  const N=()=>ac.currentTime;
+  function start(){
+    ac=new (window.AudioContext||window.webkitAudioContext)();out=ac.createGain();out.gain.value=1;out.connect(ac.destination);
+    const len=ac.sampleRate*2,buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0),wb=ac.createBuffer(1,len,ac.sampleRate),w=wb.getChannelData(0);let last=0;
+    for(let i=0;i<len;i++){const r=Math.random()*2-1;last=(last+.02*r)/1.02;d[i]=last*3.5;w[i]=r;}
+    const loop=(b,type,f,q,rate=1)=>{const s=ac.createBufferSource();s.buffer=b;s.loop=true;s.playbackRate.value=rate;const l=ac.createBiquadFilter();l.type=type;l.frequency.value=f;l.Q.value=q;const g=ac.createGain();g.gain.value=0;s.connect(l).connect(g).connect(out);s.start();return [g,l];};
+    [wind,windF]=loop(buf,'lowpass',420,.7);[water,waterF]=loop(buf,'bandpass',700,.6,1.7);[rain,rainG]=loop(wb,'highpass',2600,.4);[screech]=loop(wb,'bandpass',1500,7,.9);
+    const mk=(types,cut)=>{const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=cut;const g=ac.createGain();g.gain.value=0;const os=types.map(([t,r])=>{const o=ac.createOscillator();o.type=t;o.r=r;o.frequency.value=60*r;o.connect(f);o.start();return o;});f.connect(g).connect(out);return {g,f,os};};
+    motor=mk([['sawtooth',1]],300);eng=mk([['sawtooth',1],['square',.5],['triangle',2.01]],500);
+    setInterval(()=>{if(!on||document.hidden)return;env.night>.5?cricket():Math.random()<.5&&chirp();},1700);
+    R=radio(ac,out);
+  }
+  const ev=(g,t,a,p,d)=>{g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(p,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d);};
+  const tone=(f,t,a,p,d,type='sine',to=0)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+a+d);ev(g,t,a,p,d);o.connect(g).connect(out);o.start(t);o.stop(t+a+d+.05);};
+  const burst=(t,d,type,f,p,q=.8,to=0)=>{const n=ac.createBufferSource(),b=ac.createBuffer(1,Math.max(1,ac.sampleRate*d|0),ac.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/x.length,1.6);n.buffer=b;const l=ac.createBiquadFilter();l.type=type;l.Q.value=q;l.frequency.setValueAtTime(f,t);if(to)l.frequency.exponentialRampToValueAtTime(to,t+d);const g=ac.createGain();g.gain.value=p;n.connect(l).connect(g).connect(out);n.start(t);};
+  function chirp(){const t=N();for(let i=0;i<2+Math.random()*3;i++)tone(2600+Math.random()*900,t+i*.13,.01,.016,.09,'sine',4200+Math.random()*900);}
+  function cricket(){const t=N();for(let i=0;i<4;i++)tone(4300,t+i*.06,.005,.006,.03,'triangle');}
+  function bell(v){const t=N(),f=520+Math.random()*260;for(const [r,a] of [[1,1],[2.76,.5],[5.4,.25]])tone(f*r,t,.004,.05*v*a,.7/r+.3);}
+  const live=()=>ac&&on;
+  const HORN={car:[[415,523]],bus_zurich:[[277.2],[329.6],[220]],bus_pokhara:[[523],[659],[784],[1047],[784],[1047]],moto:[[520]],bike:null,boat:[[196,247]],cow:null};
+  const api={
+    get on(){return on;},get station(){return R&&R.i>=0?STATIONS[R.i]:'';},
+    toggle(v=!on){on=v;if(on&&!ac)start();if(ac)(on?ac.resume():ac.suspend());h.onToggle(on);},
+    frame(dt){if(!live())return;const t=N(),f=player.mode==='fly',v=player.veh,map=h.map(),ctx=h.ctx(),W=h.weather.W;
+      const air=f?.1:v&&v.k.type==='balloon'?.05:v?Math.min(.12,player.speed*.0032):.03;
+      wind.gain.setTargetAtTime(air+Math.min(.12,WIND.speed*.006),t,.4);windF.frequency.setTargetAtTime(f?900+player.air*20:380+WIND.speed*20+(v?player.speed*16:0),t,.4);
+      motor.g.gain.setTargetAtTime(f?player.throttle*.05:0,t,.15);motor.os[0].frequency.setTargetAtTime(60+player.throttle*50,t,.2);
+      rain.gain.setTargetAtTime(W.rain*.055,t,.5);
+      const S=v&&v.snd;if(S&&v.k.engine){const r=v.k.engine[0]*(1+v.rpm*v.k.engine[1]);for(const o of eng.os)o.frequency.setTargetAtTime(r*o.r,t,.05);eng.f.frequency.setTargetAtTime(300+v.rpm*v.k.engine[2]+v.load*500,t,.06);eng.g.gain.setTargetAtTime(v.k.engine[3]*(.45+v.load*.55),t,.08);}else eng.g.gain.setTargetAtTime(0,t,.1);
+      screech.gain.setTargetAtTime(v&&v.slip>.25&&v.grounded&&v.onRoad&&h.snow()<.1?Math.min(.09,v.slip*.06):0,t,.04);
+      if((wT-=dt)<0){wT=.5;let wet=0;const px=player.pos.x,pz=player.pos.z;for(let i=0;i<8;i++){const a=i*Math.PI/4;if(map.height(px+Math.cos(a)*18,pz+Math.sin(a)*18)<-.5)wet++;}
+        const agl=player.pos.y-map.height(px,pz),fall=map.id==='zurich'?ss(140,20,Math.hypot(px+120,pz-(-860+Math.sin(-120*.004)*45))):0;
+        water.gain.setTargetAtTime((wet/8*.05+fall*.16)*ss(60,5,agl+fall*40),t,.6);waterF.frequency.setTargetAtTime(500+fall*500+Math.sin(t*.7)*120,t,.4);
+        // buskers
+        if(ctx.buskers&&(mus-=.5)<0&&R.i<0){mus=2;for(const b of ctx.buskers){const d=Math.hypot(b.x-px,b.z-pz);if(d<48){mus=R.call(b.kind,ss(48,6,d))+2.2+Math.random()*2;break;}}}}
+      if(ctx.bells&&(bellT-=dt)<0){bellT=.25;let best=1e9;for(const herd of ctx.bells)for(const c of herd){if(c.off)continue;const d=Math.hypot(c.x-player.pos.x,(c.y||0)-player.pos.y,c.z-player.pos.z);if(d<best)best=d;}
+        if(v&&v.k.animal&&player.speed>1)best=Math.min(best,8);if(best<60&&Math.random()<.35)bell(ss(60,6,best));}},
+    step(){if(live())burst(N(),.06,h.snow()>.4?'highpass':'lowpass',h.snow()>.4?1800:700,h.snow()>.4?.05:.12);},
+    flap(d=5){if(!live())return;const t=N(),v=.05*Math.max(.1,1-d/14);for(let i=0;i<14;i++)burst(t+i*.055+Math.random()*.03,.04,'bandpass',900+Math.random()*900,v*(1-i/18)*3,.9);},
+    whoosh(){if(live())tone(180,N(),.02,.05,.4,'sine',70);},
+    thud(p){if(!live())return;const t=N();tone(120,t,.003,Math.min(.5,p*.05),.16,'sine',46);burst(t,.12,'lowpass',900,Math.min(.35,p*.035));},
+    crack(){if(!live())return;const t=N();for(let i=0;i<4;i++)burst(t+i*.05+Math.random()*.03,.05,'bandpass',1200+Math.random()*1200,.22,1.5);burst(t+.5,.3,'lowpass',500,.25);},
+    splash(){if(live())burst(N(),.5,'bandpass',900,.3,.6,300);},
+    honk(kind,v=1){if(!live())return;v*=1.7;const seq=HORN[kind]===undefined?HORN.car:HORN[kind],t=N();if(!seq){if(kind==='cow'){tone(150,t,.12,.16*v,.9,'sawtooth',118);tone(302,t,.12,.05*v,.8,'triangle',236);}else for(let i=0;i<5;i++)tone(2350,t+i*.055,.002,.05*v,.12,'sine');return;}
+      const one=seq.length===1,d=one?.34:kind==='bus_zurich'?.3:.11;seq.forEach((fs,i)=>fs.forEach(f=>{const o=ac.createOscillator(),g=ac.createGain(),l=ac.createBiquadFilter();l.type='lowpass';l.frequency.value=1700;o.type='sawtooth';o.frequency.value=f;const s=t+i*d;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.06*v,s+.02);g.gain.setValueAtTime(.06*v,s+d*.85);g.gain.linearRampToValueAtTime(0,s+d);o.connect(l).connect(g).connect(out);o.start(s);o.stop(s+d+.02);}));},
+    thunder(dist){if(!live())return;const t=N()+dist/343,p=Math.min(.7,130/dist+.16);burst(t,.25,'lowpass',2200,p*.7*ss(700,150,dist));burst(t+.05,3.4,'lowpass',190,p*1.5,.4,60);burst(t+.6,2.6,'lowpass',120,p,.4,50);},
+    chime(k=0){if(!live())return;const t=N();[0,4,7,12].forEach((n,i)=>tone(523.25*Math.pow(2,(n+k)/12),t+i*.075,.005,.07,.7,'triangle'));},
+    beep(hi){if(live())tone(hi?1046:523,N(),.005,.09,hi?.5:.18,'triangle');},
+    stamp(){if(!live())return;const t=N();burst(t,.09,'lowpass',420,.6);tone(92,t,.002,.35,.12,'sine',50);},
+    shutter(){if(!live())return;const t=N();burst(t,.03,'highpass',2500,.22);burst(t+.09,.04,'highpass',1800,.18);},
+    bang(d=100){if(!live())return;const t=N()+d/343,p=Math.min(.32,26/d);tone(150,t,.002,p,.3,'sine',38);burst(t,.9,'lowpass',900,p*.9,.5,160);burst(t+.25,.8,'highpass',4200,p*.12);},
+    // radio: one press goes to the next station, after the last comes silence
+    tune(i){if(!ac)return '';radioI=i===undefined?radioI:i;if(radioI>=STATIONS.length||radioI<0){R.stop();return '';}R.play(radioI);return STATIONS[radioI];},
+    nextStation(){if(!live())return null;radioI=R.i<0?(radioI>=STATIONS.length?0:radioI):radioI+1;const n=api.tune(radioI);if(!n)radioI=STATIONS.length;return n;},
+    radioOn(){if(live()&&R.i<0&&radioI<STATIONS.length)return api.tune(radioI);return '';},radioOff(){if(R)R.stop();}
+  };
+  return api;
+}

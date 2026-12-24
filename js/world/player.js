@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-// Third-person walker with a paramotor wing: glide, turn by banking, ride thermals and ridge lift, drift with the wind.
+import {meshH} from './common.js?v=5';
+// Third-person walker and swimmer with a paramotor wing; in vehicles (mode 'seat') vehicles.js moves the figure. The wing: glide, turn by banking, ride thermals and ridge lift, drift with the wind.
 const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.8,flatShading:true});
 export class Player{
   constructor(){
@@ -8,7 +9,15 @@ export class Player{
     const leg=()=>{const p=new THREE.Group();part(new THREE.BoxGeometry(.24,.82,.26),'#2b3340',0,-.41,0,p);part(new THREE.BoxGeometry(.26,.16,.38),'#1d1f24',0,-.86,.06,p);return p;};
     this.legL=leg();this.legR=leg();this.legL.position.set(-.15,.92,0);this.legR.position.set(.15,.92,0);body.add(this.legL,this.legR);
     part(new THREE.BoxGeometry(.6,.72,.36),'#d9633b',0,1.28,0);part(new THREE.BoxGeometry(.44,.5,.2),'#b34f2f',0,1.3,-.27);
-    part(new THREE.SphereGeometry(.22,12,10),'#c99a74',0,1.86,0);part(new THREE.SphereGeometry(.235,12,8,0,Math.PI*2,0,Math.PI/2.1),'#1d1d1f',0,1.9,-.02);
+    part(new THREE.SphereGeometry(.22,12,10),'#c99a74',0,1.86,0);const hair=part(new THREE.SphereGeometry(.235,12,8,0,Math.PI*2,0,Math.PI/2.1),'#1d1d1f',0,1.9,-.02);
+    for(const x of [-.075,.075])part(new THREE.SphereGeometry(.028,6,5),'#1d1d1f',x,1.88,.2);
+    // a dhaka topi at home, a beanie for the Swiss winter, a helmet for anything with an engine
+    const hat=fn=>{const g=new THREE.Group();fn(g);g.visible=false;body.add(g);return g;};
+    this.hats={hair,
+      topi:hat(g=>{const t=part(new THREE.CylinderGeometry(.19,.24,.2,12),'#b8352c',0,2.04,-.01,g);t.rotation.x=-.08;for(let i=0;i<7;i++){const a=i/7*6.28;part(new THREE.BoxGeometry(.06,.06,.02),i%2?'#f4efe6':'#1d2230',Math.sin(a)*.215,2.03,Math.cos(a)*.215-.01,g).rotation.y=a;}}),
+      beanie:hat(g=>{part(new THREE.SphereGeometry(.25,12,8,0,Math.PI*2,0,Math.PI/2),'#2f6fb3',0,1.93,-.01,g);part(new THREE.CylinderGeometry(.255,.255,.09,12),'#f4efe6',0,1.95,-.01,g);part(new THREE.IcosahedronGeometry(.075,0),'#f4efe6',0,2.21,-.01,g);}),
+      helmet:hat(g=>{part(new THREE.SphereGeometry(.27,14,10),'#f4efe6',0,1.92,-.02,g);part(new THREE.BoxGeometry(.4,.13,.12),'#1d2230',0,1.9,.19,g);})};
+    this.scarf=part(new THREE.TorusGeometry(.17,.06,6,12),'#f4efe6',0,1.68,0);this.scarf.rotation.x=Math.PI/2;this.scarf.visible=false;
     const arm=s=>{const p=new THREE.Group();part(new THREE.BoxGeometry(.16,.62,.18),'#d9633b',0,-.3,0,p);part(new THREE.BoxGeometry(.14,.14,.14),'#c99a74',0,-.66,0,p);p.position.set(s*.39,1.6,0);body.add(p);return p;};
     this.armL=arm(-1);this.armR=arm(1);
     const wing=this.wing=new THREE.Group();
@@ -21,8 +30,12 @@ export class Player{
     wing.visible=false;g.add(wing);
     this.light=new THREE.PointLight(0xffc98a,0,28,1.6);this.light.position.set(0,2.6,0);g.add(this.light);
     this.pos=new THREE.Vector3();this.vel=new THREE.Vector3();this.yaw=0;this.camYaw=0;this.camPitch=.2;this.camDist=15;
-    this.mode='walk';this.phase=0;this.speed=0;this.onGround=true;this.onPlat=null;this.onStep=null;this.bank=0;this.air=11.5;this.boost=0;this.throttle=0;this.vario=0;
+    this.mode='walk';this.phase=0;this.speed=0;this.onGround=true;this.onPlat=null;this.onStep=null;this.bank=0;this.air=11.5;this.boost=0;this.throttle=0;this.vario=0;this.swim=0;this.moon=false;this.veh=null;this.flow=[0,0];this.hatName='hair';
   }
+  wear(n){this.hatName=n;for(const k in this.hats)this.hats[k].visible=k===n||(k==='hair'&&n!=='helmet'&&n!=='beanie');}
+  // sitting, astride, standing or on skis
+  pose(p){const L=this.legL.rotation,R=this.legR.rotation,A=this.armL.rotation,B=this.armR.rotation;L.set(0,0,0);R.set(0,0,0);A.set(0,0,0);B.set(0,0,0);this.body.position.y=0;this.body.rotation.set(0,0,0);
+    if(p==='sit'){L.x=R.x=-1.42;A.x=B.x=-1.05;}else if(p==='astride'){L.x=R.x=-.95;L.z=-.42;R.z=.42;A.x=B.x=-1.1;this.body.rotation.x=.16;}else if(p==='stand'){A.x=B.x=-.75;}else if(p==='ski'){L.x=R.x=-.38;A.x=B.x=-.6;A.z=-.35;B.z=.35;this.body.rotation.x=.34;}else if(p==='hang'){A.x=B.x=-2.95;L.x=.25;R.x=.1;}}
   setMap(map,ctx){this.map=map;this.col=ctx.col;this.plat=ctx.plat;this.teleport(map.spawn[0],map.spawn[1],map.yaw);this.camPitch=.2;}
   teleport(x,z,yaw){this.pos.set(x,0,z);this.pos.y=this.ground(x,z,1e9)+.1;this.vel.set(0,0,0);if(yaw!==undefined)this.yaw=this.camYaw=yaw;this.mode='walk';this.wing.visible=false;}
   platY(p,x,z){
@@ -30,7 +43,7 @@ export class Player{
     return x>=p.x0&&x<=p.x1&&z>=p.z0&&z<=p.z1?p.y+(p.dy?p.dy(z):0):null;
   }
   ground(x,z,maxY){
-    let g=this.map.height(x,z);this.onPlat=null;
+    let g=meshH(this.map,x,z);this.onPlat=null;
     for(const p of this.plat){const y=this.platY(p,x,z);if(y!==null&&y<=maxY+1.3&&y>g){g=y;this.onPlat=p;}}
     return g;
   }
@@ -39,17 +52,19 @@ export class Player{
     else{this.mode='walk';this.wing.visible=false;}
   }
   update(dt,inp,env){
+    if(this.mode==='seat')return;
     const prev=this.pos.clone();
     if(this.mode==='walk'){
       const fwd=new THREE.Vector3(Math.sin(this.camYaw),0,Math.cos(this.camYaw)),right=new THREE.Vector3(-fwd.z,0,fwd.x);
       const want=new THREE.Vector3().addScaledVector(fwd,inp.y).addScaledVector(right,inp.x);
       const n=Math.min(1,want.length());if(n>0)want.normalize();
       const ahead=this.map.height(this.pos.x+want.x*2,this.pos.z+want.z*2)-this.map.height(this.pos.x,this.pos.z),slope=Math.max(.55,Math.min(1.15,1-ahead*.18));
-      const sp=(inp.run?13:6.2)*n*slope;
+      const sw=this.swim>.5,sp=(sw?(inp.run?5.4:3.4):(inp.run?13:6.2)*slope)*n;
+      if(sw&&this.map.current){this.map.current(this.pos.x,this.pos.z,this.flow);this.pos.x+=this.flow[0]*dt;this.pos.z+=this.flow[1]*dt;}
       this.vel.x+=(want.x*sp-this.vel.x)*Math.min(1,dt*10);this.vel.z+=(want.z*sp-this.vel.z)*Math.min(1,dt*10);
       if(n>.05){const target=Math.atan2(want.x,want.z);let d=target-this.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));this.yaw+=d*Math.min(1,dt*12);}
-      if(inp.jump&&this.onGround){this.vel.y=10.5;this.onGround=false;}
-      this.vel.y-=28*dt;
+      if(inp.jump&&this.onGround&&!sw){this.vel.y=10.5;this.onGround=false;}
+      this.vel.y-=(this.moon?4.6:28)*dt;
     }else{
       const target=inp.y>0?15.5:inp.y<0?8.5:11.5;this.air+=(target-this.air)*Math.min(1,dt*1.2);
       // right on the keys or the stick banks the wing right and turns right (screen right is -x when looking along +z)
@@ -68,23 +83,28 @@ export class Player{
     const b=this.map.bound,r=Math.hypot(this.pos.x,this.pos.z);if(r>b){this.pos.x*=b/r;this.pos.z*=b/r;if(this.mode==='fly')this.yaw+=dt*1.2;}
     if(this.pos.y>520)this.pos.y=520;
     if(this.mode==='walk'){
-      if(this.map.height(this.pos.x,this.pos.z)<-.9&&!this.plat.some(p=>this.platY(p,this.pos.x,this.pos.z)!==null)){this.pos.x=prev.x;this.pos.z=prev.z;this.vel.x*=.2;this.vel.z*=.2;}
-      for(const [cx,cz,cr] of this.col){const dx=this.pos.x-cx,dz=this.pos.z-cz;if(Math.abs(dx)>cr+1||Math.abs(dz)>cr+1)continue;const d=Math.hypot(dx,dz),m=cr+.45;if(d<m&&d>1e-4){this.pos.x=cx+dx/d*m;this.pos.z=cz+dz/d*m;}}
+            for(const [cx,cz,cr] of this.col){const dx=this.pos.x-cx,dz=this.pos.z-cz;if(Math.abs(dx)>cr+1||Math.abs(dz)>cr+1)continue;const d=Math.hypot(dx,dz),m=cr+.45;if(d<m&&d>1e-4){this.pos.x=cx+dx/d*m;this.pos.z=cz+dz/d*m;}}
     }
-    const g=this.ground(this.pos.x,this.pos.z,prev.y);
+    let g=this.ground(this.pos.x,this.pos.z,prev.y);
+    // deep water: float, lie flat when moving
+    const deep=this.mode==='walk'&&!this.onPlat&&g<-1.15&&this.pos.y<.4,was=this.swim>.5;this.swim+=((deep?1:0)-this.swim)*Math.min(1,dt*7);
+    if(deep){g=Math.max(g,-.18-1.15*(1-this.lie()));if(!was&&this.swim>.5)this.onSplash&&this.onSplash();}
     if(this.pos.y<=g){if(this.mode==='fly'&&this.boost<=0){this.mode='walk';this.wing.visible=false;this.onLand&&this.onLand();}
       this.pos.y=g;this.vel.y=Math.max(0,this.vel.y);this.onGround=true;}
     else if(this.mode==='walk'&&this.onGround&&this.pos.y-g<.6&&this.vel.y<=0)this.pos.y=g;
     else this.onGround=false;
-    this.speed=Math.hypot(this.vel.x,this.vel.z);
+    this.speed=Math.hypot(this.vel.x,this.vel.z);this.body.rotation.set(1.42*this.lie()*this.swim,0,0);
     const k=this.mode==='walk'?Math.min(1,this.speed/6):0,ph=this.phase;this.phase+=dt*this.speed*1.25;
     if(this.mode==='walk'&&this.onGround&&Math.floor(ph/Math.PI)!==Math.floor(this.phase/Math.PI)&&this.speed>1)this.onStep&&this.onStep(this.speed);
     const s=Math.sin(this.phase);
     this.legL.rotation.x=s*.75*k;this.legR.rotation.x=-s*.75*k;this.armL.rotation.x=-s*.6*k;this.armR.rotation.x=s*.6*k;
     if(this.mode==='fly'){this.legL.rotation.x=this.legR.rotation.x=-1.1;this.armL.rotation.x=this.armR.rotation.x=-2.6;}
+    if(this.swim>.5){const q=this.phase*1.5+env.t*1.6;this.armL.rotation.x=-q%6.283;this.armR.rotation.x=-(q+Math.PI)%6.283;this.legL.rotation.x=Math.sin(q*2)*.35;this.legR.rotation.x=-Math.sin(q*2)*.35;}
+    this.legL.rotation.z=this.legR.rotation.z=this.armL.rotation.z=this.armR.rotation.z=0;
     this.body.position.y=Math.abs(Math.cos(this.phase))*.08*k;
     this.group.position.copy(this.pos);this.group.rotation.set(0,this.yaw,this.mode==='fly'?this.bank*.8:0,'YXZ');
   }
+  lie(){return Math.min(1,this.speed/2.6);}
   camera(cam,dt){
     const fly=this.mode==='fly',d=fly?22:this.camDist,p=fly?.2:this.camPitch;
     const target=this.pos.clone().add(new THREE.Vector3(0,fly?3:1.7,0));

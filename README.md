@@ -14,6 +14,14 @@ The front page is a small three.js world (three 0.170 from jsDelivr, no 3D model
 | `js/world/app.js` | Renderer, sky, sun and sun rays, day and night, minimap (nearest place written around the rim, click for the whole map with every place), menu and panels, travel route map, sound (wind, motor, birds, cowbells, water), controls, adaptive resolution |
 | `js/world/maps.js` | Zürich (old town, Hauptbahnhof, Lindenhof, St. Peter, Polybahn, ETH terrace, lake promenades, Chinagarten, swans, steamers, vineyards, lake to Rapperswil, Uetliberg, Rhine Falls, alpine pastures with chalets and cows, Glärnisch) and Pokhara (Phewa with doonga boats, Lakeside, Bindhyabasini, Seti gorge with suspension bridges, airport, buses, Begnas, Sarangkot, Peace Pagoda, terraces and paddies, tea houses and stupas on the trails, Annapurna Base Camp) |
 | `js/world/common.js` | Noise, terrain mesh with crisp fields and terraces drawn in the shader, water with depth colour, shore foam and sky reflections, roads and traffic, people, street lamps, trees, houses with windows that light up at night, clouds, distant ranges, mist, birds, prayer flags |
+| `js/world/vehicles.js` | Everything you can get into: roadster, jeep, buses, motorbike, bicycle, skis, motorboats, helicopter, hot-air balloon, cows and yaks, any car in the traffic, and rides on trams, trains, steamers, the gondola and the propeller plane. Grip depends on road, grass, snow and rain; things jump, lean, slide and splash |
+| `js/world/play.js` | Eight races with gates, medals and a ghost of your best run; taxi fares with a route found on the road network; pins on the map; nine rolled-up blueprints that open the matching project; passport stamps |
+| `js/world/extras.js` | Where the vehicles stand, ziplines, musicians, a dog that follows you, speed cameras, balloons, and in December the Christmas market, street lights and snowmen |
+| `js/world/details.js` | Street level, all instanced: shop fronts that light up at night, doors, chimneys, dormers, balconies, laundry, road markings, power lines, parked cars, cafés, fountains, tram stops, tea stalls, fruit carts, haystacks, prayer wheels that turn as you pass, jetties, reeds, pigeons and hens, and grass that grows around the player |
+| `js/world/weather.js` | Clear, rain, storm and snow, with wet roads, settling snow, lightning and a rainbow. The clocks in the menu set the real local time and the real weather |
+| `js/world/post.js` | Glow, light shafts, speed blur and the camera looks (film, ink, blueprint) |
+| `js/world/audio.js`, `radio.js` | All sound is synthesised in the browser: engines, horns, weather, footsteps and five generated radio stations. No recordings |
+| `js/world/fx.js`, `icons.js` | Dust, spray, fireworks, tyre and ski marks; line icons and passport stamps |
 | `js/world/people.js` | Passers-by: walk up to someone and they stop, turn to you and say hello (Grüezi, Hoi, Sali zäme… in Zürich; Namaste, K cha?… in Pokhara); walk into them and they say sorry (Äxgüsi, Entschuldigung; Maaf paun, Bato herera hidnus). Spoken with the browser's own voices when sound is on, a Nepali or Hindi voice for Pokhara where the device has one |
 | `js/world/gate.js` | The entry screen: the name as a spring lattice |
 | `js/world/player.js` | Walker and paramotor wing (banked turns, sink polar, thermals and ridge lift from `app.js`, wind drift) |
@@ -21,9 +29,17 @@ The front page is a small three.js world (three 0.170 from jsDelivr, no 3D model
 | `cv.html`, `js/world/cvflight.js` | The CV as a flight: scrolling glides the same wing down a valley, one turnpoint per entry, from a morning launch to a sunset landing. Without motion (or without WebGL) it is a plain page; printing gives an A4 CV from the same data |
 | `lab.html`, `css/lab.css`, `js/lab-*.js`, `js/lab/` | Four low-poly dioramas in the world's light: a three-storey frame on a plinth, a footbridge over a stream cut out of the ground, El Uvito as a terrain model that fills with water, and a balcony load test. `js/lab/stage.js` is the shared renderer and light, `js/lab/block.js` builds the cut-out ground with its soil layers |
 
-Controls: WASD or arrows to walk or steer, drag to look, Shift to run (or spiral down), Space to jump (or throttle), F to fly, T to jump the clock, M for the menu. Click the minimap for the whole map and jump to any place. Touch devices get a joystick. On the CV, scroll (or use the arrow keys) to fly.
+Controls: WASD or arrows to walk, drive or steer, drag to look, Shift to run (or go down), Space to jump, brake or climb, **E** to use what is next to you or get out, **F** for the wing, H horn, R radio, C camera distance, P photo, T time, N weather, X the whole map, B passport, M menu. Click the minimap for the whole map, a name to go there, anywhere else to drop a pin. A gamepad works too, and touch devices get a joystick and buttons.
 
-The sun follows a day cycle (one hour every 50 s) from each place's latitude. Thermals only work while the sun is up, and wind direction and gusts change slowly; trees, flags, smoke, boats, clouds and the wing all respond to it. Cumulus clouds sit on top of the thermals, drifted downwind like the rising air.
+Progress (stamps, medals, ghosts, blueprints) is kept in the visitor's own browser with `localStorage`. Nothing is sent anywhere; the only outside call the world makes is to Open-Meteo for the current weather, after a click on one of the clocks.
+
+After changing any module, raise the `?v=` number in **every** import and in the HTML files together. Two different numbers would load `common.js` twice and split the shared wind, snow and sky.
+
+The sun follows a day cycle (one hour every 50 s by day, 24 s by night) from each place's latitude. Thermals only work while the sun is up, and wind direction and gusts change slowly; trees, flags, smoke, boats, clouds and the wing all respond to it. Cumulus clouds sit on top of the thermals, drifted downwind like the rising air.
+
+Static models are merged with `bake()` in `common.js`, which keeps the scene around 500 draw calls; call it on a finished group, with `false` when parts of it still turn.
+
+Nothing may stand on a road: `Roads.clear(x, z, r)` tells whether a spot is free, and houses that overlap a road are dropped before they are built.
 
 When editing the maps: `map.color()` returns the ground colour in sRGB (the terrain converts it), plus two weights for the shader, `o[3]` for fields and `o[4]` for terraces. Each map sets its field palette (`fieldPal`, a `*` marks flooded paddies that shine).
 
@@ -53,4 +69,4 @@ Do not use Git LFS for `models/`: GitHub Pages would serve the pointer files.
 
 ## Credits
 
-Inter (`assets/inter-LICENSE.txt`), Natural Earth land outlines (`assets/THIRD-PARTY.txt`), project images from the credited academic projects.
+Weather data by [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). Inter (`assets/inter-LICENSE.txt`), Natural Earth land outlines (`assets/THIRD-PARTY.txt`), project images from the credited academic projects.

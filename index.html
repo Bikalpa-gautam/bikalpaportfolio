@@ -7,7 +7,7 @@
 <meta name="description" content="Bikalpa Gautam, civil engineer at ETH Zürich.">
 <meta name="theme-color" content="#e8ecea">
 <meta property="og:title" content="Bikalpa Gautam">
-<meta property="og:description" content="Walk and fly around Zürich and Pokhara.">
+<meta property="og:description" content="Walk, drive, sail and fly around Zürich and Pokhara.">
 <meta property="og:url" content="https://www.bikalpagautam.com.np/">
 <meta property="og:image" content="https://www.bikalpagautam.com.np/assets/og.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -16,9 +16,9 @@
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/world.css?v=4">
+<link rel="stylesheet" href="css/world.css?v=5">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
-<script type="module" src="js/world/app.js?v=4"></script>
+<script type="module" src="js/world/app.js?v=5"></script>
 </head>
 <body>
 <canvas id="world" aria-label="Zürich and Pokhara in 3D"></canvas>
@@ -38,27 +38,42 @@
 </header>
 <div class="hud-bottom">
   <button id="minimap-btn" aria-label="Map"><canvas id="minimap" width="300" height="300"></canvas><svg id="mini-name" viewBox="0 0 220 220" aria-hidden="true"><defs><path id="rim" d="M 22,110 A 88,88 0 0 1 198,110"/></defs><text><textPath href="#rim" startOffset="50%" text-anchor="middle"></textPath></text></svg></button>
-  <div id="cue" aria-hidden="true"><span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span class="keys"><kbd class="wide">Space</kbd></span><span class="keys"><kbd>F</kbd></span></div>
+  <div id="dash" aria-hidden="true"><b id="spd">0</b><i id="alt"></i></div>
+  <div id="cue" aria-hidden="true"></div>
   <div class="tools">
     <button id="fly-btn" title="Fly" aria-label="Fly"><svg viewBox="0 0 24 24"><path d="M3 9c3-4 15-4 18 0M3 9l9 9 9-9M8 8l4 10 4-10"/></svg></button>
     <button id="time-btn" title="Day and night" aria-label="Day and night" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></button>
+    <button id="wx-btn" title="Weather" aria-label="Weather"><svg viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg></button>
+    <button id="cam-btn" title="Photo" aria-label="Photo"><svg viewBox="0 0 24 24"><path d="M4 8h4l1.5-3h5L16 8h4v11H4zM12 10a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7"/></svg></button>
     <button id="sound-btn" title="Sound" aria-label="Sound" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg></button>
     <button id="ask-btn" title="Ask" aria-label="Ask"><span class="orb"></span></button>
   </div>
 </div>
+<button id="act" aria-label="Use"><kbd>E</kbd><svg viewBox="0 0 24 24"><path d="M8 12V5.5a1.5 1.5 0 0 1 3 0V11M11 11V4a1.5 1.5 0 0 1 3 0v7M14 11V5.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6 7-3 0-4.5-1.5-6-4l-2-3.5c-.7-1.4 1-2.5 2-1.5L8 14"/></svg><svg class="o" viewBox="0 0 24 24"><path d="M14 4h5v16h-5M4 12h11M11 8l4 4-4 4"/></svg></button>
+<div id="task" role="timer"><b>0:00.0</b><i></i><em></em></div>
+<div id="count" aria-hidden="true"></div>
+<div id="toast" role="status"></div>
+<div id="medal" aria-live="polite"><svg viewBox="0 0 120 150"><path d="M38 4h16l12 40H50zM82 4H66L54 44h16z"/><circle cx="60" cy="96" r="46"/><circle cx="60" cy="96" r="36"/></svg><b></b><i></i></div>
+<div id="stamp" aria-hidden="true"></div>
+<div id="flash" aria-hidden="true"></div>
 <section id="atlas" aria-label="Map"><div class="atlas-in"><div class="atlas-disc"><canvas id="atlas-map" width="920" height="920"></canvas><div id="atlas-names"></div></div></div><button id="atlas-close" class="x" aria-label="Close">✕</button></section>
 <div id="stick" aria-hidden="true"><i></i></div>
-<button id="jump-btn" aria-label="Jump or climb">↑</button>
+<button id="jump-btn" class="pad" aria-label="Jump, brake or climb"><svg viewBox="0 0 24 24"><path d="M12 20V4M6 10l6-6 6 6"/></svg></button>
+<button id="down-btn" class="pad" aria-label="Down"><svg viewBox="0 0 24 24"><path d="M12 4v16M6 14l6 6 6-6"/></svg></button>
+<button id="horn-btn" class="pad" aria-label="Horn"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l6 4V6L7 10H4M16.5 9.5a4 4 0 0 1 0 5M19 7a8 8 0 0 1 0 10"/></svg></button>
+<button id="radio-btn" class="pad" aria-label="Radio"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0M19 16a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0"/></svg></button>
+<div id="photo-bar"><button id="look-btn" aria-label="Look"><svg viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16M12 4v16M12 8h6.5M12 12h8M12 16h6.5"/></svg></button><button id="shoot-btn" aria-label="Take the picture"><i></i></button><button id="photo-close" aria-label="Close">✕</button></div>
+<div id="polaroid"><div></div><p></p><a download="Bikalpa-Gautam.png" class="solid">Save</a><button class="x" aria-label="Close">✕</button></div>
 
 <nav id="menu" aria-label="Menu">
   <div class="menu-inner">
     <div class="m-left">
       <div class="m-places"><a href="#" data-go="zurich">Zürich</a><a href="#" data-go="pokhara">Pokhara</a></div>
-      <div class="m-read"><a href="#" data-go="work">Work</a><a href="cv.html">CV</a><a href="lab.html">Lab</a><a href="#" data-go="contact">Contact</a><a href="#" data-go="ask">Ask</a></div>
+      <div class="m-read"><a href="#" data-go="work">Work</a><a href="#" data-go="passport">Passport</a><a href="cv.html">CV</a><a href="lab.html">Lab</a><a href="#" data-go="contact">Contact</a><a href="#" data-go="ask">Ask</a></div>
     </div>
     <div class="m-right">
       <div id="m-goto"></div>
-      <div class="m-time"><span>Zürich <b id="t-zrh">--:--</b></span><span>Pokhara <b id="t-pkr">--:--</b></span></div>
+      <div class="m-time"><button data-now="zurich">Zürich <b id="t-zrh">--:--</b></button><button data-now="pokhara">Pokhara <b id="t-pkr">--:--</b></button></div>
     </div>
   </div>
 </nav>
@@ -69,6 +84,8 @@
   <ol id="w-list"></ol>
   <div id="w-view"></div>
 </section>
+
+<section id="passport" aria-label="Passport"><div class="pp-in"><header><h1>Passport</h1><b id="pp-n"></b></header><div id="pp-body"></div></div><button id="pp-close" class="x" aria-label="Close">✕</button></section>
 
 <aside id="panel"><button id="panel-close" class="x" aria-label="Close">✕</button><div id="panel-body"></div></aside>
 <div id="travel" aria-hidden="true"><canvas id="travel-map"></canvas><div><span id="travel-from"></span><i><b></b></i><span id="travel-to"></span></div><em id="travel-km"></em></div>
