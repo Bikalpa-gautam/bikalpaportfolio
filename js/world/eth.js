@@ -132,6 +132,8 @@ export function eth(scene,ctx,map,h){
   // sun through the lantern
   const shaft=new THREE.Mesh(new THREE.CylinderGeometry(1.2,2.6,1,28,1,true),new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{k:{value:0},c:{value:new THREE.Color('#ffdca0')}},vertexShader:'varying vec2 v;varying float f;void main(){v=uv;vec3 n=normalize(normalMatrix*normal);vec4 m=modelViewMatrix*vec4(position,1.);f=abs(dot(n,normalize(-m.xyz)));gl_Position=projectionMatrix*m;}',fragmentShader:'uniform vec3 c;uniform float k;varying vec2 v;varying float f;void main(){gl_FragColor=vec4(c*k*f*f*(.15+.5*v.y),1.);}'}));shaft.renderOrder=4;scene.add(shaft);
   for(const o of scene.children.slice(first))o.traverse(m=>{if(m.isMesh&&m!==scr&&m!==ps)[].concat(m.material).forEach(lit);});
+  // what stands inside is only drawn when one is near enough to see it through the windows
+  const furn=[],bx=new THREE.Box3();for(const o of scene.children.slice(first)){o.updateMatrixWorld(true);bx.setFromObject(o);if(bx.min.x>X0+.2&&bx.max.x<X1-.2&&bx.min.z>Z0+.2&&bx.max.z<Z1-.2&&bx.max.y<DY+RD+1)furn.push(o);}let shown=true;
   night.push(k=>{IN.value.setRGB(mix(.34,.27,k),mix(.3,.2,k),mix(.23,.115,k));});
   const Q=new THREE.Quaternion(),U=new THREE.Vector3(0,1,0),D=new THREE.Vector3(),A=new THREE.Vector3(),api={spots,inside:0,
     within:p=>p.x>X0-.3&&p.x<X1+.3&&p.z>Z0-.3&&p.z<Z1+.3&&p.y>F-.6&&p.y<TOP+.2,
@@ -140,7 +142,7 @@ export function eth(scene,ctx,map,h){
     // a car against the outside
     push(v,r){if(v.y>TOP||v.x<X0-r-1||v.x>X1+r+1||v.z<Z0-r-1||v.z>Z1+r+1)return null;const x=Math.max(X0-.3,Math.min(X1+.3,v.x)),z=Math.max(Z0-.3,Math.min(Z1+.3,v.z));return [x,z];},
     robot:rb,near(p){let b=null,bd=1e9;for(const s of spots){const d=Math.hypot(s.x-p.x,s.z-p.z);if(d<s.r&&d<bd&&Math.abs(p.y-s.y)<1.6){bd=d;b={x:s.hx,y:s.hy,z:s.hz,go:s.go};}}const d=Math.hypot(rb.x-p.x,rb.z-p.z);if(d<1.9&&d<bd&&Math.abs(p.y-F)<1.5)b={x:rb.x,y:F+1.75,z:rb.z,go:()=>{rb.hop=1.4;h.sfx.beep(true);h.sfx.beep(false);}};return b;}};
-  upd.push((t,dt,pl,env)=>{const p=pl&&pl.pos,near=p&&Math.hypot(p.x-CX,p.z-CZ)<70;api.inside+=((p&&api.within(p)?1:0)-api.inside)*Math.min(1,dt*4);if(!near)return;
+  upd.push((t,dt,pl,env)=>{const p=pl&&pl.pos,dc=env&&p?Math.hypot(p.x-CX,p.z-CZ):0,near=p&&dc<70;if((dc<95)!==shown){shown=!shown;for(const o of furn)o.visible=shown;}api.inside+=((p&&api.within(p)?1:0)-api.inside)*Math.min(1,dt*4);if(!near)return;
     const w=Math.sqrt(9.81/PL),am=.085,pa=t*.012;Q.setFromAxisAngle(A.set(Math.cos(pa),0,Math.sin(pa)),Math.sin(t*w)*am);pend.quaternion.copy(Q);
     if((sT+=dt)>7){sT=0;slide=(slide+1)%WORK.length;showSlide();}
     // press: load, crack, burst, and a new specimen

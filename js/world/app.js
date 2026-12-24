@@ -79,7 +79,7 @@ function skyAt(el){let i=0;while(i<KEYS.length-2&&el>KEYS[i+1][0])i++;const [a,t
 /* ---------- state ---------- */
 const player=new Player();
 let scene=null,map=null,ctx=null,started=false,uiOpen=false,clock=new THREE.Clock(),hour=15.2,hourTarget=null,intro=0;
-const env={t:0,sun:1,night:0,wind:WIND,lift:()=>0,hour:15,el:30,hor:new THREE.Color(),light:new THREE.Color(1,1,1)};
+const env={t:0,sun:1,night:0,wind:WIND,lift:()=>0,hour:15,el:30,hor:new THREE.Color(),light:new THREE.Color(1,1,1),dir:sunDir};
 const input={x:0,y:0,run:false,jump:false};const keys=new Set();
 
 function dispose(s){s.traverse(o=>{if(o===player.group||o===sky||o===rays)return;o.geometry&&o.geometry.dispose();const m=o.material;if(m)(Array.isArray(m)?m:[m]).forEach(x=>{x.map&&x.map.dispose();x.dispose();});});}

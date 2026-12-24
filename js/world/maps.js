@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {hipRoof,tiled,std,rnd,reseed,pick,ss,mix,hash,fbm,ridge,ellipse,polyDist,lineDist,nearAny,inst,setInst,add,bake,merge,plant,terrainMesh,meshH,waterMesh,Roads,traffic,trees,clouds,stars,houses,bunting,smoke,herd,birds,sway,hullGeo,SEASON,weathered,ranges,mist,boulders,bananas,lamps,walkers,paint,paint2,shade,field,alpine,WIND} from './common.js?v=6';
+import {rbox,hipRoof,tiled,std,rnd,reseed,pick,ss,mix,hash,fbm,ridge,ellipse,polyDist,lineDist,nearAny,inst,setInst,add,bake,merge,plant,terrainMesh,meshH,waterMesh,Roads,traffic,trees,clouds,stars,houses,bunting,smoke,herd,birds,sway,hullGeo,SEASON,weathered,ranges,mist,boulders,bananas,lamps,walkers,paint,paint2,shade,field,alpine,WIND} from './common.js?v=6';
 
 const FLAGS=['#2f6fb3','#f4f2ec','#d9453a','#3a9a6a','#f2c84b'];
 const T=new THREE.Vector3(),T2=new THREE.Vector3();
@@ -311,13 +311,21 @@ function hauptbahnhof(scene,map,{col}){
   for(let i=0;i<4;i++){const tr=new THREE.Group();add(tr,new THREE.BoxGeometry(56,2.8,2.6),std(i%2?'#c8102e':'#f4f2ec'),0,1.6,0);add(tr,new THREE.BoxGeometry(56.2,.7,2.65),std('#2a2f3a'),0,2.1,0);tr.position.set(-56,0,-14+i*5.6);g.add(tr);}
   scene.add(bake(g));col.push([x,z,9],[x-16,z,7],[x+16,z,7],[x-30,z-6,12],[x-50,z-6,12],[x-70,z-6,12]);
 }
-function polybahn(scene,map,{upd,rides}){
+function polybahn(scene,map,{upd,rides,night}){
   const [a,b]=POLY,A=new THREE.Vector3(a[0],map.height(...a)+.6,a[1]),B=new THREE.Vector3(b[0],12.9,b[1]);
   const dir=B.clone().sub(A),L=dir.length(),ang=Math.atan2(dir.y,Math.hypot(dir.x,dir.z)),ry=Math.atan2(dir.x,dir.z);
-  const rail=add(scene,new THREE.BoxGeometry(2.6,.5,L),std('#6b6f78'),(A.x+B.x)/2,(A.y+B.y)/2-.4,(A.z+B.z)/2,ry);rail.rotation.order='YXZ';rail.rotation.x=-ang;
-  for(let i=1;i<8;i++){const p=A.clone().lerp(B,i/8),gh=meshH(map,p.x,p.z);if(p.y-gh>1)add(scene,new THREE.BoxGeometry(.6,p.y-gh,.6),std('#8b8f98'),p.x,(p.y+gh)/2-.4,p.z);}
-  for(const [p,w] of [[A,6],[B,5]])add(scene,new THREE.BoxGeometry(w,4,7),std('#e9e1d2'),p.x+(p===A?-3:3),p.y+1.5,p.z);
-  const car=new THREE.Group();add(car,new THREE.BoxGeometry(2.3,2.4,5),std('#c8202e'),0,1.4,0);add(car,new THREE.BoxGeometry(2.35,.8,4.4),std('#2a2f3a'),0,1.8,0);add(car,new THREE.BoxGeometry(2.4,.3,5.1),std('#f4f2ec'),0,2.7,0);
+  // the viaduct: deck, rails, sleepers, railings and slim piers with a head
+  const deck=new THREE.Group(),iron=std('#59606b',{roughness:.6}),rust=std('#7a5a48'),steel=std('#aab0b8',{metalness:.6,roughness:.35}),stone=std('#b9ad98'),green=std('#3f6b58',{roughness:.6});deck.position.set((A.x+B.x)/2,(A.y+B.y)/2-.4,(A.z+B.z)/2);deck.rotation.set(-ang,ry,0,'YXZ');
+  add(deck,new THREE.BoxGeometry(2.9,.3,L),iron,0,-.1,0);for(const s of [-1,1]){add(deck,new THREE.BoxGeometry(.24,.62,L),iron,s*1.2,-.42,0);add(deck,new THREE.BoxGeometry(.09,.14,L),steel,s*.62,.2,0);add(deck,new THREE.BoxGeometry(.06,.06,L),green,s*1.42,.98,0);add(deck,new THREE.BoxGeometry(.05,.05,L),green,s*1.42,.55,0);}
+  for(let q=-L/2+.4;q<L/2;q+=1.1)add(deck,new THREE.BoxGeometry(1.8,.08,.26),rust,0,.09,q);for(let q=-L/2+.6;q<L/2;q+=2.2)for(const s of [-1,1])add(deck,new THREE.BoxGeometry(.06,.95,.06),green,s*1.42,.5,q);scene.add(bake(deck));
+  const pg=new THREE.Group();for(let i=1;i<8;i++){const p=A.clone().lerp(B,i/8),gh=meshH(map,p.x,p.z),h=p.y-gh-.95;if(h<.6)continue;add(pg,new THREE.CylinderGeometry(.42,.58,h,10),stone,p.x,gh+h/2,p.z);add(pg,new THREE.BoxGeometry(1.2,.32,2.9),stone,p.x,gh+h+.05,p.z,ry-Math.PI/2);add(pg,new THREE.BoxGeometry(1.5,.5,1.5),stone,p.x,gh+.2,p.z);}
+  // two little stations with a tiled roof
+  for(const [p,s,w,h] of [[A,-1,7,5.2],[B,1,6,4.6]]){const x=p.x+s*(w/2),y=p.y-.6,g=new THREE.Group(),wall=std('#ead3a4'),trim=std('#f6efdf'),low=std('#b9a98d');g.position.set(x,y,p.z);add(g,new THREE.BoxGeometry(w,h+2,7),wall,0,h/2-1,0);add(g,new THREE.BoxGeometry(w+.3,1.2+2,7.3),low,0,-.4,0);add(g,new THREE.BoxGeometry(w+.7,.3,7.7),trim,0,h,0);add(g,new THREE.BoxGeometry(w+.2,.18,7.2),trim,0,h*.7,0);
+    for(const q of [-1,1])for(const e of [-1,1])add(g,new THREE.BoxGeometry(.4,h,.4),trim,q*(w/2),h/2,e*3.5);add(g,hipRoof(w+1.6,2.2,8.6),tiled(std('#a8482f')),0,h+1.2,0);const st=[];for(const e of [-1,1])for(let k=-1;k<=1;k++)st.push([k*w*.3,1.5,e*3.52,e>0?0:Math.PI,1.05,2.2]);for(const k of [-1,1])st.push([s*(w/2+.02),1.5,k*2,s>0?Math.PI/2:-Math.PI/2,1.05,2.2]);st.push([s*(w/2+.02),.25,0,s>0?Math.PI/2:-Math.PI/2,1.5,2.9]);st.push([-s*(w/2+.02),.5,0,s>0?-Math.PI/2:Math.PI/2,2.9,3.5]);arches(g,night,st,'#f6efdf');
+    const c=add(g,new THREE.CylinderGeometry(.62,.62,.12,24),std('#fbf7ec',{flatShading:false}),s*(w/2+.12),h*.7+.5,0);c.rotation.z=Math.PI/2;for(const [l,r] of [[.42,.6],[.56,-1.3]])add(g,new THREE.BoxGeometry(.03,l,.06),std('#1d2230'),s*(w/2+.2),h*.7+.5+Math.cos(r)*l*.45,Math.sin(r)*l*.45).rotation.x=r;pg.add(g);}
+  scene.add(bake(pg));
+  // the red car: stepped cabin, panorama glass, lamps, brass rails
+  const car=new THREE.Group(),red=std('#c8202e',{roughness:.35}),glass=std('#26303f',{roughness:.12}),cream=std('#f4f2ec');add(car,rbox(2.4,1.25,5.2,.18,2),red,0,1,0);add(car,rbox(2.28,1.1,4.9,.12,2),glass,0,2,0);add(car,rbox(2.5,.3,5.4,.12,2),cream,0,2.68,0);add(car,new THREE.BoxGeometry(2.44,.09,5.22),cream,0,1.32,0);for(const z of [-2.35,-.82,.82,2.35])for(const e of [-1,1])add(car,new THREE.BoxGeometry(.08,1.1,.14),red,e*1.13,2,z);add(car,rbox(2,.34,4.4,.1,1),std('#3a414d'),0,.3,0);for(const e of [-1,1])for(const f of [-1,1])add(car,new THREE.SphereGeometry(.13,10,8),std('#fff3cf',{flatShading:false}),e*.75,.9,f*2.6);
   car.rotation.order='YXZ';car.rotation.y=ry;car.rotation.x=-ang;scene.add(bake(car));rides.push({k:'polybahn',o:car,seat:[0,1.2,0],r:7,out:3});
   upd.push(t=>{const u=ss(0,1,(Math.sin(t*.09)+1)/2);car.position.copy(A).lerp(B,u);});
 }
