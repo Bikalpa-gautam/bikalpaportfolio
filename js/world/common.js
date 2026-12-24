@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {embody,crew} from './human.js?v=8';
+import {embody,crew} from './human.js?v=9';
 // Shared building blocks for both places.
 export const C=h=>new THREE.Color(h);
 // Season and weather: snow settles on whatever faces up, rain darkens and shines. std() materials take part unless {dry:true}.
@@ -620,7 +620,7 @@ export function lamps(scene,night,curves,map,every=22){
   glow();
   const pts=[],poles=[],P=new THREE.Vector3(),Q=new THREE.Vector3();
   for(const cv of curves){const n=Math.floor(cv.L/every);for(let i=0;i<=n;i++){const u=i/Math.max(1,n);cv.curve.getPointAt(u,P);cv.curve.getPointAt(Math.min(1,u+.001),Q);Q.sub(P).normalize();
-    const side=i%2?1:-1,x=P.x-Q.z*(cv.w/2+.9)*side,z=P.z+Q.x*(cv.w/2+.9)*side,h=meshH(map,x,z);if(h<.4)continue;pts.push(x,h+5.2,z);poles.push({x,y:h+2.6,z,sx:1,sy:1,sz:1});}}
+    const side=i%2?1:-1,x=P.x-Q.z*(cv.w/2+.9)*side,z=P.z+Q.x*(cv.w/2+.9)*side,h=meshH(map,x,z);if(h<.4||map.streets&&!map.streets.clear(x,z,.4))continue;pts.push(x,h+5.2,z);poles.push({x,y:h+2.6,z,sx:1,sy:1,sz:1});}}
   map.lampPos=poles;if(!pts.length)return;
   scene.add(inst(new THREE.CylinderGeometry(.07,.1,5.2,5),std('#3a3f48'),poles,false));
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));

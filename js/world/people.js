@@ -2,6 +2,12 @@
 // With sound on, the line is spoken with the browser's own voices (no recordings, nothing leaves the page).
 // Each person keeps their own line, voice and pitch, so the same person always sounds the same.
 const LINES={
+  naya:{
+    langs:['en-gb','en'],
+    greet:['Hey!','Hi there!','Nice evening!','Namaste!','Hey, neighbour!','Did you see that sunset?','Going to the park tonight?','Hola!','Good to see you!'],
+    sorry:['Oops, sorry!','Whoa!','My fault!','Watch it!','Hey, easy!'],
+    lend:['Bring it back, okay?','Hey! That is my car!','Fine, take it!'],thanks:['Thanks, keep the change!','Great ride!'],ssh:['Some of us are sleeping!','Shhh!']
+  },
   zurich:{
     langs:['de-ch','de'],
     greet:['Grüezi!','Hoi!','Sali zäme!','Hallo!','Grüezi mitenand!','Hoi, wie gahts?','En schöne Tag no!','Ciao zäme!'],

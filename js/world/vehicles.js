@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import {std as std0,meshH,hullGeo,WIND,ss,mix,add,bake,rbox,GFX} from './common.js?v=8';
-import {Trail} from './fx.js?v=8';
-import {buildCar,TRAFFIC} from './cars.js?v=8';
+import {std as std0,meshH,hullGeo,WIND,ss,mix,add,bake,rbox,GFX} from './common.js?v=9';
+import {Trail} from './fx.js?v=9';
+import {buildCar,TRAFFIC} from './cars.js?v=9';
 // Everything you can get into. Anything on wheels, hooves or skis shares one ground model (grip, slope, air time);
 // boats, the helicopter and the balloon have their own.
 const std=(c,o={})=>std0(c,{dry:true,...o}),paint=c=>std(c,{roughness:.32,metalness:.12}),glass=()=>std('#26303f',{roughness:.12,metalness:.3}),chrome=()=>std('#cfd3d8',{roughness:.25,metalness:.7}),dark=()=>std('#22262e');
@@ -81,7 +81,7 @@ export const KIND={
   ski:{type:'ground',ski:1,max:44,acc:0,grip:5.5,turn:2.3,wb:.7,tw:.16,r:.5,rough:1,cam:[8,3],seat:[0,.06,0],pose:'ski',helmet:1,hop:8.5,out:.9},
   boat:{type:'boat',max:23,acc:9.5,turn:1.25,r:2.2,cam:[13,4.4],seat:[-.4,.2,-.12],pose:'sit',engine:[38,2.8,560,.1],horn:'boat',out:2.4},
   jetski:{type:'boat',max:31,acc:15,turn:1.95,r:1.5,cam:[8.6,3],seat:[0,-.06,-.55],pose:'astride',engine:[58,3.4,900,.085],horn:'moto',out:1.7,light:1},
-  plane:{type:'plane',max:74,r:2.6,cam:[14.5,4],seat:null,engine:[34,2.2,700,.11],horn:'car',out:3.4},
+  plane:{type:'plane',max:58,r:2.6,cam:[14.5,4],seat:null,engine:[34,2.2,700,.11],horn:'car',out:3.4},
   heli:{type:'heli',max:38,r:2.2,cam:[17,5],seat:[.0,.95,.9],pose:'sit',engine:[21,.6,520,.13],horn:'car',out:2.6},
   balloon:{type:'balloon',max:16,r:1.6,cam:[34,8],seat:[0,.12,0],pose:'stand',horn:null,out:2.2}
 };
@@ -140,7 +140,7 @@ export class Fleet{
     else if(this.ride){const r=this.ride;r.o.updateWorldMatrix(true,false);V.set(...r.seat).applyMatrix4(r.o.matrixWorld);const lx=this.lp;p.speed=lx?Math.min(60,V.distanceTo(lx)/Math.max(dt,1e-3)):0;(this.lp??=new THREE.Vector3()).copy(V);p.pos.copy(V);p.group.position.copy(V);r.o.getWorldQuaternion(p.group.quaternion);F.set(0,0,1).applyQuaternion(p.group.quaternion);p.yaw=Math.atan2(F.x,F.z);}
     else if(this.zip)this.slide(dt,env);
     // headlights
-    const on=v&&env.night>.25&&v.k.type!=='balloon'&&v.k.type!=='plane'&&!v.k.animal&&!v.k.ski;this.beam.intensity+=((on?160*env.night:0)-this.beam.intensity)*Math.min(1,dt*4);
+    const on=v&&env.night>.25&&v.k.type!=='balloon'&&v.k.type!=='plane'&&!v.k.animal&&!v.k.ski;this.beam.intensity+=((on?(this.map.glow?70:160)*env.night:0)-this.beam.intensity)*Math.min(1,dt*4);
     if(v){F.set(0,0,1).applyQuaternion(v.g.quaternion);this.beam.position.set(v.x+F.x*1.6,v.y+1.1,v.z+F.z*1.6);this.beam.target.position.set(v.x+F.x*20,v.y+(v.k.type==='heli'?-12:.2)+F.y*14,v.z+F.z*20);}
   }
   look(v,dt,I,env,act){const M=v.M;for(const w of M.w||[]){v.spin=0;w.sp.rotation.x+=v.sp*dt/w.r;if(w.front)w.st.rotation.y=-v.steer*.55;}if(M.fork)M.fork.rotation.y=-v.steer*.35;
@@ -201,7 +201,7 @@ export class Fleet{
     if(this.ctx.trees&&sp>.5)this.ctx.trees.near(v.x,v.z,K.r+.35,r=>{if(r.h>v.y+2.5||r.h<v.y-3)return;if(sp>6.5&&!K.two&&!K.ski&&!K.animal||(K.max>30&&sp>16)){this.ctx.trees.fell(r,v.vx,v.vz);v.vx*=.8;v.vz*=.8;if(act){this.h.sfx.crack();this.shake=.35;for(let i=0;i<14;i++)this.h.puffs.add(r.x+(Math.random()-.5)*2,r.h+2+Math.random()*3,r.z+(Math.random()-.5)*2,(Math.random()-.5)*5+v.vx*.2,Math.random()*3,(Math.random()-.5)*5+v.vz*.2,1.2,.28,.45,.62,.3,.95,0,2,5);this.h.tree&&this.h.tree();}}
       else{const p=bounce(r.x,r.z,K.r*.7+.35,.3);if(p>2&&act){this.h.sfx.thud(p);this.shake=.3;}}});
     for(const c of this.ctx.cars)for(const a of c.list){if(a.off||a.x===undefined||Math.abs(a.x-v.x)>8||Math.abs(a.z-v.z)>8||Math.abs(a.y-v.y)>3)continue;for(const o of c.k==='bus'?[-2.6,0,2.6]:[-.9,.9]){const cx=a.x+Math.sin(a.ry)*o,cz=a.z+Math.cos(a.ry)*o,vx=v.vx,vz=v.vz,p=bounce(cx,cz,K.r+(c.k==='bus'?1.4:1.05),.45);if(p>.5){a.ox=(a.ox||0)+vx*.14;a.oz=(a.oz||0)+vz*.14;a.hold=1;if(p>2&&act){this.h.bump&&this.h.bump(p);this.h.sfx.thud(p);this.shake=Math.min(.6,p*.04);this.h.sfx.honk(c.k==='bus'?'bus_'+this.map.id:'car',.7);}}}}
-    for(const q of this.list){if(q===v||q.k.type!==K.type&&q.k.type!=='ground'||Math.abs(q.y-v.y)>3)continue;const vx=v.vx,vz=v.vz,p=bounce(q.x,q.z,K.r+q.k.r,.4);if(p>.5){if(act||v.ai){q.vx+=vx*.5;q.vz+=vz*.5;}if(p>2&&(act||q===this.cur)){this.h.sfx.thud(p);if(q.cop&&act&&p>6)this.h.bump&&this.h.bump(p*.5);}}}
+    for(const q of this.list){if(q===v||q.k.type!==K.type&&q.k.type!=='ground'||Math.abs(q.y-v.y)>3)continue;const vx=v.vx,vz=v.vz,p=bounce(q.x,q.z,K.r+q.k.r,.4);if(p>.5){if(act||v.ai){const m=Math.max(Math.hypot(q.vx,q.vz),Math.hypot(vx,vz)*.8);q.vx+=vx*.5;q.vz+=vz*.5;const s=Math.hypot(q.vx,q.vz);if(s>m){q.vx*=m/s;q.vz*=m/s;}}if(p>2&&(act||q===this.cur)){this.h.sfx.thud(p);if(q.cop&&act&&p>6&&sp>9&&sp>Math.hypot(q.vx-vx*.5,q.vz-vz*.5)+4)this.h.bump&&this.h.bump(p*.5);}}}
   }
   // people see it coming and jump aside; nobody ever gets run over
   crowd(v,dt){const L=this.ctx.people;if(!L||v.k.type!=='ground')return;const sp=Math.hypot(v.vx,v.vz),nx=sp>.5?v.vx/sp:Math.sin(v.yaw),nz=sp>.5?v.vz/sp:Math.cos(v.yaw);

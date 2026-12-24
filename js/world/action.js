@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import {ss,meshH,WIND,GFX,glow} from './common.js?v=8';
-import {progress as S,save} from './play.js?v=8';
-import {RAMPS} from './naya.js?v=8';
+import {ss,meshH,WIND,GFX,glow} from './common.js?v=9';
+import {progress as S,save} from './play.js?v=9';
+import {crew,Person} from './human.js?v=9';
 // What makes a place an open world: money, a police force that takes its job seriously (nobody is ever hurt; the worst that happens is a fine),
 // jumps and drifts that pay, near misses, a garage, and jobs that all have something to do with building things.
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),R=Math.random;
@@ -29,25 +29,29 @@ export class Action{
   drive(u,dt){const v=u.v,p=this.h.player,I=u.I??={x:0,y:0,run:false,jump:false},T=p.pos,d=Math.hypot(T.x-v.x,T.z-v.z);let tx=T.x+p.vel.x*Math.min(1,d/45),tz=T.z+p.vel.z*Math.min(1,d/45);
     if(u.done){const n=u.way?.[0];if(!n||Math.hypot(n[0]-v.x,n[1]-v.z)<10){const q=this.road(v.x,v.z,40,120);u.way=q?[[q.x,q.z]]:null;}if(u.way){[tx,tz]=u.way[0];}}
     else if(d>34){if((u.t-=dt)<0){u.t=1.1+R()*.5;u.way=u.see&&d<70?null:this.h.play.path(v.x,v.z,T.x,T.z);u.i=0;}const w=u.way;if(w&&w.length>1){while(u.i<w.length-1&&Math.hypot(w[u.i][0]-v.x,w[u.i][1]-v.z)<11)u.i++;[tx,tz]=w[Math.min(w.length-1,u.i)];}}
-    const err=wrap(Math.atan2(tx-v.x,tz-v.z)-v.yaw),sp=v.sp;I.x=Math.max(-1,Math.min(1,-err*1.7));const lim=u.done?11:Math.abs(err)>.9?9:Math.abs(err)>.4?20:60;I.y=sp>lim?-.7:d<9&&p.speed<3?(sp>2?-1:0):1;I.jump=!u.done&&Math.abs(err)>1.2&&sp>13;
-    if(u.rev>0){u.rev-=dt;I.y=-1;I.x=-I.x;}else if(Math.abs(sp)<1.2&&d>12&&(u.stuck+=dt)>1.3){u.stuck=0;u.rev=1.1;}else if(Math.abs(sp)>2)u.stuck=0;return I;}
+    const err=wrap(Math.atan2(tx-v.x,tz-v.z)-v.yaw),sp=v.sp;I.x=Math.max(-1,Math.min(1,-err*1.7));const lim=Math.min(u.done?11:Math.abs(err)>.9?9:Math.abs(err)>.4?20:60,!u.done&&p.speed<4&&d<40?Math.max(0,(d-7)*1.1):99);I.y=u.man?(sp>1?-1:0):sp>lim?-.7:d<9&&p.speed<3?(sp>1?-1:0):1;I.jump=!u.done&&Math.abs(err)>1.2&&sp>13;
+    if(u.rev>0){u.rev-=dt;I.y=-1;I.x=-I.x;}else if(!u.man&&Math.abs(sp)<1.2&&d>12&&(u.stuck+=dt)>1.3){u.stuck=0;u.rev=1.1;}else if(Math.abs(sp)>2)u.stuck=0;return I;}
   sight(u){const v=u.v,p=this.h.player.pos,d=Math.hypot(p.x-v.x,p.z-v.z);if(d>130)return false;const O=this.ctx.solids;if(O)for(let i=1;i<9;i++){const k=i/9;if(O.inside(v.x+(p.x-v.x)*k,v.y+1.4+(p.y-v.y)*k,v.z+(p.z-v.z)*k))return false;}return true;}
   police(dt,t){const F=this.h.fleet,p=this.h.player;const want=[0,1,2,3,4,GFX.lite?4:5][this.stars],live=this.units.filter(u=>!u.done);
     if(this.stars&&live.length<want&&(this.dispatch=(this.dispatch||0)-dt)<0){this.dispatch=2.4;this.unit();}
-    let near=1e9,see=false,siren=0;for(const u of this.units){const v=u.v;if(!F.list.includes(v)){u.gone=1;continue;}const d=Math.hypot(v.x-p.pos.x,v.z-p.pos.z);if((u.ts=(u.ts||0)-dt)<0){u.ts=.3;u.see=!u.done&&this.sight(u);}if(!u.done){see=see||u.see;near=Math.min(near,d);siren=Math.max(siren,ss(190,14,d));}
+    let near=1e9,see=false,siren=0;for(const u of this.units){const v=u.v;if(!F.list.includes(v)){this.back(u);u.gone=1;continue;}const d=Math.hypot(v.x-p.pos.x,v.z-p.pos.z);if((u.ts=(u.ts||0)-dt)<0){u.ts=.3;u.see=!u.done&&this.sight(u);}if(!u.done){see=see||u.see;near=Math.min(near,d);siren=Math.max(siren,ss(190,14,d));}
       if(v.M.bar){u.blink+=dt*3.1;const on=!u.done;v.M.bar[0].emissiveIntensity=on&&u.blink%1<.5?4.5:0;v.M.bar[1].emissiveIntensity=on&&u.blink%1>=.5?4.5:0;}
-      if(u.done&&d>130||d>420||u.done&&(u.dT=(u.dT||0)+dt)>40&&d>60){if(F.cur!==v)F.remove(v);u.gone=1;}else if(F.cur===v){v.ai=null;u.done=1;}}
+      if(u.done&&d>130||d>420||u.done&&(u.dT=(u.dT||0)+dt)>40&&d>60){this.back(u);if(F.cur!==v)F.remove(v);u.gone=1;}else if(F.cur===v){v.ai=null;u.done=1;}}
     this.units=this.units.filter(u=>!u.gone);this.h.sfx.siren(siren);
     // from three stars on, somebody looks down with a lamp
     if(this.stars>=3&&!this.chop){const M=this.h.model('heli','#26303f'),g=M.g,q=new THREE.ConeGeometry(7,46,22,1,true);q.translate(0,-23,0);const c=new THREE.Mesh(q,new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{k:{value:1}},vertexShader:'varying float v;void main(){v=-position.y/46.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform float k;varying float v;void main(){gl_FragColor=vec4(vec3(.8,.9,1.)*.2*k*(1.1-v),1.);}'})),d=new THREE.Mesh(new THREE.PlaneGeometry(17,17).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:glow(),color:'#bcd8ff',transparent:true,opacity:.7,depthWrite:false,blending:THREE.AdditiveBlending}));this.scene.add(g,c,d);this.chop={g,M:M.M,c,d,x:p.pos.x+120,z:p.pos.z+120,y:p.pos.y+90};}
     if(this.chop){const C=this.chop,a=t*.35,away=this.stars<3,tx=p.pos.x+Math.cos(a)*24+(away?900:0),tz=p.pos.z+Math.sin(a)*24,k=Math.min(1,dt*.9),ty=Math.max(meshH(this.map,C.x,C.z),p.pos.y,0)+(this.ctx.solids?48:36)+(away?80:0);C.x+=(tx-C.x)*k;C.z+=(tz-C.z)*k;C.y+=(ty-C.y)*k;C.g.position.set(C.x,C.y,C.z);C.g.rotation.y=Math.atan2(p.pos.x-C.x,p.pos.z-C.z);C.M.rotor.rotation.y+=dt*28;C.M.tail.rotation.x+=dt*40;C.M.disc.material.opacity=.2;const sx=C.sx=(C.sx??p.pos.x)+(p.pos.x-(C.sx??p.pos.x))*Math.min(1,dt*2),sz=C.sz=(C.sz??p.pos.z)+(p.pos.z-(C.sz??p.pos.z))*Math.min(1,dt*2),gy=Math.max(this.h.gh(sx,sz,p.pos.y+3),0);C.c.position.set(C.x,C.y-1,C.z);C.c.lookAt(sx,gy,sz);C.c.rotateX(-Math.PI/2);C.c.scale.setScalar(Math.hypot(C.x-sx,C.y-gy,C.z-sz)/46);C.d.position.set(sx,gy+.35,sz);const n=.25+this.h.env.night*.9;C.c.material.uniforms.k.value=away?0:n;C.d.material.opacity=away?0:.2+.5*this.h.env.night;if(away&&Math.hypot(C.x-p.pos.x,C.z-p.pos.z)>420){this.scene.remove(C.g,C.c,C.d);this.chop=null;}else if(!away&&Math.hypot(sx-p.pos.x,sz-p.pos.z)<9&&(!this.ctx.solids||!this.ctx.solids.inside(p.pos.x,p.pos.y+4.5,p.pos.z)))see=true;}
     if(this.stars){// out of sight long enough and they give up, one star at a time
       if(see){this.lost=0;this.seen+=dt;}else this.lost+=dt;const hide=this.lost>4;this.h.hidden(hide);if(this.lost>9){this.lost=4.5;this.heat=Math.max(0,this.stars-1+.2);this.stars--;this.h.stars(this.stars);if(!this.stars){this.heat=0;for(const u of this.units)u.done=true;this.h.sfx.chime(4);if(this.seen>6)this.pay(60+this.seen*4|0,'Lost them',true);this.seen=0;}}
-      const close=live.some(u=>Math.hypot(u.v.x-p.pos.x,u.v.z-p.pos.z)<(p.veh?5.6:3.4)&&Math.abs(u.v.y-p.pos.y)<3);if(close&&p.speed<(p.veh?1.6:7)&&p.mode!=='fly')this.grab=(this.grab||0)+dt;else this.grab=Math.max(0,(this.grab||0)-dt*2);if(this.grab>1.9)this.busted();}}
+      let close=false;for(const u of live)close=this.officer(u,dt,p)||close;this.grab=close?(this.grab||0)+dt:Math.max(0,(this.grab||0)-dt*2);if(this.grab>.7)this.busted();}else for(const u of this.units)this.back(u);}
+  // somebody gets out and comes over
+  back(u){if(u.man&&crew)crew.remove(u.man);u.man=null;}
+  officer(u,dt,p){const v=u.v,d=Math.hypot(v.x-p.pos.x,v.z-p.pos.z);if(!u.man){if(!crew||d>(p.veh?13:24)||Math.abs(v.sp)>4||p.speed>(p.veh?2.5:14)||p.mode==='fly'||Math.abs(v.y-p.pos.y)>3)return false;const c=Math.cos(v.yaw),s=Math.sin(v.yaw);u.man=crew.add({shirt:'#2f6fc4',pants:'#1d2230',shoe:'#1d1f25',extra:'#1d2230',skin:'#b07a55',hair:'#1d1713',fem:(u.blink*10|0)%2,wear:['cap'],long:true},{x:v.x+c*1.6,y:v.y,z:v.z-s*1.6,ry:v.yaw});}
+    const m=u.man,dx=p.pos.x-m.x,dz=p.pos.z-m.z,l=Math.hypot(dx,dz),r=p.veh?2.5:1.3;if(l>34||p.veh&&p.speed>5){this.back(u);return false;}m.ry=Math.atan2(dx,dz);if(l>r){const k=Math.min(l-r,6.4*dt);m.x+=dx/l*k;m.z+=dz/l*k;m.play('run',.15,1.1);const q=this.ctx.solids;if(q)q.push(m,.35);}else m.play('point',.2);m.y=this.h.gh(m.x,m.z,m.y+1);return l<=r+.35&&p.speed<9;}
   busted(){const f=Math.min(this.cash,40+this.stars*60);this.grab=0;this.seen=0;this.clearHeat();if(this.job)this.quit(false);this.h.busted(f);this.pay(-f,'');}
   /* ---------- jumps, drifts, close calls ---------- */
-  hit(v,p){if(p<7)return;const n=performance.now();this.crashes=this.crashes.filter(t=>n-t<16000);this.crashes.push(n);if(this.job&&this.job.j.rule==='soft'&&p>8){this.job.dmg=(this.job.dmg||0)+p*.028;if(this.job.dmg>=1)this.quit(false);}if(p>17||this.crashes.length>3){this.offence(p>17?.7:.5);this.crashes.length=1;}}
-  bump(p){if(p>5)this.offence(p>13?1:.45);}
+  hit(v,p){if(p<7)return;const n=performance.now();this.crashes=this.crashes.filter(t=>n-t<16000);this.crashes.push(n);if(this.job&&this.job.j.rule==='soft'&&p>8){this.job.dmg=(this.job.dmg||0)+p*.028;if(this.job.dmg>=1)this.quit(false);}if(p>17||this.crashes.length>3){this.offence(this.stars?.15:p>17?1:.7);this.crashes.length=1;}}
+  bump(p){if(p>5)this.offence((p>13?1:.45)*(this.stars?.5:1));}
   tricks(dt){const v=this.h.fleet.cur,p=this.h.player;let k=1;if(v&&v.k.type==='ground'&&v.k.engine){
       const f=Math.abs(v.sp);if(v.grounded&&v.slip>.42&&f>8&&v.onRoad){this.drift+=f*dt*(1+v.slip)*2.2;this.dT=.9;}else if(this.drift>0&&(this.dT-=dt)<0){if(this.drift>90)this.pay(this.drift/6,'Drift');this.drift=0;}this.h.drifting(this.drift>90?Math.round(this.drift):0);
       if(!v.grounded){const agl=v.y-this.h.gh(v.x,v.z,v.y);v.peak=Math.max(v.peak||0,agl);if(v.air>.28&&agl>2.6&&f>15&&(this.sl=(this.sl||0)+dt/Math.max(.35,this.slow))<1.5)k=.36;}
@@ -80,4 +84,4 @@ export class Action{
     const b=this.ctx.beat,X=this.h.sfx,st=this.ctx.stage;if(st&&X.on){const d=Math.hypot(this.h.player.pos.x-st[0],this.h.player.pos.z-st[2]);if(!X.station&&d<85&&!F.cur){X.tune(2);this.venue=true;}if(this.venue){if(d>100||F.cur){this.venue=false;if(!F.cur)X.radioOff();X.radio.loud(1);}else X.radio.loud(ss(95,14,d));}}
     if(b){const l=X.on&&X.radio?X.radio.level():0,w=l||.2+.45*Math.pow(Math.abs(Math.sin(t*3.1)),8);b.value+=(w-b.value)*Math.min(1,dt*14);}}
 }
-const PK=new THREE.Color('#ff6fc0');void RAMPS;void WIND;
+const PK=new THREE.Color('#ff6fc0');void WIND;void Person;

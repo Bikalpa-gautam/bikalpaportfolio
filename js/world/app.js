@@ -1,29 +1,29 @@
 import * as THREE from 'three';
-import {MAPS as OLD,LOCAL} from './maps.js?v=8';
-import {NAYA,PLOTS,plotAt} from './naya.js?v=8';
-import {Player} from './player.js?v=8';
-import {WORK,cover} from './content.js?v=8';
-import {GFX,setGFX,noise,WIND,SKY,SEASON,ss,mix,field} from './common.js?v=8';
-import {post,LOOKS} from './post.js?v=8';
-import {weather,xmas,winter} from './weather.js?v=8';
-import {sound} from './audio.js?v=8';
-import {Fleet,model} from './vehicles.js?v=8';
-import {Puffs} from './fx.js?v=8';
-import {furnish} from './extras.js?v=8';
-import {details} from './details.js?v=8';
-import {Builder,PALETTE,PLANS,BL,ID} from './build.js?v=8';
-import {eth} from './eth.js?v=8';
-import {UG} from './voxel.js?v=8';
-import {Play,RACES,progress,save as keep,time} from './play.js?v=8';
-import {piste} from './maps.js?v=8';
-import {ICON,STAMP,icon} from './icons.js?v=8';
-import {mountGate} from './gate.js?v=8';
-import {people} from './people.js?v=8';
-import {loadPeople,staff,stranger} from './human.js?v=8';
-import {mountBot} from '../bot.js?v=8';
-import {Action,JOBS} from './action.js?v=8';
-import {Phone} from './phone.js?v=8';
-import {Net,lookOf} from './net.js?v=8';
+import {MAPS as OLD,LOCAL} from './maps.js?v=9';
+import {NAYA,PLOTS,plotAt} from './naya.js?v=9';
+import {Player} from './player.js?v=9';
+import {WORK,cover} from './content.js?v=9';
+import {GFX,setGFX,noise,WIND,SKY,SEASON,ss,mix,field} from './common.js?v=9';
+import {post,LOOKS} from './post.js?v=9';
+import {weather,xmas,winter} from './weather.js?v=9';
+import {sound} from './audio.js?v=9';
+import {Fleet,model} from './vehicles.js?v=9';
+import {Puffs} from './fx.js?v=9';
+import {furnish} from './extras.js?v=9';
+import {details} from './details.js?v=9';
+import {Builder,PALETTE,PLANS,BL,ID} from './build.js?v=9';
+import {eth} from './eth.js?v=9';
+import {UG} from './voxel.js?v=9';
+import {Play,RACES,progress,save as keep,time} from './play.js?v=9';
+import {piste} from './maps.js?v=9';
+import {ICON,STAMP,icon} from './icons.js?v=9';
+import {mountGate} from './gate.js?v=9';
+import {people} from './people.js?v=9';
+import {loadPeople,staff,stranger} from './human.js?v=9';
+import {mountBot} from '../bot.js?v=9';
+import {Action,JOBS} from './action.js?v=9';
+import {Phone} from './phone.js?v=9';
+import {Net,lookOf} from './net.js?v=9';
 
 const MAPS={naya:NAYA,...OLD};
 const $=s=>document.querySelector(s);
@@ -141,7 +141,7 @@ const builder=new Builder({player,sfx,puffs:()=>puffs,snow:(y,x,z)=>map.id==='zu
 function canopy(c){const g=new THREE.Group(),arc=Math.PI*.62,t=new THREE.TorusGeometry(4,.42,6,22,arc);t.rotateZ((Math.PI-arc)/2);t.scale(1,1,3.2);const m=new THREE.Mesh(t,new THREE.MeshStandardMaterial({color:c,roughness:.8,flatShading:true}));m.position.y=2.4;m.castShadow=true;g.add(m);
   g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([-3.5,3.5,-2,2].flatMap((x,i)=>[new THREE.Vector3(0,1.6,0),new THREE.Vector3(x,i<2?4.2:5.8,0)])),new THREE.LineBasicMaterial({color:0x333333})));return g;}
 function ghost(kind){const g=new THREE.Group(),b=kind==='fly'?canopy('#ffffff'):model(kind,'#ffffff').g,m=new THREE.MeshBasicMaterial({color:0xf4efe6,transparent:true,opacity:.34,depthWrite:false});b.traverse(o=>{if(o.isMesh){o.material=m;o.castShadow=false;}});g.add(b);g.dy=kind==='fly'?0:.6;return g;}
-const outfit=()=>({skin:'#c08a62',hair:'#1d1713',shirt:'#d9633b',pants:'#2b3346',shoe:'#f4efe6',extra:'#3f6a8a',st:map&&map.id==='zurich'&&winter()?38:34,...(progress.n.look||{})});
+const outfit=()=>({skin:'#c08a62',hair:'#1d1713',shirt:'#d9633b',pants:'#2b3346',shoe:'#f4efe6',extra:map&&map.id==='pokhara'?'#b8352c':'#3f6a8a',st:map&&map.id==='zurich'&&winter()?38:34,...(progress.n.look||{})});
 function load(id){
   if(scene){scene.remove(player.group,fleet.beam,fleet.beam.target);dispose(scene);map&&map.depthTex&&map.depthTex.dispose();folk.stop();}
   map=MAPS[id];scene=new THREE.Scene();scene.fog=fog;scene.add(sky,rays,hemi,sun,sun.target,player.group,player.light);

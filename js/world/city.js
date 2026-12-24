@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {C,GFX,SEASON,SKY,rbox,mergeSoft,WIND,std} from './common.js?v=8';
+import {C,GFX,SEASON,SKY,rbox,mergeSoft,WIND,std} from './common.js?v=9';
 // Modern buildings without a single picture: the walls are worked out in the shader from the size of each block. Behind the glass
 // there are rooms (a ray is followed into a small box behind every window), and after dark some of them have the lights on.
 export const STYLE={plain:0,deco:1,glass:2,condo:3,shop:4,punched:5};
@@ -36,7 +36,7 @@ export function cityMat(round=0){const m=new THREE.MeshStandardMaterial({color:0
         gls*=1.-mul;diffuseColor.rgb=mix(fc,rm,gls);
         {float g2=sty>1.5&&sty<2.5?1.:0.;vec3 sk=mix(uSkH,uSkT,smoothstep(.0,.65,rd.y));sk=mix(sk,vec3(.12,.13,.15)*(1.-uK*.6),smoothstep(.02,-.22,rd.y)*.75);sk*=.9+.2*r;sky=sk*mix(vec3(1.),diffuseColor.rgb*0.+gc*2.6+.25,g2)*gls*(g2>.5?.42+.45*fr:.1+.6*fr)*(1.-lit*.6);}
         vec3 warm=mix(vec3(1.,.72,.42),vec3(1.,.9,.74),fract(r*13.));warm=mix(warm,vec3(.55,.8,1.),step(.9,fract(r*17.)));warm=mix(warm,vec3(1.,.35,.75),step(.965,fract(r*23.)));
-        emc=mix(rm,vec3(1.),.35)*warm*em*gls*(sty>3.5&&sty<4.5?1.5:1.);if(sty>3.5&&sty<4.5)emc+=fc*step(.76,f.y)*uK*.75;
+        emc=mix(rm*2.2,vec3(.8),.16)*warm*em*gls*(sty>3.5&&sty<4.5?.62:.58);if(sty>3.5&&sty<4.5)emc+=fc*step(.76,f.y)*uK*.34;
       }else if(vTop>.5)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.6,.57),.45);
       diffuseColor.rgb*=1.-.16*uWet;`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.05,gls);').replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor=mix(metalnessFactor,vS.x>1.5&&vS.x<2.5?.62:.25,gls);').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=emc+sky;');};
   m.customProgramCacheKey=()=>'city'+round+(GFX.lite?'l':'');return m;}
@@ -52,7 +52,7 @@ export class Kit{constructor(){this.L=new Map();}
       const T=new Map(),n=W?5:6;for(const o of list){const q=Math.max(0,Math.min(n-1,Math.floor((o.x/900+.5)*n)))*n+Math.max(0,Math.min(n-1,Math.floor((o.z/1300+.5)*n)));let l=T.get(q);if(!l)T.set(q,l=[]);l.push(o);}
       for(const l of T.values()){const g=geo.clone(),m=new THREE.InstancedMesh(g,mat,l.length);if(W){const a=new Float32Array(l.length*4);l.forEach((o,i)=>a.set(o.s,i*4));g.setAttribute('aS',new THREE.InstancedBufferAttribute(a,4));}
         l.forEach((o,i)=>{E.set(o.rx||0,o.ry||0,o.rz||0,'YXZ');Q.setFromEuler(E);M.compose(P.set(o.x,o.y,o.z),Q,S.set(o.sx,o.sy,o.sz));m.setMatrixAt(i,M);m.setColorAt(i,C(o.c));});m.castShadow=k!=='neon'&&k!=='flat';m.receiveShadow=k!=='neon';m.computeBoundingSphere();scene.add(m);out.push(m);}}
-    night.push(k=>{cityNight(k);neon.color.copy(nc.setScalar(.42+k*2.1));});void size;return out;}}
+    night.push(k=>{cityNight(k);neon.color.copy(nc.setScalar(.5+k*1.05));});void size;return out;}}
 const E=new THREE.Euler(),Q=new THREE.Quaternion(),M=new THREE.Matrix4(),P=new THREE.Vector3(),S=new THREE.Vector3();
 // a block with round corners; u runs once round the wall
 function roundBox(){const r=.16,n=5,ring=[];const cs=[[.5-r,.5-r,0],[-.5+r,.5-r,1],[-.5+r,-.5+r,2],[.5-r,-.5+r,3]];for(const [x,z,q] of cs)for(let i=0;i<=n;i++){const a=(q+i/n)*Math.PI/2;ring.push([x+Math.cos(a)*r,z+Math.sin(a)*r,Math.cos(a),Math.sin(a)]);}ring.push(ring[0]);let L=0;const len=[0];for(let i=1;i<ring.length;i++){L+=Math.hypot(ring[i][0]-ring[i-1][0],ring[i][1]-ring[i-1][1]);len.push(L);}

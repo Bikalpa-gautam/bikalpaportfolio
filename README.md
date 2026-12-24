@@ -6,16 +6,23 @@ Run locally with `python3 -m http.server 8000` and open http://localhost:8000.
 
 ## Layout
 
-The front page is a small three.js world (three 0.170 from jsDelivr, no 3D model files). There is no text inside the 3D scene: place names live on the minimap. Everything else lives in the menu.
+The front page is a three.js world (three 0.170 from jsDelivr) with three places: Naya Bay, Zürich and Pokhara. `#zurich` or `#pokhara` in the address starts there instead of Naya Bay. There is no text inside the 3D scene: place names live on the minimap. Everything else lives in the menu and on the phone (**J**).
 
 | File | What it does |
 |---|---|
 | `index.html`, `css/world.css` | Entry gate, HUD, minimap and the full map, menu, side panel, travel screen, assistant |
 | `js/world/app.js` | Renderer, sky, sun and sun rays, day and night, minimap (nearest place written around the rim, click for the whole map with every place), menu and panels, travel route map, sound (wind, motor, birds, cowbells, water), controls, adaptive resolution |
 | `js/world/maps.js` | Zürich (old town, Hauptbahnhof, Lindenhof, St. Peter, Polybahn, ETH terrace, lake promenades, Chinagarten, swans, steamers, vineyards, lake to Rapperswil, Uetliberg, Rhine Falls, alpine pastures with chalets and cows, Glärnisch) and Pokhara (Phewa with doonga boats, Lakeside, Bindhyabasini, Seti gorge with suspension bridges, airport, buses, Begnas, Sarangkot, Peace Pagoda, terraces and paddies, tea houses and stupas on the trails, Annapurna Base Camp) |
+| `js/world/naya.js` | Naya Bay, an island city: Ocean Avenue with its hotels and beach, downtown, park with stage, marina, cable-stayed Setu Bridge, airstrip, harbour, Parrot Hill, and in the south the street with six plots (`PLOTS`) for friends |
+| `js/world/city.js` | Modern façades worked out in the shader, with rooms behind the glass; `Kit` turns thousands of blocks into a few draws; palms |
+| `js/world/human.js` | Everybody: one skinned body from `models/people.bin`, movements blended on the processor, drawn for the player, friends and passers-by in two calls. Clothes and colours per person |
+| `js/world/cars.js` | Car bodies swept over cross-sections, for driving and for traffic |
+| `js/world/action.js` | Money, police with one to five stars (nobody is ever hurt, the worst is a fine), drifts, jumps, close calls, the garage and the jobs |
+| `js/world/phone.js` | The phone and its apps |
+| `js/world/net.js`, `js/server.js` | Friends: accounts, live positions, shared homes, chat, notes, tag and voice. Hidden while `js/server.js` holds no address. The server itself is in `server/` with its own README |
 | `js/world/common.js` | Noise, terrain mesh with crisp fields and terraces drawn in the shader, water with depth colour, shore foam and sky reflections, roads and traffic, people, street lamps, trees, houses with windows that light up at night, clouds, distant ranges, mist, birds, prayer flags |
 | `js/world/vehicles.js` | Everything you can get into: roadster, jeep, buses, motorbike, bicycle, skis, motorboats, helicopter, hot-air balloon, cows and yaks, any car in the traffic, and rides on trams, trains, steamers, the gondola and the propeller plane. Grip depends on road, grass, snow and rain; things jump, lean, slide and splash |
-| `js/world/play.js` | Eight races with gates, medals and a ghost of your best run; taxi fares with a route found on the road network; pins on the map; nine rolled-up blueprints that open the matching project; passport stamps |
+| `js/world/play.js` | Twelve races with gates, medals and a ghost of your best run; taxi fares with a route found on the road network; pins on the map; nine rolled-up blueprints that open the matching project; passport stamps |
 | `js/world/extras.js` | Where the vehicles stand, ziplines, musicians, a dog that follows you, speed cameras, balloons, and in December the Christmas market, street lights and snowmen |
 | `js/world/details.js` | Street level, all instanced: shop fronts that light up at night, doors, chimneys, dormers, balconies, laundry, road markings, power lines, parked cars, cafés, fountains, tram stops, tea stalls, fruit carts, haystacks, prayer wheels that turn as you pass, jetties, reeds, pigeons and hens, and grass that grows around the player |
 | `js/world/weather.js` | Clear, rain, storm and snow, with wet roads, settling snow, lightning and a rainbow. The clocks in the menu set the real local time and the real weather |
@@ -23,7 +30,7 @@ The front page is a small three.js world (three 0.170 from jsDelivr, no 3D model
 | `js/world/voxel.js` | Ground that can be dug and built on, in cubes of 1 m. Only changed cells are stored; the smooth terrain gets a hole where the top cell is gone. Lamps and daylight are baked per vertex, doors open by themselves, gold and crystals lie deeper down |
 | `js/world/build.js` | The hands: first-person view, shovel, nine slots, block pictures rendered on the spot, three house plans that put themselves together, felling trees |
 | `js/world/post.js` | Contact shading, lake reflections in screen space, glow, light shafts, speed blur, depth of field for photos and the camera looks (film, ink, blueprint) |
-| `js/world/audio.js`, `radio.js` | All sound is synthesised in the browser: engines, horns, weather, footsteps and five generated radio stations. No recordings |
+| `js/world/audio.js`, `radio.js` | Sounds are synthesised in the browser: engines, horns, sirens, weather and quiet footsteps. `radio.js` plays the eight original songs in `music/`, or the visitor's own files without uploading them |
 | `js/world/fx.js`, `icons.js` | Dust, spray, fireworks, tyre and ski marks; line icons and passport stamps |
 | `js/world/people.js` | Passers-by: walk up to someone and they stop, turn to you and say hello (Grüezi, Hoi, Sali zäme… in Zürich; Namaste, K cha?… in Pokhara); walk into them and they say sorry (Äxgüsi, Entschuldigung; Maaf paun, Bato herera hidnus). Spoken with the browser's own voices when sound is on, a Nepali or Hindi voice for Pokhara where the device has one |
 | `js/world/gate.js` | The entry screen: the name as a spring lattice |
@@ -32,9 +39,9 @@ The front page is a small three.js world (three 0.170 from jsDelivr, no 3D model
 | `cv.html`, `js/world/cvflight.js` | The CV as a flight: scrolling glides the same wing down a valley, one turnpoint per entry, from a morning launch to a sunset landing. Without motion (or without WebGL) it is a plain page; printing gives an A4 CV from the same data |
 | `lab.html`, `css/lab.css`, `js/lab-*.js`, `js/lab/` | Four low-poly dioramas in the world's light: a three-storey frame on a plinth, a footbridge over a stream cut out of the ground, El Uvito as a terrain model that fills with water, and a balcony load test. `js/lab/stage.js` is the shared renderer and light, `js/lab/block.js` builds the cut-out ground with its soil layers |
 
-Controls: WASD or arrows to walk, drive or steer, drag to look, Shift to run (or go down), Space to jump, brake or climb, **E** to use what is next to you or get out, **F** for the wing, **G** to dig and build, H horn, R radio, C camera distance, P photo, T time, N weather, X the whole map, B passport, M menu. Click the minimap for the whole map, a name to go there, anywhere else to drop a pin. While building: click to dig, right click or E to place, 1 to 9 or the wheel to choose, Q for all blocks and the house plans, G or Esc to stop. A bed is a home: it appears in the menu, and E at the bed sleeps until morning. A gamepad works too, and touch devices get a joystick and buttons.
+Controls: WASD or arrows to walk, drive or steer, drag to look, Shift to run (or go down), Space to jump, brake or climb, **E** to use what is next to you or get out, **F** for the wing, **G** to dig and build, H horn, R next song, J phone, Shift in a car nitro, C camera distance, P photo, T time, N weather, X the whole map, B passport, M menu. Click the minimap for the whole map, a name to go there, anywhere else to drop a pin. While building: click to dig, right click or E to place, 1 to 9 or the wheel to choose, Q for all blocks and the house plans, G or Esc to stop. A bed is a home: it appears in the menu, and E at the bed sleeps until morning. A gamepad works too, and touch devices get a joystick and buttons.
 
-Progress (stamps, medals, ghosts, blueprints, everything dug and built) is kept in the visitor's own browser with `localStorage`. Nothing is sent anywhere; the only outside call the world makes is to Open-Meteo for the current weather, after a click on one of the clocks.
+Progress (stamps, medals, ghosts, blueprints, everything dug and built) is kept in the visitor's own browser with `localStorage`. For visitors nothing is sent anywhere; the only outside call the world makes is to Open-Meteo for the current weather, after a click on one of the clocks. Friends who sign in also store their look, home, messages and progress on the street server (see `server/README.md`).
 
 After changing any module, raise the `?v=` number in **every** import and in the HTML files together. Two different numbers would load `common.js` twice and split the shared wind, snow and sky.
 

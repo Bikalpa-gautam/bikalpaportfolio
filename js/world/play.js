@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import {meshH,mix,ss,add,bake,std as std0,rnd} from './common.js?v=8';
-import {zRiver,tx,shore,HB,LIND,CHINA,seti,LAKE,PISTE} from './maps.js?v=8';
-import {person,spot} from './extras.js?v=8';
-import {WORK} from './content.js?v=8';
+import {meshH,mix,ss,add,bake,std as std0,rnd} from './common.js?v=9';
+import {zRiver,tx,shore,HB,LIND,CHINA,seti,LAKE,PISTE} from './maps.js?v=9';
+import {person,spot} from './extras.js?v=9';
+import {WORK} from './content.js?v=9';
 // Things to do. Progress lives in this browser only (localStorage), nothing is sent anywhere.
 const std=(c,o={})=>std0(c,{dry:true,...o}),ACC='#d9633b';
 export const time=s=>{const m=s/60|0,r=(s-m*60).toFixed(1).padStart(4,'0');return m+':'+r;};
@@ -13,9 +13,9 @@ export const RACES=[
   {id:'downhill',map:'zurich',kind:'ski',name:'Glärnisch downhill',r:7,medals:[33,40,54],pts:()=>PISTE.map(([x,z])=>[x,z])},
   {id:'dome',map:'zurich',kind:'fly',name:'Around the dome',r:11,medals:[62,76,100],pts:()=>[[-196,-34,96],[-150,-60,89],[-100,-90,81],[-40,-110,72],[30,-104,63],[96,-80,55],[112,-30,49],[84,16,43],[36,24,37],[-6,-4,30],[-34,-34,21]]},
   {id:'ocean',map:'naya',kind:'super',name:'Ocean Avenue sprint',r:8,medals:[38,44,56],pts:()=>[[170,226],[170,160],[170,80],[170,0],[170,-80],[170,-160],[170,-240],[160,-318],[100,-320],[30,-320],[-40,-300],[-40,-230],[-40,-150],[-40,-80],[-40,-10],[-40,60],[-40,140],[-20,238],[60,240],[140,240]]},
-  {id:'setu',map:'naya',kind:'muscle',name:'Over the Setu Bridge',r:8,medals:[36,43,55],pts:()=>[[90,-40],[20,-40],[-60,-40],[-140,-40],[-215,-40],[-290,-40],[-354,-40],[-420,-40],[-490,-40],[-552,10],[-556,90],[-560,180],[-600,250],[-670,260],[-722,210],[-731,120]]},
-  {id:'canal',map:'naya',kind:'jetski',name:'Round the pier',r:9,medals:[34,40,52],pts:()=>[[268,-90],[290,-30],[306,30],[316,82],[366,96],[372,146],[322,164],[284,186],[290,240],[340,250],[366,190],[392,110],[366,30],[330,-40],[296,-90]]},
-  {id:'towers',map:'naya',kind:'plane',name:'Between the towers',r:15,medals:[48,56,72],pts:()=>[[-640,120,60],[-560,20,70],[-440,-40,82],[-310,-60,86],[-222,-110,80],[-110,-180,74],[-38,-215,70],[60,-180,66],[140,-80,62],[250,20,58],[330,140,62],[300,300,66],[120,420,64],[-80,460,72],[-250,470,84],[-330,520,86]]},
+  {id:'setu',map:'naya',kind:'muscle',name:'Over the Setu Bridge',r:8,medals:[31,37,48],pts:()=>[[90,-40],[20,-40],[-60,-40],[-140,-40],[-215,-40],[-290,-40],[-354,-40],[-420,-40],[-490,-40],[-552,10],[-556,90],[-560,180],[-600,250],[-670,260],[-722,210],[-731,120]]},
+  {id:'canal',map:'naya',kind:'jetski',name:'Round the pier',r:9,medals:[39,46,58],pts:()=>[[268,-90],[290,-30],[306,30],[316,82],[366,96],[372,146],[322,164],[284,186],[290,240],[340,250],[366,190],[392,110],[366,30],[330,-40],[296,-90]]},
+  {id:'towers',map:'naya',kind:'plane',name:'Between the towers',r:19,medals:[60,72,90],pts:()=>[[-640,120,60],[-560,20,70],[-440,-40,82],[-310,-60,86],[-222,-110,80],[-110,-180,74],[-38,-215,70],[60,-180,66],[140,-80,62],[250,20,58],[330,140,62],[300,300,66],[120,420,64],[-80,460,72],[-250,470,84],[-330,520,86]]},
   {id:'phewa',map:'pokhara',kind:'fly',name:'Sarangkot to the shore',r:10,medals:[32,42,62],pts:()=>[[-50,-112,86],[-70,-60,80],[-60,-6,72],[-30,34,62],[20,62,52],[70,60,43],[104,30,35],[128,40,24],[148,62,13]]},
   {id:'begnas',map:'pokhara',kind:'moto',name:'Lakeside to Begnas',r:6.5,medals:[27,34,48],pts:()=>[[182,74],[236,62],[290,40],[seti(30)-16,30],[seti(10),6],[400,6],[470,10],[560,0],[640,-14],[680,-22]].flatMap((p,i,a)=>i<a.length-1&&Math.hypot(a[i+1][0]-p[0],a[i+1][1]-p[1])>60?[p,[(p[0]+a[i+1][0])/2,(p[1]+a[i+1][1])/2]]:[p])},
   {id:'barahi',map:'pokhara',kind:'boat',name:'Around Tal Barahi',r:9,medals:[26,32,44],pts:()=>[[96,56],[60,72],[14,74],[-34,66],[-76,48],[-92,20],[-62,4],[-30,8],[6,14],[44,22],[86,40]]},
