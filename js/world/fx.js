@@ -20,8 +20,8 @@ export class Trail{
     const ix=new Uint32Array(n*6);for(let i=0;i<n;i++)ix.set([i*4,i*4+1,i*4+2,i*4+1,i*4+3,i*4+2],i*6);g.setIndex(new THREE.BufferAttribute(ix,1));
     this.m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-8}));this.m.frustumCulled=false;this.m.renderOrder=2;scene.add(this.m);}
   // one stretch from the previous point to this one: centre a, half width vector (hx,hz)
-  mark(key,x,y,z,hx,hz,r,g,b,a,life=60){const L=this.last||(this.last={}),q=L[key];L[key]=[x,y,z,hx,hz];if(!q||Math.hypot(q[0]-x,q[2]-z)>6)return;const i=this.i=(this.i+1)%this.n,u=this.lift;
-    this.p.set([q[0]-q[3],q[1]+u,q[2]-q[4],q[0]+q[3],q[1]+u,q[2]+q[4],x-hx,y+u,z-hz,x+hx,y+u,z+hz],i*12);for(let k=0;k<4;k++)this.c.set([r,g,b,a],i*16+k*4);this.life[i]=life;this.dirty=1;}
+  mark(key,x,y,z,hx,hz,r,g,b,a,life=60,a2=a){const L=this.last||(this.last={}),q=L[key];L[key]=[x,y,z,hx,hz];if(!q||Math.hypot(q[0]-x,q[2]-z)>6)return;const i=this.i=(this.i+1)%this.n,u=this.lift;
+    this.p.set([q[0]-q[3],q[1]+u,q[2]-q[4],q[0]+q[3],q[1]+u,q[2]+q[4],x-hx,y+u,z-hz,x+hx,y+u,z+hz],i*12);for(let k=0;k<4;k++)this.c.set([r,g,b,k%2?a2:a],i*16+k*4);this.life[i]=life;this.dirty=1;}
   lift_(key){if(this.last)this.last[key]=null;}
   update(dt,env){this.m.material.color.copy(env.light);this.t=(this.t||0)+dt;if(this.t>.25){for(let i=0;i<this.n;i++)if(this.life[i]>0){this.life[i]-=this.t;if(this.life[i]<4){const k=Math.max(0,this.life[i]/4);for(let j=0;j<4;j++)this.c[i*16+j*4+3]=Math.min(this.c[i*16+j*4+3],k*.6);this.dirty=1;}}this.t=0;}
     if(this.dirty){this.g.attributes.position.needsUpdate=this.g.attributes.color.needsUpdate=true;this.dirty=0;}}

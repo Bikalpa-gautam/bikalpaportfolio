@@ -94,7 +94,7 @@ export class Play{
       if(R.t<0){for(const k of [-3,-2,-1])if(was<k&&R.t>=k){this.h.sfx.beep(false);this.h.count(-k);}const [x,z,y]=R.pts[0];if(R.r.kind==='fly'){p.pos.set(x,y,z);p.yaw=p.camYaw=R.yaw;p.vario=0;p.vel.set(0,0,0);}else{const m=R.mine;m.x=x-Math.sin(R.yaw)*5;m.z=z-Math.cos(R.yaw)*5;m.vx=m.vz=0;m.yaw=R.yaw;if(y!==undefined){m.y=y;m.vy=0;}}}
       else{if(was<0){this.h.sfx.beep(true);this.h.count(0);}
         const g=R.pts[R.i],d=Math.hypot(g[0]-p.pos.x,g[1]-p.pos.z),dy=g[2]!==undefined?Math.abs(g[2]-p.pos.y-1.5):0;
-        if(d<R.r.r*(g[2]!==undefined?1.02:1.05)&&dy<R.r.r*1.02){R.i++;R.n=0;for(let k=0;k<16;k++)this.h.puffs.add(p.pos.x,p.pos.y+1.5,p.pos.z,(Math.random()-.5)*9+p.vel.x*.5,Math.random()*6,(Math.random()-.5)*9+p.vel.z*.5,.7,.24,1,.62,.36,2,0,2,6);if(R.i>=R.pts.length){this.finish();return;}this.h.sfx.beep(false);this.show();}
+        if(d<R.r.r*(g[2]!==undefined?1.02:1.05)&&dy<R.r.r*1.02){R.i++;R.n=0;for(let k=0;k<16;k++)this.h.puffs.add(p.pos.x,p.pos.y+1.5,p.pos.z,(Math.random()-.5)*9+p.vel.x*.5,Math.random()*6,(Math.random()-.5)*9+p.vel.z*.5,.7,.16,1,.62,.36,2,-.08,2,6);if(R.i>=R.pts.length){this.finish();return;}this.h.sfx.beep(false);this.show();}
         if((R.rt-=dt)<0){R.rt=.2;R.rec.push([Math.round(p.pos.x*10)/10,Math.round(p.pos.y*10)/10,Math.round(p.pos.z*10)/10,Math.round(p.yaw*100)/100]);}
         const O=R.old;if(O&&this.ghost){const f=R.t/.2,i=Math.min(O.length-2,f|0),a=O[i],b=O[i+1],u=Math.min(1,f-i);if(a&&b){this.ghost.position.set(mix(a[0],b[0],u),mix(a[1],b[1],u)-(this.ghost.dy||0),mix(a[2],b[2],u));this.ghost.rotation.y=a[3];}this.ghost.visible=f<O.length;}
         const same=R.r.kind==='fly'?p.mode==='fly':this.h.fleet.cur===R.mine;if(!same&&(R.n+=dt)>1.2){this.quit();this.h.toast('');return;}
@@ -111,6 +111,6 @@ export class Play{
         const r=this.route;if(r){let k=0,b=1e9;for(let i=0;i<r.length;i++){const q=Math.hypot(r[i][0]-p.pos.x,r[i][1]-p.pos.z);if(q<b){b=q;k=i;}}let q=r[Math.min(r.length-1,k+(v?3:2))];if(d<30)q=[x,z];this.point(p,q[0],null,q[1],t);}}
     }else this.arrow.visible=false;
   }
-  point(p,x,y,z,t){const a=this.arrow,h=p.veh?(p.veh.name==='bus'?5.6:p.veh.k.type==='heli'?5.2:p.veh.k.type==='balloon'?24:3.4):p.mode==='fly'?8:3.2;a.visible=true;a.position.set(p.pos.x,p.pos.y+h+Math.sin(t*3)*.12,p.pos.z);const dy=y===null?0:Math.max(-14,Math.min(14,y-p.pos.y));a.lookAt(x,a.position.y+dy,z);}
+  point(p,x,y,z,t){const a=this.arrow,h=p.veh?(p.veh.name==='bus'?5.6:p.veh.k.type==='heli'?5.2:p.veh.k.type==='balloon'?24:3.4):p.mode==='fly'?8:3.2;a.visible=true;a.position.set(p.pos.x,p.pos.y+h+Math.sin(t*3)*.12,p.pos.z);const dy=y===null?0:Math.max(-14,Math.min(14,y-p.pos.y));a.lookAt(x,a.position.y+dy,z);a.scale.setScalar(p.veh||p.mode==='fly'?1:.72);}
 }
 export {WORK};

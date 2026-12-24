@@ -181,8 +181,8 @@ export class Fleet{
     if(v.grounded&&Math.abs(f)>1.5&&(act||v.slip>.3)){const px=Math.cos(v.yaw),pz=-Math.sin(v.yaw),bx=v.x-Math.sin(v.yaw)*wb,bz=v.z-Math.cos(v.yaw)*wb;v.mk=(v.mk||0)+Math.abs(f)*dt;
       if(v.mk>.55){v.mk=0;const hw=K.ski?.07:K.two?.07:.13,sn=snow>.3&&road!==2,skid=v.slip>.32,show=sn?[.62,.69,.8,.75]:road===2?(skid&&!K.animal?[.08,.08,.09,.42]:null):K.animal?null:[.33,.25,.17,.3];
         for(const sd of K.two?[0]:[-1,1]){const x=bx+px*tw*sd,z=bz+pz*tw*sd;if(show)this.tr.mark(sd,x,this.gh(x,z,v.y+.6),z,px*hw,pz*hw,...show,sn?90:45);else this.tr.lift_(sd);}}
-      const P=this.h.puffs,q=Math.abs(f)*(K.ski?.05+Math.abs(v.steer)*.09:road===2?(v.slip>.4?.03:0):.022+v.slip*.03);if(Math.random()<q*dt*60){const sd=K.ski?(v.steer>0?-1:1):Math.random()<.5?-1:1,x=bx+px*tw*sd,z=bz+pz*tw*sd,sn=snow>.3&&road!==2;
-        const C=sn?[.93,.96,1]:road===2?[.8,.8,.82]:wet>.4?[.45,.38,.3]:this.map.id==='pokhara'?[.78,.62,.45]:[.72,.68,.5];P.add(x,v.y+.15,z,-v.vx*.05+px*sd*(K.ski?3:1)+(Math.random()-.5),1.2+Math.random()*(K.ski?3.4:1.3),-v.vz*.05+pz*sd*(K.ski?3:1)+(Math.random()-.5),.7+Math.random()*.6,K.ski?.3:sn?.26:.5,...C,sn?(K.ski?.5:.3):.36,sn?.9:1.6,1.6,K.ski?6:1);}
+      const P=this.h.puffs,q=Math.abs(f)*(K.ski?.08+Math.abs(v.steer)*.16:road===2?(v.slip>.4?.03:0):.022+v.slip*.03);if(Math.random()<q*dt*60){const sd=K.ski?(v.steer>0?-1:1):Math.random()<.5?-1:1,x=bx+px*tw*sd,z=bz+pz*tw*sd,sn=snow>.3&&road!==2;
+        const C=sn?[.93,.96,1]:road===2?[.8,.8,.82]:wet>.4?[.45,.38,.3]:this.map.id==='pokhara'?[.78,.62,.45]:[.72,.68,.5];P.add(x,v.y+.15,z,-v.vx*.05+px*sd*(K.ski?3:1)+(Math.random()-.5),1.2+Math.random()*(K.ski?3.4:1.3),-v.vz*.05+pz*sd*(K.ski?3:1)+(Math.random()-.5),.7+Math.random()*.6,K.ski?.17:sn?.26:.5,...C,sn?(K.ski?.38:.3):.36,sn?(K.ski?.5:.9):1.6,1.6,K.ski?6:1);}
     }else if(!v.grounded)for(const sd of [-1,0,1])this.tr.lift_(sd);
   }
   // walls, trees, other cars
@@ -206,7 +206,7 @@ export class Fleet{
     for(const p of this.ctx.piers||[]){const d=Math.hypot(v.x-p[0],v.z-p[1]);if(d<p[2]+1.4){v.x=p[0]+(v.x-p[0])/d*(p[2]+1.4);v.z=p[1]+(v.z-p[1])/d*(p[2]+1.4);v.vx*=.5;v.vz*=.5;}}
     v.sp=v.vx*s2+v.vz*c2;v.slip=0;v.grounded=true;v.rpm+=(Math.min(1.1,Math.abs(v.sp)/K.max*.8+v.load*.3)-v.rpm)*Math.min(1,dt*3);const q=Math.abs(v.sp)/K.max,A=.05+WIND.speed*.02;
     v.y=.12+Math.sin(v.t*1.7+v.x*.09)*A+q*.28;v.pitch+=(q*.16*Math.sign(v.sp)+Math.sin(v.t*2.1)*.02*(1+q*2)-v.pitch)*Math.min(1,dt*4);v.lean+=(v.steer*q*.42-v.lean)*Math.min(1,dt*4);v.roll=Math.sin(v.t*1.3)*.03;
-    if(Math.abs(v.sp)>2){const P=this.h.puffs;v.mk=(v.mk||0)+Math.abs(v.sp)*dt;if(v.mk>.8){v.mk=0;for(const sd of [-1,1])this.tr.mark('w'+sd+v.home[0],v.x-s2*1.3+c2*sd*(.72+q*.2),.17,v.z-c2*1.3-s2*sd*(.72+q*.2),c2*(.1+q*.16),-s2*(.1+q*.16),.93,.97,1,.2+q*.14,6);this.tr.mark('m'+v.home[0],v.x-s2*1.6,.15,v.z-c2*1.6,c2*.62,-s2*.62,.82,.93,.97,.1+q*.1,7);}
+    if(Math.abs(v.sp)>2){const P=this.h.puffs;v.mk=(v.mk||0)+Math.abs(v.sp)*dt;if(v.mk>.8){v.mk=0;for(const sd of [-1,1]){const w=.55+q*.5,o=.62+w;this.tr.mark('w'+sd+v.home[0],v.x-s2*1.2+c2*sd*o,.17,v.z-c2*1.2-s2*sd*o,c2*w,-s2*w,.95,.98,1,sd>0?.34+q*.12:0,6.5,sd>0?0:.34+q*.12);}}
       if(Math.random()<q*dt*55){const sd=Math.random()<.5?-1:1;P.add(v.x+s2*1.6+c2*sd*1.1,.3,v.z+c2*1.6-s2*sd*1.1,c2*sd*(2+q*4)+v.vx*.35,1.4+q*2.6*Math.random(),-s2*sd*(2+q*4)+v.vz*.35,1,.26,.94,.98,1,.42,.9,1,8);if(Math.random()<q*dt*30)P.add(v.x-s2*2.9+(Math.random()-.5)*.8,.2,v.z-c2*2.9+(Math.random()-.5)*.8,(Math.random()-.5)*1.5,.5+q*2*Math.random(),(Math.random()-.5)*1.5,1.3,.4,.94,.98,1,.34,1.3,1.4,3);}}
   }
   heli(v,dt,I,env,act){const K=v.k,M=v.M;v.sp0=(v.sp0||0)+((act?1:0)-(v.sp0||0))*Math.min(1,dt*(act?.75:.35));const p=v.sp0,g=this.gh(v.x,v.z,v.y+1),agl=v.y-Math.max(g,g<-.5?0:g),up=act?(I.jump?1:0)-(I.run?1:0):-.6,fly=p>.7;

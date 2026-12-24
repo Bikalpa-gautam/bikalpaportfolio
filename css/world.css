@@ -94,8 +94,8 @@ kbd.wide{min-width:100px}
 #menu.on a{opacity:1;transform:none}
 #menu a:hover{color:var(--acc);font-style:italic}
 .m-places a{font:400 clamp(64px,10.5vw,150px)/.92 var(--serif);letter-spacing:-.03em}
-.m-read{display:flex;flex-wrap:wrap;gap:6px 34px;margin-top:34px}
-.m-read a{font:400 clamp(30px,3.4vw,46px)/1.1 var(--serif)}
+.m-read{display:flex;flex-wrap:wrap;gap:6px 30px;margin-top:34px}
+.m-read a{font:400 clamp(30px,3vw,44px)/1.1 var(--serif)}
 #m-goto{display:flex;flex-direction:column;gap:4px;margin-bottom:46px}
 #m-goto a{font:400 clamp(26px,2.4vw,34px)/1.2 var(--serif);font-style:italic;color:#d8d2c6}
 #m-goto a:before{content:"→ ";color:var(--acc);font-style:normal}
@@ -245,14 +245,16 @@ body:has(#polaroid.on) #photo-bar{opacity:0!important;pointer-events:none!import
 .touch #act svg.o{display:none}
 .touch #act.dock{left:auto;top:auto;right:calc(max(22px,env(safe-area-inset-right)) + 34px);bottom:calc(max(30px,env(safe-area-inset-bottom) + 16px) + 114px);transform:none}
 .touch #act.dock svg{display:none;left:-34px;top:-34px;width:68px;height:68px;padding:19px}.touch #act.dock svg.o{display:block}
+.touch #dash{position:fixed;left:max(34px,env(safe-area-inset-left));bottom:calc(max(30px,env(safe-area-inset-bottom) + 16px) + 138px);font-size:56px}.touch #dash b{min-width:0;text-align:left}
+.touch #photo-bar{left:auto;right:18px;translate:none;gap:12px}.touch #photo-bar button{width:50px;height:50px}.touch #photo-bar #shoot-btn{width:78px;height:78px}
 .touch .tools{position:fixed;top:max(84px,calc(env(safe-area-inset-top) + 74px));right:max(16px,env(safe-area-inset-right));flex-direction:column}
 @media(max-height:520px){.touch .tools{flex-direction:row;top:22px;right:170px}#count{font-size:60vh}#stamp{width:150px;top:80px}}
 @media(max-width:760px){
   .hud-bottom{padding:14px}.tools{gap:7px}.tools button{width:46px;height:46px}
   #minimap-btn{width:150px;height:150px;margin:-34px -22px -20px}#minimap{width:100px;height:100px}
-  .touch #dash{position:fixed;left:50%;translate:-50% 0;bottom:auto;top:154px;font-size:60px}#dash{left:130px;font-size:58px}#dash i{font-size:28px}
-  #task{top:88px;gap:12px;font-size:26px}#task b{font-size:52px}
-  #toast{top:236px;font-size:42px}#medal{top:210px}#stamp{top:230px;right:auto;left:50%;margin-left:-22vw}
+  #dash{left:130px;font-size:58px}#dash i{font-size:28px}
+  #task{top:146px;gap:12px;font-size:26px;padding:4px 22px 9px}#task b{font-size:46px}
+  #toast{top:226px;font-size:42px}#medal{top:216px}#stamp{top:150px;width:150px;right:auto;left:50%;margin-left:-75px}
   #menu-btn{padding:9px 16px 11px 20px}
   .pp-in{padding-top:84px}
 }
