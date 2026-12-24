@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {hipRoof,std,rnd,reseed,pick,ss,mix,hash,fbm,ridge,ellipse,polyDist,lineDist,nearAny,inst,setInst,add,terrainMesh,meshH,waterMesh,Roads,traffic,trees,clouds,stars,houses,bunting,smoke,herd,birds,sway,hullGeo,ranges,mist,boulders,bananas,lamps,walkers,paint,paint2,shade,field,alpine,WIND} from './common.js?v=4';
+import {hipRoof,std,rnd,reseed,pick,ss,mix,hash,fbm,ridge,ellipse,polyDist,lineDist,nearAny,inst,setInst,add,terrainMesh,meshH,waterMesh,Roads,traffic,trees,clouds,stars,houses,bunting,smoke,herd,birds,sway,hullGeo,SEASON,weathered,ranges,mist,boulders,bananas,lamps,walkers,paint,paint2,shade,field,alpine,WIND} from './common.js?v=5';
 
 const FLAGS=['#2f6fb3','#f4f2ec','#d9453a','#3a9a6a','#f2c84b'];
 const T=new THREE.Vector3(),T2=new THREE.Vector3();
@@ -46,6 +46,8 @@ export const ZURICH={
   id:'zurich',name:'Zürich',size:2600,res:452,bound:1220,fieldPal:ZFIELD,hedge:'#55793b',
   spawn:[52,-40],yaw:-.62,lat:47.4,windDir:.15,windBase:4.5,
   goto:[['ETH',[52,-40]],['Hauptbahnhof',[-60,-104]],['Chinagarten',[CHINA[0]+8,CHINA[1]-6]],['Uetliberg',[-198,-34]],['Rapperswil',[425,592]],['Rhine Falls',[-172,-832]],['Glärnisch',[176,872]]],
+  // the Limmat carries swimmers out of the lake, towards the station
+  current(x,z,o){const d=Math.abs(x-zRiver(z));if(z<34&&d<9){o[0]=-Math.sin(Math.atan(.35))*2.6;o[1]=-2.6;}else o[0]=o[1]=0;},
   water(x,z){return this.height(x,z)<-.5;},
   height(x,z){
     const R=Math.hypot(x,z);
@@ -115,7 +117,8 @@ export const ZURICH={
     roads.add([[92,700],[120,740],[110,790],[150,820],[150,860],[176,876]],2.2,'#c9b48f');
     roads.add([[-206,-38],[-230,40],[-226,140],[-240,240],[-230,330]],2,'#c9b48f');
     roads.build(scene);
-    traffic(scene,upd,this,[lw,le,ring,...country].map(cv=>roads.curves.find(c=>c.curve===cv)),40,[{geo:carGeo(),y:.75,colors:['#f4f2ec','#c7cbd1','#2f3b52','#b8352c','#1d2230','#3a6ea5','#e2b13c','#7d8590']},{geo:cabGeo(),y:1.55,colors:['#2a2f3a']}],{speed:11,night,lights:[4.1,1.5,.85]});
+    ctx.surf=roads.grid();ctx.roads=roads;
+    ctx.cars.push({k:'car',list:traffic(scene,upd,this,[lw,le,ring,...country].map(cv=>roads.curves.find(c=>c.curve===cv)),40,[{geo:carGeo(),y:.75,colors:['#f4f2ec','#c7cbd1','#2f3b52','#b8352c','#1d2230','#3a6ea5','#e2b13c','#7d8590']},{geo:cabGeo(),y:1.55,colors:['#2a2f3a']}],{speed:11,night,lights:[4.1,1.5,.85],honk:ctx.honk}),colors:['#f4f2ec','#c7cbd1','#2f3b52','#b8352c','#1d2230','#3a6ea5','#e2b13c','#7d8590']});
     lamps(scene,night,roads.curves.slice(0,6),this,20);
     ctx.people=walkers(scene,upd,this,roads.curves.slice(0,6),90,['#d9633b','#2f6fb3','#f4efe6','#3a9a6a','#e2b13c','#1d2230','#b8352c','#8fb3d9']);
     /* ---------- trees ---------- */
@@ -123,7 +126,7 @@ export const ZURICH={
     for(let i=0;i<14;i++){const a=i/14*6.28;extra.push({x:LIND[0]+Math.cos(a)*6.5,z:LIND[1]+Math.sin(a)*6.5,c:'#6f9c4c',s:.95,fixed:1});}
     for(let i=0;i<6;i++)extra.push({x:CHINA[0]+(rnd()-.5)*26,z:CHINA[1]+(rnd()-.5)*26,c:pick(['#c2663f','#6f9c4c','#8bb35f']),s:1,fixed:1});
     for(let z=-96;z<20;z+=11)extra.push({x:tx(z)-4.2,z,c:'#7fa857',s:.75,fixed:1,tall:false},{x:tx(z)+4.2,z:z+5,c:'#7fa857',s:.75,fixed:1});
-    trees(scene,this,3800,(x,z,h,sl)=>{
+    ctx.trees=trees(scene,this,3800,(x,z,h,sl)=>{
       if(h<1.6||h>150||sl>1.15)return null;if(Math.hypot(x+5,z+40)<92&&rnd()<.94)return null;if(Math.hypot(x-62,z+44)<44)return null;
       if(lineDist(x,z,bhf)<6||lineDist(x,z,promW)<5||lineDist(x,z,promE)<5)return null;
       const forest=fbm(x*.012+7,z*.012);if(forest<.5&&rnd()<.88)return null;
@@ -145,8 +148,8 @@ export const ZURICH={
     for(const [x,z,r] of ALPS)village(this,list,x,z,5,r*.6,swiss);
     houses(scene,this,list,night,col);smoke(scene,upd,chim);
     const bells=[];ctx.bells=bells;
-    herd(scene,upd,this,V.map(([x,z])=>[x+45,z-30,26]),44,['#f4f2ec','#3b3330','#8a5a3c','#f4f2ec','#b07a4a'],{bells});
-    herd(scene,upd,this,ALPS.map(([x,z,r])=>[x+8,z+6,r*.55]),34,['#8a5a3c','#f4f2ec','#6b4a35','#b07a4a'],{bells});
+    herd(scene,upd,this,V.map(([x,z])=>[x+45,z-30,26]),44,['#f4f2ec','#3b3330','#8a5a3c','#f4f2ec','#b07a4a'],{bells,herds:ctx.herds});
+    herd(scene,upd,this,ALPS.map(([x,z,r])=>[x+8,z+6,r*.55]),34,['#8a5a3c','#f4f2ec','#6b4a35','#b07a4a'],{bells,herds:ctx.herds});
     vineyards(scene,this);boulders(scene,this,[[150,800,40,16],[-150,715,60,14],[250,960,90,30]]);
     /* ---------- ETH, churches, bridges ---------- */
     const eth=new THREE.Group();eth.position.set(72,12.4,-44);eth.rotation.y=Math.PI/2;
@@ -188,13 +191,13 @@ export const ZURICH={
     hauptbahnhof(scene,this,ctx);polybahn(scene,this,ctx);chinagarten(scene,this,ctx);
     /* ---------- tram on Bahnhofstrasse ---------- */
     for(const s of [-.7,.7]){const pts=[];for(let z=-100;z<=18;z+=4)pts.push(new THREE.Vector3(tx(z)+s,meshH(this,tx(z),z)+.25,z));scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x5a5f68})));}
-    const trams=[0,1].map(k=>{const g=new THREE.Group();for(let i=0;i<3;i++){add(g,new THREE.BoxGeometry(2.4,2.6,6.6),std('#2f6fb3'),0,1.6,i*7);add(g,new THREE.BoxGeometry(2.45,.9,6.65),std('#f4f2ec'),0,2.3,i*7);add(g,new THREE.BoxGeometry(2.46,.7,6.2),std('#2a2f3a'),0,2.15,i*7);}scene.add(g);return g;});
+    const trams=[0,1].map(k=>{const g=new THREE.Group();for(let i=0;i<3;i++){add(g,new THREE.BoxGeometry(2.4,2.6,6.6),std('#2f6fb3'),0,1.6,i*7);add(g,new THREE.BoxGeometry(2.45,.9,6.65),std('#f4f2ec'),0,2.3,i*7);add(g,new THREE.BoxGeometry(2.46,.7,6.2),std('#2a2f3a'),0,2.15,i*7);}scene.add(g);ctx.rides.push({k:'tram',o:g,seat:[0,1.5,7],r:9,out:3});return g;});
     upd.push(t=>trams.forEach((g,k)=>{const u=(Math.sin(t*.06+k*2.4)+1)/2,z=mix(-98,4,u),x=tx(z);g.position.set(x+(k?1.4:-1.4),meshH(this,x,z),z);g.rotation.y=Math.atan(.35)+(k?Math.PI:0);}));
     /* ---------- S-Bahn along the lake ---------- */
     const track=[];for(let i=0;i<LAKE.length-1;i++){const l=Math.hypot(LAKE[i+1][0]-LAKE[i][0],LAKE[i+1][1]-LAKE[i][1]);for(let s=0;s<1;s+=6/l)track.push(shore(i,s,1,16));}
     const tp=track.map(([x,z])=>new THREE.Vector3(x,Math.max(1.6,meshH(this,x,z))+.3,z));
     for(const off of [-.7,.7])scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(tp.map(p=>p.clone().add(new THREE.Vector3(off,0,0)))),new THREE.LineBasicMaterial({color:0x5a5f68})));
-    const cars=[];for(let i=0;i<5;i++){const g=new THREE.Group();add(g,new THREE.BoxGeometry(2.8,3,8),std(i===0?'#c8102e':'#d7263d'),0,1.8,0);add(g,new THREE.BoxGeometry(2.85,.7,8.05),std('#f4f2ec'),0,2.6,0);add(g,new THREE.BoxGeometry(2.86,.8,7),std('#2a2f3a'),0,2.05,0);scene.add(g);cars.push(g);}
+    const cars=[];for(let i=0;i<5;i++){const g=new THREE.Group();add(g,new THREE.BoxGeometry(2.8,3,8),std(i===0?'#c8102e':'#d7263d'),0,1.8,0);add(g,new THREE.BoxGeometry(2.85,.7,8.05),std('#f4f2ec'),0,2.6,0);add(g,new THREE.BoxGeometry(2.86,.8,7),std('#2a2f3a'),0,2.05,0);scene.add(g);cars.push(g);if(i<2)ctx.rides.push({k:'train',o:g,seat:[0,1.8,0],r:9,out:4});}
     const curve=new THREE.CatmullRomCurve3(tp),CL=curve.getLength();
     upd.push(t=>{const u=(Math.sin(t*22/CL*1.6)+1)/2*(1-50/CL);cars.forEach((g,i)=>{const s=Math.min(1,u+i*9/CL);curve.getPointAt(s,T);curve.getPointAt(Math.min(1,s+.001),T2);g.position.copy(T);g.lookAt(T2.x,T.y,T2.z);});});
     /* ---------- boats, a lake steamer, swans ---------- */
@@ -203,7 +206,7 @@ export const ZURICH={
       b.g.position.set(mix(ax,bx,b.s)+w*.8,.2+Math.sin(t*1.5+i)*.12,mix(az,bz,b.s)-w*.6);b.g.rotation.y=Math.atan2(WIND.x,WIND.z)+.6;b.g.rotation.z=Math.min(.25,WIND.speed*.03);}));
     const steam=[0,1].map(k=>{const g=new THREE.Group();add(g,hullGeo(16,4.4,1.6),std('#f4f2ec'),0,-.6,0);add(g,new THREE.BoxGeometry(3.2,1.8,8),std('#f4f2ec'),0,1.8,-.5);add(g,new THREE.BoxGeometry(3.25,.5,8.05),std('#2a2f3a'),0,2.1,-.5);
       add(g,new THREE.CylinderGeometry(.55,.6,2.6,10),std('#e2b13c'),0,3.6,1);for(const s of [-1,1])add(g,new THREE.CylinderGeometry(1.4,1.4,.9,12),std('#f4f2ec'),s*2.3,.8,1).rotation.z=Math.PI/2;
-      add(g,new THREE.BoxGeometry(.06,1,1.4),std('#d52b1e'),0,3,-7.6);scene.add(g);return {g,u:k*.5,dir:k?-1:1};});
+      add(g,new THREE.BoxGeometry(.06,1,1.4),std('#d52b1e'),0,3,-7.6);scene.add(g);ctx.rides.push({k:'steamer',o:g,seat:[0,1.6,5.4],r:16,out:0});return {g,u:k*.5,dir:k?-1:1};});
     const lakePts=LAKE.slice(0,6).map(([x,z])=>new THREE.Vector3(x,0,z));lakePts[0]=new THREE.Vector3(20,0,50);const lc=new THREE.CatmullRomCurve3(lakePts),LL=lc.getLength();
     upd.push((t,dt)=>steam.forEach(s=>{s.u+=s.dir*dt*2.8/LL;if(s.u>1||s.u<0){s.dir*=-1;s.u=Math.min(1,Math.max(0,s.u));}lc.getPointAt(s.u,T);lc.getPointAt(Math.min(1,Math.max(0,s.u+.002*s.dir)),T2);
       s.g.position.set(T.x+(s.dir>0?14:-14),.25+Math.sin(t)*.05,T.z);s.g.lookAt(T2.x+(s.dir>0?14:-14),.25,T2.z);}));
@@ -253,7 +256,7 @@ export const ZURICH={
     const A=new THREE.Vector3(92,this.height(92,700)+8,700),B=new THREE.Vector3(hx-10,hy+10,hz-10);
     for(const off of [-1.2,1.2])scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([A.clone().add(new THREE.Vector3(off,0,0)),B.clone().add(new THREE.Vector3(off,0,0))]),new THREE.LineBasicMaterial({color:0x30343c})));
     for(const p of [A,B,A.clone().lerp(B,.5)]){const gh=this.height(p.x,p.z);add(scene,new THREE.BoxGeometry(1.2,Math.max(1,p.y-gh+1),1.2),std('#8b8f98'),p.x,(p.y+gh)/2,p.z);}
-    const gond=[0,1].map(i=>add(scene,new THREE.BoxGeometry(3,2.6,2.4),std(i?'#d9633b':'#f2c84b'),0,0,0));
+    const gond=[0,1].map(i=>add(scene,new THREE.BoxGeometry(3,2.6,2.4),std(i?'#d9633b':'#f2c84b'),0,0,0));gond.forEach(o=>ctx.rides.push({k:'gondola',o,seat:[0,-.6,0],r:13,out:4}));
     upd.push(t=>gond.forEach((g,i)=>{const u=(Math.sin(t*.03+i*Math.PI)+1)/2;g.position.copy(A).lerp(B,u);g.position.y-=2.4;g.position.x+=i?1.2:-1.2;g.rotation.z=Math.sin(t*1.3)*.02*WIND.speed;}));
     /* ---------- Swiss flags that follow the wind ---------- */
     for(const [x,z] of [[46,-76],[46,-12],[8,-36],[hx+6,hz+4],[cx,cz-14],[HB[0]+18,HB[1]+12]]){const y=Math.hypot(x-46,z+44)<40?12.6:this.height(x,z);
@@ -286,14 +289,14 @@ function hauptbahnhof(scene,map,{col}){
   for(let i=0;i<4;i++){const tr=new THREE.Group();add(tr,new THREE.BoxGeometry(56,2.8,2.6),std(i%2?'#c8102e':'#f4f2ec'),0,1.6,0);add(tr,new THREE.BoxGeometry(56.2,.7,2.65),std('#2a2f3a'),0,2.1,0);tr.position.set(-56,0,-14+i*5.6);g.add(tr);}
   scene.add(g);col.push([x,z,9],[x-16,z,7],[x+16,z,7],[x-30,z-6,12],[x-50,z-6,12],[x-70,z-6,12]);
 }
-function polybahn(scene,map,{upd}){
+function polybahn(scene,map,{upd,rides}){
   const [a,b]=POLY,A=new THREE.Vector3(a[0],map.height(...a)+.6,a[1]),B=new THREE.Vector3(b[0],12.9,b[1]);
   const dir=B.clone().sub(A),L=dir.length(),ang=Math.atan2(dir.y,Math.hypot(dir.x,dir.z)),ry=Math.atan2(dir.x,dir.z);
   const rail=add(scene,new THREE.BoxGeometry(2.6,.5,L),std('#6b6f78'),(A.x+B.x)/2,(A.y+B.y)/2-.4,(A.z+B.z)/2,ry);rail.rotation.order='YXZ';rail.rotation.x=-ang;
   for(let i=1;i<8;i++){const p=A.clone().lerp(B,i/8),gh=meshH(map,p.x,p.z);if(p.y-gh>1)add(scene,new THREE.BoxGeometry(.6,p.y-gh,.6),std('#8b8f98'),p.x,(p.y+gh)/2-.4,p.z);}
   for(const [p,w] of [[A,6],[B,5]])add(scene,new THREE.BoxGeometry(w,4,7),std('#e9e1d2'),p.x+(p===A?-3:3),p.y+1.5,p.z);
   const car=new THREE.Group();add(car,new THREE.BoxGeometry(2.3,2.4,5),std('#c8202e'),0,1.4,0);add(car,new THREE.BoxGeometry(2.35,.8,4.4),std('#2a2f3a'),0,1.8,0);add(car,new THREE.BoxGeometry(2.4,.3,5.1),std('#f4f2ec'),0,2.7,0);
-  car.rotation.order='YXZ';car.rotation.y=ry;car.rotation.x=-ang;scene.add(car);
+  car.rotation.order='YXZ';car.rotation.y=ry;car.rotation.x=-ang;scene.add(car);rides.push({k:'polybahn',o:car,seat:[0,1.2,0],r:7,out:3});
   upd.push(t=>{const u=ss(0,1,(Math.sin(t*.09)+1)/2);car.position.copy(A).lerp(B,u);});
 }
 function chinagarten(scene,map,{col}){
@@ -465,12 +468,13 @@ export const POKHARA={
     const country=roadNet(this,roads,[[440,0],...V.filter(([x,z])=>z>-350),[640,-14],[-60,-125]],3.6,ROAD,.15);
     roads.build(scene);
     const rc=cv=>roads.curves.find(c=>c.curve===cv);
-    traffic(scene,upd,this,roads.curves.slice(0,9),16,[{geo:new THREE.BoxGeometry(2.4,2.5,8),y:1.55,colors:['#e94b3c','#2f6fb3','#f2c84b','#3a9a6a','#f08a3c','#9b59b6','#e8a0a0','#3fb0c9']},{geo:new THREE.BoxGeometry(2.46,.75,7.3),y:2.05,colors:['#2b303b']},{geo:new THREE.BoxGeometry(2.48,.35,8.05),y:1.1,colors:['#f4efe6','#f2c84b','#f4efe6']},{geo:new THREE.BoxGeometry(2,.4,5),y:3,colors:['#6b5440','#3b3330']}],{speed:8,night,lights:[8,2.1,1.1]});
-    traffic(scene,upd,this,[...roads.curves.slice(0,9),...country.map(rc)],22,[{geo:carGeo(),y:.75,colors:['#f4f2ec','#f4f2ec','#d9453a','#c7cbd1','#2f6fb3']},{geo:cabGeo(),y:1.55,colors:['#2a2f3a']}],{speed:10,night,lights:[4.1,1.5,.85]});
+    ctx.surf=roads.grid();ctx.roads=roads;
+    ctx.cars.push({k:'bus',list:traffic(scene,upd,this,roads.curves.slice(0,9),16,[{geo:new THREE.BoxGeometry(2.4,2.5,8),y:1.55,colors:['#e94b3c','#2f6fb3','#f2c84b','#3a9a6a','#f08a3c','#9b59b6','#e8a0a0','#3fb0c9']},{geo:new THREE.BoxGeometry(2.46,.75,7.3),y:2.05,colors:['#2b303b']},{geo:new THREE.BoxGeometry(2.48,.35,8.05),y:1.1,colors:['#f4efe6','#f2c84b','#f4efe6']},{geo:new THREE.BoxGeometry(2,.4,5),y:3,colors:['#6b5440','#3b3330']}],{speed:8,night,lights:[8,2.1,1.1],honk:ctx.honk,stop:14}),colors:['#e94b3c','#2f6fb3','#f2c84b','#3a9a6a','#f08a3c','#9b59b6','#e8a0a0','#3fb0c9']});
+    ctx.cars.push({k:'car',list:traffic(scene,upd,this,[...roads.curves.slice(0,9),...country.map(rc)],22,[{geo:carGeo(),y:.75,colors:['#f4f2ec','#f4f2ec','#d9453a','#c7cbd1','#2f6fb3']},{geo:cabGeo(),y:1.55,colors:['#2a2f3a']}],{speed:10,night,lights:[4.1,1.5,.85],honk:ctx.honk}),colors:['#f4f2ec','#f4f2ec','#d9453a','#c7cbd1','#2f6fb3']});
     lamps(scene,night,roads.curves.slice(0,9),this,24);
     ctx.people=walkers(scene,upd,this,roads.curves.slice(0,13),90,['#d9453a','#f2c84b','#2f6fb3','#e98b8b','#3a9a6a','#f4efe6','#9b59b6','#f08a3c']);
     /* ---------- trees ---------- */
-    trees(scene,this,3900,(x,z,h,sl)=>{
+    ctx.trees=trees(scene,this,3900,(x,z,h,sl)=>{
       if(h<1.6||h>190||sl>1.25)return null;if(Math.hypot((x-185)*.8,z-50)<60&&rnd()<.6)return null;if(Math.hypot((x-340)*.75,z-40)<190&&rnd()<.86)return null;
       if(PTERR(x,z)>.3&&rnd()<.94)return null;if(Math.hypot(x+40,z+880)<160)return null;if(lineDist(x,z,lakeside)<5)return null;
       const forest=fbm(x*.012+3,z*.012);if(forest<.46&&rnd()<.8)return null;
@@ -491,7 +495,7 @@ export const POKHARA={
     // tea houses along the trails
     for(const [x,z] of [[-226,-500],[-180,-560],[-150,-640],[-110,-720],[-80,-800],[-110,-200],[-170,-290],[14,-98]]){const a=Math.atan2(5,1)+rnd();list.push({x:x+Math.cos(a)*7,z:z+Math.sin(a)*7,w:4.2,d:6,h:3.4,ry:rnd()*6,type:'gable',body:pick(['#efe8dc','#f4efe6','#e9dcc8']),roof:pick(['#3f6fb5','#2f8a6a','#c2553e','#4f6fa8'])});}
     houses(scene,this,list,night,col);smoke(scene,upd,chim);
-    herd(scene,upd,this,[[-320,300,40],[60,250,30],[640,20,30],[720,100,40]],30,['#3b3330','#2e2a28','#8a5a3c','#f4f2ec']);
+    herd(scene,upd,this,[[-320,300,40],[60,250,30],[640,20,30],[720,100,40]],30,['#3b3330','#2e2a28','#8a5a3c','#f4f2ec'],{herds:ctx.herds});
     herd(scene,upd,this,[[-150,-300,30],[-40,-170,24],[520,-380,30]],24,['#f4f2ec','#8a5a3c','#3b3330','#c9b18f'],{scale:.55});
     /* ---------- home ---------- */
     const home=new THREE.Group();home.position.set(160,this.height(160,40),40);home.rotation.y=-.4;
@@ -544,7 +548,7 @@ export const POKHARA={
     const plane=new THREE.Group();add(plane,new THREE.BoxGeometry(1.8,1.8,11),std('#f4f2ec'),0,0,0);add(plane,new THREE.BoxGeometry(15,.25,2.2),std('#f4f2ec'),0,.6,.6);
     add(plane,new THREE.BoxGeometry(5,.2,1.4),std('#f4f2ec'),0,.4,-4.8);add(plane,new THREE.BoxGeometry(.2,2.4,1.8),std('#2f6fb3'),0,1.6,-4.9);add(plane,new THREE.BoxGeometry(1.85,.4,11.05),std('#2f6fb3'),0,-.3,0);
     for(const s of [-1,1])add(plane,new THREE.CylinderGeometry(.45,.45,1.6,8),std('#30353f'),s*3,.3,2.2).rotation.x=Math.PI/2;
-    scene.add(plane);
+    scene.add(plane);ctx.rides.push({k:'plane',o:plane,seat:[0,.4,2],r:26,out:9});
     const route=new THREE.CatmullRomCurve3([[375,8.6,-70],[470,8.6,-70],[560,18,-70],[700,90,-60],[820,170,-250],[600,220,-480],[250,200,-420],[60,150,-250],[150,70,-110],[290,30,-75]].map(p=>new THREE.Vector3(...p)),true);
     let pu=0;upd.push((t,dt)=>{pu=(pu+dt*.0042)%1;route.getPointAt(pu,T);route.getPointAt((pu+.002)%1,T2);plane.position.copy(T);plane.lookAt(T2);});
     /* ---------- paragliders ---------- */
@@ -604,4 +608,5 @@ function suspension(scene,upd,map,ax,az,bx,bz,plat){
   const mid=pts.map(p=>p[1]);
   plat.push({seg:[ax,az,bx,bz],w:2.2,y:Math.min(...mid)+.2,yf:(x,z)=>{const t=Math.max(0,Math.min(1,((x-ax)*(bx-ax)+(z-az)*(bz-az))/(L*L)));return mix(ya,yb,t)-Math.sin(Math.PI*t)*sag+.2;}});
 }
+export {zRiver,tx,shore,LAKE,HB,LIND,CHINA,seti,BINDHYA};
 export const MAPS={zurich:ZURICH,pokhara:POKHARA};

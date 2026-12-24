@@ -1,7 +1,23 @@
 import * as THREE from 'three';
 // Shared building blocks for both places.
 export const C=h=>new THREE.Color(h);
-export const std=(color,o={})=>new THREE.MeshStandardMaterial({color,roughness:.9,flatShading:true,...o});
+// Season and weather: snow settles on whatever faces up, rain darkens and shines. std() materials take part unless {dry:true}.
+export const SEASON={snow:{value:0},snowY:{value:-100},wet:{value:0}};
+export function weathered(m,k=1){
+  const prev=m.onBeforeCompile,key=m.customProgramCacheKey();
+  m.onBeforeCompile=(sh,r)=>{prev.call(m,sh,r);Object.assign(sh.uniforms,{uSnow:SEASON.snow,uSnowY:SEASON.snowY,uWet:SEASON.wet});
+    sh.vertexShader='varying float vWY;\n'+sh.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
+      vec4 wq=vec4(transformed,1.);
+      #ifdef USE_INSTANCING
+      wq=instanceMatrix*wq;
+      #endif
+      vWY=(modelMatrix*wq).y;`);
+    sh.fragmentShader='uniform float uSnow,uSnowY,uWet;varying float vWY;\n'+sh.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+      {vec3 wn=(vec4(normal,0.)*viewMatrix).xyz;float sk=min(1.,uSnow*1.15)*${k.toFixed(2)}*smoothstep(.42,.72,wn.y)*smoothstep(uSnowY-14.,uSnowY+14.,vWY);
+      diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.2*uWet),vec3(.86,.9,.96),sk);roughnessFactor=mix(roughnessFactor,.4,uWet*.65*(1.-sk));}`);};
+  m.customProgramCacheKey=()=>key+'|w'+k;return m;
+}
+export const std=(color,o={})=>{const {dry,...q}=o,m=new THREE.MeshStandardMaterial({color,roughness:.9,flatShading:true,...q});return dry?m:weathered(m);};
 let seed=11;export const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;export const reseed=s=>{seed=s;};
 export const pick=a=>a[rnd()*a.length|0];
 export const ss=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t);};
@@ -60,7 +76,8 @@ export function add(g,geo,mat,x,y,z,ry=0){const m=new THREE.Mesh(geo,mat);m.posi
 /* wind: shared uniforms, updated by the app every frame */
 export const WIND={t:{value:0},w:{value:new THREE.Vector2(1,0)},x:1,z:0,speed:4};
 export function sway(mat,amount){
-  mat.onBeforeCompile=sh=>{sh.uniforms.uT=WIND.t;sh.uniforms.uW=WIND.w;
+  const prev=mat.onBeforeCompile,key=mat.customProgramCacheKey();
+  mat.onBeforeCompile=(sh,r)=>{prev.call(mat,sh,r);sh.uniforms.uT=WIND.t;sh.uniforms.uW=WIND.w;
     sh.vertexShader='uniform float uT;uniform vec2 uW;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
       vec3 ip=vec3(0.);
       #ifdef USE_INSTANCING
@@ -69,7 +86,7 @@ export function sway(mat,amount){
       float k=clamp(position.y*.3+.55,0.,1.6)*${amount.toFixed(3)};
       float ph=uT*1.6+ip.x*.05+ip.z*.07;
       transformed.xz+=uW*k*(.55+.45*sin(ph))+vec2(sin(ph*2.3),cos(ph*1.7))*k*.15*length(uW);`);};
-  mat.customProgramCacheKey=()=>'sway'+amount;return mat;
+  mat.customProgramCacheKey=()=>key+'|sway'+amount;return mat;
 }
 
 /* ---------- terrain ---------- */
@@ -84,9 +101,9 @@ export function groundMaterial(map){
   const U={uFP:{value:Array.from({length:12},(_,i)=>{const c=C(fp[i%fp.length].replace('*',''));return new THREE.Vector4(c.r,c.g,c.b,fp[i%fp.length].includes('*')?1:0);})},uFN:{value:fp.length},uFS:{value:new THREE.Vector2(...(map.fieldSize||[46,30]))},
     uTP:{value:Array.from({length:4},(_,i)=>C(tp[i%tp.length]))},uHedge:{value:C(map.hedge||'#5c7f3e')},uBund:{value:C(map.bund||'#9b6e45')}};
   const mat=new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:1});
-  mat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);
+  mat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U,{uSnow:SEASON.snow,uSnowY:SEASON.snowY,uWet:SEASON.wet});
     sh.vertexShader='attribute vec2 aMask;varying vec2 vMask;varying vec3 vW;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvMask=aMask;vW=(modelMatrix*vec4(transformed,1.)).xyz;');
-    sh.fragmentShader='uniform vec4 uFP[12];uniform float uFN;uniform vec2 uFS;uniform vec3 uTP[4],uHedge,uBund;varying vec2 vMask;varying vec3 vW;\n'+GLSL_NOISE+'\n'+sh.fragmentShader
+    sh.fragmentShader='uniform vec4 uFP[12];uniform float uFN;uniform vec2 uFS;uniform vec3 uTP[4],uHedge,uBund;uniform float uSnow,uSnowY,uWet;varying vec2 vMask;varying vec3 vW;\n'+GLSL_NOISE+'\n'+sh.fragmentShader
       .replace('#include <color_fragment>',`#include <color_fragment>
       float wet=0.;
       if(vMask.x>.01){
@@ -103,8 +120,14 @@ export function groundMaterial(map){
       if(vMask.y>.01){
         float lv=vW.y/2.4,fr=fract(lv);vec3 tc=uTP[int(h2(vec2(floor(lv),floor(vW.x/240.+vW.z/300.)))*3.99)];
         tc=mix(uBund,tc,smoothstep(.05,.13,fr));diffuseColor.rgb=mix(diffuseColor.rgb,tc,clamp(vMask.y*1.2,0.,1.));
-      }`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.16,wet);');};
-  mat.customProgramCacheKey=()=>'terrain';
+      }
+      float gsn=0.;
+      if(uSnow>.01){vec3 gn=normalize(cross(dFdx(vW),dFdy(vW)));float pt=fb(vW.xz*.045)*.55+fb(vW.xz*.33)*.45;
+        gsn=clamp((uSnow*1.75-pt)*3.2,0.,1.)*smoothstep(.5,.78,abs(gn.y))*smoothstep(uSnowY-16.,uSnowY+16.,vW.y)*smoothstep(.2,1.1,vW.y);
+        vec3 sc=mix(vec3(.80,.86,.95),vec3(.93,.95,.98),fb(vW.xz*.02+vW.y*.05));
+        gsn*=.96;diffuseColor.rgb=mix(diffuseColor.rgb,sc,gsn);wet*=1.-gsn;}
+      diffuseColor.rgb*=1.-.24*uWet*(1.-gsn);`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(roughnessFactor,.5,uWet*(1.-gsn)*.8),.16,wet);');};
+  mat.customProgramCacheKey=()=>'terrain2';
   return mat;
 }
 const LITE=typeof matchMedia!=='undefined'&&matchMedia('(pointer:coarse)').matches;
@@ -116,7 +139,7 @@ export function terrainMesh(map){
     const gx=(H[j*(N+1)+Math.min(N,i+1)]-H[j*(N+1)+Math.max(0,i-1)])/(cell*(i>0&&i<N?2:1)),gz=(H[Math.min(N,j+1)*(N+1)+i]-H[Math.max(0,j-1)*(N+1)+i])/(cell*(j>0&&j<N?2:1));
     tmp[3]=tmp[4]=0;map.color(pos.getX(k),pos.getZ(k),h,Math.hypot(gx,gz),tmp,gx,gz);col[k*3]=lin(tmp[0]);col[k*3+1]=lin(tmp[1]);col[k*3+2]=lin(tmp[2]);mask[k*2]=tmp[3];mask[k*2+1]=tmp[4];}
   geo.setAttribute('color',new THREE.BufferAttribute(col,3));geo.setAttribute('aMask',new THREE.BufferAttribute(mask,2));geo.computeVertexNormals();
-  map.H=H;map.N=N;map.cell=cell;
+  map.H=H;map.N=N;map.cell=cell;map.col=col;map.mask=mask;
   // heights as a texture for the water shader (-8 … 40 m in one byte)
   const tex=new Uint8Array((N+1)*(N+1)*4);for(let i=0;i<H.length;i++){const v=Math.max(0,Math.min(255,(H[i]+8)/48*255));tex[i*4]=v;tex[i*4+3]=255;}
   map.depthTex=new THREE.DataTexture(tex,N+1,N+1,THREE.RGBAFormat);map.depthTex.magFilter=map.depthTex.minFilter=THREE.LinearFilter;map.depthTex.needsUpdate=true;
@@ -176,9 +199,14 @@ export class Roads{
       if(i>0&&ok&&prev){const a=base+(i-1)*2;set.idx.push(a,a+1,a+2,a+1,a+3,a+2);}prev=ok;}
     this.curves.push({curve,L,w});return curve;
   }
+  // 4 m grid of where the asphalt is, for tyres
+  grid(){const n=Math.ceil(this.map.size/4),g=new Uint8Array(n*n),P=new THREE.Vector3(),h=this.map.size/2;
+    for(const {curve,L,w} of this.curves){const m=Math.ceil(L/2.5);for(let i=0;i<=m;i++){curve.getPointAt(i/m,P);const r=Math.ceil((w/2+1)/4);
+      for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++){const x=Math.floor((P.x+h)/4)+a,z=Math.floor((P.z+h)/4)+b;if(x>=0&&z>=0&&x<n&&z<n&&Math.hypot((x+.5)*4-h-P.x,(z+.5)*4-h-P.z)<w/2+2.2)g[z*n+x]=w>3?2:1;}}}
+    return (x,z)=>{const i=Math.floor((x+h)/4),j=Math.floor((z+h)/4);return i<0||j<0||i>=n||j>=n?0:g[j*n+i];};}
   build(scene){
     for(const [c,s] of this.sets){if(!s.idx.length)continue;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(s.pos,3));g.setIndex(s.idx);g.computeVertexNormals();
-      const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:c,roughness:.95,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}));m.receiveShadow=true;scene.add(m);}
+      const m=new THREE.Mesh(g,weathered(new THREE.MeshStandardMaterial({color:c,roughness:.95,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}),.3));m.receiveShadow=true;scene.add(m);}
   }
 }
 // things that drive along curves (cars, buses, trams); one instanced mesh per part
@@ -188,15 +216,20 @@ export function traffic(scene,upd,map,curves,n,parts,o={}){
   if(o.night&&o.lights){const [len,w,y]=o.lights,hg=new THREE.BoxGeometry(w,.28,.12);hg.translate(0,0,len/2+.02);const tg=new THREE.BoxGeometry(w,.24,.12);tg.translate(0,0,-len/2-.02);
     const hm=std('#fff4d6',{emissive:0xfff0c8,emissiveIntensity:0}),tm=std('#a8261d',{emissive:0xff2a1a,emissiveIntensity:0});
     parts=[...parts,{geo:hg,y,colors:['#ffffff'],mat:hm},{geo:tg,y,colors:['#ffffff'],mat:tm}];o.night.push(k=>{hm.emissiveIntensity=k*2.2;tm.emissiveIntensity=k*1.6;});}
-  const meshes=parts.map(p=>{const m=inst(p.geo,p.mat||std('#ffffff'),list.map(()=>({x:0,y:-50,z:0})),!p.mat);list.forEach((v,i)=>m.setColorAt(i,C(p.colors[i%p.colors.length])));scene.add(m);return {m,p};});
-  const P=new THREE.Vector3(),T=new THREE.Vector3(),tmp={x:0,y:0,z:0,ry:0};
+  const meshes=parts.map(p=>{const m=inst(p.geo,p.mat||std('#ffffff',{dry:!!o.people}),list.map(()=>({x:0,y:-50,z:0})),!p.mat);list.forEach((v,i)=>m.setColorAt(i,C(p.colors[i%p.colors.length])));scene.add(m);return {m,p};});
+  const P=new THREE.Vector3(),T=new THREE.Vector3(),tmp={x:0,y:0,z:0,ry:0};list.meshes=meshes;
   // people (o.people) remember where they are, can stop and turn to face someone (hold, face) and hop when bumped (hop)
-  upd.push((t,dt)=>{list.forEach((v,i)=>{
-      if(v.hold>0)v.hold-=dt;else{v.u+=v.dir*v.sp*dt/v.cv.L;if(v.u>1||v.u<0){if(v.cv.closed)v.u=(v.u+1)%1;else{v.dir*=-1;v.u=Math.min(1,Math.max(0,v.u));}}}
+  upd.push((t,dt,pl)=>{list.forEach((v,i)=>{
+      if(v.off){for(const {m} of meshes){tmp.x=0;tmp.z=0;tmp.y=-90;tmp.ry=0;setInst(m,i,tmp);}return;}
+      if(!o.people&&pl&&v.x!==undefined){ // drivers brake for whoever stands in the road, and lose patience after a while
+        const dx=pl.pos.x-v.x,dz=pl.pos.z-v.z,fx=Math.sin(v.ry),fz=Math.cos(v.ry),a=dx*fx+dz*fz,l=Math.abs(dx*fz-dz*fx),stop=a>0&&a<(o.stop||10)&&l<2.6&&Math.abs(pl.pos.y-v.y)<4;
+        v.k=(v.k??1)+((stop?0:1)-(v.k??1))*Math.min(1,dt*(stop?6:1.5));if(stop){v.wait=(v.wait||0)+dt;if(v.wait>1.6){v.wait=-2.5;o.honk&&o.honk(v);}}else v.wait=0;}
+      if(v.hold>0)v.hold-=dt;else{v.u+=v.dir*v.sp*(v.k??1)*dt/v.cv.L;if(v.u>1||v.u<0){if(v.cv.closed)v.u=(v.u+1)%1;else{v.dir*=-1;v.u=Math.min(1,Math.max(0,v.u));}}}
       const u2=Math.min(1,v.u+.002),u1=u2-.002;v.cv.curve.getPointAt(u2,T);v.cv.curve.getPointAt(u1,P);T.sub(P).normalize();const side=o.lat!=null?v.sd:(o.side??1)*v.dir,lat=(o.lat!=null?v.cv.w/2+o.lat:v.cv.w*.22)*side;
-      const x=P.x-T.z*lat,z=P.z+T.x*lat,gy=meshH(map,x,z);let ry=Math.atan2(T.x*v.dir,T.z*v.dir),hop=0;
+      if(v.ox||v.oz){const e=Math.exp(-dt*(o.people?.55:.8));v.ox*=e;v.oz*=e;if(Math.abs(v.ox)+Math.abs(v.oz)<.02)v.ox=v.oz=0;}
+      const x=P.x-T.z*lat+(v.ox||0),z=P.z+T.x*lat+(v.oz||0),gy=meshH(map,x,z);let ry=Math.atan2(T.x*v.dir,T.z*v.dir),hop=0;
       if(o.people){v.x=x;v.z=z;v.y=gy;const want=v.hold>0?v.face:ry;if(v.ry===undefined)v.ry=want;let d=want-v.ry;d-=Math.round(d/6.2832)*6.2832;v.ry+=d*Math.min(1,dt*9);ry=v.ry;
-        if(v.hop>0){v.hop=Math.max(0,v.hop-dt);hop=Math.sin(v.hop/.45*Math.PI)*.32;}}
+        if(v.hop>0){v.hop=Math.max(0,v.hop-dt);hop=Math.sin(v.hop/.45*Math.PI)*.32;}}else{v.x=x;v.z=z;v.y=gy;v.ry=ry;}
       for(const {m,p} of meshes){tmp.x=x;tmp.z=z;tmp.y=gy+p.y+hop;tmp.ry=ry;setInst(m,i,tmp);}});
     for(const {m} of meshes)m.instanceMatrix.needsUpdate=true;});
   return list;
@@ -205,9 +238,10 @@ export function traffic(scene,upd,map,curves,n,parts,o={}){
 /* ---------- trees ---------- */
 // kinds: round, pine, tall (poplar), palm-ish bushes are just low rounds
 export function trees(scene,map,n,pickFn,extra=[]){
-  const pines=[],round=[],tall=[],trunks=[];
+  const pines=[],round=[],tall=[],trunks=[],rec=[];
   const put=(x,z,h,r)=>{const s=(r.fixed?1:(.8+rnd()))*(r.s||1);
     if(r.pine)pines.push({x,y:h+s*2.2,z,s,c:r.c});else if(r.tall)tall.push({x,y:h+s*3.2,z,s,sy:s*1.1,c:r.c});else round.push({x,y:h+s*2.6,z,s,sy:s*(r.squash||1),c:r.c});
+    rec.push({x,z,h,s,t:r.pine?0:r.tall?1:2,i:(r.pine?pines:r.tall?tall:round).length-1,k:trunks.length});
     trunks.push({x,y:h+s*.8,z,s});};
   for(let k=0;k<n*6&&pines.length+round.length+tall.length<n;k++){
     const x=(rnd()-.5)*map.size*.96,z=(rnd()-.5)*map.size*.96,h=map.height(x,z);
@@ -215,10 +249,24 @@ export function trees(scene,map,n,pickFn,extra=[]){
     const r=pickFn(x,z,h,sl);if(r)put(x,z,h,r);
   }
   for(const e of extra)put(e.x,e.z,map.height(e.x,e.z),e);
-  scene.add(inst(new THREE.ConeGeometry(1.5,4.6,6),sway(std('#ffffff'),.18),pines));
-  scene.add(inst(new THREE.IcosahedronGeometry(1.7,0),sway(std('#ffffff'),.22),round));
-  if(tall.length)scene.add(inst(new THREE.CylinderGeometry(.25,1.05,6.4,6),sway(std('#ffffff'),.2),tall));
-  scene.add(inst(new THREE.CylinderGeometry(.18,.25,1.8,5),std('#6e5240'),trunks));
+  const mp=inst(new THREE.ConeGeometry(1.5,4.6,6),sway(std('#ffffff'),.18),pines),mr=inst(new THREE.IcosahedronGeometry(1.7,0),sway(std('#ffffff'),.22),round);
+  const mt=tall.length?inst(new THREE.CylinderGeometry(.25,1.05,6.4,6),sway(std('#ffffff'),.2),tall):null,mk=inst(new THREE.CylinderGeometry(.18,.25,1.8,5),std('#6e5240'),trunks);
+  scene.add(mp,mr,mk);if(mt)scene.add(mt);
+  return new Grove(rec,[[mp,pines],[mt,tall],[mr,round]],[mk,trunks]);
+}
+// trees that can be knocked over; they lie for a while and then grow back
+export class Grove{
+  constructor(rec,crowns,trunk){this.rec=rec;this.crowns=crowns;this.trunk=trunk;this.hash=new Map();this.live=[];
+    for(const r of rec){const k=(r.x>>4)*4096+(r.z>>4);let a=this.hash.get(k);if(!a)this.hash.set(k,a=[]);a.push(r);}
+    this.M=new THREE.Matrix4();this.Q=new THREE.Quaternion();this.Y=new THREE.Quaternion();this.P=new THREE.Vector3();this.S=new THREE.Vector3();this.A=new THREE.Vector3();}
+  near(x,z,r,f){const a=x-r>>4,b=x+r>>4,c=z-r>>4,d=z+r>>4;for(let i=a;i<=b;i++)for(let j=c;j<=d;j++){const l=this.hash.get(i*4096+j);if(l)for(const q of l)if(!q.down&&(q.x-x)**2+(q.z-z)**2<r*r)f(q);}}
+  fell(r,dx,dz){if(r.down)return;const l=Math.hypot(dx,dz)||1;r.down=1;r.a=0;r.va=.6;r.ax=dz/l;r.az=-dx/l;r.age=0;this.live.push(r);}
+  pose(r,k){const put=(m,o,h)=>{if(!m)return;this.Q.setFromAxisAngle(this.A.set(r.ax,0,r.az),r.a);this.P.set(0,(o.y-r.h)*k,0).applyQuaternion(this.Q);this.P.x+=r.x;this.P.y+=r.h;this.P.z+=r.z;
+      this.S.set((o.sx||o.s)*k,(o.sy||o.s)*k,(o.sz||o.s)*k);this.M.compose(this.P,this.Q,this.S);m.setMatrixAt(h,this.M);m.instanceMatrix.needsUpdate=true;};
+    const [m,l]=this.crowns[r.t];put(m,l[r.i],r.i);put(this.trunk[0],this.trunk[1][r.k],r.k);}
+  update(dt){for(let i=this.live.length-1;i>=0;i--){const r=this.live[i];r.age+=dt;
+      if(r.age<22){if(r.a<1.5||r.va>0){r.va+=Math.sin(r.a+.12)*7*dt;r.a+=r.va*dt;if(r.a>1.5){r.a=1.5;r.va=r.va>.8?-r.va*.22:0;}this.pose(r,1);}}
+      else{r.a=0;const k=Math.min(1,(r.age-22)/3);this.pose(r,Math.max(.02,k*k*(3-2*k)));if(k>=1){r.down=0;this.live.splice(i,1);}}}}
 }
 
 /* ---------- clouds ---------- */
@@ -343,11 +391,15 @@ export function smoke(scene,upd,sources){
 export function herd(scene,upd,map,centres,n,colors,o={}){
   const list=[];for(let i=0;i<n;i++){const c=centres[i%centres.length],a=rnd()*6.28,r=rnd()*c[2];list.push({cx:c[0],cz:c[1],R:c[2],x:c[0]+Math.cos(a)*r,z:c[1]+Math.sin(a)*r,ry:rnd()*6.28,v:0,c:colors[i%colors.length]});}
   const sc=o.scale||1,bg=new THREE.BoxGeometry(1.1*sc,1*sc,2.1*sc),hg=new THREE.BoxGeometry(.6*sc,.6*sc,.7*sc);
-  const body=inst(bg,std('#ffffff'),list.map(o=>({...o,y:0}))),head=inst(hg,std('#ffffff'),list.map(o=>({...o,y:0,c:o.c==='#f4f2ec'&&o.patch?o.patch:o.c})));
+  const body=inst(bg,std('#ffffff',{dry:true}),list.map(o=>({...o,y:0}))),head=inst(hg,std('#ffffff',{dry:true}),list.map(o=>({...o,y:0,c:o.c==='#f4f2ec'&&o.patch?o.patch:o.c})));
   const legs=inst(new THREE.BoxGeometry(.9*sc,.7*sc,1.7*sc),std('#3b3330'),list.map(()=>({x:0,y:0,z:0})),false);
   scene.add(body,head,legs);const T={x:0,y:0,z:0,ry:0};
-  if(o.bells)o.bells.push(list);
-  upd.push((t,dt)=>{list.forEach((a,i)=>{if(Math.random()<.004)a.v=a.v?0:.6+Math.random()*.6;if(Math.random()<.01)a.ry+=(Math.random()-.5);
+  if(o.bells)o.bells.push(list);if(o.herds)o.herds.push({list,scale:sc});
+  upd.push((t,dt,pl)=>{list.forEach((a,i)=>{
+      if(a.off){T.x=0;T.z=0;T.y=-90;T.ry=0;setInst(body,i,T);setInst(legs,i,T);setInst(head,i,T);return;}
+      if(pl&&pl.veh&&!pl.veh.k.animal){const dx=a.x-pl.pos.x,dz=a.z-pl.pos.z,d=Math.hypot(dx,dz);if(d<13&&pl.speed>3){a.ry=Math.atan2(dx,dz);a.run=1.6;}}
+      if(a.run>0){a.run-=dt;a.v=a.run>0?4.6:0;}
+      if(Math.random()<.004)a.v=a.v?0:.6+Math.random()*.6;if(Math.random()<.01)a.ry+=(Math.random()-.5);
       if(Math.hypot(a.x-a.cx,a.z-a.cz)>a.R)a.ry=Math.atan2(a.cx-a.x,a.cz-a.z);
       a.x+=Math.sin(a.ry)*a.v*dt;a.z+=Math.cos(a.ry)*a.v*dt;const h=map.height(a.x,a.z);a.y=h;
       T.x=a.x;T.y=h+.95*sc+.1;T.z=a.z;T.ry=a.ry;setInst(body,i,T);T.y=h+.3*sc;setInst(legs,i,T);
@@ -438,8 +490,11 @@ export function bananas(scene,map,spots){
 
 // street lamps: dark poles by day, warm glows at night
 let glowTex=null;
-export function lamps(scene,night,curves,map,every=22){
+export function glow(){
   if(!glowTex){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,240,210,1)');gr.addColorStop(.18,'rgba(255,205,140,.75)');gr.addColorStop(1,'rgba(255,170,90,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);glowTex=new THREE.CanvasTexture(c);}
+  return glowTex;}
+export function lamps(scene,night,curves,map,every=22){
+  glow();
   const pts=[],poles=[],P=new THREE.Vector3(),Q=new THREE.Vector3();
   for(const cv of curves){const n=Math.floor(cv.L/every);for(let i=0;i<=n;i++){const u=i/Math.max(1,n);cv.curve.getPointAt(u,P);cv.curve.getPointAt(Math.min(1,u+.001),Q);Q.sub(P).normalize();
     const side=i%2?1:-1,x=P.x-Q.z*(cv.w/2+.9)*side,z=P.z+Q.x*(cv.w/2+.9)*side,h=meshH(map,x,z);if(h<.4)continue;pts.push(x,h+5.2,z);poles.push({x,y:h+2.6,z,sx:1,sy:1,sz:1});}}
