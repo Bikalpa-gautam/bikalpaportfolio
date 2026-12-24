@@ -7,7 +7,7 @@ import {xmas,winter} from './weather.js?v=5';
 const std=(c,o={})=>std0(c,{dry:true,...o});
 export function spot(ctx,map,x,z,r=2,min=.8,ok=null){ // the nearest free, flat, dry place
   for(let k=0;k<(ok?900:260);k++){const a=k*2.4,q=Math.sqrt(k)*1.7,X=x+Math.cos(a)*q,Z=z+Math.sin(a)*q,h=meshH(map,X,Z);if(h<min)continue;
-    if(Math.hypot(meshH(map,X+2,Z)-meshH(map,X-2,Z),meshH(map,X,Z+2)-meshH(map,X,Z-2))/4>.34)continue;if(ok&&!ok(X,Z))continue;if(ctx.col.some(([a2,b,c])=>Math.hypot(X-a2,Z-b)<c+r))continue;if(ctx.taken&&ctx.taken.some(([a2,b,c])=>Math.hypot(X-a2,Z-b)<c+r))continue;
+    if(Math.hypot(meshH(map,X+2,Z)-meshH(map,X-2,Z),meshH(map,X,Z+2)-meshH(map,X,Z-2))/4>.34)continue;if(ok&&!ok(X,Z))continue;if(ctx.roads&&!ctx.roads.clear(X,Z,Math.min(3,r)+.4))continue;if(ctx.col.some(([a2,b,c])=>Math.hypot(X-a2,Z-b)<c+r))continue;if(ctx.taken&&ctx.taken.some(([a2,b,c])=>Math.hypot(X-a2,Z-b)<c+r))continue;
     let t=0;ctx.trees&&ctx.trees.near(X,Z,r+.7,()=>{t=1;});if(t)continue;(ctx.taken??=[]).push([X,Z,r]);return [X,Z];}
   return [x,z];}
 // from here it goes down, and keeps going

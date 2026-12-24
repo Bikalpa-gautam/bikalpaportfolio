@@ -41,6 +41,7 @@ export function sound(h){
       if(ctx.bells&&(bellT-=dt)<0){bellT=.25;let best=1e9;for(const herd of ctx.bells)for(const c of herd){if(c.off)continue;const d=Math.hypot(c.x-player.pos.x,(c.y||0)-player.pos.y,c.z-player.pos.z);if(d<best)best=d;}
         if(v&&v.k.animal&&player.speed>1)best=Math.min(best,8);if(best<60&&Math.random()<.35)bell(ss(60,6,best));}},
     step(){if(live())burst(N(),.06,h.snow()>.4?'highpass':'lowpass',h.snow()>.4?1800:700,h.snow()>.4?.05:.12);},
+    flap(d=5){if(!live())return;const t=N(),v=.05*Math.max(.1,1-d/14);for(let i=0;i<14;i++)burst(t+i*.055+Math.random()*.03,.04,'bandpass',900+Math.random()*900,v*(1-i/18)*3,.9);},
     whoosh(){if(live())tone(180,N(),.02,.05,.4,'sine',70);},
     thud(p){if(!live())return;const t=N();tone(120,t,.003,Math.min(.5,p*.05),.16,'sine',46);burst(t,.12,'lowpass',900,Math.min(.35,p*.035));},
     crack(){if(!live())return;const t=N();for(let i=0;i<4;i++)burst(t+i*.05+Math.random()*.03,.05,'bandpass',1200+Math.random()*1200,.22,1.5);burst(t+.5,.3,'lowpass',500,.25);},

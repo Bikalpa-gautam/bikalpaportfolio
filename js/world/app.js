@@ -9,6 +9,7 @@ import {sound} from './audio.js?v=5';
 import {Fleet,model} from './vehicles.js?v=5';
 import {Puffs} from './fx.js?v=5';
 import {furnish} from './extras.js?v=5';
+import {details} from './details.js?v=5';
 import {Play,RACES,progress,time} from './play.js?v=5';
 import {piste} from './maps.js?v=5';
 import {ICON,STAMP,icon} from './icons.js?v=5';
@@ -84,8 +85,8 @@ function load(id){
   if(scene){scene.remove(player.group,fleet.beam,fleet.beam.target);dispose(scene);map&&map.depthTex&&map.depthTex.dispose();folk.stop();}
   map=MAPS[id];scene=new THREE.Scene();scene.fog=fog;scene.add(sky,rays,hemi,sun,sun.target,player.group);
   ctx={upd:[],night:[],col:[],plat:[],cars:[],rides:[],herds:[],honk:v=>{const d=Math.hypot(v.x-player.pos.x,v.z-player.pos.z);if(d<60)sfx.honk('car',.6*(1-d/60));},thermals:map.thermals.map(([x,z])=>({x,z,y:map.height(x,z)}))};
-  map.build(scene,ctx);player.setMap(map,ctx);puffs=new Puffs(scene);fleet.map=map;fleet.ctx=ctx;wx.attach(scene,map);
-  furnish(scene,ctx,map,{gh:(x,z)=>fleet.gh(x,z,1e9),model,wing:canopy});fleet.attach(scene,ctx,map);play.attach(scene,ctx,map);
+  map.houses=[];map.build(scene,ctx);player.setMap(map,ctx);puffs=new Puffs(scene);fleet.map=map;fleet.ctx=ctx;wx.attach(scene,map);
+  furnish(scene,ctx,map,{gh:(x,z)=>fleet.gh(x,z,1e9),model,wing:canopy});details(scene,ctx,map,{model,puffs:()=>puffs,flap:d=>sfx.flap(d)});fleet.attach(scene,ctx,map);play.attach(scene,ctx,map);
   player.wear(id==='pokhara'?'topi':winter()?'beanie':'hair');player.scarf.visible=id==='zurich'&&winter();player.group.visible=true;
   drawMinimap();buildGoto();lightAt(hour);nearName='';syncDash();
   document.body.dataset.place=id;camera.position.copy(player.pos).add(new THREE.Vector3(0,160,40));intro=1;
