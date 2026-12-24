@@ -1,6 +1,6 @@
 # The street server
 
-Keeps five friends, their homes and their messages, and connects them live. It runs on Cloudflare's free plan
+Keeps six friends, their homes and their messages, and connects them live. It runs on Cloudflare's free plan
 (one Worker with one Durable Object); nothing has to be installed.
 
 ## Set up, once
@@ -13,7 +13,7 @@ Keeps five friends, their homes and their messages, and connects them live. It r
 4. Copy the Worker's address (`https://naya-bay.<name>.workers.dev`) into `js/server.js` of the site.
 
 The first account made becomes the owner, so make yours before sharing the code. The owner can give a friend a new
-password or free a seat from the phone in the game. Once five seats are taken nobody else can join.
+password or free a seat from the phone in the game. Once six seats are taken nobody else can join.
 
 ## What is kept
 

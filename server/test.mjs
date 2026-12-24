@@ -10,8 +10,8 @@ r=await mf.dispatchFetch('http://x/login',{method:'OPTIONS',headers:{Origin:S}})
 ok((await J(await post('/join',{code:'nope',id:'Asha',pass:'longenough'})))[1].error==='code','wrong invite code');
 ok((await J(await post('/join',{code:'blue-kettle-42',id:'Asha',pass:'short'})))[1].error==='password','short password');
 ok((await J(await post('/join',{code:'blue-kettle-42',id:'<b>x</b>',pass:'longenough'})))[1].error==='name','names are plain');
-const T=[];for(let i=0;i<5;i++){const [s,j]=await J(await post('/join',{code:'blue-kettle-42',id:'Friend'+i,pass:'password-'+i,look:{shirt:'#ff0000',evil:'x'}}));T.push(j.token);ok(s===200&&j.seat===i,'seat '+i);}
-ok((await J(await post('/join',{code:'blue-kettle-42',id:'Sixth',pass:'password-6'})))[1].error==='full','a sixth person finds no seat');
+const T=[];for(let i=0;i<6;i++){const [s,j]=await J(await post('/join',{code:'blue-kettle-42',id:'Friend'+i,pass:'password-'+i,look:{shirt:'#ff0000',evil:'x'}}));T.push(j.token);ok(s===200&&j.seat===i,'seat '+i);}
+ok((await J(await post('/join',{code:'blue-kettle-42',id:'Seventh',pass:'password-7'})))[1].error==='full','a seventh person finds no seat');
 ok((await J(await post('/join',{code:'blue-kettle-42',id:'friend1',pass:'password-6'})))[1].error==='taken','names are unique, whatever the case');
 ok((await post('/login',{id:'FRIEND1',pass:'password-1'})).status===200,'sign in');ok((await post('/login',{id:'Friend1',pass:'password-2'})).status===403,'wrong password');
 const conn=async(t,o=S)=>{const r=await mf.dispatchFetch('http://x/live',{headers:{Upgrade:'websocket',Origin:o,'Sec-WebSocket-Protocol':'street, t.'+t}});if(!r.webSocket)return {status:r.status};const w=r.webSocket,L=[];w.addEventListener('message',e=>L.push(JSON.parse(e.data)));let code=0;w.addEventListener('close',e=>{code=e.code;});w.accept();return {w,L,get code(){return code;},send:m=>w.send(JSON.stringify(m)),last:k=>L.filter(m=>m[0]===k).pop()};},nap=ms=>new Promise(r=>setTimeout(r,ms));

@@ -1,9 +1,9 @@
-// The shared world behind bikalpagautam.com.np: five seats, five homes, one street.
+// The shared world behind bikalpagautam.com.np: six seats, six homes, one street.
 // One Cloudflare Worker with one Durable Object. The object keeps accounts, homes and messages in its own SQLite database
 // and holds the live connections. Nothing here is personal beyond a name, an avatar and what the friends build and write.
 import {DurableObject} from 'cloudflare:workers';
 
-const SEATS=5,SESSION_DAYS=90,ROUNDS=100000,MAX_BLOCKS=24000,PLOT={x:30,y0:-24,y1:60,z:30};
+const SEATS=6,SESSION_DAYS=90,ROUNDS=100000,MAX_BLOCKS=24000,PLOT={x:30,y0:-24,y1:60,z:30};
 const enc=new TextEncoder();
 const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const un64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
