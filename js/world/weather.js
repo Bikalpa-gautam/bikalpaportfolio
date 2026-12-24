@@ -48,7 +48,7 @@ export function weather(hooks){
       U.uC.value.copy(cam.position);U.uL.value.copy(env.light).lerp(env.hor,.4);if(env.night>.5)U.uL.value.addScalar(.18);
       vel.set(WIND.x*WIND.speed*1.4,-27,WIND.z*WIND.speed*1.4);off.addScaledVector(vel,dt);offS.x+=WIND.x*WIND.speed*.55*dt;offS.z+=WIND.z*WIND.speed*.55*dt;offS.y-=(2.1+WIND.speed*.12)*dt;
       for(const o of [off,offS]){o.x%=74;o.y%=46;o.z%=74;}
-      U.uA.value=W.rain;rain.visible=W.rain>.02;US.uA.value=W.snow;US.uT.value=t;snow.visible=W.snow>.02;US.uH.value=innerHeight*1.1;
+      U.uA.value=W.rain;rain.visible=W.rain>.02&&!W.roof;US.uA.value=W.snow;US.uT.value=t;snow.visible=W.snow>.02&&!W.roof;US.uH.value=innerHeight*1.1;
       if(W.kind==='storm'&&(next-=dt)<0){next=3+Math.random()*7;strike(cam.position.x,cam.position.z,map);}
       boltT-=dt;bolt.visible=boltT>0;if(boltT>0&&boltT<.13&&boltT+dt>=.13)W.flash=.8;
     }};

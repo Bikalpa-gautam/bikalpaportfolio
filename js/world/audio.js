@@ -27,10 +27,10 @@ export function sound(h){
     get on(){return on;},get station(){return R&&R.i>=0?STATIONS[R.i]:'';},
     toggle(v=!on){on=v;if(on&&!ac)start();if(ac)(on?ac.resume():ac.suspend());h.onToggle(on);},
     frame(dt){if(!live())return;const t=N(),f=player.mode==='fly',v=player.veh,map=h.map(),ctx=h.ctx(),W=h.weather.W;
-      const air=f?.1:v&&v.k.type==='balloon'?.05:v?Math.min(.12,player.speed*.0032):.03;
+      const air=W.roof?.004:f?.1:v&&v.k.type==='balloon'?.05:v?Math.min(.12,player.speed*.0032):.03;
       wind.gain.setTargetAtTime(air+Math.min(.12,WIND.speed*.006),t,.4);windF.frequency.setTargetAtTime(f?900+player.air*20:380+WIND.speed*20+(v?player.speed*16:0),t,.4);
       motor.g.gain.setTargetAtTime(f?player.throttle*.05:0,t,.15);motor.os[0].frequency.setTargetAtTime(60+player.throttle*50,t,.2);
-      rain.gain.setTargetAtTime(W.rain*.055,t,.5);
+      rain.gain.setTargetAtTime(W.rain*(W.roof?.016:.055),t,.5);
       const S=v&&v.snd;if(S&&v.k.engine){const r=v.k.engine[0]*(1+v.rpm*v.k.engine[1]);for(const o of eng.os)o.frequency.setTargetAtTime(r*o.r,t,.05);eng.f.frequency.setTargetAtTime(300+v.rpm*v.k.engine[2]+v.load*500,t,.06);eng.g.gain.setTargetAtTime(v.k.engine[3]*(.45+v.load*.55),t,.08);}else eng.g.gain.setTargetAtTime(0,t,.1);
       screech.gain.setTargetAtTime(v&&v.slip>.25&&v.grounded&&v.onRoad&&h.snow()<.1?Math.min(.09,v.slip*.06):0,t,.04);
       if((wT-=dt)<0){wT=.5;let wet=0;const px=player.pos.x,pz=player.pos.z;for(let i=0;i<8;i++){const a=i*Math.PI/4;if(map.height(px+Math.cos(a)*18,pz+Math.sin(a)*18)<-.5)wet++;}
@@ -42,6 +42,8 @@ export function sound(h){
         if(v&&v.k.animal&&player.speed>1)best=Math.min(best,8);if(best<60&&Math.random()<.35)bell(ss(60,6,best));}},
     step(){if(live())burst(N(),.06,h.snow()>.4?'highpass':'lowpass',h.snow()>.4?1800:700,h.snow()>.4?.05:.12);},
     flap(d=5){if(!live())return;const t=N(),v=.05*Math.max(.1,1-d/14);for(let i=0;i<14;i++)burst(t+i*.055+Math.random()*.03,.04,'bandpass',900+Math.random()*900,v*(1-i/18)*3,.9);},
+    // digging, hammering, glass, doors
+    block(k,dig){if(!live())return;const t=N(),r=.9+Math.random()*.2;if(k==='dirt'){burst(t,.11,'lowpass',620*r,.3,.7);if(dig)burst(t+.05,.09,'bandpass',1500*r,.1,.8);}else if(k==='wood'){tone(210*r,t,.002,.22,.07,'triangle',120);burst(t,.04,'bandpass',1700*r,.13,1.2);}else if(k==='glass'){for(let i=0;i<(dig?6:2);i++)tone((2300+Math.random()*2600)*r,t+i*.018,.001,.05,.12,'sine');if(dig)burst(t,.16,'highpass',3800,.1);}else if(k==='door'){tone(150*r,t,.01,.07,.18,'sawtooth',95);burst(t+.16,.05,'lowpass',700,.16);}else if(k==='no'){tone(880*r,t,.001,.09,.09,'square',700);burst(t,.05,'highpass',2600,.1);}else{burst(t,.07,'bandpass',900*r,.3,1.4);tone(170*r,t,.002,.13,.05,'square',90);if(dig)burst(t+.05,.12,'lowpass',500,.16);}},
     whoosh(){if(live())tone(180,N(),.02,.05,.4,'sine',70);},
     thud(p){if(!live())return;const t=N();tone(120,t,.003,Math.min(.5,p*.05),.16,'sine',46);burst(t,.12,'lowpass',900,Math.min(.35,p*.035));},
     crack(){if(!live())return;const t=N();for(let i=0;i<4;i++)burst(t+i*.05+Math.random()*.03,.05,'bandpass',1200+Math.random()*1200,.22,1.5);burst(t+.5,.3,'lowpass',500,.25);},

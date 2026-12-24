@@ -22,7 +22,7 @@ const SHEETS={zurich:[[3,44,-24.5],[1,44,-54.6],[2,0,-70,1],[5,-222,-28],[7,415,
 
 const KEY='bg-world-1';let S={v:{},r:{},b:{},g:{},n:{}};
 try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')};}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+export const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
 export const progress=S;
 
 export class Play{
