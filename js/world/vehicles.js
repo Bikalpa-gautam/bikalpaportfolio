@@ -120,7 +120,7 @@ export class Fleet{
     if(air>6||bail){p.pos.y=v.y+2;p.mode='walk';p.toggleFly();}
     else{let ok=0;for(const o of [v.k.out,-v.k.out,v.k.out*1.6,-v.k.out*1.6]){const x=v.x+c*o,z=v.z-s*o;if(this.free(x,z,v.y,.5)){p.pos.set(x,this.gh(x,z,v.y+1)+.1,z);ok=1;break;}}
       if(!ok&&v.k.type==='boat'){for(let q=4;q<13&&!ok;q+=1.5)for(let a=0;a<12;a++){const x=v.x+Math.cos(a*.5236)*q,z=v.z+Math.sin(a*.5236)*q;if(this.free(x,z,2,.5)&&this.gh(x,z,3)>.2){p.pos.set(x,this.gh(x,z,3)+.1,z);ok=1;break;}}if(!ok)p.pos.set(v.x+c*2.6,.4,v.z-s*2.6);}}
-    v.gas=0;if(v.k.ski)this.remove(v);this.h.onExit();}
+    v.gas=0;if(v.k.ski){[v.x,v.z,v.yaw]=v.home;v.vx=v.vz=v.vy=0;v.y=this.gh(v.x,v.z,1e9);v.grounded=true;}this.h.onExit();}
   free(x,z,y,r){const g=this.gh(x,z,y+1);if(Math.abs(g-y)>2.4||g<.1)return false;return !this.ctx.col.some(([a,b,c])=>Math.hypot(x-a,z-b)<c+r);}
 
   /* ---------- the frame ---------- */
@@ -145,7 +145,7 @@ export class Fleet{
     if(M.legs){const s=Math.min(1,Math.abs(v.sp)/3),q=v.t*(3+Math.abs(v.sp)*1.5);M.legs.forEach((l,i)=>{l.rotation.x=Math.sin(q+(i===0||i===3?0:Math.PI))*.55*s;});v.b.position.y=Math.abs(Math.sin(q))*.1*s;M.head.rotation.x=Math.sin(q*.5)*.06+(act?0:.25);M.tl.rotation.z=Math.sin(v.t*2.2)*.4;}}
 
   ground(v,dt,I,env,act){
-    const K=v.k,s=Math.sin(v.yaw),c=Math.cos(v.yaw),snow=this.h.snow(v.y),wet=this.h.wet(),road=this.ctx.surf?this.ctx.surf(v.x,v.z):0;v.onRoad=road===2;
+    const K=v.k,s=Math.sin(v.yaw),c=Math.cos(v.yaw),snow=this.h.snow(v.y,v.x,v.z),wet=this.h.wet(),road=this.ctx.surf?this.ctx.surf(v.x,v.z):0;v.onRoad=road===2;
     let f=v.vx*s+v.vz*c,l=v.vx*c-v.vz*s;const hb=act&&I.jump&&!K.hop;
     // wheels
     const wb=K.wb,tw=K.tw,yy=v.y+.5,hf=this.gh(v.x+s*wb,v.z+c*wb,yy),hr=this.gh(v.x-s*wb,v.z-c*wb,yy),hl=this.gh(v.x+c*tw,v.z-s*tw,yy),hx=this.gh(v.x-c*tw,v.z+s*tw,yy);
@@ -153,7 +153,7 @@ export class Fleet{
     let grip=(road===2?1:K.rough?.86:.62)*(1-.3*wet)*(K.ski?1:1-.62*snow*(K.rough?.5:1));
     if(v.grounded){
       const top=K.max*(road===2||K.ski?1:mix(.52,1,K.rough||0))*(1-snow*(K.ski?0:.22));let a=0;v.load=Math.abs(I.y);
-      if(K.ski){a=-9.81*Math.sin(slope)*1.05;const w=snow>.35?1:.1;a-=Math.sign(f)*(w>.5?.35:5.5)+f*Math.abs(f)*(I.y>0?.0042:.0075)/1;if(I.y<0)a-=Math.sign(f)*Math.min(9,Math.abs(f)*2.2);if(I.y>0&&Math.abs(f)<4)a+=3.4;l*=Math.exp(-dt*1.5);f-=Math.abs(v.steer)*Math.abs(f)*.12*dt;}
+      if(K.ski){a=-9.81*Math.sin(slope)*1.05;const w=snow>.35?1:.1;a-=Math.sign(f)*(w>.5?.35:5.5)+f*Math.abs(f)*(I.y>0?.0042:.0075)/1;if(I.y<0)a-=Math.sign(f)*Math.min(9,Math.abs(f)*2.2);if(I.y>0&&Math.abs(f)<4)a+=4.4;if(act&&Math.abs(f)<3.5&&Math.hypot(slope,side)>.05){const gx=meshH(this.map,v.x+3,v.z)-meshH(this.map,v.x-3,v.z),gz=meshH(this.map,v.x,v.z+3)-meshH(this.map,v.x,v.z-3);v.yaw+=Math.max(-1,Math.min(1,wrap(Math.atan2(-gx,-gz)-v.yaw)))*dt*1.7*(1-Math.min(1,Math.abs(I.x)));}l*=Math.exp(-dt*1.5);f-=Math.abs(v.steer)*Math.abs(f)*.12*dt;}
       else{
         if(I.y>0)a=f<-.5?22:K.acc*I.y*Math.max(0,1-Math.pow(Math.max(0,f)/top,2))*Math.min(1,.45+grip*.65);else if(I.y<0)a=f>.8?-24*Math.min(1,.35+grip)*-I.y:K.acc*.55*I.y*Math.max(0,1-Math.abs(f)/(K.max*.3));
         else a=-Math.sign(f)*Math.min(Math.abs(f)/Math.max(dt,.001),1.6+Math.abs(f)*.09);
@@ -175,14 +175,14 @@ export class Fleet{
     if(ny<=g2+.02){const hard=-(v.vy)-Math.max(0,-(g2-v.y)/Math.max(dt,.004));if(!v.grounded&&v.air>.25&&act){this.h.land(v,Math.min(14,-v.vy),v.air);this.shake=Math.min(.6,-v.vy*.03);}
       const climb=(g2-v.y)/Math.max(dt,.004);v.y=v.y+(g2-v.y)*Math.min(1,dt*30);v.vy=Math.max(-8,Math.min(K.ski||K.two?15:12,Math.min(climb,Math.abs(v.sp)*.75)))*.94;v.grounded=true;v.air=0;void hard;}
     else{const gap=ny-g2;if(v.grounded&&gap<.16&&v.vy<1.5){v.y=g2+gap*.4;}else{v.y=ny;v.grounded=false;v.air=(v.air||0)+dt;}}
-    const k=v.grounded?Math.min(1,dt*13):Math.min(1,dt*1.2);v.pitch+=((v.grounded?slope:Math.atan2(v.vy,Math.max(6,Math.abs(f)))*.6)-v.pitch)*k;v.roll+=((v.grounded?-side*(K.two||K.ski?.3:1):0)-v.roll)*k*-1*-1;
+    const k=v.grounded?Math.min(1,dt*13):Math.min(1,dt*1.2);v.pitch+=((v.grounded?slope:Math.atan2(v.vy,Math.max(6,Math.abs(f)))*.6)-v.pitch)*k;v.roll+=((v.grounded?side*(K.two||K.ski?.3:1):0)-v.roll)*k;
     const ln=K.two||K.ski?v.steer*Math.min(1,Math.abs(f)/14)*(K.ski?.62:.72):K.animal?0:-v.steer*Math.min(1,Math.abs(f)/22)*.07;v.lean+=(ln-v.lean)*Math.min(1,dt*7);
     // marks and dust
     if(v.grounded&&Math.abs(f)>1.5&&(act||v.slip>.3)){const px=Math.cos(v.yaw),pz=-Math.sin(v.yaw),bx=v.x-Math.sin(v.yaw)*wb,bz=v.z-Math.cos(v.yaw)*wb;v.mk=(v.mk||0)+Math.abs(f)*dt;
       if(v.mk>.55){v.mk=0;const hw=K.ski?.07:K.two?.07:.13,sn=snow>.3&&road!==2,skid=v.slip>.32,show=sn?[.62,.69,.8,.75]:road===2?(skid&&!K.animal?[.08,.08,.09,.42]:null):K.animal?null:[.33,.25,.17,.3];
         for(const sd of K.two?[0]:[-1,1]){const x=bx+px*tw*sd,z=bz+pz*tw*sd;if(show)this.tr.mark(sd,x,this.gh(x,z,v.y+.6),z,px*hw,pz*hw,...show,sn?90:45);else this.tr.lift_(sd);}}
       const P=this.h.puffs,q=Math.abs(f)*(K.ski?.05+Math.abs(v.steer)*.09:road===2?(v.slip>.4?.03:0):.022+v.slip*.03);if(Math.random()<q*dt*60){const sd=K.ski?(v.steer>0?-1:1):Math.random()<.5?-1:1,x=bx+px*tw*sd,z=bz+pz*tw*sd,sn=snow>.3&&road!==2;
-        const C=sn?[.93,.96,1]:road===2?[.8,.8,.82]:wet>.4?[.45,.38,.3]:this.map.id==='pokhara'?[.78,.62,.45]:[.72,.68,.5];P.add(x,v.y+.15,z,-v.vx*.05+px*sd*(K.ski?3:1)+(Math.random()-.5),1.2+Math.random()*(K.ski?3.4:1.3),-v.vz*.05+pz*sd*(K.ski?3:1)+(Math.random()-.5),.7+Math.random()*.6,K.ski?.35:.5,...C,sn?.75:.4,sn?.6:1.6,1.6,K.ski?6:1);}
+        const C=sn?[.93,.96,1]:road===2?[.8,.8,.82]:wet>.4?[.45,.38,.3]:this.map.id==='pokhara'?[.78,.62,.45]:[.72,.68,.5];P.add(x,v.y+.15,z,-v.vx*.05+px*sd*(K.ski?3:1)+(Math.random()-.5),1.2+Math.random()*(K.ski?3.4:1.3),-v.vz*.05+pz*sd*(K.ski?3:1)+(Math.random()-.5),.7+Math.random()*.6,K.ski?.3:sn?.26:.5,...C,sn?(K.ski?.5:.3):.36,sn?.9:1.6,1.6,K.ski?6:1);}
     }else if(!v.grounded)for(const sd of [-1,0,1])this.tr.lift_(sd);
   }
   // walls, trees, other cars
@@ -206,8 +206,8 @@ export class Fleet{
     for(const p of this.ctx.piers||[]){const d=Math.hypot(v.x-p[0],v.z-p[1]);if(d<p[2]+1.4){v.x=p[0]+(v.x-p[0])/d*(p[2]+1.4);v.z=p[1]+(v.z-p[1])/d*(p[2]+1.4);v.vx*=.5;v.vz*=.5;}}
     v.sp=v.vx*s2+v.vz*c2;v.slip=0;v.grounded=true;v.rpm+=(Math.min(1.1,Math.abs(v.sp)/K.max*.8+v.load*.3)-v.rpm)*Math.min(1,dt*3);const q=Math.abs(v.sp)/K.max,A=.05+WIND.speed*.02;
     v.y=.12+Math.sin(v.t*1.7+v.x*.09)*A+q*.28;v.pitch+=(q*.16*Math.sign(v.sp)+Math.sin(v.t*2.1)*.02*(1+q*2)-v.pitch)*Math.min(1,dt*4);v.lean+=(v.steer*q*.42-v.lean)*Math.min(1,dt*4);v.roll=Math.sin(v.t*1.3)*.03;
-    if(Math.abs(v.sp)>2){const P=this.h.puffs;v.mk=(v.mk||0)+Math.abs(v.sp)*dt;if(v.mk>.8){v.mk=0;for(const sd of [-1,1])this.tr.mark('w'+sd+v.home[0],v.x-s2*2.8+c2*sd*(.7+q*.4),.17,v.z-c2*2.8-s2*sd*(.7+q*.4),c2*(.16+q*.3),-s2*(.16+q*.3),.95,.98,1,.34+q*.2,5.5);}
-      if(Math.random()<q*dt*55){const sd=Math.random()<.5?-1:1;P.add(v.x+s2*1.6+c2*sd*1.1,.3,v.z+c2*1.6-s2*sd*1.1,c2*sd*(2+q*4)+v.vx*.35,1.4+q*2.6*Math.random(),-s2*sd*(2+q*4)+v.vz*.35,.75,.3,.94,.98,1,.75,.5,1,8);}}
+    if(Math.abs(v.sp)>2){const P=this.h.puffs;v.mk=(v.mk||0)+Math.abs(v.sp)*dt;if(v.mk>.8){v.mk=0;for(const sd of [-1,1])this.tr.mark('w'+sd+v.home[0],v.x-s2*1.3+c2*sd*(.72+q*.2),.17,v.z-c2*1.3-s2*sd*(.72+q*.2),c2*(.1+q*.16),-s2*(.1+q*.16),.93,.97,1,.2+q*.14,6);this.tr.mark('m'+v.home[0],v.x-s2*1.6,.15,v.z-c2*1.6,c2*.62,-s2*.62,.82,.93,.97,.1+q*.1,7);}
+      if(Math.random()<q*dt*55){const sd=Math.random()<.5?-1:1;P.add(v.x+s2*1.6+c2*sd*1.1,.3,v.z+c2*1.6-s2*sd*1.1,c2*sd*(2+q*4)+v.vx*.35,1.4+q*2.6*Math.random(),-s2*sd*(2+q*4)+v.vz*.35,1,.26,.94,.98,1,.42,.9,1,8);if(Math.random()<q*dt*30)P.add(v.x-s2*2.9+(Math.random()-.5)*.8,.2,v.z-c2*2.9+(Math.random()-.5)*.8,(Math.random()-.5)*1.5,.5+q*2*Math.random(),(Math.random()-.5)*1.5,1.3,.4,.94,.98,1,.34,1.3,1.4,3);}}
   }
   heli(v,dt,I,env,act){const K=v.k,M=v.M;v.sp0=(v.sp0||0)+((act?1:0)-(v.sp0||0))*Math.min(1,dt*(act?.75:.35));const p=v.sp0,g=this.gh(v.x,v.z,v.y+1),agl=v.y-Math.max(g,g<-.5?0:g),up=act?(I.jump?1:0)-(I.run?1:0):-.6,fly=p>.7;
     v.steer+=(I.x-v.steer)*Math.min(1,dt*3);if(fly){v.yaw-=v.steer*1.25*dt;const s=Math.sin(v.yaw),c=Math.cos(v.yaw),low=ss(0,3,agl),fx=s*I.y*K.max*low,fz=c*I.y*K.max*low;const e=Math.min(1,dt*.75);v.vx+=(fx+WIND.x*WIND.speed*.35*low-v.vx)*e;v.vz+=(fz+WIND.z*WIND.speed*.35*low-v.vz)*e;v.vy+=(up*11-v.vy)*Math.min(1,dt*1.6);}

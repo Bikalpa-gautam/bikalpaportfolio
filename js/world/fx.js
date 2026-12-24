@@ -5,14 +5,14 @@ export class Puffs{
     this.p=A('position',3);this.c=A('color',4);this.s=A('size',1);this.v=new Float32Array(n*3);this.l=new Float32Array(n);this.L=new Float32Array(n);this.k=new Float32Array(n*3);
     const mk=add=>{const m=new THREE.Points(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.NormalBlending,uniforms:{uH:{value:700},uL:{value:new THREE.Color(1,1,1)}},
       vertexShader:'attribute vec4 color;attribute float size;uniform float uH;varying vec4 vC;void main(){vC=color;vec4 m=modelViewMatrix*vec4(position,1.);gl_PointSize=clamp(uH*size/-m.z,0.,90.);gl_Position=projectionMatrix*m;}',
-      fragmentShader:'uniform vec3 uL;varying vec4 vC;void main(){float d=length(gl_PointCoord-.5);if(d>.5||vC.a<=0.)discard;vec3 c=vC.a>1.?vC.rgb:vC.rgb*uL;gl_FragColor=vec4(c,min(1.,vC.a)*smoothstep(.5,.34,d));}'}));m.frustumCulled=false;m.renderOrder=4;scene.add(m);return m;};
+      fragmentShader:'uniform vec3 uL;varying vec4 vC;void main(){float d=length(gl_PointCoord-.5);if(d>.5||vC.a<=0.)discard;vec3 c=vC.a>1.?vC.rgb:vC.rgb*uL;gl_FragColor=vec4(c,min(1.,vC.a)*smoothstep(.5,.08,d));}'}));m.frustumCulled=false;m.renderOrder=4;scene.add(m);return m;};
     this.m=mk();}
   // grow: size change per second; drag; grav. Alpha above 1 means it glows and ignores the daylight
   add(x,y,z,vx,vy,vz,life,size,r,g,b,a=.7,grow=0,drag=1.5,grav=0){const i=this.i=(this.i+1)%this.n;this.p.set([x,y,z],i*3);this.v.set([vx,vy,vz],i*3);this.c.set([r,g,b,a],i*4);this.s[i]=size;this.l[i]=this.L[i]=life;this.k.set([grow,drag,grav],i*3);this.a??=new Float32Array(this.n);this.a[i]=a;this.live=1;}
   update(dt,env,h){this.m.material.uniforms.uL.value.copy(env.light);this.m.material.uniforms.uH.value=h*1.1;if(!this.live)return;let any=0;const {p,v,l,L,k,c,s}=this;
     for(let i=0;i<this.n;i++){if(l[i]<=0){if(c[i*4+3]){c[i*4+3]=0;s[i]=0;}continue;}any=1;l[i]-=dt;const e=Math.exp(-k[i*3+1]*dt);v[i*3]*=e;v[i*3+1]=v[i*3+1]*e-k[i*3+2]*dt;v[i*3+2]*=e;p[i*3]+=v[i*3]*dt;p[i*3+1]+=v[i*3+1]*dt;p[i*3+2]+=v[i*3+2]*dt;s[i]+=k[i*3]*dt;const f=Math.max(0,l[i]/L[i]),a=this.a[i];c[i*4+3]=a>1?(f>.02?1.01+f:0):a*f;}
     this.live=any;for(const q of ['position','color','size'])this.g.attributes[q].needsUpdate=true;}
-  firework(x,y,z,col,n=90,sp=17){const [r,g,b]=col;for(let i=0;i<n;i++){const u=Math.random()*6.283,w=Math.random()*2-1,q=Math.sqrt(1-w*w),k=sp*(.75+Math.random()*.3);this.add(x,y,z,Math.cos(u)*q*k,w*k,Math.sin(u)*q*k,1.5+Math.random()*.9,1.5,r,g,b,2,-.35,1.1,5);}}
+  firework(x,y,z,col,n=90,sp=17){const [r,g,b]=col;for(let i=0;i<n;i++){const u=Math.random()*6.283,w=Math.random()*2-1,q=Math.sqrt(1-w*w),k=sp*(.75+Math.random()*.3);this.add(x,y,z,Math.cos(u)*q*k,w*k,Math.sin(u)*q*k,1.5+Math.random()*.9,2.1,r,g,b,2,-.35,1.1,5);}}
 }
 export class Trail{
   constructor(scene,n=900,lift=.05){this.n=n;this.i=0;this.last=null;const g=this.g=new THREE.BufferGeometry();this.p=new Float32Array(n*12);this.c=new Float32Array(n*16);this.life=new Float32Array(n);this.lift=lift;

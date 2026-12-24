@@ -14,7 +14,7 @@ export function weathered(m,k=1){
       vWY=(modelMatrix*wq).y;`);
     sh.fragmentShader='uniform float uSnow,uSnowY,uWet;varying float vWY;\n'+sh.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
       {vec3 wn=(vec4(normal,0.)*viewMatrix).xyz;float sk=min(1.,uSnow*1.15)*${k.toFixed(2)}*smoothstep(.42,.72,wn.y)*smoothstep(uSnowY-14.,uSnowY+14.,vWY);
-      diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.2*uWet),vec3(.86,.9,.96),sk);roughnessFactor=mix(roughnessFactor,.4,uWet*.65*(1.-sk));}`);};
+      diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.2*uWet),vec3(.66,.71,.8),sk);roughnessFactor=mix(roughnessFactor,.4,uWet*.65*(1.-sk));}`);};
   m.customProgramCacheKey=()=>key+'|w'+k;return m;
 }
 export const std=(color,o={})=>{const {dry,...q}=o,m=new THREE.MeshStandardMaterial({color,roughness:.9,flatShading:true,...q});return dry?m:weathered(m);};
@@ -123,8 +123,8 @@ export function groundMaterial(map){
       }
       float gsn=0.;
       if(uSnow>.01){vec3 gn=normalize(cross(dFdx(vW),dFdy(vW)));float pt=fb(vW.xz*.045)*.55+fb(vW.xz*.33)*.45;
-        gsn=clamp((uSnow*1.75-pt)*3.2,0.,1.)*smoothstep(.5,.78,abs(gn.y))*smoothstep(uSnowY-16.,uSnowY+16.,vW.y)*smoothstep(.2,1.1,vW.y);
-        vec3 sc=mix(vec3(.80,.86,.95),vec3(.93,.95,.98),fb(vW.xz*.02+vW.y*.05));
+        gsn=clamp((uSnow*1.75-pt)*3.2,0.,1.)*smoothstep(.34,.84,abs(gn.y))*smoothstep(uSnowY-16.,uSnowY+16.,vW.y)*smoothstep(.2,1.1,vW.y);
+        vec3 sc=mix(vec3(.5,.58,.74),vec3(.71,.745,.8),smoothstep(.15,.8,fb(vW.xz*.02+vW.y*.05)));sc*=.95+.09*fb(vW.xz*vec2(.9,.35));sc+=step(.992,h2(floor(vW.xz*26.)))*.4*(1.-smoothstep(5.,17.,distance(cameraPosition,vW)));
         gsn*=.96;diffuseColor.rgb=mix(diffuseColor.rgb,sc,gsn);wet*=1.-gsn;}
       diffuseColor.rgb*=1.-.24*uWet*(1.-gsn);`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(roughnessFactor,.5,uWet*(1.-gsn)*.8),.16,wet);');};
   mat.customProgramCacheKey=()=>'terrain2';

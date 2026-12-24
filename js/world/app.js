@@ -10,6 +10,7 @@ import {Fleet,model} from './vehicles.js?v=5';
 import {Puffs} from './fx.js?v=5';
 import {furnish} from './extras.js?v=5';
 import {Play,RACES,progress,time} from './play.js?v=5';
+import {piste} from './maps.js?v=5';
 import {ICON,STAMP,icon} from './icons.js?v=5';
 import {mountGate} from './gate.js?v=5';
 import {people} from './people.js?v=5';
@@ -74,7 +75,7 @@ const folk=people();let puffs=null;
 const wx=weather({thunder:d=>sfx.thunder(d)});
 const sfx=sound({env,player,map:()=>map,ctx:()=>ctx,weather:wx,snow:()=>SEASON.snow.value*(map&&map.id==='zurich'?1:0),onToggle:on=>{$('#sound-btn').setAttribute('aria-pressed',on);if(on){folk.unlock();if(player.veh&&player.veh.k.engine)sfx.radioOn();}else folk.stop();}});
 const say=(kind,w,d)=>folk.shout(map.id,kind,sfx.on,w,d);
-const fleet=new Fleet({player,sfx,say,get puffs(){return puffs;},snow:y=>SEASON.snow.value*ss(SEASON.snowY.value-14,SEASON.snowY.value+14,y),wet:()=>SEASON.wet.value,lift:(x,y,z)=>env.lift(x,y,z),dodge:(w,d)=>say('sorry',w,d),land:(v,p,air)=>{sfx.thud(p);if(air>1.1&&v.k.type==='ground')toast(air.toFixed(1)+' s');},onEnter:onEnter,onExit:onExit});
+const fleet=new Fleet({player,sfx,say,get puffs(){return puffs;},snow:(y,x,z)=>{const p=map.id==='zurich'&&piste(x,z);return p&&p[0]<12.5?1:Math.max(map.id==='zurich'?ss(185,205,y):ss(250,280,y),SEASON.snow.value*ss(SEASON.snowY.value-14,SEASON.snowY.value+14,y));},wet:()=>SEASON.wet.value,lift:(x,y,z)=>env.lift(x,y,z),dodge:(w,d)=>say('sorry',w,d),land:(v,p,air)=>{sfx.thud(p);if(air>1.1&&v.k.type==='ground')toast(air.toFixed(1)+' s');},onEnter:onEnter,onExit:onExit});
 const play=new Play({player,sfx,say,fleet,get puffs(){return puffs;},gh:(x,z,y=1e9)=>fleet.gh(x,z,y),ghost,toast,task,clock:raceClock,count,medal,paid,stamp:stampIn,sheet:i=>{setTimeout(()=>openWork(i),900);}});
 function canopy(c){const g=new THREE.Group(),arc=Math.PI*.62,t=new THREE.TorusGeometry(4,.42,6,22,arc);t.rotateZ((Math.PI-arc)/2);t.scale(1,1,3.2);const m=new THREE.Mesh(t,new THREE.MeshStandardMaterial({color:c,roughness:.8,flatShading:true}));m.position.y=2.4;m.castShadow=true;g.add(m);
   g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([-3.5,3.5,-2,2].flatMap((x,i)=>[new THREE.Vector3(0,1.6,0),new THREE.Vector3(x,i<2?4.2:5.8,0)])),new THREE.LineBasicMaterial({color:0x333333})));return g;}
@@ -243,7 +244,7 @@ function fade(fn){const f=$('#fade');f.classList.add('on');setTimeout(()=>{fn();
 const typing=e=>e.target.closest&&e.target.closest('input,textarea');
 const KON=['arrowup','arrowup','arrowdown','arrowdown','arrowleft','arrowright','arrowleft','arrowright','b','a'];let kon=0;
 function act(){if(uiOpen||!started)return;if(fleet.cur||fleet.ride||fleet.zip){play.race&&play.quit();fleet.exit();return;}if(target)target.go();}
-function fly(){if(fleet.zip)return;if(play.race)play.quit();if(fleet.cur||fleet.ride)fleet.exit(true);else player.toggleFly();sfx.whoosh();cue(null);}
+function fly(){if(fleet.zip)return;if(play.race)play.quit();if(fleet.cur||fleet.ride)fleet.exit(true);else player.toggleFly();sfx.whoosh();cue(player.mode==='fly'?'fly':null);}
 let honks=[];
 function horn(){const v=fleet.cur;if(v){if(v.k.horn)sfx.honk(v.k.horn==='bus'?'bus_'+map.id:v.k.horn);for(const w of ctx.people||[])if(w.x!==undefined&&Math.hypot(w.x-v.x,w.z-v.z)<11){w.hold=1.1;w.hop=.45;w.face=Math.atan2(v.x-w.x,v.z-w.z);}
     const n=performance.now();honks=honks.filter(t=>n-t<9000);honks.push(n);if(env.night>.6&&honks.length>3&&v.k.engine){honks=[];toast(map.id==='zurich'?'Nachtruhe!':'Shhh.');setTimeout(()=>say('ssh'),300);}}
@@ -280,7 +281,7 @@ function skipTime(){const night=env.night>.5;hourTarget=night?(hour<9?9:33):(hou
 $('#time-btn').onclick=skipTime;
 
 /* ---------- what the screen says, briefly ---------- */
-const KEYS_={walk:[['W A S D','move'],['Space','jump'],['E','hand'],['F','wing']],ground:[['W A S D','wheel'],['Space','brake'],['H','horn'],['R','note'],['E','out']],hop:[['W A S D','move'],['Space','jump'],['H','horn'],['E','out']],ski:[['W A S D','ski'],['Space','jump'],['E','out']],boat:[['W A S D','wheel'],['H','horn'],['R','note'],['E','out']],heli:[['W A S D','move'],['Space','up'],['Shift','down'],['F','wing'],['E','out']],balloon:[['Space','flame'],['Shift','down'],['F','wing'],['E','out']],ride:[['F','wing'],['E','out']],zip:[]};
+const KEYS_={walk:[['W A S D','move'],['Space','jump'],['E','hand'],['F','wing']],ground:[['W A S D','wheel'],['Space','brake'],['H','horn'],['R','note'],['E','out']],hop:[['W A S D','move'],['Space','jump'],['H','horn'],['E','out']],ski:[['W A S D','ski'],['Space','jump'],['E','out']],boat:[['W A S D','wheel'],['H','horn'],['R','note'],['E','out']],heli:[['W A S D','move'],['Space','up'],['Shift','down'],['F','wing'],['E','out']],balloon:[['Space','flame'],['Shift','down'],['F','wing'],['E','out']],ride:[['F','wing'],['E','out']],zip:[],fly:[['W A S D','wing'],['Space','up'],['Shift','down'],['F','out']]};
 let cueT=0;
 function cue(k){const c=$('#cue');clearTimeout(cueT);if(!k||touch||!KEYS_[k]||!KEYS_[k].length){c.classList.remove('on');return;}
   c.innerHTML=KEYS_[k].map(([q,i])=>`<span class="keys">${q.split(' ').map(x=>`<kbd${x.length>1?' class="wide"':''}>${x}</kbd>`).join('')}${icon(i)}</span>`).join('');c.classList.add('on');cueT=setTimeout(()=>c.classList.remove('on'),k==='walk'?9000:6500);}
@@ -361,7 +362,7 @@ function draw(){
   const W=wx.W;rayMat.uniforms.uK.value=ss(-3,2,env.el)*(1-ss(6,16,env.el))*.3*(1-W.grey);rays.visible=rayMat.uniforms.uK.value>.005;
   if(rays.visible){rays.position.copy(camera.position).addScaledVector(sunDir,2600);rays.quaternion.copy(camera.quaternion);rays.scale.setScalar(3400);rayMat.uniforms.uCol.value.set('#ffc890');rayMat.uniforms.uT.value=simT;}
   sun.position.copy(player.pos).addScaledVector(sun.userData.dir,300);sun.target.position.copy(player.pos);
-  fx.render(scene,camera,{sun:sunDir,night:env.night,t:simT,speed:photo.on?0:spd,bloom:mix(.5,1.05,env.night)+W.flash*.6,rays:ss(-2,3,env.el)*mix(1,.4,ss(14,40,env.el))*(1-W.grey)*.62});
+  fx.render(scene,camera,{sun:sunDir,night:env.night,t:simT,speed:photo.on?0:spd*(player.mode==='fly'||fleet.cur&&fleet.cur.k.type==='heli'?.45:1),bloom:mix(.5,1.05,env.night)+W.flash*.6,rays:ss(-2,3,env.el)*mix(1,.4,ss(14,40,env.el))*(1-W.grey)*.62});
 }
 function frame(){
   requestAnimationFrame(frame);if(!scene||window.__hold)return;

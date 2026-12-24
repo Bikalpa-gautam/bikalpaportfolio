@@ -5,11 +5,13 @@ import {xmas,winter} from './weather.js?v=5';
 // What makes the two places worth poking around in: vehicles to take, ziplines, musicians, dogs, speed cameras,
 // and in December the Christmas market, the street lights and somebody in red under a paraglider.
 const std=(c,o={})=>std0(c,{dry:true,...o});
-export function spot(ctx,map,x,z,r=2,min=.8){ // the nearest free, flat, dry place
-  for(let k=0;k<260;k++){const a=k*2.4,q=Math.sqrt(k)*1.7,X=x+Math.cos(a)*q,Z=z+Math.sin(a)*q,h=meshH(map,X,Z);if(h<min)continue;
-    if(Math.hypot(meshH(map,X+2,Z)-meshH(map,X-2,Z),meshH(map,X,Z+2)-meshH(map,X,Z-2))/4>.34)continue;if(ctx.col.some(([a2,b,c])=>Math.hypot(X-a2,Z-b)<c+r))continue;if(ctx.taken&&ctx.taken.some(([a2,b,c])=>Math.hypot(X-a2,Z-b)<c+r))continue;
+export function spot(ctx,map,x,z,r=2,min=.8,ok=null){ // the nearest free, flat, dry place
+  for(let k=0;k<(ok?900:260);k++){const a=k*2.4,q=Math.sqrt(k)*1.7,X=x+Math.cos(a)*q,Z=z+Math.sin(a)*q,h=meshH(map,X,Z);if(h<min)continue;
+    if(Math.hypot(meshH(map,X+2,Z)-meshH(map,X-2,Z),meshH(map,X,Z+2)-meshH(map,X,Z-2))/4>.34)continue;if(ok&&!ok(X,Z))continue;if(ctx.col.some(([a2,b,c])=>Math.hypot(X-a2,Z-b)<c+r))continue;if(ctx.taken&&ctx.taken.some(([a2,b,c])=>Math.hypot(X-a2,Z-b)<c+r))continue;
     let t=0;ctx.trees&&ctx.trees.near(X,Z,r+.7,()=>{t=1;});if(t)continue;(ctx.taken??=[]).push([X,Z,r]);return [X,Z];}
   return [x,z];}
+// from here it goes down, and keeps going
+export function runs(map,x,z,drop=30){const h=meshH(map,x,z);for(let k=0;k<46;k++){const gx=meshH(map,x+4,z)-meshH(map,x-4,z),gz=meshH(map,x,z+4)-meshH(map,x,z-4),l=Math.hypot(gx,gz);if(l/8>1.15||l/8<.03)return false;x-=gx/l*3;z-=gz/l*3;}return h-meshH(map,x,z)>drop;}
 function wetSpot(map,x,z,depth=-1.6){for(let k=0;k<400;k++){const a=k*2.4,q=Math.sqrt(k)*1.6,X=x+Math.cos(a)*q,Z=z+Math.sin(a)*q;if(meshH(map,X,Z)<depth)return [X,Z];}return [x,z];}
 const person=(shirt,legs='#2b3340',skin='#c99a74')=>{const g=new THREE.Group();for(const s of [-1,1])add(g,new THREE.BoxGeometry(.2,.8,.24),std(legs),s*.13,.4,0);add(g,new THREE.BoxGeometry(.54,.68,.32),std(shirt),0,1.14,0);add(g,new THREE.SphereGeometry(.2,10,8),std(skin),0,1.7,0);add(g,new THREE.SphereGeometry(.215,10,6,0,6.3,0,1.5),std('#2a1f1b'),0,1.74,-.02);g.arms=[-1,1].map(s=>{const a=new THREE.Group();a.position.set(s*.35,1.42,0);add(a,new THREE.BoxGeometry(.14,.6,.16),std(shirt),0,-.28,0);add(a,new THREE.BoxGeometry(.12,.13,.13),std(skin),0,-.62,0);g.add(a);return a;});return g;};
 export {person};
@@ -21,11 +23,11 @@ function bulbs(scene,night,list,size=1){const n=list.length,p=new Float32Array(n
   const o=new THREE.Points(g,m);o.frustumCulled=false;o.renderOrder=3;scene.add(o);night.push(k=>{m.uniforms.uK.value=.34+k*.9;m.uniforms.uH.value=innerHeight*1.1;});return o;}
 
 export function furnish(scene,ctx,map,H){
-  const {upd,night,col}=ctx,Z=map.id==='zurich',P=(x,z,r)=>spot(ctx,map,x,z,r),W=(x,z,d)=>wetSpot(map,x,z,d);reseed(Z?99:77);ctx.park=[];ctx.zips=[];ctx.radars=[];ctx.buskers=[];ctx.taken=[];ctx.dogs=[];const park=(k,s,yaw,c,o)=>ctx.park.push([k,s[0],s[1],yaw,c,o]);
+  const {upd,night,col}=ctx,Z=map.id==='zurich',P=(x,z,r)=>spot(ctx,map,x,z,r),W=(x,z,d)=>wetSpot(map,x,z,d),SK=(x,z,d=30)=>spot(ctx,map,x,z,1,.8,(a,b)=>runs(map,a,b,d));reseed(Z?99:77);ctx.park=[];ctx.zips=[];ctx.radars=[];ctx.buskers=[];ctx.taken=[];ctx.dogs=[];const park=(k,s,yaw,c,o)=>{if(k==='ski'){const [x,z]=s;yaw=Math.atan2(meshH(map,x-6,z)-meshH(map,x+6,z),meshH(map,x,z-6)-meshH(map,x,z+6));}ctx.park.push([k,s[0],s[1],yaw,c,o]);};
   if(Z){
-    park('roadster',[48.6,-19.4],.35,'#d9633b');park('bike',[50.5,-54],2.6,'#2f6fb3');park('bus',P(HB[0]+30,HB[1]+20,5),1.9,'#f2c22e',{});park('moto',P(tx(-20)+8,-20,1.4),.3,'#1d2230');park('bike',P(LIND[0]+15,LIND[1]+4,1.2),1,'#3a9a6a');
+    park('roadster',[56.6,-26],3.1,'#d9633b');park('bike',[50.5,-54],2.6,'#2f6fb3');park('bus',P(HB[0]+30,HB[1]+20,5),1.9,'#f2c22e',{});park('moto',P(tx(-20)+8,-20,1.4),.3,'#1d2230');park('bike',P(LIND[0]+15,LIND[1]+4,1.2),1,'#3a9a6a');
     park('boat',W(...shore(0,.3,1,-9)),.6,'#d9633b');park('boat',W(...shore(0,.52,-1,-9)),.6,'#2f6fb3');park('boat',W(...shore(2,.86,-1,-12)),-2.5,'#3a9a6a');park('heli',P(-116,-70,5),.8,'#d7332a');park('balloon',P(-140,60,4),0,'#d9633b');
-    park('balloon',P(250,300,4),0,'#2f6fb3');park('heli',P(150,858,4),2.6,'#d7332a');park('ski',P(168,872,1),-2.6,'#d9633b');park('ski',P(172,868,1),-2.6,'#2f6fb3');park('ski',P(-203,-26,1),1.2,'#d9633b');park('ski',P(150,730,1),-2.6,'#3a9a6a');park('roadster',P(430,585,2.4),-2.4,'#2f6fb3');park('moto',P(-150,-790,1.4),0,'#d9633b');
+    park('balloon',P(250,300,4),0,'#2f6fb3');park('heli',P(150,858,4),2.6,'#d7332a');park('ski',[235.5,912],0,'#d9633b');park('ski',[238.5,913],0,'#2f6fb3');park('heli',P(238,922,5),2.6,'#f2c22e');park('ski',SK(-203,-26,16),0,'#d9633b');park('ski',SK(150,730,20),0,'#3a9a6a');park('roadster',P(430,585,2.4),-2.4,'#2f6fb3');park('moto',P(-150,-790,1.4),0,'#d9633b');
   }else{
     park('jeep',P(178,46,2.4),-2.8,'#4f7a4a');park('moto',P(166,60,1.2),-2.2,'#1d2230');park('bike',P(184,96,1.2),-2.8,'#d9633b');park('bus',P(444,-136,4.6),1.57,'#e94b3c',{});park('boat',W(118,66),-1.6,'#d9633b');park('boat',W(108,12),-1.8,'#2f6fb3');park('boat',W(700,-70),1.2,'#f2c84b');
     park('heli',P(424,-46,5),1.6,'#d7332a');park('balloon',P(396,-112,4),0,'#d9633b');park('balloon',P(210,190,4),0,'#3a9a6a');park('moto',P(-48,-112,1.2),2,'#d9633b');park('jeep',P(640,-6,2.4),1.6,'#2f6fb3');park('cow',P(-20,-862,1.6),.6,'#2e2a28',{yak:true});park('cow',P(-52,-856,1.6),2,'#2e2a28',{yak:true});park('heli',P(-66,-884,5),.4,'#2f6fb3');

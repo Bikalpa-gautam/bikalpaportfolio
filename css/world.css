@@ -64,7 +64,7 @@ a{color:inherit}
 .orb{width:22px;height:22px;border-radius:50%;background:conic-gradient(from var(--a,0deg),var(--acc),#f2c14e,#7fb3d5,var(--acc));animation:spin 5s linear infinite;flex:none}
 @property --a{syntax:"<angle>";initial-value:0deg;inherits:false}
 @keyframes spin{to{--a:360deg}}
-#cue{position:fixed;left:50%;bottom:34px;translate:-50% 0;display:flex;gap:18px;opacity:0;transition:opacity .8s;pointer-events:none}
+#cue{position:fixed;left:50%;bottom:104px;translate:-50% 0;display:flex;gap:18px;opacity:0;transition:opacity .8s;pointer-events:none}
 #cue.on{opacity:1}
 #cue .keys{display:flex;gap:5px;align-items:center}
 #cue svg{width:28px;height:28px;margin-left:5px;fill:none;stroke:var(--ink);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 3px rgba(var(--bg-rgb),.9)) drop-shadow(0 0 1px rgba(var(--bg-rgb),1))}

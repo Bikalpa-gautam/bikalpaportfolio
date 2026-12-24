@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {meshH,mix,ss,add,std as std0,rnd} from './common.js?v=5';
-import {zRiver,tx,shore,HB,LIND,CHINA,seti,LAKE} from './maps.js?v=5';
+import {zRiver,tx,shore,HB,LIND,CHINA,seti,LAKE,PISTE} from './maps.js?v=5';
 import {person,spot} from './extras.js?v=5';
 import {WORK} from './content.js?v=5';
 // Things to do. Progress lives in this browser only (localStorage), nothing is sent anywhere.
@@ -8,17 +8,15 @@ const std=(c,o={})=>std0(c,{dry:true,...o}),ACC='#d9633b';
 export const time=s=>{const m=s/60|0,r=(s-m*60).toFixed(1).padStart(4,'0');return m+':'+r;};
 // medals: gold, silver, bronze in seconds
 export const RACES=[
-  {id:'lake',map:'zurich',kind:'roadster',name:'Bahnhofstrasse to Rapperswil',r:7,medals:[38,46,60],pts:()=>[[tx(-96),-96],[tx(-60),-60],[tx(-24),-24],[tx(8),8],[zRiver(10)+3,9],[30,18],...[[0,.42],[0,.72],[1,.05],[1,.3],[1,.55],[1,.8],[2,.05],[2,.3],[2,.55],[2,.8],[3,.02]].map(([i,t])=>shore(i,t,-1,17))]},
-  {id:'steam',map:'zurich',kind:'boat',name:'Down the lake',r:9,medals:[44,54,70],pts:()=>[[0,.36,.2],[0,.6,-.5],[0,.85,.5],[1,.12,-.5],[1,.35,.5],[1,.58,-.5],[1,.8,.5],[2,.05,-.4],[2,.3,.4],[2,.55,-.3],[2,.8,0]].map(([i,t,s])=>{const w=mix([8,55,62,48][i],[55,62,48,12][i],t);return shore(i,t,Math.sign(s)||1,-w+Math.abs(s)*w*.9);})},
-  {id:'downhill',map:'zurich',kind:'ski',name:'Glärnisch downhill',r:7,medals:[30,38,52],pts:m=>downhill(m,[238,936],13)},
-  {id:'dome',map:'zurich',kind:'fly',name:'Around the dome',r:9,medals:[62,76,100],pts:()=>[[-196,-34,98],[-150,-60,88],[-100,-90,78],[-40,-110,66],[30,-104,56],[96,-80,50],[112,-30,46],[84,16,40],[36,24,34],[-6,-4,27],[-34,-34,19]]},
-  {id:'phewa',map:'pokhara',kind:'fly',name:'Sarangkot to the shore',r:9,medals:[58,72,96],pts:()=>[[-50,-112,86],[-70,-60,80],[-60,-6,72],[-30,34,62],[20,62,52],[70,60,43],[104,30,35],[128,40,24],[148,62,13]]},
-  {id:'begnas',map:'pokhara',kind:'moto',name:'Lakeside to Begnas',r:6.5,medals:[33,41,56],pts:()=>[[182,74],[236,62],[290,40],[seti(30)-16,30],[seti(10),6],[400,6],[470,10],[560,0],[640,-14],[680,-22]].flatMap((p,i,a)=>i<a.length-1&&Math.hypot(a[i+1][0]-p[0],a[i+1][1]-p[1])>60?[p,[(p[0]+a[i+1][0])/2,(p[1]+a[i+1][1])/2]]:[p])},
-  {id:'barahi',map:'pokhara',kind:'boat',name:'Around Tal Barahi',r:9,medals:[40,50,66],pts:()=>[[96,56],[60,72],[14,74],[-34,66],[-76,48],[-92,20],[-62,4],[-30,8],[6,14],[44,22],[86,40]]},
-  {id:'himal',map:'pokhara',kind:'heli',name:'Up to base camp',r:15,medals:[46,58,78],pts:()=>[[380,-120,60],[280,-190,90],[170,-260,125],[60,-330,160],[-60,-400,195],[-140,-490,225],[-140,-600,250],[-110,-710,262],[-70,-810,240],[-46,-866,206]]}
+  {id:'lake',map:'zurich',kind:'roadster',name:'Bahnhofstrasse to the Seedamm',r:7,medals:[34,41,55],pts:()=>[[tx(-96),-96],[tx(-60),-60],[tx(-24),-24],[tx(6),6],[-26,28],...[[0,.16],[0,.42],[0,.72],[1,.05],[1,.3],[1,.55],[1,.8],[2,.05],[2,.3],[2,.55],[2,.8]].map(([i,t])=>shore(i,t,1,27))]},
+  {id:'steam',map:'zurich',kind:'boat',name:'Down the lake',r:9,medals:[57,65,82],pts:()=>[[0,.36,.2],[0,.6,-.5],[0,.85,.5],[1,.12,-.5],[1,.35,.5],[1,.58,-.5],[1,.8,.5],[2,.05,-.4],[2,.3,.4],[2,.55,-.3],[2,.8,0]].map(([i,t,s])=>{const w=mix([8,55,62,48][i],[55,62,48,12][i],t);return shore(i,t,Math.sign(s)||1,-w+Math.abs(s)*w*.9);})},
+  {id:'downhill',map:'zurich',kind:'ski',name:'Glärnisch downhill',r:7,medals:[33,40,54],pts:()=>PISTE.map(([x,z])=>[x,z])},
+  {id:'dome',map:'zurich',kind:'fly',name:'Around the dome',r:11,medals:[66,80,104],pts:()=>[[-196,-34,96],[-150,-60,89],[-100,-90,81],[-40,-110,72],[30,-104,63],[96,-80,55],[112,-30,49],[84,16,43],[36,24,37],[-6,-4,30],[-34,-34,21]]},
+  {id:'phewa',map:'pokhara',kind:'fly',name:'Sarangkot to the shore',r:10,medals:[63,77,100],pts:()=>[[-50,-112,86],[-70,-60,80],[-60,-6,72],[-30,34,62],[20,62,52],[70,60,43],[104,30,35],[128,40,24],[148,62,13]]},
+  {id:'begnas',map:'pokhara',kind:'moto',name:'Lakeside to Begnas',r:6.5,medals:[32,40,55],pts:()=>[[182,74],[236,62],[290,40],[seti(30)-16,30],[seti(10),6],[400,6],[470,10],[560,0],[640,-14],[680,-22]].flatMap((p,i,a)=>i<a.length-1&&Math.hypot(a[i+1][0]-p[0],a[i+1][1]-p[1])>60?[p,[(p[0]+a[i+1][0])/2,(p[1]+a[i+1][1])/2]]:[p])},
+  {id:'barahi',map:'pokhara',kind:'boat',name:'Around Tal Barahi',r:9,medals:[26,32,44],pts:()=>[[96,56],[60,72],[14,74],[-34,66],[-76,48],[-92,20],[-62,4],[-30,8],[6,14],[44,22],[86,40]]},
+  {id:'himal',map:'pokhara',kind:'heli',name:'Up to base camp',r:15,medals:[39,47,63],pts:()=>[[380,-120,60],[280,-190,90],[170,-260,125],[60,-330,160],[-60,-400,195],[-130,-490,228],[-110,-600,252],[-60,-690,258],[-20,-750,268],[-26,-800,254],[-36,-846,228],[-40,-880,206]]}
 ];
-// a line down the hill: keep to the fall, a little across it, so a skier can hold speed
-function downhill(map,[x,z],n){const out=[];let dx=0,dz=-1;for(let k=0;k<n*13;k++){const e=5,gx=(meshH(map,x+e,z)-meshH(map,x-e,z))/(2*e),gz=(meshH(map,x,z+e)-meshH(map,x,z-e))/(2*e),l=Math.hypot(gx,gz)+1e-4;dx=dx*.8-gx/l*.2;dz=dz*.8-gz/l*.2;const q=Math.hypot(dx,dz)||1;dx/=q;dz/=q;if(k%13===0)out.push([x,z]);const w=Math.sin(k/13*1.6)*.55;x+=(dx*Math.cos(w)-dz*Math.sin(w))*2.6;z+=(dz*Math.cos(w)+dx*Math.sin(w))*2.6;if(meshH(map,x,z)<1.5)break;}return out;}
 // which project is written on which roll, and where it lies
 const SHEETS={zurich:[[3,44,-24.5],[1,44,-54.6],[2,0,-70,1],[5,-222,-28],[7,415,645,1]],pokhara:[[0,-68,-118],[4,0,140,2],[6,-24,118],[8,452,-34]]};
 
@@ -31,7 +29,7 @@ export class Play{
   constructor(h){this.h=h;this.race=null;this.fare=null;this.pin=null;this.route=null;this.rt=0;this.shots=[];this.idle=0;
     this.gateMat=std(ACC,{emissive:0xd9633b,emissiveIntensity:.9});this.nextMat=std('#f4efe6',{emissive:0xf4efe6,emissiveIntensity:.25,transparent:true,opacity:.6});}
   attach(scene,ctx,map){this.scene=scene;this.ctx=ctx;this.map=map;this.race=null;this.fare=null;this.pin=null;this.route=null;this.graph=null;this.marks=[];this.shots.length=0;
-    const beam=(c,r,h)=>{const g=new THREE.CylinderGeometry(r,r,h,18,1,true);g.translate(0,h/2,0);const m=new THREE.Mesh(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{c:{value:new THREE.Color(c).convertLinearToSRGB()},k:{value:1}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform vec3 c;uniform float k;varying vec2 v;void main(){gl_FragColor=vec4(c*pow(1.-v.y,2.2)*.62*k,1.);}'}));m.renderOrder=3;m.frustumCulled=false;return m;};this.beamOf=beam;
+    const beam=(c,r,h)=>{const g=new THREE.CylinderGeometry(r,r,h,18,1,true);g.translate(0,h/2,0);const m=new THREE.Mesh(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{c:{value:new THREE.Color(c).convertLinearToSRGB()},k:{value:1}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform vec3 c;uniform float k;varying vec2 v;void main(){gl_FragColor=vec4(c*pow(1.-v.y,2.2)*.2*k,1.);}'}));m.renderOrder=3;m.frustumCulled=false;return m;};this.beamOf=beam;
     // starts
     this.starts=RACES.filter(r=>r.map===map.id).map(r=>{const pts=r.pts(map),[x,z,y]=pts[0],air=y!==undefined,[X,Z]=air||r.kind==='boat'?(r.kind==='boat'?this.shoreOf(x,z):[x,z]):[x,z];const sx=air?(r.id==='himal'?412:r.id==='phewa'?-58:-198):X,sz=air?(r.id==='himal'?-60:r.id==='phewa'?-120:-30):Z,g=new THREE.Group();g.position.set(sx,this.h.gh(sx,sz)+.12,sz);
       const ring=add(g,new THREE.TorusGeometry(1.9,.13,6,30),std(ACC,{emissive:0xd9633b,emissiveIntensity:.7}),0,.1,0);ring.rotation.x=Math.PI/2;g.add(beam(ACC,1.8,16));const fl=new THREE.Group();fl.position.y=2.5;add(fl,new THREE.CylinderGeometry(.05,.05,2.2,5),std('#1d2230'),-.6,0,0);for(let i=0;i<4;i++)for(let j=0;j<3;j++)add(fl,new THREE.BoxGeometry(.32,.32,.05),std((i+j)%2?'#1d2230':'#f4efe6'),-.4+i*.32,.94-j*.32,0);g.add(fl);scene.add(g);return {r,pts,x:sx,z:sz,y:g.position.y,g,fl};});
@@ -52,9 +50,9 @@ export class Play{
     return b;}
 
   /* ---------- races ---------- */
-  begin(s){const {r,pts}=s,p=this.h.player,F=this.h.fleet;const [x,z,y]=pts[0],[x1,z1]=pts[1],yaw=Math.atan2(x1-x,z1-z);let mine=null;
+  begin(s){const {r,pts}=s,p=this.h.player,F=this.h.fleet;const [x,z,y]=pts[0],[x1,z1]=pts[1],yaw=Math.atan2(x1-x,z1-z);let mine=null;if(this.used){F.list.includes(this.used)&&this.used!==F.cur&&F.remove(this.used);this.used=null;}
     if(r.kind==='fly'){p.teleport(x,z,yaw);p.pos.y=y;p.toggleFly();p.boost=0;p.vel.y=0;}
-    else{mine=F.spawn(r.kind,x-Math.sin(yaw)*5,z-Math.cos(yaw)*5,yaw,ACC,y!==undefined?{y}:{});if(r.kind==='heli')mine.sp0=1;F.enter(mine);p.camYaw=yaw;}
+    else{mine=F.spawn(r.kind,x-Math.sin(yaw)*5,z-Math.cos(yaw)*5,yaw,ACC,y!==undefined?{y}:{});this.used=mine;F.enter(mine);p.camYaw=yaw;}
     this.race={s,r,pts,i:1,t:-3.2,yaw,mine,rec:[],rt:0,hold:[p.pos.x,p.pos.y,p.pos.z],n:0};this.h.fleet.fresh=.6;
     const g=S.g[r.id];if(g){this.race.old=g;this.ghost=this.h.ghost(r.kind);this.scene.add(this.ghost);}
     this.pin=null;this.h.task(true);this.show();}
@@ -66,7 +64,7 @@ export class Play{
 
   /* ---------- the way there ---------- */
   net(){if(this.graph)return this.graph;const N=[],P=new THREE.Vector3(),H=new Map();for(const {curve,L,w} of this.ctx.roads.curves){if(w<3.4)continue;const n=Math.ceil(L/9);let prev=-1;for(let i=0;i<=n;i++){curve.getPointAt(i/n,P);const id=N.length;N.push({x:P.x,z:P.z,e:[]});if(prev>=0&&!(meshH(this.map,P.x,P.z)<-.6&&!this.bridged(P.x,P.z))){N[id].e.push(prev);N[prev].e.push(id);}prev=id;}}
-    N.forEach((q,i)=>{const k=(q.x>>4)*4096+(q.z>>4);(H.get(k)||H.set(k,[]).get(k)).push(i);});N.forEach((q,i)=>{for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const j of H.get(((q.x>>4)+a)*4096+(q.z>>4)+b)||[])if(j>i&&Math.hypot(N[j].x-q.x,N[j].z-q.z)<8.5&&!q.e.includes(j)){q.e.push(j);N[j].e.push(i);}});return this.graph=N;}
+    N.forEach((q,i)=>{const k=(q.x>>4)*4096+(q.z>>4);(H.get(k)||H.set(k,[]).get(k)).push(i);});N.forEach((q,i)=>{for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const j of H.get(((q.x>>4)+a)*4096+(q.z>>4)+b)||[])if(j>i&&Math.hypot(N[j].x-q.x,N[j].z-q.z)<12&&!q.e.includes(j)){q.e.push(j);N[j].e.push(i);}});return this.graph=N;}
   bridged(x,z){return this.ctx.plat.some(p=>this.h.player.platY(p,x,z)!==null);}
   path(x,z,X,Z){const N=this.net(),near=(a,b)=>{let k=0,d=1e9;N.forEach((q,i)=>{const e=Math.hypot(q.x-a,q.z-b);if(e<d&&q.e.length){d=e;k=i;}});return k;},s=near(x,z),t=near(X,Z),D=new Float64Array(N.length).fill(1e9),B=new Int32Array(N.length).fill(-1),done=new Uint8Array(N.length),q=[[0,s]];D[s]=0;
     while(q.length){let m=0;for(let i=1;i<q.length;i++)if(q[i][0]<q[m][0])m=i;const [,u]=q[m];q[m]=q[q.length-1];q.pop();if(done[u])continue;done[u]=1;if(u===t)break;for(const v of N[u].e){const d=D[u]+Math.hypot(N[v].x-N[u].x,N[v].z-N[u].z);if(d<D[v]){D[v]=d;B[v]=u;q.push([d+Math.hypot(N[v].x-N[t].x,N[v].z-N[t].z)*0,v]);}}}

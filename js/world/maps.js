@@ -35,6 +35,10 @@ const rhineZ=x=>-860+Math.sin(x*.004)*45,FALLS=-120;
 const ALPS=[[-150,715,70,100],[10,760,60,120],[330,700,60,92],[-320,700,60,80],[150,800,46,150]],LIND=[-45.5,-46],HB=[-76,-124],POLY=[[-29,-80],[37,-80]];
 // a point on the lake shore: segment i at t, side s (1 = west, -1 = east), extra distance off the water line
 function shore(i,t,s,off){const [ax,az]=LAKE[i],[bx,bz]=LAKE[i+1],l=Math.hypot(bx-ax,bz-az),nx=-(bz-az)/l,nz=(bx-ax)/l,w=mix(LW[i],LW[i+1],t)+off;return [mix(ax,bx,t)+nx*w*s,mix(az,bz,t)+nz*w*s];}
+// the groomed run down the Glärnisch: x, z, height
+export const PISTE=[[238,908,350],[282,884,322],[296,844,298],[256,818,270],[210,806,244],[196,768,220],[236,744,194],[278,722,168],[272,682,144],[224,664,116],[184,640,90],[196,600,64],[236,574,40]];
+const PO=[0,0];
+export function piste(x,z){if(x<150||x>340||z<535||z>945)return null;let b=1e9,h=0;for(let i=0;i<PISTE.length-1;i++){const [ax,az,ah]=PISTE[i],[bx,bz,bh]=PISTE[i+1],dx=bx-ax,dz=bz-az,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz))),d=Math.hypot(x-ax-dx*t,z-az-dz*t);if(d<b){b=d;h=mix(ah,bh,t);}}PO[0]=b;PO[1]=h;return b<34?PO:null;}
 const CHINA=shore(0,.5,-1,16);
 const OLD=['#efe4cf','#e9d3ab','#dba27f','#cf9a74','#b9c7b0','#a9bccb','#e6d38f','#f2ece0','#d7b8a0','#9fb3a0','#e2b8a8','#c9d3c4','#e8c3a0','#bfcbd8'];
 const ZROOF=['#9c4a33','#8a3f2e','#b0573b','#7a4336','#6e5a52','#5f6670','#a35a3e'];
@@ -64,6 +68,7 @@ export const ZURICH={
     if(L.e<2.8)h=mix(Math.min(h,1.4+(L.e-1)*20),h,ss(1.15,2.8,L.e));
     if(z>600){const up=ss(600,920,z)*(70+Math.pow(ridge(x*.005,z*.005),1.3)*250+fbm(x*.03,z*.03)*30),d=Math.hypot(x-250,z-960);h+=(up+130*Math.exp(-d*d/5000))*ss(1.1,4.2,L.e);}
     for(const [ax,az,r,ah] of ALPS){const d=Math.hypot(x-ax,z-az);if(d<r)h=mix(h,ah+fbm(x*.04,z*.04)*7,ss(r,r*.4,d));}
+    const pi=piste(x,z);if(pi)h=mix(h,pi[1],ss(29,11,pi[0]));
     if(L.e<1.3)h=mix(h,-5,ss(1.12,.8,L.e));
     if(z<32){const dr=Math.abs(x-zRiver(z));h=mix(h,Math.min(h,-3.5),ss(10,5,dr)*ss(32,22,z));}
     if(z<-680&&z>-1040){const zr=rhineZ(x),d=Math.abs(z-zr);
@@ -80,6 +85,7 @@ export const ZURICH={
     // alpine pasture with flowers
     const alp=ss(55,85,h)*(1-ss(.7,1.1,sl));if(alp>0){paint(o,'#a6b866',alp*.8);const fl=hash(Math.floor(x/4),Math.floor(z/4));if(fl>.9)paint(o,['#f2efe6','#e6a6b8','#ecd25a','#b9a3d9'][(fl*40|0)%4],alp*.7);}
     alpine(o,x,z,h,sl,gx,gz,{steep0:.8,steep1:1.35,rock0:110,rock1:150,snow0:165,snow1:200,snowSteep:1.15,minH:30,granite:'#a2a5aa'});
+    const pi=piste(x,z);if(pi){o[3]*=ss(10,24,pi[0]);paint2(o,'#f6f7f8','#c6d6ee',n*.7,ss(13.5,10,pi[0]));}
     if(city>0)paint2(o,'#d4c8b4','#c1b39d',n,city*ss(1.2,2.4,h)*.95);
     if(h<1.5)paint(o,'#d8cdb0',ss(1.5,.4,h));
     if(z<-680&&z>-1040&&Math.abs(z-rhineZ(x))<30&&h>-1&&h<17&&x>FALLS-60)paint(o,'#8a8378',ss(30,16,Math.abs(z-rhineZ(x)))*.6);
@@ -101,7 +107,7 @@ export const ZURICH={
     scene.add(terrainMesh(this));waterMesh(scene,this,upd,{shallow:'#86c7c4',deep:'#2c6a8e'});
     const roads=new Roads(this);
     /* ---------- streets ---------- */
-    const bhf=[];for(let z=22;z>=-104;z-=8)bhf.push([tx(z),z]);roads.add(bhf,6,'#b5ab9c');
+    const bhf=[];for(let z=22;z>=-104;z-=8)bhf.push([tx(z),z]);roads.add(bhf,6,'#b5ab9c');const BURK=[[tx(22),22],[-28.5,34],[-32.5,46]];roads.add(BURK,5,'#8c8780');
     const lq=[];for(let z=24;z>=-104;z-=8)lq.push([zRiver(z)+12.5,z]);roads.add(lq,4.6,'#8c8780');
     const wq=[];for(let z=18;z>=-30;z-=8)wq.push([zRiver(z)-11.5,z]);roads.add(wq,4,'#8c8780');
     const RINGP=[[tx(-104),-104],[-20,-110],[20,-100],[60,-86],[96,-60],[104,-20],[90,10],[60,30],[20,30]],ring=roads.add(RINGP,5,'#8c8780');
@@ -115,6 +121,7 @@ export const ZURICH={
     const V=[[-480,220],[330,-360],[-360,-420],[680,260],[170,560],[-640,-120],[520,-700],[-330,640],[60,-740],[-700,380],[860,-120]];
     const country=roadNet(this,roads,[[-30,-140],...V,[92,700],[FALLS-40,rhineZ(FALLS)+70],[-206,-38],[150,-160]],4,'#8c8780');
     roads.add([[92,700],[120,740],[110,790],[150,820],[150,860],[176,876]],2.2,'#c9b48f');
+    const ETHR=[[54,-22],[57,-34],[57.5,-62],[55,-80],[59,-88]];roads.add(ETHR,3.8,'#8c8780');
     roads.add([[-206,-38],[-230,40],[-226,140],[-240,240],[-230,330]],2,'#c9b48f');
     roads.build(scene);
     ctx.surf=roads.grid();ctx.roads=roads;
@@ -127,18 +134,18 @@ export const ZURICH={
     for(let i=0;i<6;i++)extra.push({x:CHINA[0]+(rnd()-.5)*26,z:CHINA[1]+(rnd()-.5)*26,c:pick(['#c2663f','#6f9c4c','#8bb35f']),s:1,fixed:1});
     for(let z=-96;z<20;z+=11)extra.push({x:tx(z)-4.2,z,c:'#7fa857',s:.75,fixed:1,tall:false},{x:tx(z)+4.2,z:z+5,c:'#7fa857',s:.75,fixed:1});
     ctx.trees=trees(scene,this,3800,(x,z,h,sl)=>{
-      if(h<1.6||h>150||sl>1.15)return null;if(Math.hypot(x+5,z+40)<92&&rnd()<.94)return null;if(Math.hypot(x-62,z+44)<44)return null;
+      if(h<1.6||h>150||sl>1.15)return null;if(Math.hypot(x+5,z+40)<92&&rnd()<.94)return null;if(Math.hypot(x-62,z+44)<44)return null;const pi=piste(x,z);if(pi&&pi[0]<14)return null;
       if(lineDist(x,z,bhf)<6||lineDist(x,z,promW)<5||lineDist(x,z,promE)<5)return null;
       const forest=fbm(x*.012+7,z*.012);if(forest<.5&&rnd()<.88)return null;
       if(forest<.5&&h<40&&rnd()<.3)return {tall:true,c:pick(['#6f9c4c','#7fa857']),s:.9};
       return forest>.55||h>60?{pine:rnd()<.72,c:pick(['#2f5a3e','#3c6a47','#4c7a55','#2b4f38']),s:1.15}:{c:pick(['#7da557','#6a9850','#8cb262','#9fb85a','#5f8f45']),s:1.05};
     },extra);
     /* ---------- the old town ---------- */
-    const list=[],avoid=[[66,-44,40],[22,-22,13],[zRiver(-6)-16,-6,10],[LIND[0],LIND[1],12],[24,30,14],[HB[0],HB[1],28],[HB[0]-50,HB[1]-6,28],[-48,-26,6],[CHINA[0],CHINA[1],18]];
+    const list=[],avoid=[[66,-44,40],[22,-22,13],[zRiver(-6)-16,-6,10],[LIND[0],LIND[1],12],[24,30,14],[HB[0],HB[1],28],[HB[0]-50,HB[1]-6,28],[-48,-26,6],[CHINA[0],CHINA[1],18],[-20,45,9]];
     for(let k=0;k<3200&&list.length<230;k++){
       const x=(rnd()-.5)*170-5,z=(rnd()-.5)*200-50,h=this.height(x,z);
       if(h<1.4||h>14||this.water(x,z))continue;if(z<35&&Math.abs(x-zRiver(z))<14)continue;
-      if(nearAny(x,z,avoid))continue;if(lineDist(x,z,bhf)<6.5||lineDist(x,z,lq)<5||lineDist(x,z,RINGP)<5||lineDist(x,z,wq)<4.5||lineDist(x,z,POLY)<5||lineDist(x,z,promE)<6||lineDist(x,z,promW)<6)continue;
+      if(nearAny(x,z,avoid))continue;if(lineDist(x,z,bhf)<6.5||lineDist(x,z,lq)<5||lineDist(x,z,RINGP)<5||lineDist(x,z,wq)<4.5||lineDist(x,z,POLY)<5||lineDist(x,z,promE)<6||lineDist(x,z,promW)<6||lineDist(x,z,ETHR)<5||lineDist(x,z,BURK)<6)continue;
       if(list.some(b=>Math.hypot(b.x-x,b.z-z)<6))continue;
       const w=3.3+rnd()*1.9,ry=Math.atan2(1,.35)+(rnd()<.5?0:Math.PI/2)+(rnd()-.5)*.1,old=Math.hypot(x-zRiver(z),0)<60&&z<20;
       list.push({x,z,w,d:w*(1.1+rnd()*.5),h:old?7+rnd()*5:5+rnd()*4,ry,type:rnd()<(old?.82:.5)?'gable':'hip',body:pick(OLD),roof:pick(ZROOF)});
