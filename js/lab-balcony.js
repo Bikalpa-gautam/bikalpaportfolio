@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {stage,mesh,mat,INK} from './lab/stage.js';
 import {block} from './lab/block.js';
-import {Player} from './world/player.js?v=9';
+import {Player} from './world/player.js?v=10';
 const G=9.81,MU=30000,DEPTH=2,HALF=2.6,FLOOR=3;
 const box=(w,h,d,c,x,y,z,p)=>mesh(new THREE.BoxGeometry(w,h,d),mat(c),x,y,z,p);
 const cyl=(rt,rb,h,c,x,y,z,p,seg=14)=>mesh(new THREE.CylinderGeometry(rt,rb,h,seg),mat(c),x,y,z,p);

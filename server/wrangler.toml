@@ -1,6 +1,8 @@
 name = "naya-bay"
 main = "src/index.js"
 compatibility_date = "2026-06-01"
+# The address the site talks to (js/server.js). Without this line it can stay switched off in the dashboard.
+workers_dev = true
 
 # Sites that may use this server, separated by commas. Nobody else's page can.
 [vars]
