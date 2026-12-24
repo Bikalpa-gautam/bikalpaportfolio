@@ -329,7 +329,7 @@ export class Grove{
 }
 
 /* ---------- clouds ---------- */
-const cloudMat=()=>{const m=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,transparent:true,opacity:.96,emissive:0x4a5670,emissiveIntensity:.25,envMapIntensity:.4});m.onBeforeCompile=sh=>{
+const cloudMat=()=>{const m=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,transparent:true,opacity:.96,emissive:0x8a97ad,emissiveIntensity:.42,envMapIntensity:.3});m.onBeforeCompile=sh=>{
     sh.vertexShader='varying vec3 vLP;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvLP=position;');
     sh.fragmentShader='varying vec3 vLP;\n'+GLSL_NOISE+'\n'+sh.fragmentShader.replace('#include <dithering_fragment>',`#include <dithering_fragment>
       float rim=abs(dot(normalize(normal),normalize(vViewPosition)))+(fb(vLP.xy*.35+vLP.z*.21)-.5)*.5;gl_FragColor.a*=smoothstep(.04,.52,rim);`);};m.customProgramCacheKey=()=>'cloud';return m;};
@@ -360,7 +360,7 @@ export function clouds(scene,upd,size,thermals=[],bands=[]){
     cu.forEach(c=>{const up=c.top,s=.15+sun*.95;c.g.position.set(c.th.x+WIND.x*WIND.speed*up*.12,c.th.y+up,c.th.z+WIND.z*WIND.speed*up*.12);c.g.scale.setScalar(s);c.g.visible=s>.2;});
     cir.forEach((m,i)=>{m.position.x+=WIND.x*dt*2;m.position.z+=WIND.z*dt*2;if(Math.abs(m.position.x)>L*1.2)m.position.x*=-.98;if(Math.abs(m.position.z)>L*1.2)m.position.z*=-.98;});
     bank.forEach(b=>{b.g.position.x=b.x+Math.sin(t*.01+b.p)*30;});
-    if(env){cm.opacity=.55*(1-env.night*.7);mat.emissiveIntensity=.25*(1-env.night);}
+    if(env){cm.opacity=.55*(1-env.night*.7);mat.emissiveIntensity=.42*(1-env.night);}
   });
 }
 export function stars(scene,night){
@@ -565,12 +565,13 @@ export function merge(parts){const pos=[],nor=[];const m=new THREE.Matrix4(),q=n
     pos.push(...g.attributes.position.array);nor.push(...g.attributes.normal.array);}
   const out=new THREE.BufferGeometry();out.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));out.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));return out;}
 // banana plants: a short trunk and a crown of long drooping leaves
-export function bananas(scene,map,spots){
+export function bananas(scene,map,spots,cut){
   const parts=[[new THREE.CylinderGeometry(.16,.22,2.4,5),0,1.2,0,0,0,0]];
   for(let i=0;i<9;i++){const a=i/9*Math.PI*2+.3,L=2+(i%3)*.45,up=.75+(i%2)*.55,g=new THREE.PlaneGeometry(1,1,2,5),p=g.attributes.position;
     for(let k=0;k<p.count;k++){const t=p.getY(k)+.5,s=p.getX(k)*2,w=.46*Math.pow(Math.sin(Math.PI*Math.min(1,t*.86+.1)),.7);p.setXYZ(k,s*w,up*t*1.9-1.75*t*t-Math.abs(s)*w*.35,t*L);}parts.push([g,Math.sin(a)*.1,2.35,Math.cos(a)*.1,0,a,0]);}
   const list=spots.map(([x,z])=>({x,y:map.height(x,z)-.1,z,ry:rnd()*6,s:.8+rnd()*.6,c:pick(['#6fae3c','#7fbf45','#5f9f38'])}));
-  scene.add(inst(merge(parts),sway(std('#ffffff',{side:THREE.DoubleSide}),.3),list));
+  const m=inst(merge(parts),sway(std('#ffffff',{side:THREE.DoubleSide}),.3),list);scene.add(m);
+  if(cut)cut.push((x,z)=>list.forEach((o,i)=>{if(o.s>0&&Math.abs(o.x-x)<1.7&&Math.abs(o.z-z)<1.7){o.s=0;o.y=-90;setInst(m,i,{...o,s:1e-4});m.instanceMatrix.needsUpdate=true;}}));
 }
 
 // street lamps: dark poles by day, warm glows at night

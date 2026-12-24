@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {meshH,ss,mix} from './common.js?v=5';
+import {meshH,ss,mix} from './common.js?v=6';
 // Land that can be dug and built on, in cells of one metre. The ground stays the smooth drawn terrain until somebody opens it:
 // then that square is cut out of the terrain and the earth, rock and gems below are drawn as blocks. Only changes are stored.
 const X0=2048,CK=(x,z)=>(x+X0)*4096+(z+X0),K=(x,y,z)=>CK(x,z)*512+(y+128),UN=k=>{const y=k%512-128,c=Math.floor(k/512);return [Math.floor(c/4096)-X0,y,c%4096-X0];};
@@ -156,7 +156,7 @@ export class Voxels{
   /* ---------- keeping it ---------- */
   save(){try{const o=[];for(const [k,v] of this.E){const [x,y,z]=UN(k);if((BL[v&63]||{}).part)continue;o.push(x,y,z,v);}localStorage.setItem('bg-land-'+this.map.id,JSON.stringify(o));}catch(e){}}
   load(){let o=[];try{o=JSON.parse(localStorage.getItem('bg-land-'+this.map.id)||'[]');}catch(e){}for(let i=0;i+3<o.length;i+=4)this.set(o[i],o[i+1],o[i+2],o[i+3],1);this.saveT=0;for(const c of this.dirty)this.build(c);this.dirty.clear();}
-  set(x,y,z,v,quiet){const b=v>0?BL[v&63]:null;if(v>0&&!b)return;if(b&&b.bed){const r=v>>6;this.put(x+SIN[r],y,z+COS[r],PART);}this.put(x,y,z,v);if(b&&b.solid&&this.ctx.trees)this.ctx.trees.near(x+.5,z+.5,1.1,t=>this.ctx.trees.remove(t));void quiet;}
+  set(x,y,z,v,quiet){const b=v>0?BL[v&63]:null;if(v>0&&!b)return;if(b&&b.bed){const r=v>>6;this.put(x+SIN[r],y,z+COS[r],PART);}this.put(x,y,z,v);if(b&&b.solid&&this.ctx.trees){this.ctx.trees.near(x+.5,z+.5,1.6,t=>this.ctx.trees.remove(t));this.ctx.cut.forEach(f=>f(x+.5,z+.5));}void quiet;}
   take(h){const v=this.at(h.x,h.y,h.z);if(v>0){const b=BL[v&63],r=v>>6,back=()=>this.nat(h.x,h.y,h.z)?0:undefined;if(b.bed)this.put(h.x+SIN[r],h.y,h.z+COS[r],this.nat(h.x+SIN[r],h.y,h.z+COS[r])?0:undefined);this.put(h.x,h.y,h.z,back());return v&63;}const id=this.natId(h.x,h.y,h.z);this.put(h.x,h.y,h.z,0);return id;}
   update(dt,p,cam){if(p)this.recentre(p.x,p.z);if(this.dirty.size){let n=0;for(const c of [...this.dirty].sort((a,b)=>Math.hypot(a.x*16+8-p.x,a.z*16+8-p.z)-Math.hypot(b.x*16+8-p.x,b.z*16+8-p.z))){this.build(c);this.dirty.delete(c);if(++n>=4)break;}}
     if(this.saveT>0&&(this.saveT-=dt)<=0)this.save();

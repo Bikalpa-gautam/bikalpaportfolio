@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {meshH,std,rbox,mergeSoft,bake} from './common.js?v=5';
+import {meshH,std,rbox,mergeSoft,bake} from './common.js?v=6';
 // Third-person walker and swimmer with a paramotor wing; in vehicles (mode 'seat') vehicles.js moves the figure. The wing: glide, turn by banking, ride thermals and ridge lift, drift with the wind.
 const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.8,flatShading:true});
 export class Player{
@@ -127,7 +127,7 @@ export class Player{
       if(q.y<gh+.9){free=(i-1)/12;break;}
       for(const [cx,cz,cr] of this.col){if(cr>1.6&&q.y<gh+13&&Math.abs(q.x-cx)<cr+1&&Math.abs(q.z-cz)<cr+1&&(q.x-cx)**2+(q.z-cz)**2<(cr+1)**2){free=Math.max(.18,(i-1)/12);break;}}}
     if(free<1)want.lerpVectors(target,want,free);
-    const gh=room||tight&&vb?-1e9:this.map.height(want.x,want.z)+1.2;if(want.y<gh)want.y=gh;const near=want.distanceTo(target);if(!fly)this.group.visible=near>(room?1.75:1);
+    const gh=room||tight&&vb?-1e9:this.map.height(want.x,want.z)+1.2;if(want.y<gh)want.y=gh;const near=want.distanceTo(target);if(!fly)this.group.visible=near>(room||tight&&vb?1.75:1);
     cam.position.lerp(want,Math.min(1,dt*(fly?3:tight?16:8)));cam.lookAt(target.x,target.y+(room||tight&&vb?.25:1.6),target.z);
   }
 }

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import {std,add,bake,inst,setInst,merge,meshH,rnd,reseed,pick,mix,ss,WIND,SEASON,sway,hullGeo,crownGeo} from './common.js?v=5';
-import {shore,tx,zRiver,HB,LIND,CHINA,ALPS,seti,BINDHYA,carParts} from './maps.js?v=5';
-import {spot} from './extras.js?v=5';
+import {std,add,bake,inst,setInst,merge,meshH,rnd,reseed,pick,mix,ss,WIND,SEASON,sway,hullGeo,crownGeo} from './common.js?v=6';
+import {shore,tx,zRiver,HB,LIND,CHINA,ALPS,seti,BINDHYA,carParts} from './maps.js?v=6';
+import {spot} from './extras.js?v=6';
 // The small things at street level: shop fronts, doors, chimneys, balconies, markings on the road, power lines, benches,
 // fountains, tea stalls, pigeons, and grass that grows around whoever is walking. Everything is instanced.
 const LITE=typeof matchMedia!=='undefined'&&matchMedia('(pointer:coarse)').matches;

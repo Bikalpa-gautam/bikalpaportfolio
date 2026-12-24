@@ -1,24 +1,24 @@
 import * as THREE from 'three';
-import {MAPS} from './maps.js?v=5';
-import {Player} from './player.js?v=5';
-import {WORK,cover} from './content.js?v=5';
-import {WIND,SKY,SEASON,ss,mix,field} from './common.js?v=5';
-import {post,LOOKS} from './post.js?v=5';
-import {weather,xmas,winter} from './weather.js?v=5';
-import {sound} from './audio.js?v=5';
-import {Fleet,model} from './vehicles.js?v=5';
-import {Puffs} from './fx.js?v=5';
-import {furnish} from './extras.js?v=5';
-import {details} from './details.js?v=5';
-import {Builder,PALETTE,PLANS,BL,ID} from './build.js?v=5';
-import {eth} from './eth.js?v=5';
-import {UG} from './voxel.js?v=5';
-import {Play,RACES,progress,save as keep,time} from './play.js?v=5';
-import {piste} from './maps.js?v=5';
-import {ICON,STAMP,icon} from './icons.js?v=5';
-import {mountGate} from './gate.js?v=5';
-import {people} from './people.js?v=5';
-import {mountBot} from '../bot.js?v=5';
+import {MAPS} from './maps.js?v=6';
+import {Player} from './player.js?v=6';
+import {WORK,cover} from './content.js?v=6';
+import {WIND,SKY,SEASON,ss,mix,field} from './common.js?v=6';
+import {post,LOOKS} from './post.js?v=6';
+import {weather,xmas,winter} from './weather.js?v=6';
+import {sound} from './audio.js?v=6';
+import {Fleet,model} from './vehicles.js?v=6';
+import {Puffs} from './fx.js?v=6';
+import {furnish} from './extras.js?v=6';
+import {details} from './details.js?v=6';
+import {Builder,PALETTE,PLANS,BL,ID} from './build.js?v=6';
+import {eth} from './eth.js?v=6';
+import {UG} from './voxel.js?v=6';
+import {Play,RACES,progress,save as keep,time} from './play.js?v=6';
+import {piste} from './maps.js?v=6';
+import {ICON,STAMP,icon} from './icons.js?v=6';
+import {mountGate} from './gate.js?v=6';
+import {people} from './people.js?v=6';
+import {mountBot} from '../bot.js?v=6';
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -96,7 +96,7 @@ function ghost(kind){const g=new THREE.Group(),b=kind==='fly'?canopy('#ffffff'):
 function load(id){
   if(scene){scene.remove(player.group,fleet.beam,fleet.beam.target);dispose(scene);map&&map.depthTex&&map.depthTex.dispose();folk.stop();}
   map=MAPS[id];scene=new THREE.Scene();scene.fog=fog;scene.add(sky,rays,hemi,sun,sun.target,player.group,player.light);
-  ctx={upd:[],night:[],col:[],plat:[],cars:[],rides:[],herds:[],honk:v=>{const d=Math.hypot(v.x-player.pos.x,v.z-player.pos.z);if(d<60)sfx.honk('car',.6*(1-d/60));},thermals:map.thermals.map(([x,z])=>({x,z,y:map.height(x,z)}))};
+  ctx={cut:[],upd:[],night:[],col:[],plat:[],cars:[],rides:[],herds:[],honk:v=>{const d=Math.hypot(v.x-player.pos.x,v.z-player.pos.z);if(d<60)sfx.honk('car',.6*(1-d/60));},thermals:map.thermals.map(([x,z])=>({x,z,y:map.height(x,z)}))};
   map.houses=[];map.waters=[];map.build(scene,ctx);player.setMap(map,ctx);puffs=new Puffs(scene);fleet.map=map;fleet.ctx=ctx;wx.attach(scene,map);
   furnish(scene,ctx,map,{gh:(x,z)=>fleet.gh(x,z,1e9),model,wing:canopy});if(id==='zurich'){hall=ctx.hall=eth(scene,ctx,map,{img:w=>`assets/${w.img}.webp`,work:i=>openWork(i),cv:()=>fade(()=>{location.href='cv.html';}),sfx,puffs:()=>puffs,sun:()=>sunDir});}else hall=null;player.walls=hall?p=>hall.walls(p):null;player.room=null;
   details(scene,ctx,map,{model,puffs:()=>puffs,flap:d=>sfx.flap(d)});fleet.attach(scene,ctx,map);play.attach(scene,ctx,map);builder.attach(scene,ctx,map);ctx.touched=(x,z)=>hall&&x>58&&x<90&&z>-73&&z<-15||!!builder.vox.edited(Math.floor(x),Math.floor(z));
@@ -118,7 +118,7 @@ function lightAt(h){
   sun.intensity=el>-2?mix(.4,2.7,ss(-2,25,el)):mix(0,.75,ss(-2,-10,el));sun.intensity*=1-(1-W.dim)*1.25*(1-k*.4);sun.color.set(el>-2?(el<10?'#ffbf86':'#fff0d8'):'#a9bcff');
   hemi.intensity=(mix(1.1+g*.35,.62,k)+W.flash*2.6)*(pmrem?.62:1);if(scene){scene.environmentIntensity=mix(.62,.8,k);reflect();}hemi.color.set('#e6eef7').lerp(cTmp.set('#8fa3dc'),k);hemi.groundColor.set(SEASON.snow.value>.4&&map&&map.id==='zurich'?'#a9b0bd':'#6b7a4f').lerp(cTmp.set('#3a4260'),k);
   env.light.setRGB(1,1,1).lerp(cTmp.set(el<12?'#ffd2a8':'#ffffff'),1-ss(6,16,el)).multiplyScalar(mix(1,.26,k)*(1-(1-W.dim)*.5));
-  UG.value=mix(.55,.46,k);if(builder.on)player.light.position.copy(camera.position).addScaledVector(UP_,.35);else player.light.position.set(player.pos.x,player.pos.y+2.6,player.pos.z);player.light.intensity=player.veh?0:builder.on?Math.max(k*1.5,wx.W.roof?.8:0):Math.max(k*2.4,player.room?.5+k*1.6:0,wx.W.roof?1.1:0);renderer.toneMappingExposure=mix(1.05,1.42,k);
+  UG.value=mix(.55,.46,k);if(builder.on)player.light.position.copy(camera.position).addScaledVector(UP_,.35);else player.light.position.set(player.pos.x,player.pos.y+2.6,player.pos.z);player.light.intensity=player.veh?0:builder.on?Math.max(k*1.5,wx.W.roof?.8:0):Math.max(player.room?0:k*2.4,player.room?.12+k*.5:0,wx.W.roof?1.1:0);renderer.toneMappingExposure=mix(1.05,1.42,k);
   ctx&&ctx.night.forEach(f=>f(k));$('#time-btn').setAttribute('aria-pressed',k>.5);
 }
 function windAt(t){
@@ -414,7 +414,7 @@ function frame(){
 
 /* ---------- boot ---------- */
 const bot=mountBot();$('#ask-btn').onclick=()=>bot.open();
-if(/[?&]debug/.test(location.search))window.__w={builder,PLANS,buildMode,openBlocks,goHome,get hall(){return hall;},player,camera,load,folk,fleet,play,wx,fx,env,sfx,photo,puffs:()=>puffs,step,draw,hud,openPassport,openAtlas,openWork,stampIn,toast,input,keys,setHour:h=>{hour=h;hourTarget=null;},get hour(){return hour;},get target(){return target;},SEASON,get map(){return map;},get scene(){return scene;},get ctx(){return ctx;},renderer};
+if(/[?&]debug/.test(location.search))window.__w={builder,PLANS,ID,BL,buildMode,openBlocks,goHome,get hall(){return hall;},player,camera,load,folk,fleet,play,wx,fx,env,sfx,photo,puffs:()=>puffs,step,draw,hud,openPassport,openAtlas,openWork,stampIn,toast,input,keys,setHour:h=>{hour=h;hourTarget=null;},get hour(){return hour;},get target(){return target;},SEASON,get map(){return map;},get scene(){return scene;},get ctx(){return ctx;},renderer};
 function begin(sound){
   started=true;gate.stop();document.body.classList.add('started');$('#gate').classList.add('gone');setTimeout(()=>$('#gate').remove(),1400);
   if(sound)sfx.toggle(true);if(touch)document.body.classList.add('touch');else cue('walk');

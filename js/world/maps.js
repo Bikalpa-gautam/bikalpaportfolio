@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {hipRoof,tiled,std,rnd,reseed,pick,ss,mix,hash,fbm,ridge,ellipse,polyDist,lineDist,nearAny,inst,setInst,add,bake,merge,plant,terrainMesh,meshH,waterMesh,Roads,traffic,trees,clouds,stars,houses,bunting,smoke,herd,birds,sway,hullGeo,SEASON,weathered,ranges,mist,boulders,bananas,lamps,walkers,paint,paint2,shade,field,alpine,WIND} from './common.js?v=5';
+import {hipRoof,tiled,std,rnd,reseed,pick,ss,mix,hash,fbm,ridge,ellipse,polyDist,lineDist,nearAny,inst,setInst,add,bake,merge,plant,terrainMesh,meshH,waterMesh,Roads,traffic,trees,clouds,stars,houses,bunting,smoke,herd,birds,sway,hullGeo,SEASON,weathered,ranges,mist,boulders,bananas,lamps,walkers,paint,paint2,shade,field,alpine,WIND} from './common.js?v=6';
 
 const FLAGS=['#2f6fb3','#f4f2ec','#d9453a','#3a9a6a','#f2c84b'];
 const T=new THREE.Vector3(),T2=new THREE.Vector3();
@@ -427,7 +427,7 @@ export const POKHARA={
     {const d=Math.hypot(x-BINDHYA[0],z-BINDHYA[1]);h+=17*Math.exp(-d*d/900);h=mix(h,23.5,ss(13,8,d));}
     h=mix(h,3.4+fbm(x*.05,z*.05)*.6,ss(80,45,Math.hypot((x-185)*.8,z-50)));
     if(Math.abs(z+70)<34&&x>350&&x<580)h=mix(h,7.2,ss(32,12,Math.abs(z+70))*ss(350,375,x)*ss(580,555,x));
-    if(z>-700){const d=Math.abs(x-seti(z));h=mix(h,Math.min(h,-4),ss(13,6,d)*ss(-700,-640,z));}
+    if(z>-700){const d=Math.abs(x-seti(z));h=mix(h,Math.min(h,-4),ss(13,6,d)*ss(-420,-330,z));}
     h=mix(h,-5,ss(1.22,.84,pLake(x,z)));h=mix(h,2.2,ss(9,5,Math.hypot(x+30,z-30)));
     h=mix(h,-5,ss(1.12,.84,bLake(x,z)));h=mix(h,-5,ss(1.12,.84,rLake(x,z)));
     return h;
@@ -449,7 +449,7 @@ export const POKHARA={
     const abc=ss(150,60,Math.hypot(x+40,z+880));
     alpine(o,x,z,h,sl,gx,gz,{steep0:.85,steep1:1.45,rock0:130,rock1:175,snow0:205*(1-abc)+400*abc,snow1:245*(1-abc)+440*abc,snowSteep:1.25+ss(260,380,h)*1.1,minH:40,granite:'#9a9ea6',rockA:'#7a726b',rockB:'#988a78',rockC:'#55504c'});
     if(abc>0){paint2(o,'#9a907f','#8f9a5c',n,abc*.75*(1-ss(.6,1,sl)));}
-    if(z>-700&&Math.abs(x-seti(z))<18)paint2(o,'#8d8478','#a8a092',n,ss(.8,1.5,sl)*.9);
+    if(z>-400&&Math.abs(x-seti(z))<18)paint2(o,'#8d8478','#a8a092',n,ss(.8,1.5,sl)*.9);
     if(city>0){paint2(o,'#cfc6b6','#b9ae9c',n,city*.85*ss(1.2,2.4,h));paint(o,'#8bb05a',city*ss(.52,.64,fbm(x*.045+2,z*.045+7))*.7);}
     if(lake>0&&h>1.3){paint2(o,'#d2c4a4','#bfae8c',n,lake*.7);paint(o,'#8cb35a',lake*ss(.48,.6,fbm(x*.05+4,z*.05))*.75);}
     if(h<1.5)paint(o,'#d2c39e',ss(1.5,.3,h));
@@ -583,7 +583,7 @@ export const POKHARA={
     // banana plants around Lakeside and the villages, and prayer flags strung between rooftops
     const ban=[];for(let k=0;k<900&&ban.length<120;k++){const c=k%3===0?[175,50,70]:pick(V.map(([x,z])=>[x,z,45])),x=c[0]+(rnd()-.5)*c[2]*2,z=c[1]+(rnd()-.5)*c[2]*2,h=this.height(x,z);
       if(h<1.6||h>80||list.some(b=>Math.hypot(b.x-x,b.z-z)<4)||lineDist(x,z,lakeside)<4)continue;ban.push([x,z]);}
-    bananas(scene,this,ban);
+    bananas(scene,this,ban,ctx.cut);
     const lk=list.filter(b=>b.x>140&&b.x<240&&b.z>-30&&b.z<130&&b.type==='flat');
     for(let i=0;i<12&&lk.length>2;i++){const a=pick(lk),b=lk.filter(o=>o!==a&&Math.hypot(o.x-a.x,o.z-a.z)<22&&Math.hypot(o.x-a.x,o.z-a.z)>8)[0];if(!b)continue;
       bunting(scene,upd,new THREE.Vector3(a.x,this.height(a.x,a.z)+a.h+.2,a.z),new THREE.Vector3(b.x,this.height(b.x,b.z)+b.h+.2,b.z),.7,FLAGS);}
