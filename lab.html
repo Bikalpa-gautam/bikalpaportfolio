@@ -11,7 +11,7 @@
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/lab.css?v=7">
+<link rel="stylesheet" href="css/lab.css?v=8">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
 </head>
 <body>
@@ -95,7 +95,7 @@
 const r=matchMedia('(prefers-reduced-motion: reduce)').matches;
 for(const [id,f] of [['frame-lab','lab-frame'],['bridge-lab','lab-bridge'],['terrain-lab','lab-terrain'],['balcony-lab','lab-balcony']]){
   const el=document.getElementById(id);
-  const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();import(`./js/${f}.js?v=7`).then(m=>m.mount(r)).then(ok=>{if(ok===false)el.classList.add('nogl');}).catch(err=>{console.error(err);el.classList.add('nogl');});}},{rootMargin:'600px 0px'});io.observe(el);
+  const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();import(`./js/${f}.js?v=8`).then(m=>m.mount(r)).then(ok=>{if(ok===false)el.classList.add('nogl');}).catch(err=>{console.error(err);el.classList.add('nogl');});}},{rootMargin:'600px 0px'});io.observe(el);
 }
 </script>
 </body>

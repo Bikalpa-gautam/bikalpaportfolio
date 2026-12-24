@@ -1,24 +1,24 @@
 import * as THREE from 'three';
-import {MAPS} from './maps.js?v=7';
-import {Player} from './player.js?v=7';
-import {WORK,cover} from './content.js?v=7';
-import {noise,WIND,SKY,SEASON,ss,mix,field} from './common.js?v=7';
-import {post,LOOKS} from './post.js?v=7';
-import {weather,xmas,winter} from './weather.js?v=7';
-import {sound} from './audio.js?v=7';
-import {Fleet,model} from './vehicles.js?v=7';
-import {Puffs} from './fx.js?v=7';
-import {furnish} from './extras.js?v=7';
-import {details} from './details.js?v=7';
-import {Builder,PALETTE,PLANS,BL,ID} from './build.js?v=7';
-import {eth} from './eth.js?v=7';
-import {UG} from './voxel.js?v=7';
-import {Play,RACES,progress,save as keep,time} from './play.js?v=7';
-import {piste} from './maps.js?v=7';
-import {ICON,STAMP,icon} from './icons.js?v=7';
-import {mountGate} from './gate.js?v=7';
-import {people} from './people.js?v=7';
-import {mountBot} from '../bot.js?v=7';
+import {MAPS} from './maps.js?v=8';
+import {Player} from './player.js?v=8';
+import {WORK,cover} from './content.js?v=8';
+import {GFX,setGFX,noise,WIND,SKY,SEASON,ss,mix,field} from './common.js?v=8';
+import {post,LOOKS} from './post.js?v=8';
+import {weather,xmas,winter} from './weather.js?v=8';
+import {sound} from './audio.js?v=8';
+import {Fleet,model} from './vehicles.js?v=8';
+import {Puffs} from './fx.js?v=8';
+import {furnish} from './extras.js?v=8';
+import {details} from './details.js?v=8';
+import {Builder,PALETTE,PLANS,BL,ID} from './build.js?v=8';
+import {eth} from './eth.js?v=8';
+import {UG} from './voxel.js?v=8';
+import {Play,RACES,progress,save as keep,time} from './play.js?v=8';
+import {piste} from './maps.js?v=8';
+import {ICON,STAMP,icon} from './icons.js?v=8';
+import {mountGate} from './gate.js?v=8';
+import {people} from './people.js?v=8';
+import {mountBot} from '../bot.js?v=8';
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -32,12 +32,30 @@ const renderer=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'
 // Steps from best to lightest: [scene pixels per CSS pixel, reflections and contact shading, glow, renew shadows every n-th frame].
 // Effects go first and sharpness last, and never below one pixel per CSS pixel unless the device is far too slow.
 const DPR=devicePixelRatio||1,PR=Math.min(DPR,touch?2.25:1.75);renderer.setPixelRatio(PR);
+try{const g=localStorage.getItem('bg-gfx');if(localStorage.getItem('bg-gfx-try'))localStorage.removeItem('bg-gfx');else if(/^(light|high|ultra)$/.test(g))setGFX(g);}catch(e){}
 const STEPS=(touch?[[2,1,1,1],[1.75,1,1,2],[1.6,0,1,2],[1.45,0,1,3],[1.3,0,0,3],[1.1,0,0,4],[.85,0,0,4]]:[[PR,1,1,1],[PR,0,1,1],[1.5,0,1,2],[1.25,0,1,2],[1,0,0,2],[.8,0,0,3]]).filter((s,i,a)=>touch||!i||s[0]<=PR&&!(i>1&&s[0]===a[i-1][0]&&s[1]===a[i-1][1]&&s[2]===a[i-1][2]));
 const perf={q:touch?1:0,t:[],since:0,ban:0,wait:0,was:null},ADAPT=!/[?&]debug/.test(location.search)||/[?&]adapt/.test(location.search);
 function quality(q){perf.q=q=Math.max(0,Math.min(STEPS.length-1,q));const [p,deep,glow,shade]=STEPS[q];fx.scale=Math.min(1,p/PR);fx.deep=!touch&&!!deep;fx.mirror=!!deep;fx.glow=!!glow;fx.shade=shade;calm(1.2);}
+/* Graphics, from the menu. auto: follows the frame rate (above). light: little of everything. high: all effects, always.
+   ultra: more pixels than the screen has, larger and finer shadows, a wide meadow, detailed trees far out, more people and traffic. */
+const SHADOW={auto:[touch?1024:2048,95],light:[1024,95],high:[touch?2048:3072,120],ultra:[4096,190]};
+function ratio(){const n=GFX.name;if(n==='auto')return PR;if(n==='light')return Math.min(DPR,touch?2:1.25);if(n==='high')return Math.min(DPR,touch?2.5:2);return Math.max(1,Math.min(Math.max(1.5,Math.min(DPR,2.5)),Math.sqrt(7.5e6/(innerWidth*innerHeight))));}
+function tuneGFX(){const n=GFX.name,[m,r]=SHADOW[n];renderer.setPixelRatio(ratio());
+  if(sun.shadow.mapSize.x!==m){sun.shadow.mapSize.set(m,m);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}}sun.userData.wide=r;sun.userData.close=-1;
+  fx.tune(n==='ultra'?{ao:28,steps:72,grow:1.1,half:1,wet:1}:n==='high'?{ao:16,steps:40,grow:1.2,half:2,wet:1.5}:{ao:touch?8:12,steps:touch?18:34,grow:touch?1.52:1.24,half:2,wet:touch?2:1.5});
+  if(n==='auto')quality(touch?1:0);else{const lo=n==='light';fx.scale=lo&&touch?.6:1;fx.deep=fx.mirror=fx.glow=!lo;fx.shade=lo?3:1;}
+  resize();}
+// change it on the spot: the same place is built again with more or less in it, and one goes on where one stood
+function graphics(n){if(n===GFX.name)return;leave();fade(()=>{const fl=player.mode==='fly',p=player.pos.clone(),yaw=player.yaw,cy=player.camYaw,cp=player.camPitch,c=camera.position.clone();setGFX(n);try{n==='auto'?localStorage.removeItem('bg-gfx'):localStorage.setItem('bg-gfx',n);}catch(e){}watch();tuneGFX();load(map.id);
+  player.teleport(p.x,p.z,yaw);player.pos.y=p.y+.05;if(fl){player.toggleFly();player.pos.y=p.y;}player.camYaw=cy;player.camPitch=cp;camera.position.copy(c);intro=0;gfxMenu();});}
+// if a heavy setting brings the page down, or almost to a halt, the next start is back on auto
+let watchT=0,crawl=0;function watch(){clearTimeout(watchT);crawl=0;if(!/high|ultra/.test(GFX.name))return safe();try{localStorage.setItem('bg-gfx-try','1');}catch(e){}watchT=setTimeout(safe,9000);}
+function safe(){try{localStorage.removeItem('bg-gfx-try');}catch(e){}}addEventListener('pagehide',safe);
+function heavy(dt){if(!/high|ultra/.test(GFX.name)||document.hidden||!started||uiOpen||performance.now()<perf.since)return;crawl=dt>.14?crawl+Math.min(dt,1):Math.max(0,crawl-dt*2);if(crawl>6){crawl=0;toast('Graphics: Auto');graphics('auto');}}
+function gfxMenu(){for(const b of document.querySelectorAll('.m-gfx button'))b.setAttribute('aria-checked',b.dataset.gfx===GFX.name);}
 // loading, travelling and a tab that was away say nothing about the device
 function calm(s=4){perf.t.length=0;perf.since=performance.now()+s*1000;}
-function adapt(dt){if(!ADAPT||document.hidden||!started)return;const now=performance.now();if(dt>.4){calm(1);return;}if(now<perf.since)return;perf.t.push(dt*1000);if(perf.t.length<36||now-perf.since<1800)return;
+function adapt(dt){if(!ADAPT||GFX.name!=='auto'||document.hidden||!started)return;const now=performance.now();if(dt>.4){calm(1);return;}if(now<perf.since)return;perf.t.push(dt*1000);if(perf.t.length<36||now-perf.since<1800)return;
   const a=perf.t.slice().sort((x,y)=>x-y),m=a[a.length>>1];perf.t.length=0;perf.since=now;perf.ms=m;
   const last=perf.q===STEPS.length-1,slow=touch?(perf.q>=STEPS.length-2?55:37):(perf.q>=STEPS.length-2?45:31);
   // did stepping down help at all? Screens show frames in fixed beats, so one step more is tried before giving up; if that does nothing either,
@@ -54,10 +72,16 @@ if(touch){const S=THREE.ShaderChunk,k='shadowmap_pars_fragment',a='#if defined( 
     shadow=mix(mix(texture2DCompare(shadowMap,fi,shadowCoord.z),texture2DCompare(shadowMap,fi+vec2(ts.x,0.),shadowCoord.z),ff.x),mix(texture2DCompare(shadowMap,fi+vec2(0.,ts.y),shadowCoord.z),texture2DCompare(shadowMap,fi+ts,shadowCoord.z),ff.x),ff.y);
     `+S[k].slice(j);}}
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.outputColorSpace=THREE.SRGBColorSpace;
-const fx=post(renderer,touch);quality(perf.q);
+// shadows of clouds that drift over land, houses and people alike: they dim the sun, wherever it shines
+const CLOUDS=new Float32Array(4);{const S=THREE.ShaderChunk,u={value:CLOUDS},a='getDirectionalLightInfo( directionalLight, directLight );';for(const k of ['standard','physical'])THREE.ShaderLib[k].uniforms.uCl=u;
+  S.lights_pars_begin=`uniform vec4 uCl;float clH(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+  float clN(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return mix(mix(clH(i),clH(i+vec2(1.,0.)),f.x),mix(clH(i+vec2(0.,1.)),clH(i+1.),f.x),f.y);}
+  float cloudShade(vec3 v){if(uCl.z<.01)return 1.;vec2 p=(cameraPosition+v*mat3(viewMatrix)).xz*.0056+uCl.xy;return 1.-uCl.z*smoothstep(.52,.68,clN(p)*.68+clN(p*2.7+5.)*.32);}
+  `+S.lights_pars_begin;S.lights_fragment_begin=S.lights_fragment_begin.replace(a,a+'\n\t\tdirectLight.color*=cloudShade(geometryPosition);');}
+const fx=post(renderer,touch);
 const camera=new THREE.PerspectiveCamera(60,1,.4,7000);
 function resize(){calm(1);renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();}
-addEventListener('resize',resize);resize();
+addEventListener('resize',()=>{if(GFX.name==='ultra')renderer.setPixelRatio(ratio());resize();});resize();
 
 /* ---------- sky with a moving sun and moon ---------- */
 const skyMat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,
@@ -217,6 +241,7 @@ function toggleMenu(on=!menu.classList.contains('on')){menu.classList.toggle('on
 $('#menu-btn').onclick=()=>toggleMenu();
 function buildGoto(){const h=progress.home;$('#m-goto').innerHTML=(h?`<a href="#" class="home" data-home>My home</a>`:'')+map.goto.map(([n],i)=>`<a href="#" data-goto="${i}">${esc(n)}</a>`).join('');}
 menu.addEventListener('click',e=>{
+  const gb=e.target.closest('[data-gfx]');if(gb){toggleMenu(false);graphics(gb.dataset.gfx);return;}
   if(e.target.closest('[data-home]')){e.preventDefault();toggleMenu(false);goHome();return;}
   const g=e.target.closest('[data-goto]');if(g){e.preventDefault();toggleMenu(false);const p=map.goto[+g.dataset.goto][1];leave();fade(()=>{player.teleport(p[0],p[1]);camera.position.copy(player.pos).add(new THREE.Vector3(0,30,-20));});return;}
   const a=e.target.closest('[data-go]');if(!a)return;e.preventDefault();toggleMenu(false);const go=a.dataset.go;
@@ -309,7 +334,7 @@ function closeBlocks(){$('#blocks').classList.remove('on');syncUi();if(builder.o
 $('#blocks').addEventListener('click',e=>{const q=e.target.closest('[data-b]');if(q){builder.assign(q.dataset.b);sfx.block('wood');closeBlocks();}else if(e.target.id==='blocks'||e.target.closest('.x'))closeBlocks();});
 $('#hotbar').addEventListener('click',e=>{const q=e.target.closest('[data-slot]');if(e.target.closest('[data-more]')||q&&+q.dataset.slot===builder.slot)openBlocks();else if(q)builder.pick(+q.dataset.slot);});
 $('#build-btn').onclick=()=>buildMode();for(const [id,k] of [['#dig-btn',1],['#place-btn',2]]){const q=$(id);q.addEventListener('pointerdown',()=>{builder.hold=k;});for(const e of ['pointerup','pointerleave','pointercancel'])q.addEventListener(e,()=>{builder.hold=0;});}
-document.addEventListener('pointerlockchange',()=>{if(locked())lockT=1;else if(lockT){lockT=0;if(builder.on&&!$('#blocks').classList.contains('on'))buildMode(false);}});
+document.addEventListener('pointerlockchange',()=>{if(locked()&&!builder.on){document.exitPointerLock();return;}if(locked())lockT=1;else if(lockT){lockT=0;if(builder.on&&!$('#blocks').classList.contains('on'))buildMode(false);}});
 document.addEventListener('mousemove',e=>{if(!locked()||!builder.on)return;player.camYaw-=e.movementX*.0023;player.camPitch=Math.max(-1.5,Math.min(1.5,player.camPitch+e.movementY*.0023));});
 canvas.addEventListener('contextmenu',e=>e.preventDefault());addEventListener('mouseup',()=>{if(!touch)builder.hold=0;});
 canvas.addEventListener('pointerdown',e=>{moved=0;if(builder.on&&locked()){builder.hold=e.button===2?2:1;return;}drag={x:e.clientX,y:e.clientY,id:e.pointerId};canvas.setPointerCapture(e.pointerId);});
@@ -397,7 +422,7 @@ function step(dt){ // everything that moves
   input.x=Math.max(-1,Math.min(1,input.x));input.y=Math.max(-1,Math.min(1,input.y));if(touch&&fleet.cur&&fleet.cur.k.type==='ground'){const a=input.ty||0;input.y=a>.18?Math.min(1,a*1.5):a<-.35?-1:0;}
   input.run=!uiOpen&&(kb('shift')||!!input.tdown||!!(g&&g.run));input.jump=!uiOpen&&(kb(' ')||!!input.tjump||!!(g&&g.jump));
   {const inn=!!hall&&player.mode==='walk'&&hall.within(player.pos);if(inn!==!!player.room){player.room=inn?q=>hall.room(q):null;if(inn&&player.camDist>7){player.wide=player.camDist;player.camDist=6;}else if(!inn&&player.wide){player.camDist=player.wide;player.wide=0;}if(!builder.on){camera.near=inn?.12:.4;camera.updateProjectionMatrix();}}
-    wx.W.roof=inn||builder.vox.any&&player.mode==='walk'&&builder.vox.covered(player.pos.x,player.pos.y,player.pos.z);const c=inn||builder.on||wx.W.roof?1:0;if(c!==sun.userData.close){sun.userData.close=c;const r=c?34:95,q=sun.shadow;Object.assign(q.camera,{left:-r,right:r,top:r,bottom:-r});q.camera.updateProjectionMatrix();q.normalBias=c?.1:.5;q.bias=c?-.0012:-.0006;}}
+    wx.W.roof=inn||builder.vox.any&&player.mode==='walk'&&builder.vox.covered(player.pos.x,player.pos.y,player.pos.z);const c=inn||builder.on||wx.W.roof?1:GFX.lite?0:player.pos.y-map.height(player.pos.x,player.pos.z)>(sun.userData.close===2?22:30)?2:0;if(c!==sun.userData.close){sun.userData.close=c;const w=sun.userData.wide||95,r=c===1?34:c?w*2.6:w;sun.userData.far=c===2?w*4:300;sun.shadow.camera.far=sun.userData.far*2.4;const q=sun.shadow;Object.assign(q.camera,{left:-r,right:r,top:r,bottom:-r});q.camera.updateProjectionMatrix();q.normalBias=c===1?.1:c?1.3:.5;q.bias=c===1?-.0012:-.0006;}}
   if(started&&(player.mode!=='seat'))player.update(dt,input,env);
   for(const f of ctx.upd)f(t,dt,started?player:null,env,camera);
   if(started){fleet.update(dt,input,env,t);play.update(dt,player,env,t);radars(dt);if(!uiOpen)folk.frame(dt,ctx.people,player,map.id,sfx.on);}
@@ -416,13 +441,14 @@ function draw(){
   sky.position.copy(camera.position);
   const W=wx.W;rayMat.uniforms.uK.value=ss(-3,2,env.el)*(1-ss(6,16,env.el))*.3*(1-W.grey);rays.visible=rayMat.uniforms.uK.value>.005;
   if(rays.visible){rays.position.copy(camera.position).addScaledVector(sunDir,2600);rays.quaternion.copy(camera.quaternion);rays.scale.setScalar(3400);rayMat.uniforms.uCol.value.set('#ffc890');rayMat.uniforms.uT.value=simT;}
-  sun.position.copy(player.pos).addScaledVector(sun.userData.dir,300);sun.target.position.copy(player.pos);
-  skyMat.uniforms.uT.value=simT;ctx.trees&&ctx.trees.follow(camera.position);
+  sun.position.copy(player.pos).addScaledVector(sun.userData.dir,sun.userData.far||300);sun.target.position.copy(player.pos);
+  skyMat.uniforms.uT.value=simT;{const q=CLOUDS,d=Math.min(.1,Math.max(0,simT-(q.t??simT)));q.t=simT;q[0]-=WIND.x*d*.03;q[1]-=WIND.z*d*.03;q[2]=GFX.lite||GFX.name==='auto'&&perf.q>0?0:.72*env.sun*(1-W.grey);}
+ ctx.trees&&ctx.trees.follow(camera.position);
   fx.render(scene,camera,{water:map.waters,dof:photo.on?1:0,ao:player.room?.5:.72,focus:photo.on?photo.d:10,sun:sunDir,night:env.night,t:simT,speed:photo.on?0:spd*(player.mode==='fly'||fleet.cur&&fleet.cur.k.type==='heli'?.45:1),bloom:mix(.42,.78,env.night)+W.flash*.6,rays:ss(-2,3,env.el)*mix(1,.4,ss(14,40,env.el))*(1-W.grey)*.62});
 }
 function frame(){
   requestAnimationFrame(frame);if(!scene||window.__hold)return;
-  const raw=clock.getDelta(),dt=Math.min(.05,raw);adapt(raw);
+  const raw=clock.getDelta(),dt=Math.min(.05,raw);adapt(raw);heavy(raw);
   if(photo.on){photo.move(dt);puffs.m.material.uniforms.uH.value=renderer.domElement.height*fx.scale*1.1;}else step(dt);
   if(started){hud(dt);sfx.frame(dt);}
   if(caught)fine();draw();
@@ -431,14 +457,14 @@ function frame(){
 
 /* ---------- boot ---------- */
 const bot=mountBot();$('#ask-btn').onclick=()=>bot.open();
-if(/[?&]debug/.test(location.search))window.__w={quality,perf,STEPS,adapt,builder,PLANS,ID,BL,buildMode,openBlocks,goHome,get hall(){return hall;},player,camera,load,folk,fleet,play,wx,fx,env,sfx,photo,puffs:()=>puffs,step,draw,hud,openPassport,openAtlas,openWork,stampIn,toast,input,keys,setHour:h=>{hour=h;hourTarget=null;},get hour(){return hour;},get target(){return target;},SEASON,get map(){return map;},get scene(){return scene;},get ctx(){return ctx;},renderer};
+if(/[?&]debug/.test(location.search))window.__w={graphics,GFX,quality,perf,STEPS,adapt,builder,PLANS,ID,BL,buildMode,openBlocks,goHome,get hall(){return hall;},player,camera,load,folk,fleet,play,wx,fx,env,sfx,photo,puffs:()=>puffs,step,draw,hud,openPassport,openAtlas,openWork,stampIn,toast,input,keys,setHour:h=>{hour=h;hourTarget=null;},get hour(){return hour;},get target(){return target;},SEASON,get map(){return map;},get scene(){return scene;},get ctx(){return ctx;},renderer};
 function begin(sound){
-  started=true;gate.stop();document.body.classList.add('started');$('#gate').classList.add('gone');setTimeout(()=>$('#gate').remove(),1400);
+  started=true;watch();gate.stop();document.body.classList.add('started');$('#gate').classList.add('gone');setTimeout(()=>$('#gate').remove(),1400);
   if(sound)sfx.toggle(true);if(touch)document.body.classList.add('touch');else cue('walk');
   if(location.hash==='#work')openWork();if(location.hash==='#passport')openPassport();if(location.hash==='#contact')openContact();
 }
 $('#enter-sound').onclick=()=>begin(true);$('#enter-quiet').onclick=()=>begin(false);
 setTimeout(()=>{
-  try{load('zurich');$('#gate').classList.add('ready');frame();}
+  try{tuneGFX();watch();gfxMenu();load('zurich');$('#gate').classList.add('ready');frame();}
   catch(err){console.error(err);$('#gate').classList.add('ready','broken');}
 },1500);

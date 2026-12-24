@@ -42,6 +42,17 @@ The sun follows a day cycle (one hour every 50 s by day, 24 s by night) from eac
 
 The canvas keeps a sharp pixel ratio (up to 2.25 on phones). The scene behind it is drawn at the ratio given by `STEPS` in `app.js`, then enlarged with a Catmull-Rom filter and sharpened in `post.js`. `adapt()` measures the median frame time and walks up and down these steps: effects go first, sharpness last, loading times are ignored, and a step that does not make things faster is taken back.
 
+**Advanced graphics** in the menu (`GFX` in `common.js`, `tuneGFX()` in `app.js`), kept in `localStorage` as `bg-gfx`:
+
+| Setting | What it means |
+|---|---|
+| Auto | Follows the frame rate as described above |
+| Light | Few effects, fewer trees, people and grass |
+| High | All effects, always; larger shadows; shadows of clouds drifting over the land |
+| Ultra | More pixels than the screen has (up to 7.5 million), 4096 px shadows over twice the distance, finer reflections and contact shading, a wide meadow, 700 detailed trees, more people and traffic |
+
+Changing it builds the same place again on the spot. What stands where must not depend on the setting, since visitors build houses there: only `COARSE` (phone or not) may change the course of `rnd()`. If High or Ultra brings a page down or almost to a halt, it goes back to Auto.
+
 The terrain and everything that is spread over the whole map in large numbers (`tiles()` in `common.js`) is cut into tiles, so only what is in view is drawn. Noise in the shaders comes from one small texture (`noise()`).
 
 Static models are merged with `bake()` in `common.js`, which keeps the scene around 500 draw calls; call it on a finished group, with `false` when parts of it still turn.
