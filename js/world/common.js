@@ -17,7 +17,7 @@ export function weathered(m,k=1){
       diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.2*uWet),vec3(.66,.71,.8),sk);roughnessFactor=mix(roughnessFactor,.4,uWet*.65*(1.-sk));}`);};
   m.customProgramCacheKey=()=>key+'|w'+k;return m;
 }
-export const std=(color,o={})=>{const {dry,...q}=o,m=new THREE.MeshStandardMaterial({color,roughness:.9,flatShading:true,...q});return dry?m:weathered(m);};
+export const std=(color,o={})=>{const {dry,...q}=o,m=new THREE.MeshStandardMaterial({color,roughness:.9,flatShading:true,...q});m.userData.std=dry?'d':'w';return dry?m:weathered(m);};
 let seed=11;export const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;export const reseed=s=>{seed=s;};
 export const pick=a=>a[rnd()*a.length|0];
 export const ss=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t);};
@@ -60,7 +60,7 @@ export function alpine(o,x,z,h,sl,gx,gz,P){
   const big=fbm(x*.011+3,z*.011-7);
   const sn=ss(P.snow0,P.snow1,h+(big-.5)*70+n*10)*(1-ss(P.snowSteep,P.snowSteep+.8,sl)*.85);
   const deep=ss(P.snow1+20,P.snow1+120,h)*(1-ss(P.snowSteep+.6,P.snowSteep+1.4,sl)*.6);
-  const snow=Math.max(sn,deep);if(snow>0)paint2(o,'#fbfaf7','#bccfee',ss(-.05,.7,gz)*.9+ss(.5,1.4,sl)*.25,snow);
+  const snow=Math.max(sn,deep);if(snow>0)paint2(o,'#e9ebee','#adc1e4',ss(-.05,.7,gz)*.9+ss(.5,1.4,sl)*.25,snow);
 }
 export const lin=c=>c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4);
 
@@ -72,11 +72,24 @@ export function inst(geo,mat,list,shadow=true){
   m.castShadow=shadow;m.receiveShadow=true;return m;
 }
 export function add(g,geo,mat,x,y,z,ry=0){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.y=ry;m.castShadow=m.receiveShadow=true;g.add(m);return m;}
+// Draw a finished model in a few calls: plain meshes of the same kind of material become one mesh with colours per corner.
+// flat: everything below root; otherwise only within each group, so that wheels, arms and rotors still turn.
+export function bake(root,flat=true){
+  root.updateMatrixWorld(true);const jobs=new Map(),inv=new THREE.Matrix4(),X=new THREE.Matrix4();
+  const visit=(o,node)=>{for(const c of o.children){if(c.isMesh&&!c.isInstancedMesh&&!c.children.length&&c.visible&&!c.userData.keep){const m=c.material;if(m.isMeshStandardMaterial&&m.userData.std&&!m.transparent&&!m.map&&!m.emissive.getHex()&&!m.vertexColors){
+        const r=m.roughness<.22?.12:m.roughness<.5?.32:.9,t=m.metalness<.2?0:m.metalness,k=m.userData.std+r+'|'+Math.round(t*3)+'|'+m.side+(m.flatShading?'':'s')+(c.castShadow?'':'n');let J=jobs.get(node);if(!J)jobs.set(node,J=new Map());let b=J.get(k);if(!b)J.set(k,b={m,r,t,list:[],cast:c.castShadow});b.list.push(c);}}
+      else if(c.children.length&&!c.isInstancedMesh)visit(c,flat?node:c);}};
+  visit(root,root);
+  for(const [node,J] of jobs){inv.copy(node.matrixWorld).invert();for(const {m,r,t,list,cast} of J.values()){if(list.length<2)continue;let n=0;const parts=list.map(o=>{const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry;n+=g.attributes.position.count;return g;}),p=new Float32Array(n*3),q=new Float32Array(n*3),c=new Float32Array(n*3),v=new THREE.Vector3(),N=new THREE.Matrix3();let i=0;
+      list.forEach((o,k)=>{const g=parts[k],P=g.attributes.position,Q=g.attributes.normal,col=o.material.color,flip=o.matrixWorld.determinant()<0;X.multiplyMatrices(inv,o.matrixWorld);N.getNormalMatrix(X);for(let a=0;a<P.count;a++){const e=flip?a-a%3+[0,2,1][a%3]:a;v.fromBufferAttribute(P,e).applyMatrix4(X).toArray(p,i);v.fromBufferAttribute(Q,e).applyMatrix3(N).normalize().toArray(q,i);c[i]=col.r;c[i+1]=col.g;c[i+2]=col.b;i+=3;}o.removeFromParent();});
+      const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(q,3));g.setAttribute('color',new THREE.BufferAttribute(c,3));
+      const z=new THREE.Mesh(g,std('#ffffff',{dry:m.userData.std==='d',vertexColors:true,roughness:r,metalness:t,side:m.side,flatShading:m.flatShading}));z.castShadow=cast;z.receiveShadow=true;node.add(z);}}
+  return root;}
 
 /* wind: shared uniforms, updated by the app every frame */
 export const WIND={t:{value:0},w:{value:new THREE.Vector2(1,0)},x:1,z:0,speed:4};
 export function sway(mat,amount){
-  const prev=mat.onBeforeCompile,key=mat.customProgramCacheKey();
+  mat.userData.std=0;  const prev=mat.onBeforeCompile,key=mat.customProgramCacheKey();
   mat.onBeforeCompile=(sh,r)=>{prev.call(mat,sh,r);sh.uniforms.uT=WIND.t;sh.uniforms.uW=WIND.w;
     sh.vertexShader='uniform float uT;uniform vec2 uW;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
       vec3 ip=vec3(0.);
@@ -333,7 +346,7 @@ function facadeMat(){
     sh.fragmentShader='flat varying float vSeed;\n'+sh.fragmentShader.replace('#include <emissivemap_fragment>',`
       vec4 emc=texture2D(emissiveMap,vEmissiveMapUv);
       vec2 cid=floor(vEmissiveMapUv+.001);float lit=step(.45,fract(sin(cid.x*12.9898+cid.y*78.233+vSeed*3.7)*437.5453));
-      totalEmissiveRadiance*=emc.rgb*lit;`);};
+      float wm=fract(sin(cid.x*4.1+cid.y*9.7+vSeed*1.9)*917.3);totalEmissiveRadiance*=emc.rgb*lit*mix(vec3(1.15,1.05,.95),vec3(.85,.62,.42),wm)*(.7+.45*fract(wm*7.3));`);};
   m.customProgramCacheKey=()=>'facade';return m;
 }
 // hip roof: a four-sided pyramid with a 2×2 base and height 1, so scale gives half-width, height, half-depth
@@ -361,7 +374,7 @@ export function houses(scene,map,list,night,col){
   if(plinths.length)scene.add(inst(new THREE.BoxGeometry(1,1,1),std('#ffffff'),plinths));
   if(balc.length)scene.add(inst(new THREE.BoxGeometry(1,1,1),std('#ffffff'),balc));
   if(tanks.length)scene.add(inst(new THREE.CylinderGeometry(.62,.62,1.3,10),std('#ffffff',{roughness:.5}),tanks));
-  night.push(k=>{mat.emissive.setRGB(.95*k,.58*k,.26*k);});
+  night.push(k=>{mat.emissive.setRGB(.7*k,.4*k,.15*k);});
 }
 
 /* ---------- small things ---------- */
@@ -465,14 +478,14 @@ export function mist(scene,upd,spots){
   const mat=new THREE.MeshBasicMaterial({map:mistTex,transparent:true,depthWrite:false,opacity:0,color:0xffffff});mat.userData.mist=1;
   const list=spots.map(([x,y,z,s])=>({x,y,z,rx:-Math.PI/2,rz:rnd()*6,s,sz:1}));
   const m=inst(new THREE.PlaneGeometry(1,1),mat,list,false);m.receiveShadow=false;m.renderOrder=1;scene.add(m);
-  upd.push((t,dt,pl,env)=>{if(!env)return;const h=env.hour,morning=ss(4.2,6.2,h)*(1-ss(8.6,11,h)),evening=ss(18.5,20.5,h)*(1-ss(22,23.5,h))*.5;
-    mat.opacity=Math.max(morning,evening)*.42;m.visible=mat.opacity>.01;if(m.visible){mat.color.copy(env.light).lerp(env.hor,.5);}});
+  upd.push((t,dt,pl,env)=>{if(!env)return;const h=env.hour,morning=ss(4.2,6.2,h)*(1-ss(7.8,9.8,h)),evening=ss(18.5,20.5,h)*(1-ss(22,23.5,h))*.5;
+    mat.opacity=Math.max(morning,evening)*.27;m.visible=mat.opacity>.01;if(m.visible){mat.color.copy(env.light).lerp(env.hor,.5);}});
 }
 
 // boulders and scree
 export function boulders(scene,map,spots,color='#8d8780'){
   const list=[];for(const [cx,cz,R,n] of spots)for(let i=0;i<n;i++){const a=rnd()*6.28,d=Math.sqrt(rnd())*R,x=cx+Math.cos(a)*d,z=cz+Math.sin(a)*d,s=.4+rnd()*rnd()*2.6;list.push({x,y:map.height(x,z)+s*.3,z,s,sy:s*.7,rx:rnd()*3,ry:rnd()*3,c:pick(['#8d8780','#9b958c','#7d776f','#a7a199'])});}
-  scene.add(inst(new THREE.DodecahedronGeometry(1,0),std(color),list));
+  scene.add(inst(new THREE.DodecahedronGeometry(1,0),std('#ffffff'),list));
 }
 
 // merge simple geometries (each with its own matrix) into one non-indexed geometry
@@ -501,8 +514,8 @@ export function lamps(scene,night,curves,map,every=22){
   if(!pts.length)return;
   scene.add(inst(new THREE.CylinderGeometry(.07,.1,5.2,5),std('#3a3f48'),poles,false));
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
-  const m=new THREE.PointsMaterial({map:glowTex,size:7,color:0xffffff,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending});
-  const p=new THREE.Points(g,m);p.visible=false;scene.add(p);night.push(k=>{m.opacity=k;p.visible=k>.03;});
+  const m=new THREE.PointsMaterial({map:glowTex,size:6,color:0xffffff,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending});
+  const p=new THREE.Points(g,m);p.visible=false;scene.add(p);night.push(k=>{m.opacity=k*.62;p.visible=k>.03;});
 }
 
 // people walking along the streets

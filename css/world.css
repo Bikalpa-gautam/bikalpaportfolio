@@ -117,7 +117,7 @@ kbd.wide{min-width:100px}
 #w-list button.on{padding-left:14px;color:var(--acc)}
 @media(hover:hover){#w-list button:hover{padding-left:14px;color:var(--acc)}}
 #w-view{display:flex;flex-direction:column;gap:22px;min-height:0;overflow:auto}
-.w-art{border-radius:16px;overflow:hidden;background:var(--paper);aspect-ratio:3/2;flex:none;box-shadow:0 30px 70px -40px rgba(29,34,48,.55)}
+.w-art{border-radius:16px;overflow:hidden;background:var(--paper);aspect-ratio:3/2;max-height:56vh;flex:none;box-shadow:0 30px 70px -40px rgba(29,34,48,.55)}
 .w-art img,.w-art canvas{width:100%;height:100%;object-fit:cover;display:block}
 .w-text h3{font:400 clamp(38px,4vw,60px)/1 var(--serif);margin:0 0 12px;letter-spacing:-.02em}
 .w-text p{font:400 clamp(22px,1.7vw,26px)/1.35 var(--serif);color:var(--ink2);margin:0;max-width:34em}
@@ -150,7 +150,9 @@ kbd.wide{min-width:100px}
 #fade.on{opacity:1}
 
 /* ---------- in play ---------- */
-#dash{position:absolute;left:190px;bottom:20px;display:flex;align-items:baseline;gap:16px;font:400 76px/.86 var(--serif);letter-spacing:-.03em;color:var(--cream);text-shadow:0 2px 14px rgba(29,34,48,.55),0 0 2px rgba(29,34,48,.5);font-variant-numeric:lining-nums tabular-nums;opacity:0;transform:translateY(12px);transition:.4s var(--ease);pointer-events:none!important}
+body{--say:var(--ink);--halo:0 0 3px rgba(var(--bg-rgb),.95),0 0 12px rgba(var(--bg-rgb),.8),0 0 30px rgba(var(--bg-rgb),.55)}
+body.dark{--say:var(--cream);--halo:0 2px 14px rgba(10,14,26,.7),0 0 3px rgba(10,14,26,.6)}
+#dash{position:absolute;left:190px;bottom:20px;display:flex;align-items:baseline;gap:16px;font:400 76px/.86 var(--serif);letter-spacing:-.03em;color:var(--say);text-shadow:var(--halo);font-variant-numeric:lining-nums tabular-nums;opacity:0;transform:translateY(12px);transition:.4s var(--ease);pointer-events:none!important}
 #dash.on{opacity:1;transform:none}
 #dash b{font-weight:400;min-width:1.1em;text-align:right}#dash i{font-size:34px;letter-spacing:0}
 #act{position:fixed;left:0;top:0;z-index:21;width:0;height:0;opacity:0;pointer-events:none;transition:opacity .2s}
@@ -160,16 +162,16 @@ kbd.wide{min-width:100px}
 #act:hover kbd{background:var(--acc);color:var(--cream)}
 #act svg{display:none}
 @keyframes beat{50%{box-shadow:0 0 0 11px rgba(244,239,230,.12),0 10px 24px -8px rgba(29,34,48,.7)}}
-#task{position:fixed;left:50%;top:18px;translate:-50% 0;z-index:21;display:flex;align-items:baseline;gap:18px;color:var(--cream);text-shadow:0 2px 14px rgba(29,34,48,.6),0 0 2px rgba(29,34,48,.5);font:400 32px/1 var(--serif);font-variant-numeric:tabular-nums;white-space:nowrap;opacity:0;transform:translateY(-14px);transition:.4s var(--ease);pointer-events:none}
+#task{position:fixed;left:50%;top:18px;translate:-50% 0;z-index:21;display:flex;align-items:baseline;gap:18px;color:var(--ink);background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:99px;padding:5px 26px 11px;font:400 30px/1 var(--serif);font-variant-numeric:tabular-nums;white-space:nowrap;opacity:0;transform:translateY(-14px);transition:.4s var(--ease);pointer-events:none}
 #task.on{opacity:1;transform:none}
-#task b{font:400 64px/1 var(--serif);letter-spacing:-.02em}#task i{font-style:normal}#task em{color:#ffc9b3}
+#task i:empty,#task em:empty{display:none}#task b{font:400 54px/1 var(--serif);letter-spacing:-.02em}#task i{font-style:normal}#task em{color:var(--acc)}
 #count{position:fixed;inset:0;z-index:21;display:grid;place-items:center;font:400 min(46vh,60vw)/1 var(--serif);color:var(--cream);text-shadow:0 10px 60px rgba(29,34,48,.5);opacity:0;pointer-events:none;padding-bottom:12vh}
 #count.on{animation:count .95s var(--ease) both}
 @keyframes count{0%{opacity:0;transform:scale(1.5)}18%{opacity:1;transform:none}70%{opacity:1}100%{opacity:0;transform:scale(.86)}}
-#toast{position:fixed;left:50%;top:14vh;translate:-50% 0;z-index:22;font:italic 400 clamp(40px,5.4vw,76px)/1 var(--serif);color:var(--cream);text-shadow:0 3px 26px rgba(29,34,48,.65),0 0 3px rgba(29,34,48,.45);white-space:nowrap;opacity:0;pointer-events:none}
+#toast{position:fixed;left:50%;top:max(17vh,112px);translate:-50% 0;z-index:22;font:italic 400 clamp(40px,5.4vw,76px)/1 var(--serif);color:var(--say);text-shadow:var(--halo);white-space:nowrap;opacity:0;pointer-events:none}
 #toast.on{animation:toast 2.6s var(--ease) both}
 @keyframes toast{0%{opacity:0;transform:translateY(16px)}14%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
-#medal{position:fixed;left:50%;top:16vh;translate:-50% 0;z-index:23;display:grid;justify-items:center;gap:4px;color:var(--cream);text-shadow:0 3px 22px rgba(29,34,48,.65);opacity:0;pointer-events:none;font:400 40px/1 var(--serif)}
+#medal{position:fixed;left:50%;top:16vh;translate:-50% 0;z-index:23;display:grid;justify-items:center;gap:4px;color:var(--say);text-shadow:var(--halo);opacity:0;pointer-events:none;font:400 40px/1 var(--serif)}
 #medal svg{width:130px;filter:drop-shadow(0 16px 30px rgba(29,34,48,.45))}
 #medal path{fill:var(--acc)}#medal path+circle{fill:var(--m)}#medal circle+circle{fill:none;stroke:rgba(255,255,255,.55);stroke-width:3}
 #medal b{font:400 78px/1 var(--serif)}
@@ -193,10 +195,11 @@ kbd.wide{min-width:100px}
 #shoot-btn i{width:64px;height:64px;border-radius:50%;background:var(--cream);transition:transform .15s}
 #shoot-btn:active i{transform:scale(.85)}
 .photo.started .hud-top,.photo.started .hud-bottom,.photo #act,.photo #task,.photo .pad{opacity:0!important;pointer-events:none!important;transition:none}.photo .hud-top>*,.photo .hud-bottom>*{pointer-events:none!important}
+body:has(#polaroid.on) #photo-bar{opacity:0!important;pointer-events:none!important}
 #polaroid{position:fixed;left:50%;top:50%;z-index:41;display:grid;justify-items:center;gap:14px;translate:-50% -50%;opacity:0;pointer-events:none;transform:translateY(40px) rotate(-5deg);transition:opacity .3s,transform .6s var(--ease)}
 #polaroid.on{opacity:1;pointer-events:auto;transform:rotate(-1.6deg)}
 #polaroid .pic{display:block;max-width:min(78vw,900px);max-height:62vh;width:auto;height:auto;border-radius:3px;box-shadow:0 40px 90px -30px rgba(29,34,48,.8)}
-#polaroid p{margin:0;font:400 40px/1.1 var(--serif);color:var(--cream);text-shadow:0 2px 16px rgba(29,34,48,.8);display:flex;gap:22px}#polaroid p:empty{display:none}#polaroid p b{font-weight:400}
+#polaroid p{margin:0;font:400 40px/1.1 var(--serif);color:var(--say);text-shadow:var(--halo);display:flex;gap:22px}#polaroid p:empty{display:none}#polaroid p b{font-weight:400}
 #polaroid a{text-decoration:none}#polaroid a[hidden]{display:none}
 #polaroid>.x{position:absolute;right:-18px;top:-18px;background:var(--cream)}
 

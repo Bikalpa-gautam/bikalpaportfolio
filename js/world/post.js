@@ -41,7 +41,7 @@ export function post(renderer){
       renderer.copyFramebufferToTexture(grab);px.set(1/w,1/h);final.uniforms.t.value=grab;final.uniforms.asp.value=w/h;
       const auto=renderer.shadowMap.autoUpdate;renderer.shadowMap.autoUpdate=false;let ray=0;
       if(api.glow){
-        bright.uniforms.t.value=grab;bright.uniforms.th.value=o.night>.5?.42:.74;run(bright,A);
+        bright.uniforms.t.value=grab;bright.uniforms.th.value=o.night>.5?.42:.83;run(bright,A);
         sunP.copy(o.sun).multiplyScalar(1000).add(camera.position).project(camera);
         const off=Math.max(Math.abs(sunP.x),Math.abs(sunP.y));ray=sunP.z<1&&off<1.6?o.rays*(1-Math.max(0,off-.9)/.7):0;
         if(ray>.02){shafts.uniforms.t.value=A.texture;shafts.uniforms.s.value.set(sunP.x*.5+.5,sunP.y*.5+.5);run(shafts,R);}

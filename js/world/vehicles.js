@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {std as std0,meshH,hullGeo,WIND,ss,mix,add} from './common.js?v=5';
+import {std as std0,meshH,hullGeo,WIND,ss,mix,add,bake} from './common.js?v=5';
 import {Trail} from './fx.js?v=5';
 // Everything you can get into. Anything on wheels, hooves or skis shares one ground model (grip, slope, air time);
 // boats, the helicopter and the balloon have their own.
@@ -90,7 +90,7 @@ export class Fleet{
     this.beam=new THREE.SpotLight(0xfff0cf,0,75,.52,.65,1.25);this.beam.castShadow=false;}
   attach(scene,ctx,map){this.scene=scene;this.ctx=ctx;this.map=map;this.list=[];this.cur=null;this.ride=null;this.zip=null;this.tr=new Trail(scene,1100);scene.add(this.beam,this.beam.target);
     for(const [k,x,z,yaw,c,o] of ctx.park)this.spawn(k,x,z,yaw,c,o);}
-  spawn(k,x,z,yaw,c,o={}){const K=KIND[k],M={map:this.map.id,...o},g=new THREE.Group(),b=MODEL[k](c||'#d9633b',M);g.add(b);this.scene.add(g);
+  spawn(k,x,z,yaw,c,o={}){const K=KIND[k],M={map:this.map.id,...o},g=new THREE.Group(),b=bake(MODEL[k](c||'#d9633b',M),false);g.add(b);this.scene.add(g);
     const v={k:K,name:k,g,b,M,x,z,y:0,yaw,vx:0,vz:0,vy:0,sp:0,steer:0,pitch:0,roll:0,lean:0,slip:0,rpm:0,load:0,grounded:true,onRoad:false,snd:!!K.engine,home:[x,z,yaw],t:0,wet:0,gas:0,color:c,spin:0,...(o.y!==undefined?{y:o.y}:{})};
     v.y=o.y??(K.type==='boat'?0:this.gh(x,z,1e9));this.list.push(v);this.place(v);return v;}
   remove(v){this.scene.remove(v.g);v.g.traverse(o=>{o.geometry&&o.geometry.dispose();o.material&&o.material.dispose();});this.list.splice(this.list.indexOf(v),1);}
