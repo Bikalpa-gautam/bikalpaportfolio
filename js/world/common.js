@@ -71,6 +71,10 @@ export function inst(geo,mat,list,shadow=true){
   list.forEach((o,i)=>{setInst(m,i,o);if(o.c)m.setColorAt(i,C(o.c));});
   m.castShadow=shadow;m.receiveShadow=true;return m;
 }
+// many copies spread over the whole map, sorted into tiles; answers like one InstancedMesh, but only the tiles in view are drawn
+export function tiles(scene,geo,mat,list,size,n=5,shadow=false){const T=new Map(),at=[];list.forEach((o,i)=>{const k=Math.max(0,Math.min(n-1,Math.floor((o.x/size+.5)*n)))*n+Math.max(0,Math.min(n-1,Math.floor((o.z/size+.5)*n)));let l=T.get(k);if(!l)T.set(k,l=[]);at[i]=[k,l.length];l.push(o);});
+  const M=new Map();for(const [k,l] of T){const m=inst(geo,mat,l,shadow);m.computeBoundingSphere();m.boundingSphere.radius+=6;scene.add(m);M.set(k,m);}
+  return {instanceMatrix:{},setMatrixAt(i,q){const [k,j]=at[i],m=M.get(k);m.setMatrixAt(j,q);m.instanceMatrix.needsUpdate=true;}};}
 export function add(g,geo,mat,x,y,z,ry=0){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.y=ry;m.castShadow=m.receiveShadow=true;g.add(m);return m;}
 // Draw a finished model in a few calls: plain meshes of the same kind of material become one mesh with colours per corner.
 // flat: everything below root; otherwise only within each group, so that wheels, arms and rotors still turn.
@@ -111,14 +115,19 @@ export function sway(mat,amount){
 // The heights are kept on the map so roads and water can follow the exact triangles that are drawn.
 // Fields and terraces are drawn in the fragment shader so their edges stay crisp at any distance;
 // map.color() writes the ground colour into o[0..2], and how much field (o[3]) and terrace (o[4]) to lay on top.
-const GLSL_NOISE=`float h2(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
-float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+vec2(1.,1.)),f.x),f.y);}
+let noiseTex=null;
+// the lattice of the value noise, kept in a texture: one look-up per octave instead of four hashes, which is what phones need
+export function noise(){if(noiseTex)return noiseTex;const N=256,d=new Uint16Array(N*N),fr=v=>v-Math.floor(v),h=(x,y)=>{let a=fr(x*.1031),b=fr(y*.1031),c=fr(x*.1031);const q=a*(b+33.33)+b*(c+33.33)+c*(a+33.33);a+=q;b+=q;c+=q;return fr((a+b)*c);};for(let j=0;j<N;j++)for(let i=0;i<N;i++)d[j*N+i]=THREE.DataUtils.toHalfFloat(h(i,j));
+  noiseTex=new THREE.DataTexture(d,N,N,THREE.RedFormat,THREE.HalfFloatType);noiseTex.wrapS=noiseTex.wrapT=THREE.RepeatWrapping;noiseTex.minFilter=noiseTex.magFilter=THREE.LinearFilter;noiseTex.needsUpdate=true;return noiseTex;}
+const GLSL_NOISE=`uniform sampler2D uNz;
+float h2(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float n2(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return texture2D(uNz,(i+f+.5)/256.).r;}
 float fb(vec2 p){return (.5*n2(p)+.25*n2(p*2.03)+.125*n2(p*4.12)+.0625*n2(p*8.36))/.9375;}`;
 export function groundMaterial(map){
   const fp=(map.fieldPal||['#88aa55']).slice(0,12),tp=(map.terrPal||['#a6cf5a']).slice(0,4);
   const U={uFP:{value:Array.from({length:12},(_,i)=>{const c=C(fp[i%fp.length].replace('*',''));return new THREE.Vector4(c.r,c.g,c.b,fp[i%fp.length].includes('*')?1:0);})},uFN:{value:fp.length},uFS:{value:new THREE.Vector2(...(map.fieldSize||[46,30]))},
     uTP:{value:Array.from({length:4},(_,i)=>C(tp[i%tp.length]))},uHedge:{value:C(map.hedge||'#5c7f3e')},uBund:{value:C(map.bund||'#9b6e45')}};
-  U.uHole={value:null};U.uHC={value:new THREE.Vector2(1e6,1e6)};
+  U.uNz={value:noise()};U.uHole={value:null};U.uHC={value:new THREE.Vector2(1e6,1e6)};
   const mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1});
   mat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U,{uSnow:SEASON.snow,uSnowY:SEASON.snowY,uWet:SEASON.wet});
     sh.vertexShader='attribute vec2 aMask;varying vec2 vMask;varying vec3 vW,vWN;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvMask=aMask;vWN=normal;vW=(modelMatrix*vec4(transformed,1.)).xyz;');
@@ -145,7 +154,7 @@ export function groundMaterial(map){
         float lv=vW.y/2.4,fr=fract(lv);vec3 tc=uTP[int(h2(vec2(floor(lv),floor(vW.x/240.+vW.z/300.)))*3.99)];
         tc=mix(uBund,tc,smoothstep(.05,.13,fr));diffuseColor.rgb=mix(diffuseColor.rgb,tc,clamp(vMask.y*1.2,0.,1.));
       }
-      {float dn=distance(cameraPosition,vW),nk=1.-smoothstep(12.,46.,dn);diffuseColor.rgb*=1.+((h2(floor(vW.xz*9.))-.5)*.2+(fb(vW.xz*2.3)-.5)*.42)*nk+(fb(vW.xz*.37)-.5)*.2*(1.-smoothstep(90.,300.,dn));}
+      {float dn=distance(cameraPosition,vW),nk=1.-smoothstep(12.,46.,dn),k=1.;if(dn<300.){k+=(fb(vW.xz*.37)-.5)*.2*(1.-smoothstep(90.,300.,dn));if(nk>0.)k+=((h2(floor(vW.xz*9.))-.5)*.2+(fb(vW.xz*2.3)-.5)*.42)*nk;}diffuseColor.rgb*=k;}
       float gsn=0.;
       if(uSnow>.01){vec3 gn=gN;float pt=fb(vW.xz*.045)*.55+fb(vW.xz*.33)*.45;
         gsn=clamp((uSnow*1.75-pt)*3.2,0.,1.)*smoothstep(.34,.84,abs(gn.y))*smoothstep(uSnowY-16.,uSnowY+16.,vW.y)*smoothstep(.2,1.1,vW.y);
@@ -169,7 +178,11 @@ export function terrainMesh(map){
   const tex=new Uint8Array((N+1)*(N+1)*4);for(let i=0;i<H.length;i++){const v=Math.max(0,Math.min(255,(H[i]+8)/48*255));tex[i*4]=v;tex[i*4+3]=255;}
   map.depthTex=new THREE.DataTexture(tex,N+1,N+1,THREE.RGBAFormat);map.depthTex.magFilter=map.depthTex.minFilter=THREE.LinearFilter;map.depthTex.needsUpdate=true;
   const mat=map.groundMat=groundMaterial(map);
-  const m=new THREE.Mesh(geo,mat);m.receiveShadow=true;return m;
+  // drawn in tiles that share their corners, so that whatever is out of view costs nothing
+  const T=8,G=new THREE.Group(),q=geo.index.array;for(let a=0;a<T;a++)for(let c=0;c<T;c++){const i0=Math.round(a*N/T),i1=Math.round((a+1)*N/T),j0=Math.round(c*N/T),j1=Math.round((c+1)*N/T),ix=new Uint32Array((i1-i0)*(j1-j0)*6);let n=0,lo=1e9,hi=-1e9;
+    for(let j=j0;j<j1;j++){ix.set(q.subarray((j*N+i0)*6,(j*N+i1)*6),n);n+=(i1-i0)*6;}for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const h=H[j*(N+1)+i];if(h<lo)lo=h;if(h>hi)hi=h;}
+    const t=new THREE.BufferGeometry();for(const k in geo.attributes)t.setAttribute(k,geo.attributes[k]);t.setIndex(new THREE.BufferAttribute(ix,1));const w=(i1-i0)*cell/2,d=(j1-j0)*cell/2,e=(hi-lo)/2;t.boundingSphere=new THREE.Sphere(new THREE.Vector3(-size/2+i0*cell+w,(hi+lo)/2,-size/2+j0*cell+d),Math.hypot(w,d,e)+1);const m=new THREE.Mesh(t,mat);m.receiveShadow=true;G.add(m);}
+  return G;
 }
 // height of the drawn triangles (matches PlaneGeometry's split of each cell)
 export function meshH(map,x,z){
@@ -210,7 +223,7 @@ export function waterMesh(scene,map,upd,o={}){
 }
 
 /* ---------- roads: ribbons laid on the drawn terrain ---------- */
-function asphalt(m){const prev=m.onBeforeCompile,key=m.customProgramCacheKey();m.onBeforeCompile=(sh,r)=>{prev.call(m,sh,r);sh.vertexShader='varying vec3 vRW;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvRW=(modelMatrix*vec4(position,1.)).xyz;');
+function asphalt(m){const prev=m.onBeforeCompile,key=m.customProgramCacheKey();m.onBeforeCompile=(sh,r)=>{prev.call(m,sh,r);sh.uniforms.uNz={value:noise()};sh.vertexShader='varying vec3 vRW;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvRW=(modelMatrix*vec4(position,1.)).xyz;');
     sh.fragmentShader='varying vec3 vRW;\n'+GLSL_NOISE+'\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
       {float d=distance(cameraPosition,vRW),n=1.-smoothstep(9.,34.,d);float g=h2(floor(vRW.xz*17.));diffuseColor.rgb*=1.+(g-.5)*.3*n+(fb(vRW.xz*.33)-.5)*.32;float ck=abs(fb(vRW.xz*.55)-.5);diffuseColor.rgb*=mix(1.,.72+.28*smoothstep(0.,.012,ck),step(.55,fb(vRW.xz*.05+7.))*(1.-smoothstep(20.,70.,d)));}`);};m.customProgramCacheKey=()=>key+'|road';return m;}
 export class Roads{
@@ -250,7 +263,8 @@ export function traffic(scene,upd,map,curves,n,parts,o={}){
   const meshes=parts.map(p=>{const m=inst(p.geo,p.mat||std('#ffffff',{dry:!!o.people,...(p.o||{})}),list.map(()=>({x:0,y:-50,z:0})),!p.mat&&!p.flat);m.frustumCulled=false;list.forEach((v,i)=>m.setColorAt(i,C(p.colors[i%p.colors.length])));scene.add(m);return {m,p};});
   const P=new THREE.Vector3(),T=new THREE.Vector3(),tmp={x:0,y:0,z:0,ry:0,rx:0,order:'YXZ'};list.meshes=meshes;
   // people (o.people) remember where they are, can stop and turn to face someone (hold, face) and hop when bumped (hop)
-  upd.push((t,dt,pl)=>{list.forEach((v,i)=>{
+  let fr=0;upd.push((t,dt0,pl)=>{fr++;list.forEach((v,i)=>{let dt=dt0;
+      if(pl&&v.x!==undefined&&!v.off){if((fr+i)%4&&Math.hypot(v.x-pl.pos.x,v.z-pl.pos.z)>150){v.acc=(v.acc||0)+dt;return;}dt+=v.acc||0;v.acc=0;}
       if(v.off){for(const {m} of meshes){tmp.x=0;tmp.z=0;tmp.y=-90;tmp.ry=tmp.rx=0;setInst(m,i,tmp);}return;}
       if(!o.people&&pl&&v.x!==undefined){ // drivers brake for whoever stands in the road, and lose patience after a while
         const dx=pl.pos.x-v.x,dz=pl.pos.z-v.z,fx=Math.sin(v.ry),fz=Math.cos(v.ry),a=dx*fx+dz*fz,l=Math.abs(dx*fz-dz*fx),stop=a>0&&a<(o.stop||10)&&l<2.6&&Math.abs(pl.pos.y-v.y)<4;
@@ -284,13 +298,12 @@ export function trees(scene,map,n,pickFn,extra=[]){
     const r=pickFn(x,z,h,sl);if(r)put(x,z,h,r);
   }
   for(const e of extra)put(e.x,e.z,map.height(e.x,e.z),e);
-  const far=(g,m,l)=>l.length?inst(g,m,l,false):null,[fp,ft,fr]=farShapes(),fm=()=>std('#ffffff',{vertexColors:true,flatShading:false}),mp=far(fp,sway(fm(),.18),pines),mr=far(fr,sway(fm(),.22),round),mt=far(ft,sway(fm(),.2),tall),mk=far(new THREE.CylinderGeometry(.18,.25,1.8,5),std('#6e5240'),trunks);
-  for(const m of [mp,mr,mt,mk])if(m)scene.add(m);
-  const leaf=()=>sway(std('#ffffff',{vertexColors:true,flatShading:false,side:THREE.DoubleSide}),.2),NEAR=LITE?70:170,near=(g,m)=>{const q=inst(g,m,Array.from({length:NEAR},()=>({x:0,y:-999,z:0,c:'#ffffff'})));q.frustumCulled=false;scene.add(q);return q;};
+  const far=(g,m,l)=>l.length?tiles(scene,g,m,l,map.size):null,[fp,ft,fr]=farShapes(),fm=()=>std('#ffffff',{vertexColors:true,flatShading:false}),mp=far(fp,sway(fm(),.18),pines),mr=far(fr,sway(fm(),.22),round),mt=far(ft,sway(fm(),.2),tall),mk=far(new THREE.CylinderGeometry(.18,.25,1.8,LITE?4:5,1,true),std('#6e5240'),trunks);
+  const leaf=()=>sway(std('#ffffff',{vertexColors:true,flatShading:false,side:THREE.DoubleSide}),.2),NEAR=LITE?44:170,near=(g,m)=>{const q=inst(g,m,Array.from({length:NEAR},()=>({x:0,y:-999,z:0,c:'#ffffff'})));q.frustumCulled=false;scene.add(q);return q;};
   const [gp,gt,gr]=treeShapes(),g=new Grove(rec,[[mp,pines],[mt,tall],[mr,round]],[mk,trunks]);g.near2([near(gp,leaf()),near(gt,leaf()),near(gr,leaf())],near(trunkShape(),std('#6e5240',{vertexColors:true})),NEAR);return g;
 }
 // a lumpy ball with soft normals, dark underneath and lighter on top, with single leaves round the edge
-function farShapes(){const paint=(g,lo,hi)=>{const p=g.attributes.position,c=[];for(let i=0;i<p.count;i++){const k=.6+.5*ss(lo,hi,p.getY(i));c.push(k*.98,k,k*.92);}g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));return g;},lump=(sx,sy,q)=>{const g=new THREE.IcosahedronGeometry(1,1),p=g.attributes.position,n=g.attributes.normal,v=new THREE.Vector3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);n.setXYZ(i,v.x,v.y,v.z);v.multiplyScalar(1+q*Math.sin(v.x*4.1+1)*Math.sin(v.y*3.3)*Math.sin(v.z*3.9+2)+q*.6*Math.sin(v.y*7+v.x*5));p.setXYZ(i,v.x*sx,v.y*sy,v.z*sx);}return paint(g,-sy,sy);};
+function farShapes(){const paint=(g,lo,hi)=>{const p=g.attributes.position,c=[];for(let i=0;i<p.count;i++){const k=.6+.5*ss(lo,hi,p.getY(i));c.push(k*.98,k,k*.92);}g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));return g;},lump=(sx,sy,q)=>{const g=new THREE.IcosahedronGeometry(1,LITE?0:1),p=g.attributes.position,n=g.attributes.normal,v=new THREE.Vector3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);n.setXYZ(i,v.x,v.y,v.z);v.multiplyScalar(1+q*Math.sin(v.x*4.1+1)*Math.sin(v.y*3.3)*Math.sin(v.z*3.9+2)+q*.6*Math.sin(v.y*7+v.x*5));p.setXYZ(i,v.x*sx,v.y*sy,v.z*sx);}return paint(g,-sy,sy);};
   const P=[],N=[],K=[];for(let l=0;l<4;l++){const r=1.62*(1-l*.21),y=-2.25+l*1.02,h=1.75-l*.12;for(let i=0;i<7;i++){const A=(i+l*.5)/7*6.283,B=(i+1+l*.5)/7*6.283,M=(A+B)/2;for(const [a,q,yy,k] of [[M,0,y+h,1.05],[B,r,y,.72],[A,r,y,.72]]){P.push(Math.cos(a)*q,yy,Math.sin(a)*q);const n=new THREE.Vector3(Math.cos(a),.7,Math.sin(a)).normalize();N.push(n.x,n.y,n.z);const e=k*(.8+l*.09);K.push(e*.96,e,e*.96);}}}
   const pine=new THREE.BufferGeometry();pine.setAttribute('position',new THREE.Float32BufferAttribute(P,3));pine.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));pine.setAttribute('color',new THREE.Float32BufferAttribute(K,3));return [pine,lump(.95,3.2,.12),lump(1.75,1.6,.2)];}
 let shapes=null;
@@ -305,7 +318,7 @@ function treeShapes(){if(shapes)return shapes;let q=77;const R=()=>(q=(q*16807)%
   const P=[],N=[],K=[],a=new THREE.Vector3(),e=new THREE.Vector3(),c=new THREE.Vector3(),m=new THREE.Vector3();for(let l=0;l<7;l++){const t=l/6,r=1.62*(1-t*.84),y=-2.15+t*3.7,h=1.35-t*.35,S=13;for(let i=0;i<S;i++){const A=(i+l*.5)/S*6.283,B=(i+1+l*.5)/S*6.283,q1=r*(i%2?1:.72)*(.93+R()*.14),q2=r*(i%2?.72:1)*(.93+R()*.14);a.set(0,y+h,0);e.set(Math.cos(A)*q1,y-(i%2?.16:-.05),Math.sin(A)*q1);c.set(Math.cos(B)*q2,y-(i%2?-.05:.16),Math.sin(B)*q2);for(const [v,k] of [[a,1.02],[c,i%2?.78:.98],[e,i%2?.98:.78]]){P.push(v.x,v.y,v.z);m.set(v.x*1.2+Math.cos((A+B)/2)*.6,.85,v.z*1.2+Math.sin((A+B)/2)*.6).normalize();N.push(m.x,m.y,m.z);const s=k*(.68+t*.4);K.push(s*.96,s,s*.96);}
       for(const v of [e,c,m.set(0,y+.28,0)]){P.push(v.x,v.y,v.z);N.push(0,-1,0);K.push(.42,.45,.42);}}}
   const pine=new THREE.BufferGeometry();pine.setAttribute('position',new THREE.Float32BufferAttribute(P,3));pine.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));pine.setAttribute('color',new THREE.Float32BufferAttribute(K,3));
-  return shapes=[pine,pack(T,0,3.1,70,.2),pack(L,.1,1.6,150,.24)];}
+  return shapes=[pine,pack(T,0,3.1,LITE?30:70,.2),pack(L,.1,1.6,LITE?110:150,.24)];}
 // one good tree for places that plant their own: crown and trunk as instanced copies
 export function plant(scene,list){const t=treeShapes();for(const [g,k] of [[t[2],'crown'],[trunkShape(),'trunk']]){const m=std('#ffffff',{vertexColors:true,flatShading:false,side:k==='crown'?THREE.DoubleSide:THREE.FrontSide});scene.add(inst(g,k==='crown'?sway(m,.2):m,list.map(o=>k==='crown'?o:{x:o.x,y:o.y-o.s*1.8,z:o.z,s:o.s,ry:o.x,c:'#6e5240'})));}}
 export const crownGeo=()=>treeShapes()[2];
@@ -368,7 +381,7 @@ export function clouds(scene,upd,size,thermals=[],bands=[]){
     const sun=env?env.sun:1;
     cu.forEach(c=>{const up=c.top,s=.15+sun*.95;c.g.position.set(c.th.x+WIND.x*WIND.speed*up*.12,c.th.y+up,c.th.z+WIND.z*WIND.speed*up*.12);c.g.scale.setScalar(s);c.g.visible=s>.2;});
     bank.forEach(b=>{b.g.position.x=b.x+Math.sin(t*.01+b.p)*30;});
-    if(env){const U=mat.uniforms;U.uSun.value.copy(env.dir||U.uSun.value);U.uLit.value.copy(env.light).multiply(LIT.set('#fffdf8')).lerp(LIT.set('#4a5674'),env.night*.92);U.uShade.value.copy(env.light).multiply(LIT.set('#c0ccdd')).lerp(env.hor,.3).lerp(LIT.set('#1b2237'),env.night*.92);U.uHor.value.copy(env.hor);U.uA.value=.97-env.night*.25;}
+    if(env){const U=mat.uniforms;U.uSun.value.copy(env.dir||U.uSun.value);U.uLit.value.copy(env.light).multiply(LIT.set('#fffdf8')).lerp(LIT.set('#66739a'),env.night*.92);U.uShade.value.copy(env.light).multiply(LIT.set('#c0ccdd')).lerp(env.hor,.3).lerp(LIT.set('#35406a'),env.night*.92);U.uHor.value.copy(env.hor);U.uA.value=.97-env.night*.42;}
   });
 }
 export function stars(scene,night){
@@ -601,6 +614,7 @@ export function lamps(scene,night,curves,map,every=22){
 
 // people walking along the streets
 export function walkers(scene,upd,map,curves,n,shirts){
+  if(LITE)n=Math.round(n*.66);
   const B=(w,h,d,x=0,y=0,z=0,r=.07,rx=0)=>{const g=rbox(w,h,d,r,LITE?1:2);if(rx)g.rotateX(rx);return g.translate(x,y,z);},SP=(r,a,b,x,y,z,sx=1,sy=1,sz=1,th=Math.PI)=>new THREE.SphereGeometry(r,a,b,0,6.2832,0,th).scale(sx,sy,sz).translate(x,y,z),J=(...p)=>mergeSoft(p),o={flatShading:false},zh=map.id==='zurich',cold=zh&&[11,0,1].includes(new Date().getMonth()),SK=zh?['#e0b48f','#c99a74','#e8c3a2','#8a5a3c','#d9a985']:['#b07a55','#a06a45','#c08a62','#94603f'],
     TR=['#2b3340','#3b3330','#4a5160','#6b5440','#26303f'],HR=zh?['#2a1f1b','#6b4a2f','#b98c4a','#1d1d1f','#8d8780']:['#1d1713','#231a16','#1d1d1f'],skirt=i=>!zh&&i%4===1,cap=i=>cold?i%3===0:!zh&&i%5===2,coat=[...shirts];
   const cy=(a,b,h,x,y,z,rx=0,m=9)=>new THREE.CylinderGeometry(a,b,h,m).rotateX(rx).translate(x,y,z);

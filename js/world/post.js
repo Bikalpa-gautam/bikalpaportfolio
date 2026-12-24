@@ -10,6 +10,8 @@ export function post(renderer,touch=false){
   const px=new THREE.Vector2(),size=new THREE.Vector2(),sunP=new THREE.Vector3(),nf=new THREE.Vector2(.4,7000),VP=new THREE.Matrix4(),IVP=new THREE.Matrix4(),rt=()=>new THREE.WebGLRenderTarget(4,4,{depthBuffer:false,generateMipmaps:false});
   // drawn exactly as it would be on screen (tone mapped, sRGB), only into a texture
   const scn=new THREE.WebGLRenderTarget(4,4,{samples:touch?2:4,colorSpace:THREE.SRGBColorSpace,generateMipmaps:false});scn.isXRRenderTarget=true;scn.texture.internalFormat='RGBA8';scn.depthTexture=new THREE.DepthTexture(4,4,THREE.UnsignedIntType);
+  // the same without readable depth, for when nothing asks for it: much less to move around on a phone
+  const flat=new THREE.WebGLRenderTarget(4,4,{samples:touch?2:4,colorSpace:THREE.SRGBColorSpace,generateMipmaps:false});flat.isXRRenderTarget=true;flat.texture.internalFormat='RGBA8';
   const A=rt(),B=rt(),C=rt(),D=rt(),R=rt(),O=rt(),O2=rt(),W=rt();
   const bright=mk(`uniform sampler2D t;uniform vec2 p;uniform float th;void main(){vec3 c=(texture2D(t,v+p*vec2(1.,1.)).rgb+texture2D(t,v+p*vec2(-1.,1.)).rgb+texture2D(t,v+p*vec2(1.,-1.)).rgb+texture2D(t,v+p*vec2(-1.,-1.)).rgb)*.25;
     float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(th,1.,l),1.);}`,{t:scn.texture,p:px,th:.8});
@@ -31,13 +33,18 @@ export function post(renderer,touch=false){
       vec2 q=P.xz;vec3 N=normalize(vec3((sin(q.x*.9+T*1.1)+sin(q.x*.37-q.y*.61+T*.8)+.6*sin(q.y*2.3+q.x*1.7-T*1.9))*.011,1.,(sin(q.y*.83-T*.9)+sin(q.y*.43+q.x*.71+T*.7)+.6*sin(q.x*2.1-q.y*1.3+T*1.7))*.011)*vec3(1./(1.+far*.03+far*far*.0004),1.,1./(1.+far*.03+far*far*.0004)));
       vec3 r=reflect(V,N);r.y=max(r.y,.004);float s=.9+far*.012,last=0.;vec2 hit=vec2(-1.);for(int i=0;i<${touch?18:34};i++){vec3 c=prj(P+r*s);if(c.z<=0.||c.x<0.||c.x>1.||c.y<0.||c.y>1.)break;float z=lz(c.xy);if(c.z>z&&c.z-z<s*.42+2.5&&texture2D(dp,c.xy).r<.99999){float a=last,b=s;for(int k=0;k<5;k++){float e=(a+b)*.5;vec3 g=prj(P+r*e);if(g.z>lz(g.xy))b=e;else a=e;}hit=prj(P+r*b).xy;break;}last=s;s*=${touch?'1.52':'1.24'};}
       if(hit.x<0.)return;vec4 c=texture2D(t,hit);float F=.16+.84*pow(1.-clamp(dot(-V,N),0.,1.),2.6),e=smoothstep(0.,.07,hit.x)*smoothstep(1.,.93,hit.x)*smoothstep(1.,.9,hit.y);gl_FragColor=vec4(c.rgb,F*e*smoothstep(.25,.8,m)*.86*step(.5,c.a));}`,{t:scn.texture,dp:scn.depthTexture,nf,vp:VP,ivp:IVP,eye:new THREE.Vector3(),T:0});
-  const final=mk(LIN+`uniform sampler2D t,b1,b2,r,ot,wt;uniform vec2 p,c0;uniform float uB,uR,uS,uV,uT,asp,uO,uW,foc,uD;uniform int look;
+  const final=mk(LIN+`uniform sampler2D t,b1,b2,r,ot,wt;uniform vec2 p,c0;uniform float uB,uR,uS,uV,uT,asp,uO,uW,foc,uD,uK;uniform int look;
+    // the scene may be drawn with fewer pixels than the screen has: enlarge it with a Catmull-Rom filter, then sharpen without halos
+    vec3 up(vec2 u){vec2 s=u/p,c=floor(s-.5)+.5,f=s-c,w0=f*(-.5+f*(1.-.5*f)),w1=1.+f*f*(-2.5+1.5*f),w2=f*(.5+f*(2.-1.5*f)),w3=f*f*(-.5+.5*f),w=w1+w2,a=(c-1.)*p,m=(c+w2/w)*p,d=(c+2.)*p;
+      vec3 n=texture2D(t,vec2(m.x,a.y)).rgb,l=texture2D(t,vec2(a.x,m.y)).rgb,o=texture2D(t,m).rgb,r=texture2D(t,vec2(d.x,m.y)).rgb,q=texture2D(t,vec2(m.x,d.y)).rgb;
+      vec3 x=(n*w.x*w0.y+l*w0.x*w.y+o*w.x*w.y+r*w3.x*w.y+q*w.x*w3.y)/(w.x*w0.y+w0.x*w.y+w.x*w.y+w3.x*w.y+w.x*w3.y),lo=min(o,min(min(n,q),min(l,r))),hi=max(o,max(max(n,q),max(l,r)));
+      return clamp(x+(x-(n+l+r+q)*.25)*uK,lo-(hi-lo)*.08,hi+(hi-lo)*.08);}
     float lum(vec3 c){return dot(c,vec3(.299,.587,.114));}
     float h(vec2 q){return fract(sin(dot(q,vec2(12.9898,78.233)))*43758.5453);}
     float edge(vec2 u,float k){vec2 e=p*k;float a=lum(texture2D(t,u+vec2(-e.x,-e.y)).rgb),b=lum(texture2D(t,u+vec2(0.,-e.y)).rgb),c=lum(texture2D(t,u+vec2(e.x,-e.y)).rgb),d=lum(texture2D(t,u+vec2(-e.x,0.)).rgb),f=lum(texture2D(t,u+vec2(e.x,0.)).rgb),g=lum(texture2D(t,u+vec2(-e.x,e.y)).rgb),i=lum(texture2D(t,u+vec2(0.,e.y)).rgb),j=lum(texture2D(t,u+vec2(e.x,e.y)).rgb);
       float z=lz(u),zz=abs(lz(u+vec2(e.x,0.))+lz(u-vec2(e.x,0.))-2.*z)+abs(lz(u+vec2(0.,e.y))+lz(u-vec2(0.,e.y))-2.*z);return max(length(vec2(c+2.*f+j-a-2.*d-g,g+2.*i+j-a-2.*b-c)),smoothstep(.02,.08,zz/z)*.6);}
     void main(){vec3 c;
-      if(uS>.01){vec2 d=(v-c0)*uS*.05*smoothstep(.12,.7,length((v-c0)*vec2(asp,1.)));c=vec3(0.);for(int i=0;i<6;i++)c+=texture2D(t,v-d*float(i)*.33).rgb;c/=6.;}else c=texture2D(t,v).rgb;
+      if(uS>.01){vec2 d=(v-c0)*uS*.05*smoothstep(.12,.7,length((v-c0)*vec2(asp,1.)));c=vec3(0.);for(int i=0;i<6;i++)c+=texture2D(t,v-d*float(i)*.33).rgb;c/=6.;}else c=uK>0.?up(v):texture2D(t,v).rgb;
       if(uW>.5){vec4 w=texture2D(wt,v);c=mix(c,w.rgb*vec3(.9,.96,1.),w.a);}
       if(uO>.01){float o=texture2D(ot,v).r;o=mix(1.,o,uO);c*=mix(vec3(o*o*.55+o*.45),vec3(o),smoothstep(.5,1.,lum(c))*.4)*vec3(1.)+vec3(.02,.03,.06)*(1.-o)*lum(c);}
       if(uD>.01){float z=lz(v),k=clamp(abs(z-foc)/z*1.15-.06,0.,1.)*uD;if(k>.01){vec3 s=c;float w=1.;for(int i=0;i<28;i++){float a=float(i)*2.39996,q=sqrt((float(i)+.5)/28.);vec2 u=v+vec2(cos(a)/asp,sin(a))*q*k*.018;float zs=lz(u),ks=clamp(abs(zs-foc)/zs*1.15-.06,0.,1.),g=zs<z-1.5?ks:1.;vec3 e=texture2D(t,u).rgb;g*=1.+smoothstep(.75,1.,lum(e))*2.;s+=e*g;w+=g;}c=mix(c,s/w,smoothstep(.01,.12,k));}}
@@ -51,17 +58,18 @@ export function post(renderer,touch=false){
         vec3 pa=vec3(.957,.937,.902)-(h(floor(q/2.))-.5)*.02;vec3 hot=vec3(.85,.39,.23);float red=smoothstep(.16,.34,c.r-max(c.g,c.b));c=mix(mix(pa,hot,red*.75),vec3(.114,.133,.188),ink);}
       else{float e=edge(v,1.2),l=lum(c);vec2 q=v/p;vec3 b=mix(vec3(.06,.17,.37),vec3(.16,.37,.66),l*.75);float m=max(step(fract(q.x/24.),1./24.),step(fract(q.y/24.),1./24.))*.07+max(step(fract(q.x/120.),1.2/120.),step(fract(q.y/120.),1.2/120.))*.1;
         c=b+m+vec3(.92,.96,1.)*smoothstep(.1,.42,e)*.92+g*uB*.5;}
-      gl_FragColor=vec4(c,1.);}`,{t:scn.texture,dp:scn.depthTexture,nf,b1:C.texture,b2:D.texture,r:R.texture,ot:O2.texture,wt:W.texture,p:px,c0:new THREE.Vector2(.5,.46),uB:.6,uR:0,uS:0,uV:.16,uT:0,asp:1.6,uO:1,uW:0,foc:10,uD:0,look:0});
-  const run=(m,target)=>{quad.material=m;renderer.setRenderTarget(target);renderer.render(sc,cam);};let last='';
-  const api={look:0,glow:true,deep:!touch,
+      gl_FragColor=vec4(c,1.);}`,{t:scn.texture,dp:scn.depthTexture,nf,b1:C.texture,b2:D.texture,r:R.texture,ot:O2.texture,wt:W.texture,p:px,c0:new THREE.Vector2(.5,.46),uB:.6,uR:0,uS:0,uV:.16,uT:0,asp:1.6,uO:1,uW:0,foc:10,uD:0,uK:0,look:0});
+  const run=(m,target)=>{quad.material=m;renderer.setRenderTarget(target);renderer.render(sc,cam);};let last='',tick=0,lastS=null;
+  const api={look:0,glow:true,deep:!touch,mirror:true,scale:1,shade:1,
     render(scene,camera,o){
-      if(!api.glow&&!api.look&&o.speed<.05){renderer.setRenderTarget(null);renderer.render(scene,camera);return;}
-      renderer.getDrawingBufferSize(size);const w=size.x,h=size.y;
-      if(last!==w+'x'+h){last=w+'x'+h;scn.setSize(w,h);for(const [r,k] of [[A,4],[C,4],[R,4],[B,8],[D,8],[O,2],[O2,2],[W,touch?2:1.5]])r.setSize(Math.max(2,w/k|0),Math.max(2,h/k|0));}
-      for(const m of o.water||[])m.blendDstAlpha=THREE.ZeroFactor;renderer.setRenderTarget(scn);renderer.render(scene,camera);for(const m of o.water||[])m.blendDstAlpha=THREE.OneFactor;px.set(1/w,1/h);final.uniforms.asp.value=w/h;nf.set(camera.near,camera.far);
-      const auto=renderer.shadowMap.autoUpdate;renderer.shadowMap.autoUpdate=false;let ray=0;const deep=api.deep&&api.glow;
+      renderer.getDrawingBufferSize(size);const w=Math.round(size.x*api.scale),h=Math.round(size.y*api.scale),deep=api.deep&&api.glow,wet=(deep||touch&&api.glow&&api.mirror)&&!!o.water,S=deep||wet||api.look>1||o.dof?scn:flat;
+      if(S.width!==w||S.height!==h)S.setSize(w,h);if(last!==w+'x'+h){last=w+'x'+h;for(const [r,k] of [[A,4],[C,4],[R,4],[B,8],[D,8],[O,2],[O2,2],[W,touch?2:1.5]])r.setSize(Math.max(2,w/k|0),Math.max(2,h/k|0));}
+      for(const m of o.water||[])m.blendDstAlpha=THREE.ZeroFactor;renderer.setRenderTarget(S);
+      // on slower devices the shadows are renewed every second or third frame
+      const own=renderer.shadowMap.autoUpdate;tick++;if(api.shade>1&&own){renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=tick%api.shade===0||scene!==lastS;}renderer.render(scene,camera);renderer.shadowMap.autoUpdate=own;lastS=scene;for(const m of o.water||[])m.blendDstAlpha=THREE.OneFactor;px.set(1/w,1/h);final.uniforms.asp.value=w/h;nf.set(camera.near,camera.far);
+      const auto=renderer.shadowMap.autoUpdate;renderer.shadowMap.autoUpdate=false;let ray=0;bright.uniforms.t.value=final.uniforms.t.value=S.texture;
       if(deep){const ty=Math.tan(camera.fov*Math.PI/360);ao.uniforms.ta.value.set(ty*w/h,ty);ao.uniforms.p.value.set(2/w,2/h);aob.uniforms.p.value.set(2/w,2/h);run(ao,O);run(aob,O2);}
-      if((deep||touch&&api.glow)&&o.water){VP.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);IVP.copy(VP).invert();mirror.uniforms.eye.value.copy(camera.position);mirror.uniforms.T.value=o.t;run(mirror,W);final.uniforms.uW.value=1;}else final.uniforms.uW.value=0;
+      if(wet){VP.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);IVP.copy(VP).invert();mirror.uniforms.eye.value.copy(camera.position);mirror.uniforms.T.value=o.t;run(mirror,W);final.uniforms.uW.value=1;}else final.uniforms.uW.value=0;
       if(api.glow){
         bright.uniforms.th.value=o.night>.5?.42:.83;run(bright,A);
         sunP.copy(o.sun).multiplyScalar(1000).add(camera.position).project(camera);
@@ -69,7 +77,7 @@ export function post(renderer,touch=false){
         if(ray>.02){shafts.uniforms.t.value=A.texture;shafts.uniforms.s.value.set(sunP.x*.5+.5,sunP.y*.5+.5);run(shafts,R);}
         const bl=(src,dst,x,y)=>{blur.uniforms.t.value=src.texture;blur.uniforms.d.value.set(x,y);run(blur,dst);};
         const ax=1/A.width,ay=1/A.height;bl(A,C,ax,0);bl(C,A,0,ay);bl(A,B,ax*2.2,0);bl(B,D,0,ay*2.2);final.uniforms.b1.value=A.texture;}
-      const u=final.uniforms;u.uB.value=api.glow?o.bloom:0;u.uR.value=ray;u.uS.value=o.speed;u.uT.value=o.t;u.look.value=api.look;u.uO.value=deep?(o.ao??.72):0;u.foc.value=o.focus||10;u.uD.value=o.dof||0;
+      const u=final.uniforms;u.uB.value=api.glow?o.bloom:0;u.uR.value=ray;u.uS.value=o.speed;u.uT.value=o.t;u.look.value=api.look;u.uO.value=deep?(o.ao??.72):0;u.foc.value=o.focus||10;u.uD.value=o.dof||0;u.uK.value=api.scale<.99?.55:0;
       run(final,null);renderer.shadowMap.autoUpdate=auto;
     }};
   return api;

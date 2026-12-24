@@ -40,6 +40,10 @@ After changing any module, raise the `?v=` number in **every** import and in the
 
 The sun follows a day cycle (one hour every 50 s by day, 24 s by night) from each place's latitude. Thermals only work while the sun is up, and wind direction and gusts change slowly; trees, flags, smoke, boats, clouds and the wing all respond to it. Cumulus clouds sit on top of the thermals, drifted downwind like the rising air.
 
+The canvas keeps a sharp pixel ratio (up to 2.25 on phones). The scene behind it is drawn at the ratio given by `STEPS` in `app.js`, then enlarged with a Catmull-Rom filter and sharpened in `post.js`. `adapt()` measures the median frame time and walks up and down these steps: effects go first, sharpness last, loading times are ignored, and a step that does not make things faster is taken back.
+
+The terrain and everything that is spread over the whole map in large numbers (`tiles()` in `common.js`) is cut into tiles, so only what is in view is drawn. Noise in the shaders comes from one small texture (`noise()`).
+
 Static models are merged with `bake()` in `common.js`, which keeps the scene around 500 draw calls; call it on a finished group, with `false` when parts of it still turn.
 
 Nothing may stand on a road: `Roads.clear(x, z, r)` tells whether a spot is free, and houses that overlap a road are dropped before they are built.

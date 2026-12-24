@@ -1,24 +1,24 @@
 import * as THREE from 'three';
-import {MAPS} from './maps.js?v=6';
-import {Player} from './player.js?v=6';
-import {WORK,cover} from './content.js?v=6';
-import {WIND,SKY,SEASON,ss,mix,field} from './common.js?v=6';
-import {post,LOOKS} from './post.js?v=6';
-import {weather,xmas,winter} from './weather.js?v=6';
-import {sound} from './audio.js?v=6';
-import {Fleet,model} from './vehicles.js?v=6';
-import {Puffs} from './fx.js?v=6';
-import {furnish} from './extras.js?v=6';
-import {details} from './details.js?v=6';
-import {Builder,PALETTE,PLANS,BL,ID} from './build.js?v=6';
-import {eth} from './eth.js?v=6';
-import {UG} from './voxel.js?v=6';
-import {Play,RACES,progress,save as keep,time} from './play.js?v=6';
-import {piste} from './maps.js?v=6';
-import {ICON,STAMP,icon} from './icons.js?v=6';
-import {mountGate} from './gate.js?v=6';
-import {people} from './people.js?v=6';
-import {mountBot} from '../bot.js?v=6';
+import {MAPS} from './maps.js?v=7';
+import {Player} from './player.js?v=7';
+import {WORK,cover} from './content.js?v=7';
+import {noise,WIND,SKY,SEASON,ss,mix,field} from './common.js?v=7';
+import {post,LOOKS} from './post.js?v=7';
+import {weather,xmas,winter} from './weather.js?v=7';
+import {sound} from './audio.js?v=7';
+import {Fleet,model} from './vehicles.js?v=7';
+import {Puffs} from './fx.js?v=7';
+import {furnish} from './extras.js?v=7';
+import {details} from './details.js?v=7';
+import {Builder,PALETTE,PLANS,BL,ID} from './build.js?v=7';
+import {eth} from './eth.js?v=7';
+import {UG} from './voxel.js?v=7';
+import {Play,RACES,progress,save as keep,time} from './play.js?v=7';
+import {piste} from './maps.js?v=7';
+import {ICON,STAMP,icon} from './icons.js?v=7';
+import {mountGate} from './gate.js?v=7';
+import {people} from './people.js?v=7';
+import {mountBot} from '../bot.js?v=7';
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -27,28 +27,45 @@ const gate=mountGate($('#gate-canvas'));
 
 /* ---------- renderer ---------- */
 const canvas=$('#world');
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
-const PR_MAX=Math.min(devicePixelRatio,touch?1.5:1.75);let pr=PR_MAX;renderer.setPixelRatio(pr);
-// keep the frame rate up on slower GPUs: step the resolution down (or back up) from the measured frame time
-const perf={n:0,sum:0,last:0},ADAPT=!/[?&]debug/.test(location.search)||/[?&]adapt/.test(location.search);
-function adapt(dt){if(!ADAPT||document.hidden||!started)return;perf.n++;perf.sum+=dt;const now=performance.now();if(now-perf.last<2500||perf.n<40)return;
-  const avg=perf.sum/perf.n;perf.n=0;perf.sum=0;perf.last=now;let next=pr;
-  if(avg>.03&&fx.deep){fx.deep=false;return;}if(avg>.034&&fx.glow&&pr<=1){fx.glow=false;return;}if(avg>.034&&pr>.75)next=Math.max(.75,pr-.25);else if(avg<.018&&pr<PR_MAX)next=Math.min(PR_MAX,pr+.25);
-  if(next!==pr){pr=next;renderer.setPixelRatio(pr);resize();}}
+const renderer=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'});
+// The screen keeps its pixels; the scene behind it may be drawn with fewer and is then enlarged and sharpened (post.js).
+// Steps from best to lightest: [scene pixels per CSS pixel, reflections and contact shading, glow, renew shadows every n-th frame].
+// Effects go first and sharpness last, and never below one pixel per CSS pixel unless the device is far too slow.
+const DPR=devicePixelRatio||1,PR=Math.min(DPR,touch?2.25:1.75);renderer.setPixelRatio(PR);
+const STEPS=(touch?[[2,1,1,1],[1.75,1,1,2],[1.6,0,1,2],[1.45,0,1,3],[1.3,0,0,3],[1.1,0,0,4],[.85,0,0,4]]:[[PR,1,1,1],[PR,0,1,1],[1.5,0,1,2],[1.25,0,1,2],[1,0,0,2],[.8,0,0,3]]).filter((s,i,a)=>touch||!i||s[0]<=PR&&!(i>1&&s[0]===a[i-1][0]&&s[1]===a[i-1][1]&&s[2]===a[i-1][2]));
+const perf={q:touch?1:0,t:[],since:0,ban:0,wait:0,was:null},ADAPT=!/[?&]debug/.test(location.search)||/[?&]adapt/.test(location.search);
+function quality(q){perf.q=q=Math.max(0,Math.min(STEPS.length-1,q));const [p,deep,glow,shade]=STEPS[q];fx.scale=Math.min(1,p/PR);fx.deep=!touch&&!!deep;fx.mirror=!!deep;fx.glow=!!glow;fx.shade=shade;calm(1.2);}
+// loading, travelling and a tab that was away say nothing about the device
+function calm(s=4){perf.t.length=0;perf.since=performance.now()+s*1000;}
+function adapt(dt){if(!ADAPT||document.hidden||!started)return;const now=performance.now();if(dt>.4){calm(1);return;}if(now<perf.since)return;perf.t.push(dt*1000);if(perf.t.length<36||now-perf.since<1800)return;
+  const a=perf.t.slice().sort((x,y)=>x-y),m=a[a.length>>1];perf.t.length=0;perf.since=now;perf.ms=m;
+  const last=perf.q===STEPS.length-1,slow=touch?(perf.q>=STEPS.length-2?55:37):(perf.q>=STEPS.length-2?45:31);
+  // did stepping down help at all? Screens show frames in fixed beats, so one step more is tried before giving up; if that does nothing either,
+  // the pixels were not the problem: take it back and leave it there for a while
+  if(perf.was){const w=perf.was;if(m>w.ms*.93){if(!w.again&&!last&&m>slow){w.again=1;quality(perf.q+1);}else{perf.was=null;perf.ban=now+90000;quality(w.q);}return;}perf.was=null;}
+  if(m>slow&&!last&&now>perf.ban){perf.was={q:perf.q,ms:m};perf.wait=now+20000;quality(perf.q+(m>slow*1.6&&perf.q<STEPS.length-3?2:1));}
+  else if(m<19&&perf.q>0&&now>perf.wait){perf.wait=now+9000;quality(perf.q-1);}}
+document.addEventListener('visibilitychange',()=>calm(2));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+// phones: soft shadow edges from four look-ups instead of some twenty
+if(touch){const S=THREE.ShaderChunk,k='shadowmap_pars_fragment',a='#if defined( SHADOWMAP_TYPE_PCF )',i=S[k].indexOf(a),j=S[k].indexOf('#elif defined( SHADOWMAP_TYPE_PCF_SOFT )');
+  if(i>0&&j>i){renderer.shadowMap.type=THREE.PCFShadowMap;S[k]=S[k].slice(0,i)+a+`
+    vec2 ts=1./shadowMapSize,st=shadowCoord.xy*shadowMapSize-.5,fi=floor(st),ff=st-fi;fi=(fi+.5)*ts;
+    shadow=mix(mix(texture2DCompare(shadowMap,fi,shadowCoord.z),texture2DCompare(shadowMap,fi+vec2(ts.x,0.),shadowCoord.z),ff.x),mix(texture2DCompare(shadowMap,fi+vec2(0.,ts.y),shadowCoord.z),texture2DCompare(shadowMap,fi+ts,shadowCoord.z),ff.x),ff.y);
+    `+S[k].slice(j);}}
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.outputColorSpace=THREE.SRGBColorSpace;
-const fx=post(renderer,touch);if(touch)fx.glow=devicePixelRatio>1;
+const fx=post(renderer,touch);quality(perf.q);
 const camera=new THREE.PerspectiveCamera(60,1,.4,7000);
-function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();}
+function resize(){calm(1);renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();}
 addEventListener('resize',resize);resize();
 
 /* ---------- sky with a moving sun and moon ---------- */
 const skyMat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,
-  uniforms:{top:{value:new THREE.Color()},hor:{value:new THREE.Color()},sunDir:{value:new THREE.Vector3()},sunCol:{value:new THREE.Color()},moon:{value:0},uBow:{value:0},uGrey:{value:0},uT:{value:0}},
+  uniforms:{top:{value:new THREE.Color()},hor:{value:new THREE.Color()},sunDir:{value:new THREE.Vector3()},sunCol:{value:new THREE.Color()},moon:{value:0},uBow:{value:0},uGrey:{value:0},uT:{value:0},uNz:{value:noise()}},
   vertexShader:'varying vec3 vP;void main(){vP=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`uniform vec3 top,hor,sunCol,sunDir;uniform float moon,uBow,uGrey,uT;varying vec3 vP;
-  float h2(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+1.),f.x),f.y);}
-  float fbs(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*vn(p);p=mat2(1.6,1.2,-1.2,1.6)*p+3.1;a*=.5;}return s;}
+  fragmentShader:`uniform vec3 top,hor,sunCol,sunDir;uniform float moon,uBow,uGrey,uT;uniform sampler2D uNz;varying vec3 vP;
+  float vn(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return texture2D(uNz,(i+f+.5)/256.).r;}
+  float fbs(vec2 p){float s=0.,a=.5;for(int i=0;i<${touch?4:5};i++){s+=a*vn(p);p=mat2(1.6,1.2,-1.2,1.6)*p+3.1;a*=.5;}return s;}
   void main(){float h=max(vP.y,0.);vec3 c=mix(hor,top,pow(h,.5));vec3 sd=normalize(sunDir);float s=max(dot(vP,sd),0.);
   float low=1.-smoothstep(.0,.35,sd.y);c+=sunCol*(smoothstep(.9994,.9997,s)*3.+pow(s,12.)*.25+pow(s,3.)*.12*low*(1.-smoothstep(0.,.25,vP.y)));
   float m=max(dot(vP,-sd*vec3(1.,-1.,1.)),0.);c+=vec3(.85,.88,1.)*smoothstep(.9993,.9996,m)*moon*(1.-uGrey);
@@ -96,7 +113,7 @@ function ghost(kind){const g=new THREE.Group(),b=kind==='fly'?canopy('#ffffff'):
 function load(id){
   if(scene){scene.remove(player.group,fleet.beam,fleet.beam.target);dispose(scene);map&&map.depthTex&&map.depthTex.dispose();folk.stop();}
   map=MAPS[id];scene=new THREE.Scene();scene.fog=fog;scene.add(sky,rays,hemi,sun,sun.target,player.group,player.light);
-  ctx={cut:[],upd:[],night:[],col:[],plat:[],cars:[],rides:[],herds:[],honk:v=>{const d=Math.hypot(v.x-player.pos.x,v.z-player.pos.z);if(d<60)sfx.honk('car',.6*(1-d/60));},thermals:map.thermals.map(([x,z])=>({x,z,y:map.height(x,z)}))};
+  calm(5);ctx={cut:[],upd:[],night:[],col:[],plat:[],cars:[],rides:[],herds:[],honk:v=>{const d=Math.hypot(v.x-player.pos.x,v.z-player.pos.z);if(d<60)sfx.honk('car',.6*(1-d/60));},thermals:map.thermals.map(([x,z])=>({x,z,y:map.height(x,z)}))};
   map.houses=[];map.waters=[];map.build(scene,ctx);player.setMap(map,ctx);puffs=new Puffs(scene);fleet.map=map;fleet.ctx=ctx;wx.attach(scene,map);
   furnish(scene,ctx,map,{gh:(x,z)=>fleet.gh(x,z,1e9),model,wing:canopy});if(id==='zurich'){hall=ctx.hall=eth(scene,ctx,map,{img:w=>`assets/${w.img}.webp`,work:i=>openWork(i),cv:()=>fade(()=>{location.href='cv.html';}),sfx,puffs:()=>puffs,sun:()=>sunDir});}else hall=null;player.walls=hall?p=>hall.walls(p):null;player.room=null;
   details(scene,ctx,map,{model,puffs:()=>puffs,flap:d=>sfx.flap(d)});fleet.attach(scene,ctx,map);play.attach(scene,ctx,map);builder.attach(scene,ctx,map);ctx.touched=(x,z)=>hall&&x>58&&x<90&&z>-73&&z<-15||!!builder.vox.edited(Math.floor(x),Math.floor(z));
@@ -384,7 +401,7 @@ function step(dt){ // everything that moves
   if(started&&(player.mode!=='seat'))player.update(dt,input,env);
   for(const f of ctx.upd)f(t,dt,started?player:null,env,camera);
   if(started){fleet.update(dt,input,env,t);play.update(dt,player,env,t);radars(dt);if(!uiOpen)folk.frame(dt,ctx.people,player,map.id,sfx.on);}
-  puffs.update(dt,env,renderer.domElement.height);
+  puffs.update(dt,env,renderer.domElement.height*fx.scale);
   if(started){if(fleet.cur||fleet.ride||fleet.zip)fleet.camera(camera,dt,env);else player.camera(camera,intro>0?dt*(1-intro*.92):dt);intro=Math.max(0,intro-dt*.45);
     const s=player.speed,F=60+(builder.on?10:player.room?6:0)+(fleet.cur&&fleet.cur.k.type!=='balloon'?ss(8,42,s)*17:player.mode==='fly'?4:0)+(fleet.zip?14:0);if(Math.abs(F-camera.fov)>.05){camera.fov+=(F-camera.fov)*Math.min(1,dt*3);camera.updateProjectionMatrix();}spd+=((fleet.cur?ss(20,44,s):fleet.zip?ss(10,30,s):0)-spd)*Math.min(1,dt*3);
     if((tT-=dt)<0){tT=.12;const p=player.mode;target=uiOpen||play.race||p==='seat'||p==='fly'||builder.on?null:(player.room?hall.near(player.pos):bedNear()||play.near(player)||fleet.near(player.pos));}
@@ -406,15 +423,15 @@ function draw(){
 function frame(){
   requestAnimationFrame(frame);if(!scene||window.__hold)return;
   const raw=clock.getDelta(),dt=Math.min(.05,raw);adapt(raw);
-  if(photo.on){photo.move(dt);puffs.m.material.uniforms.uH.value=renderer.domElement.height*1.1;}else step(dt);
+  if(photo.on){photo.move(dt);puffs.m.material.uniforms.uH.value=renderer.domElement.height*fx.scale*1.1;}else step(dt);
   if(started){hud(dt);sfx.frame(dt);}
   if(caught)fine();draw();
-  if(photo.want){photo.want=0;const c=develop();blink();sfx.shutter();setTimeout(()=>card(c,'',true),250);}
+  if(photo.want){photo.want=0;const k=fx.scale;fx.scale=1;draw();const c=develop();fx.scale=k;blink();sfx.shutter();setTimeout(()=>card(c,'',true),250);}
 }
 
 /* ---------- boot ---------- */
 const bot=mountBot();$('#ask-btn').onclick=()=>bot.open();
-if(/[?&]debug/.test(location.search))window.__w={builder,PLANS,ID,BL,buildMode,openBlocks,goHome,get hall(){return hall;},player,camera,load,folk,fleet,play,wx,fx,env,sfx,photo,puffs:()=>puffs,step,draw,hud,openPassport,openAtlas,openWork,stampIn,toast,input,keys,setHour:h=>{hour=h;hourTarget=null;},get hour(){return hour;},get target(){return target;},SEASON,get map(){return map;},get scene(){return scene;},get ctx(){return ctx;},renderer};
+if(/[?&]debug/.test(location.search))window.__w={quality,perf,STEPS,adapt,builder,PLANS,ID,BL,buildMode,openBlocks,goHome,get hall(){return hall;},player,camera,load,folk,fleet,play,wx,fx,env,sfx,photo,puffs:()=>puffs,step,draw,hud,openPassport,openAtlas,openWork,stampIn,toast,input,keys,setHour:h=>{hour=h;hourTarget=null;},get hour(){return hour;},get target(){return target;},SEASON,get map(){return map;},get scene(){return scene;},get ctx(){return ctx;},renderer};
 function begin(sound){
   started=true;gate.stop();document.body.classList.add('started');$('#gate').classList.add('gone');setTimeout(()=>$('#gate').remove(),1400);
   if(sound)sfx.toggle(true);if(touch)document.body.classList.add('touch');else cue('walk');
