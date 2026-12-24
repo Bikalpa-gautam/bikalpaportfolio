@@ -1,6 +1,7 @@
 import * as THREE from 'three';
-import {Player} from './player.js?v=8';
-import {fbm,ridge,ss,mix,hash,rnd,reseed,pick,inst,setInst,std,sway,groundMaterial,houses,lin,paint,paint2,alpine,bunting,WIND} from './common.js?v=8';
+import {Player} from './player.js?v=9';
+import {loadPeople,staff} from './human.js?v=9';
+import {fbm,ridge,ss,mix,hash,rnd,reseed,pick,inst,setInst,std,sway,groundMaterial,houses,lin,paint,paint2,alpine,bunting,WIND} from './common.js?v=9';
 // The CV as a flight: scrolling moves the wing forward along a valley. Each entry is a turnpoint cylinder;
 // the landscape changes with the chapter and the day runs from morning to a sunset landing.
 
@@ -116,7 +117,8 @@ export function startFlight(canvas,o){
   const birdMesh=inst(bg,new THREE.MeshBasicMaterial({color:0x2a2c33,side:THREE.DoubleSide}),birds,false);birdMesh.frustumCulled=false;scene.add(birdMesh);
 
   /* ---------- the wing (same as in the world) and its shadow ---------- */
-  const pilot=new Player();pilot.wing.visible=true;pilot.legL.rotation.x=pilot.legR.rotation.x=-1.1;pilot.armL.rotation.x=pilot.armR.rotation.x=-2.6;scene.add(pilot.group);
+  const pilot=new Player();pilot.wing.visible=true;pilot.legL.rotation.x=pilot.legR.rotation.x=-1.1;pilot.armL.rotation.x=pilot.armR.rotation.x=-2.6;scene.add(pilot.group);let crew=null;
+  loadPeople().then(()=>{crew=staff(scene);pilot.embody(crew,{skin:'#c08a62',hair:'#1d1713',shirt:'#d9633b',pants:'#2b3346',shoe:'#f4efe6',extra:'#3f6a8a',sleeve:true,wear:['hair','pack']});pilot.wear('helmet');if(o.still)frame(true);}).catch(()=>{});
   const sc=document.createElement('canvas');sc.width=sc.height=64;const g2=sc.getContext('2d'),gr=g2.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(20,24,34,.5)');gr.addColorStop(1,'rgba(20,24,34,0)');g2.fillStyle=gr;g2.fillRect(0,0,64,64);
   const shadow=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sc),transparent:true,depthWrite:false}));shadow.rotation.x=-Math.PI/2;scene.add(shadow);
 
@@ -164,6 +166,7 @@ export function startFlight(canvas,o){
     const target=o.still?90:Math.max(0,Math.min(D,o.progress()));sNow+=(target-sNow)*(once?1:1-Math.exp(-dt*2.4));if(Math.abs(target-sNow)<.05)sNow=target;
     WIND.t.value=t;WIND.w.value.set(.18,.08);WIND.x=1;WIND.z=0;WIND.speed=3;for(const f of upd)f(t,dt);
     light(sNow);place(sNow,t,once);o.onWaypoint&&o.onWaypoint(sNow);
+    if(crew){pilot.mode=sNow>=LAND-2?'walk':'fly';pilot.speed=0;pilot.onGround=true;pilot.show(.016);camera.updateMatrixWorld();crew.update(.016,camera);}
     renderer.render(scene,camera);
   }
   if(/[?&]debug/.test(location.search))window.__cv={scene,ground,camera};

@@ -1,7 +1,8 @@
 import * as THREE from 'three';
-import {meshH,std,rbox,mergeSoft,bake} from './common.js?v=8';
+import {meshH,std,rbox,mergeSoft,bake} from './common.js?v=9';
 // Third-person walker and swimmer with a paramotor wing; in vehicles (mode 'seat') vehicles.js moves the figure. The wing: glide, turn by banking, ride thermals and ridge lift, drift with the wind.
 const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.8,flatShading:true});
+const FS=new THREE.Matrix4().makeScale(1.05,1.05,1.05);
 export class Player{
   constructor(){
     const g=this.group=new THREE.Group(),body=new THREE.Group();this.body=body;g.add(body);
@@ -35,14 +36,20 @@ export class Player{
     this.prop=new THREE.Mesh(new THREE.BoxGeometry(1.35,.1,.04),mat('#1d2230'));this.prop.position.set(0,1.35,-.55);wing.add(this.prop);
     wing.visible=false;g.add(wing);
     this.light=new THREE.PointLight(0xffc98a,0,28,1.6);this.light.position.set(0,2.6,0);
-    this.pos=new THREE.Vector3();this.vel=new THREE.Vector3();this.yaw=0;this.camYaw=0;this.camPitch=.2;this.camDist=15;
+    this.pos=new THREE.Vector3();this.vel=new THREE.Vector3();this.yaw=0;this.camYaw=0;this.camPitch=.2;this.camDist=8.5;
     this.mode='walk';this.phase=0;this.speed=0;this.onGround=true;this.onPlat=null;this.onStep=null;this.bank=0;this.air=11.5;this.boost=0;this.throttle=0;this.vario=0;this.swim=0;this.moon=false;this.veh=null;this.flow=[0,0];this.hatName='hair';
   }
-  wear(n){this.hatName=n;for(const k in this.hats)this.hats[k].visible=k===n||(k==='hair'&&n!=='helmet'&&n!=='beanie');}
+  // the finer body from human.js, once it has loaded; the simple figure above stays as a fallback
+  embody(crew,look){if(!crew)return;this.body.visible=false;this.fig=crew.add(look,{hero:true,M:new THREE.Matrix4()});this.fig.on=false;this.wear(this.hatName);}
+  restyle(look){this.looks=look;if(this.fig){this.fig.dress(look);this.wear(this.hatName);}}
+  show(dt){const f=this.fig;if(!f)return;f.on=this.group.visible&&!!this.group.parent;if(!f.on)return;this.group.updateWorldMatrix(true,false);f.M.copy(this.group.matrixWorld).multiply(FS);const v=this.speed;
+    if(this.mode==='seat')f.play(this.posed||'sit',.25);else if(this.mode==='fly')f.play('hang',.3);else if(this.swim>.5)f.play(v>.7?'swim':'float',.35,v>.7?.7+v*.13:1);else if(this.climb)f.play('walk',.2,1);
+    else if(!this.onGround){this.fell=(this.fell||0)+dt;if(this.fell>.12)f.play(this.vel.y<-9?'fall':'jump',.14);}else if(v>.5){this.emote=null;f.play(v<2.7?'walk':'run',.2,v<2.7?Math.max(.5,v/1.5):.52+v*.085);}else if(this.emote)f.play(this.emote,.25);else f.play('idle',.28);if(this.onGround)this.fell=0;}
+  wear(n){this.hatName=n;if(this.fig){const f=this.fig,l=this.looks||f.look,w=l.wear||['hair'],own=w.find(q=>['hair','long','bun','cap','beanie','topi'].includes(q))||'hair',long=own==='long'||own==='bun';for(const q of ['hair','long','bun','cap','beanie','topi','helmet'])f.wear(q,false);f.wear(n==='hair'?own:n,true);if(long||n==='hair')f.wear(n==='helmet'&&own==='bun'?'long':own,true);f.wear('scarf',this.scarf.visible);}for(const k in this.hats)this.hats[k].visible=k===n||(k==='hair'&&n!=='helmet'&&n!=='beanie');}
   // sitting, astride, standing or on skis
-  pose(p){const L=this.legL.rotation,R=this.legR.rotation,A=this.armL.rotation,B=this.armR.rotation;L.set(0,0,0);R.set(0,0,0);A.set(0,0,0);B.set(0,0,0);this.body.position.y=0;this.body.rotation.set(0,0,0);
+  pose(p){this.posed=p==='sit'||p==='astride'||p==='stand'||p==='ski'||p==='hang'?p:'sit';const L=this.legL.rotation,R=this.legR.rotation,A=this.armL.rotation,B=this.armR.rotation;L.set(0,0,0);R.set(0,0,0);A.set(0,0,0);B.set(0,0,0);this.body.position.y=0;this.body.rotation.set(0,0,0);
     if(p==='sit'){L.x=R.x=-1.42;A.x=B.x=-1.05;}else if(p==='astride'){L.x=R.x=-.95;L.z=-.42;R.z=.42;A.x=B.x=-1.1;this.body.rotation.x=.16;}else if(p==='stand'){A.x=B.x=-.75;}else if(p==='ski'){L.x=R.x=-.38;A.x=B.x=-.6;A.z=-.35;B.z=.35;this.body.rotation.x=.34;}else if(p==='hang'){A.x=B.x=-2.95;L.x=.25;R.x=.1;}}
-  setMap(map,ctx){this.map=map;this.col=ctx.col;this.plat=ctx.plat;this.teleport(map.spawn[0],map.spawn[1],map.yaw);this.camPitch=.2;}
+  setMap(map,ctx){this.map=map;this.solids=ctx.solids||null;this.col=ctx.col;this.plat=ctx.plat;this.teleport(map.spawn[0],map.spawn[1],map.yaw);this.camPitch=.2;}
   teleport(x,z,yaw){this.pos.set(x,0,z);this.pos.y=this.ground(x,z,1e9)+.1;this.vel.set(0,0,0);if(yaw!==undefined)this.yaw=this.camYaw=yaw;this.mode='walk';this.wing.visible=false;}
   platY(p,x,z){
     if(p.seg){const [ax,az,bx,bz]=p.seg,dx=bx-ax,dz=bz-az,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz)));return Math.hypot(x-ax-dx*t,z-az-dz*t)<p.w/2?(p.yf?p.yf(x,z):p.y):null;}
@@ -50,6 +57,7 @@ export class Player{
   }
   ground(x,z,maxY){
     this.onPlat=null;let g=meshH(this.map,x,z);if(this.vox){const v=this.vox.floor(x,z,Math.min(maxY,600));if(v!==null)g=v;}
+    if(this.solids){const t=this.solids.top(x,z,maxY+.75);if(t!==null&&t>g){g=t;this.onPlat=this.solids;}}
     for(const p of this.plat){const y=this.platY(p,x,z);if(y!==null&&y<=maxY+(this.room?.75:1.3)&&y>g){g=y;this.onPlat=p;}}
     return g;
   }
@@ -65,7 +73,7 @@ export class Player{
       const want=new THREE.Vector3().addScaledVector(fwd,inp.y).addScaledVector(right,inp.x);
       const n=Math.min(1,want.length());if(n>0)want.normalize();
       const ahead=this.map.height(this.pos.x+want.x*2,this.pos.z+want.z*2)-this.map.height(this.pos.x,this.pos.z),slope=Math.max(.55,Math.min(1.15,1-ahead*.18));
-      const sw=this.swim>.5,sp=(sw?(inp.run?5.4:3.4):(inp.run?13:6.2)*slope)*n;
+      const sw=this.swim>.5,sp=(sw?(inp.run?5.4:3.4):(inp.run?12:5.6)*slope)*n;
       if(sw&&this.map.current){this.map.current(this.pos.x,this.pos.z,this.flow);this.pos.x+=this.flow[0]*dt;this.pos.z+=this.flow[1]*dt;}
       this.vel.x+=(want.x*sp-this.vel.x)*Math.min(1,dt*10);this.vel.z+=(want.z*sp-this.vel.z)*Math.min(1,dt*10);
       if(n>.05){const target=Math.atan2(want.x,want.z);let d=target-this.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));this.yaw+=d*Math.min(1,dt*12);}
@@ -90,9 +98,11 @@ export class Player{
     if(this.pos.y>520)this.pos.y=520;
     if(this.mode==='walk'){
             for(const [cx,cz,cr] of this.col){const dx=this.pos.x-cx,dz=this.pos.z-cz;if(Math.abs(dx)>cr+1||Math.abs(dz)>cr+1)continue;const d=Math.hypot(dx,dz),m=cr+.45;if(d<m&&d>1e-4){this.pos.x=cx+dx/d*m;this.pos.z=cz+dz/d*m;}}
+            if(this.solids)this.solids.push(this.pos,.42);
             if(this.walls)this.hitWall=this.walls(this.pos,prev);if(this.vox){this.vox.walls(this.pos,this.vel);const c=this.vox.ceiling(this.pos.x,this.pos.y,this.pos.z);if(c!==null&&this.vel.y>0){this.pos.y=Math.min(this.pos.y,c);this.vel.y=0;}
               if(this.vox.ladderAt(this.pos.x,this.pos.y,this.pos.z)){this.vel.y=inp.jump||inp.y>0?3.4:inp.run||inp.y<0?-3.2:0;this.pos.y=prev.y+this.vel.y*dt;this.climb=true;}else{if(this.climb&&this.vel.y>0&&inp.y>0)this.vel.y=4.6;this.climb=false;}}
     }
+    if(this.mode==='fly'&&this.solids){const q=this.solids.push(this.pos,1.6,2.4,.9);if(q){const vn=this.vel.x*q[0]+this.vel.z*q[1];if(vn<-3){this.onBump&&this.onBump(-vn);this.yaw=Math.atan2(this.vel.x-1.9*vn*q[0],this.vel.z-1.9*vn*q[1]);this.air=8.5;}}}
     let g=this.ground(this.pos.x,this.pos.z,prev.y);
     // deep water: float, lie flat when moving
     const deep=this.mode==='walk'&&!this.onPlat&&g<-1.15&&this.pos.y<.4,was=this.swim>.5;this.swim+=((deep?1:0)-this.swim)*Math.min(1,dt*7);
@@ -118,16 +128,16 @@ export class Player{
   camera(cam,dt){
     if(this.eyes){this.look(cam);return;}this.ey=undefined;
     const fly=this.mode==='fly',d=fly?22:this.camDist,p=fly?.2:this.camPitch;
-    const target=this.pos.clone().add(new THREE.Vector3(0,fly?3:1.7,0));
+    const target=this.pos.clone().add(new THREE.Vector3(0,fly?3:1.45,0));
     const off=new THREE.Vector3(-Math.sin(this.camYaw)*Math.cos(p),Math.sin(p),-Math.cos(this.camYaw)*Math.cos(p)).multiplyScalar(d);
     const want=target.clone().add(off),q=new THREE.Vector3();
     let free=1;
     const vb=!fly&&this.vox&&this.vox.any,room=this.room;if(vb||room)for(let i=1;i<=40;i++){const f=i/40;q.copy(target).lerp(want,f);if(vb&&this.vox.blocks(q.x,q.y,q.z)||room&&room(q)){free=Math.max(.07,(i-2.2)/40);break;}}
     const tight=free<1;if(!fly&&!room&&!(vb&&this.vox.edited(Math.floor(this.pos.x),Math.floor(this.pos.z))))for(let i=1;i<=12&&free===1;i++){const f=i/12;q.copy(target).lerp(want,f);const gh=this.map.height(q.x,q.z);
-      if(q.y<gh+.9){free=(i-1)/12;break;}
+      if(q.y<gh+.9){free=(i-1)/12;break;}if(this.solids&&this.solids.inside(q.x,q.y,q.z,.35)){free=Math.max(.12,(i-1.4)/12);break;}
       for(const [cx,cz,cr] of this.col){if(cr>1.6&&q.y<gh+13&&Math.abs(q.x-cx)<cr+1&&Math.abs(q.z-cz)<cr+1&&(q.x-cx)**2+(q.z-cz)**2<(cr+1)**2){free=Math.max(.18,(i-1)/12);break;}}}
     if(free<1)want.lerpVectors(target,want,free);
     const gh=room||tight&&vb?-1e9:this.map.height(want.x,want.z)+1.2;if(want.y<gh)want.y=gh;const near=want.distanceTo(target);if(!fly)this.group.visible=near>(room||tight&&vb?1.75:1);
-    cam.position.lerp(want,Math.min(1,dt*(fly?3:tight?16:8)));cam.lookAt(target.x,target.y+(room||tight&&vb?.25:1.6),target.z);
+    cam.position.lerp(want,Math.min(1,dt*(fly?3:tight?16:8)));cam.lookAt(target.x,target.y+(room||tight&&vb?.25:fly?1.6:Math.min(1.6,.22+near*.085)),target.z);
   }
 }

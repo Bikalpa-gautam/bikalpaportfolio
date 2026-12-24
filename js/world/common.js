@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {embody,crew} from './human.js?v=9';
 // Shared building blocks for both places.
 export const C=h=>new THREE.Color(h);
 // Season and weather: snow settles on whatever faces up, rain darkens and shines. std() materials take part unless {dry:true}.
@@ -68,6 +69,15 @@ export function alpine(o,x,z,h,sl,gx,gz,P){
   const deep=ss(P.snow1+20,P.snow1+120,h)*(1-ss(P.snowSteep+.6,P.snowSteep+1.4,sl)*.6);
   const snow=Math.max(sn,deep);if(snow>0)paint2(o,'#e9ebee','#adc1e4',ss(-.05,.7,gz)*.9+ss(.5,1.4,sl)*.25,snow);
 }
+// upright boxes to bump into and to stand on: buildings, containers, ramps' sides. Kept in a grid of 32 m.
+export class Solids{constructor(){this.m=new Map();this.list=[];}
+  add(x,z,hw,hd,ry,y0,y1,o={}){const b={x,z,hw,hd,c:Math.cos(ry),s:Math.sin(ry),y0,y1,...o};this.list.push(b);const r=Math.hypot(hw,hd)+3;for(let i=Math.floor((x-r)/32);i<=Math.floor((x+r)/32);i++)for(let j=Math.floor((z-r)/32);j<=Math.floor((z+r)/32);j++){const k=i*4096+j;let a=this.m.get(k);if(!a)this.m.set(k,a=[]);a.push(b);}return b;}
+  near(x,z){return this.m.get(Math.floor(x/32)*4096+Math.floor(z/32))||NO;}
+  // push a round body of radius r out; returns [nx,nz,depth] of the last contact
+  push(p,r,h=1.7,step=.45){let q=null;for(const b of this.near(p.x,p.z)){if(b.off||p.y>=b.y1-step||p.y+h<=b.y0)continue;const dx=p.x-b.x,dz=p.z-b.z,u=dx*b.c-dz*b.s,v=dx*b.s+dz*b.c,ex=b.hw+r-Math.abs(u),ez=b.hd+r-Math.abs(v);if(ex<=0||ez<=0)continue;let nu=0,nv=0,d;const cu=Math.abs(u)-b.hw,cv=Math.abs(v)-b.hd;if(cu>0&&cv>0){const l=Math.hypot(cu,cv);if(l>=r)continue;d=r-l;nu=Math.sign(u)*cu/l;nv=Math.sign(v)*cv/l;}else if(ex<ez){d=ex;nu=Math.sign(u)||1;}else{d=ez;nv=Math.sign(v)||1;}const nx=nu*b.c+nv*b.s,nz=-nu*b.s+nv*b.c;p.x+=nx*d;p.z+=nz*d;q=[nx,nz,d];}return q;}
+  top(x,z,y){let t=null;for(const b of this.near(x,z)){if(b.off||b.y1>y||t!==null&&b.y1<t)continue;const dx=x-b.x,dz=z-b.z;if(Math.abs(dx*b.c-dz*b.s)<=b.hw&&Math.abs(dx*b.s+dz*b.c)<=b.hd)t=b.y1;}return t;}
+  inside(x,y,z,m=0){for(const b of this.near(x,z)){if(b.off||y>b.y1+m||y<b.y0-m)continue;const dx=x-b.x,dz=z-b.z;if(Math.abs(dx*b.c-dz*b.s)<b.hw+m&&Math.abs(dx*b.s+dz*b.c)<b.hd+m)return b;}return null;}}
+const NO=[];
 export const lin=c=>c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4);
 
 const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),S=new THREE.Vector3(),P=new THREE.Vector3(),E=new THREE.Euler();
@@ -278,7 +288,7 @@ export function traffic(scene,upd,map,curves,n,parts,o={}){
       if(v.hold>0)v.hold-=dt;else{v.u+=v.dir*v.sp*(v.k??1)*dt/v.cv.L;if(v.u>1||v.u<0){if(v.cv.closed)v.u=(v.u+1)%1;else{v.dir*=-1;v.u=Math.min(1,Math.max(0,v.u));}}}
       const u2=Math.min(1,v.u+.002),u1=u2-.002;v.cv.curve.getPointAt(u2,T);v.cv.curve.getPointAt(u1,P);T.sub(P).normalize();const side=o.lat!=null?v.sd:(o.side??1)*v.dir,lat=(o.lat!=null?v.cv.w/2+o.lat:v.cv.w*.22)*side;
       if(v.ox||v.oz){const e=Math.exp(-dt*(o.people?.55:.8));v.ox*=e;v.oz*=e;if(Math.abs(v.ox)+Math.abs(v.oz)<.02)v.ox=v.oz=0;}
-      const x=P.x-T.z*lat+(v.ox||0),z=P.z+T.x*lat+(v.oz||0),gy=meshH(map,x,z);let ry=Math.atan2(T.x*v.dir,T.z*v.dir),hop=0;
+      const x=P.x-T.z*lat+(v.ox||0),z=P.z+T.x*lat+(v.oz||0),gy=v.cv.yf?v.cv.yf(x,z):meshH(map,x,z);let ry=Math.atan2(T.x*v.dir,T.z*v.dir),hop=0;
       if(o.people){v.x=x;v.z=z;v.y=gy;const want=v.hold>0?v.face:ry;if(v.ry===undefined)v.ry=want;let d=want-v.ry;d-=Math.round(d/6.2832)*6.2832;v.ry+=d*Math.min(1,dt*9);ry=v.ry;
         if(v.hop>0){v.hop=Math.max(0,v.hop-dt);hop=Math.sin(v.hop/.45*Math.PI)*.32;}}else{v.x=x;v.z=z;v.y=gy;v.ry=ry;}
       if(o.people){const go=v.hold>0?0:1;v.mv=(v.mv??1)+(go-(v.mv??1))*Math.min(1,dt*7);v.ph=(v.ph??i*1.7)+dt*v.sp*4.4*go;}
@@ -610,7 +620,7 @@ export function lamps(scene,night,curves,map,every=22){
   glow();
   const pts=[],poles=[],P=new THREE.Vector3(),Q=new THREE.Vector3();
   for(const cv of curves){const n=Math.floor(cv.L/every);for(let i=0;i<=n;i++){const u=i/Math.max(1,n);cv.curve.getPointAt(u,P);cv.curve.getPointAt(Math.min(1,u+.001),Q);Q.sub(P).normalize();
-    const side=i%2?1:-1,x=P.x-Q.z*(cv.w/2+.9)*side,z=P.z+Q.x*(cv.w/2+.9)*side,h=meshH(map,x,z);if(h<.4)continue;pts.push(x,h+5.2,z);poles.push({x,y:h+2.6,z,sx:1,sy:1,sz:1});}}
+    const side=i%2?1:-1,x=P.x-Q.z*(cv.w/2+.9)*side,z=P.z+Q.x*(cv.w/2+.9)*side,h=meshH(map,x,z);if(h<.4||map.streets&&!map.streets.clear(x,z,.4))continue;pts.push(x,h+5.2,z);poles.push({x,y:h+2.6,z,sx:1,sy:1,sz:1});}}
   map.lampPos=poles;if(!pts.length)return;
   scene.add(inst(new THREE.CylinderGeometry(.07,.1,5.2,5),std('#3a3f48'),poles,false));
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
@@ -637,5 +647,6 @@ export function walkers(scene,upd,map,curves,n,shirts){
   if(cold)parts.push({geo:J(SP(.193,12,7,0,1.61,0,1,1.05,1,1.55),new THREE.TorusGeometry(.175,.032,6,14).rotateX(Math.PI/2).translate(0,1.62,0),SP(.058,8,6,0,1.84,0)),y:0,colors:['#d9633b','#2f6fb3','#f4efe6','#3a9a6a','#e2b13c'],on:cap,o},{geo:J(new THREE.TorusGeometry(.13,.055,7,14).rotateX(Math.PI/2),B(.09,.3,.05,.09,-.14,.17,.02)),y:1.42,colors:['#f4efe6','#b8352c','#e2b13c','#8fb3d9'],on:i=>i%2===1,flat:1,o});
   if(!zh)parts.push({geo:J(cy(.23,.37,.82,0,0,0,0,14),cy(.375,.38,.06,0,-.38,0,0,14)),y:.42,colors:['#c2342b','#d96a9b','#2f8a6a','#e0a43a','#7a3b8a'],on:skirt,o},{geo:J(cy(.15,.185,.17,0,1.73,-.01,-.1,12)),y:0,colors:['#d9633b','#b8352c','#f4efe6'],on:cap,o},
     {geo:J(cy(.3,.17,.55,0,1.18,-.36,-.1,10),cy(.27,.27,.05,0,1.42,-.4,-.1,10),B(.36,.045,.37,0,1.67,-.03,.02,.25)),y:0,colors:['#a8763f','#b98c4a'],on:i=>i%6===5,o});
+  if(crew){const l=traffic(scene,upd,map,curves,n,[parts[parts.findIndex(p=>p.rain)]],{speed:1.4,lat:1.1,people:1});embody(l,upd,{cold,nepal:map.id==='pokhara',beach:map.id==='naya',skin:map.id==='naya'?undefined:SK,shirts,seed:map.id.length*31});return l;}
   return traffic(scene,upd,map,curves,n,parts,{speed:1.4,lat:1.1,people:1});
 }

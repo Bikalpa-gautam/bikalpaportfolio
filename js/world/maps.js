@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import {rbox,hipRoof,tiled,std,rnd,reseed,pick,ss,mix,hash,fbm,ridge,ellipse,polyDist,lineDist,nearAny,inst,setInst,add,bake,merge,plant,terrainMesh,meshH,waterMesh,Roads,traffic,trees,clouds,stars,houses,bunting,smoke,herd,birds,sway,hullGeo,SEASON,weathered,ranges,mist,boulders,bananas,lamps,walkers,paint,paint2,shade,field,alpine,WIND} from './common.js?v=8';
+import {trafficParts,TRAFFIC} from './cars.js?v=9';
+import {rbox,hipRoof,tiled,std,rnd,reseed,pick,ss,mix,hash,fbm,ridge,ellipse,polyDist,lineDist,nearAny,inst,setInst,add,bake,merge,plant,terrainMesh,meshH,waterMesh,Roads,traffic,trees,clouds,stars,houses,bunting,smoke,herd,birds,sway,hullGeo,SEASON,weathered,ranges,mist,boulders,bananas,lamps,walkers,paint,paint2,shade,field,alpine,WIND} from './common.js?v=9';
 
 const FLAGS=['#2f6fb3','#f4f2ec','#d9453a','#3a9a6a','#f2c84b'];
 const T=new THREE.Vector3(),T2=new THREE.Vector3();
@@ -27,11 +28,9 @@ function roadNet(map,roads,nodes,w,c,extra=.25){
     pts.push(b);return roads.add(pts,w,c);});
 }
 // a funicular, cable car or similar: something that shuttles along a straight line
-// cars in traffic: a bevelled side profile, dark glass, a roof and wheels. y is where the part is hung, so profiles are written in metres above the road
-const prof=(pts,w,y,b=.07)=>{const s=new THREE.Shape(pts.map(([x,q])=>new THREE.Vector2(x,q-y))),g=new THREE.ExtrudeGeometry(s,{depth:w-2*b,bevelEnabled:true,bevelSize:b,bevelThickness:b,bevelSegments:1,curveSegments:3});g.translate(0,0,-(w-2*b)/2);g.rotateY(-Math.PI/2);return g;};
-export const carGeo=()=>prof([[-2,.4],[-2.02,.92],[-1.7,1.06],[1,1.04],[1.95,.88],[2.04,.66],[2.02,.4]],1.8,.75,.09),cabGeo=()=>prof([[-1.62,1],[-1.2,1.55],[.3,1.57],[1,1]],1.56,1.55),roofGeo=()=>prof([[-1.22,1.52],[-1.1,1.63],[.2,1.65],[.36,1.54]],1.5,1.55,.04),
-  wheels=(tr,zs,r,y)=>merge(zs.flatMap(z=>[-1,1].flatMap(s=>[[new THREE.CylinderGeometry(r,r,.24,11),s*tr,r-y,z,0,0,Math.PI/2],[new THREE.CylinderGeometry(r*.5,r*.5,.27,6),s*tr,r-y,z,0,0,Math.PI/2]])));
-export const carParts=C=>[{geo:carGeo(),y:.75,colors:C,o:{roughness:.4}},{geo:cabGeo(),y:1.55,colors:['#26303f'],o:{roughness:.15}},{geo:roofGeo(),y:1.55,colors:C},{geo:wheels(.8,[1.25,-1.25],.36,.36),y:.36,colors:['#1d2027']}];
+export const wheels=(tr,zs,r,y)=>merge(zs.flatMap(z=>[-1,1].flatMap(s=>[[new THREE.CylinderGeometry(r,r,.24,11),s*tr,r-y,z,0,0,Math.PI/2],[new THREE.CylinderGeometry(r*.5,r*.5,.27,6),s*tr,r-y,z,0,0,Math.PI/2]])));
+// cars in traffic use the same bodies as the ones to drive
+export const carParts=C=>trafficParts(TRAFFIC,C);
 
 // arched windows on the big buildings: [x,y,z,turn,width,height], glass that glows after dark and a pale stone frame
 function arches(g,night,list,frame='#efe6d4'){
@@ -145,7 +144,7 @@ export const ZURICH={
     roads.add([[-206,-38],[-230,40],[-226,140],[-240,240],[-230,330]],2,'#c9b48f');
     roads.build(scene);
     ctx.surf=roads.grid();ctx.roads=roads;
-    ctx.cars.push({k:'car',list:traffic(scene,upd,this,[lw,le,ring,...country].map(cv=>roads.curves.find(c=>c.curve===cv)),40,carParts(['#f4f2ec','#c7cbd1','#2f3b52','#b8352c','#1d2230','#3a6ea5','#e2b13c','#7d8590']),{speed:11,night,lights:[4.1,1.5,.85],honk:ctx.honk}),colors:['#f4f2ec','#c7cbd1','#2f3b52','#b8352c','#1d2230','#3a6ea5','#e2b13c','#7d8590']});
+    ctx.cars.push({k:'car',list:traffic(scene,upd,this,[lw,le,ring,...country].map(cv=>roads.curves.find(c=>c.curve===cv)),40,carParts(['#f4f2ec','#c7cbd1','#2f3b52','#b8352c','#1d2230','#3a6ea5','#e2b13c','#7d8590']),{speed:11,night,lights:[4.46,1.45,.66],honk:ctx.honk}),colors:['#f4f2ec','#c7cbd1','#2f3b52','#b8352c','#1d2230','#3a6ea5','#e2b13c','#7d8590']});
     lamps(scene,night,roads.curves.slice(0,7),this,20);
     ctx.people=walkers(scene,upd,this,roads.curves.slice(0,7),96,['#d9633b','#2f6fb3','#f4efe6','#3a9a6a','#e2b13c','#1d2230','#b8352c','#8fb3d9']);
     /* ---------- trees ---------- */
@@ -500,7 +499,7 @@ export const POKHARA={
     const rc=cv=>roads.curves.find(c=>c.curve===cv);
     ctx.surf=roads.grid();ctx.roads=roads;
     ctx.cars.push({k:'bus',list:traffic(scene,upd,this,roads.curves.slice(0,9),16,[{geo:wheels(1.1,[2.6,-2.5],.5,.5),y:.5,colors:['#1d2027']},{geo:new THREE.BoxGeometry(2.4,2.5,8),y:1.75,colors:['#e94b3c','#2f6fb3','#f2c84b','#3a9a6a','#f08a3c','#9b59b6','#e8a0a0','#3fb0c9']},{geo:new THREE.BoxGeometry(2.46,.75,7.3),y:2.25,colors:['#2b303b']},{geo:new THREE.BoxGeometry(2.48,.35,8.05),y:1.3,colors:['#f4efe6','#f2c84b','#f4efe6']},{geo:new THREE.BoxGeometry(2,.4,5),y:3.2,colors:['#6b5440','#3b3330']}],{speed:8,night,lights:[8,2.1,1.1],honk:ctx.honk,stop:14}),colors:['#e94b3c','#2f6fb3','#f2c84b','#3a9a6a','#f08a3c','#9b59b6','#e8a0a0','#3fb0c9']});
-    ctx.cars.push({k:'car',list:traffic(scene,upd,this,[...roads.curves.slice(0,9),...country.map(rc)],22,carParts(['#f4f2ec','#f4f2ec','#d9453a','#c7cbd1','#2f6fb3']),{speed:10,night,lights:[4.1,1.5,.85],honk:ctx.honk}),colors:['#f4f2ec','#f4f2ec','#d9453a','#c7cbd1','#2f6fb3']});
+    ctx.cars.push({k:'car',list:traffic(scene,upd,this,[...roads.curves.slice(0,9),...country.map(rc)],22,carParts(['#f4f2ec','#f4f2ec','#d9453a','#c7cbd1','#2f6fb3']),{speed:10,night,lights:[4.46,1.45,.66],honk:ctx.honk}),colors:['#f4f2ec','#f4f2ec','#d9453a','#c7cbd1','#2f6fb3']});
     lamps(scene,night,roads.curves.slice(0,9),this,24);
     ctx.people=walkers(scene,upd,this,roads.curves.slice(0,13),90,['#d9453a','#f2c84b','#2f6fb3','#e98b8b','#3a9a6a','#f4efe6','#9b59b6','#f08a3c']);
     /* ---------- trees ---------- */
@@ -640,3 +639,5 @@ function suspension(scene,upd,map,ax,az,bx,bz,plat){
 }
 export {ALPS,zRiver,tx,shore,LAKE,HB,LIND,CHINA,seti,BINDHYA};
 export const MAPS={zurich:ZURICH,pokhara:POKHARA};
+// what is said and written differently in each place
+export const LOCAL={zurich:{land:'Schweiz',money:n=>`CHF ${n}.–`,rate:1,hush:'Nachtruhe!',morning:'Guete Morge!'},pokhara:{land:'नेपाल',money:n=>`रु ${n*100}`,rate:.7,hush:'Shhh.',morning:'शुभ प्रभात'},naya:{land:'Six neighbours',money:n=>`$ ${n}`,rate:1.2,hush:'Shhh.',morning:'Good morning.'}};
