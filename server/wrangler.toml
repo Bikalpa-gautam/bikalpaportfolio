@@ -1,0 +1,15 @@
+name = "naya-bay"
+main = "src/index.js"
+compatibility_date = "2026-06-01"
+
+# Sites that may use this server, separated by commas. Nobody else's page can.
+[vars]
+SITE = "https://bikalpagautam.com.np,https://www.bikalpagautam.com.np"
+
+[[durable_objects.bindings]]
+name = "WORLD"
+class_name = "World"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["World"]

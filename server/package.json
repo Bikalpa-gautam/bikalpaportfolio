@@ -1,0 +1,7 @@
+{
+  "name": "naya-bay",
+  "private": true,
+  "type": "module",
+  "scripts": { "deploy": "wrangler deploy", "dev": "wrangler dev", "test": "node test.mjs" },
+  "devDependencies": { "miniflare": "4.20260722.1", "wrangler": "^4.177.0" }
+}

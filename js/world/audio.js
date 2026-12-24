@@ -1,5 +1,5 @@
 import {WIND,ss} from './common.js?v=8';
-import {radio,STATIONS} from './radio.js?v=8';
+import {radio} from './radio.js?v=8';
 // All the sound: wind, water, birds, cowbells, engines, horns, tyres, thunder and the radio. h gives access to the world.
 export function sound(h){
   const {env,player}=h;let ac=null,out=null,wind,windF,motor,water,waterF,rain,rainG,eng,screech,on=false,bellT=0,wT=0,radioI=0,R=null,mus=3;
@@ -13,7 +13,7 @@ export function sound(h){
     const mk=(types,cut)=>{const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=cut;const g=ac.createGain();g.gain.value=0;const os=types.map(([t,r])=>{const o=ac.createOscillator();o.type=t;o.r=r;o.frequency.value=60*r;o.connect(f);o.start();return o;});f.connect(g).connect(out);return {g,f,os};};
     motor=mk([['sawtooth',1]],300);eng=mk([['sawtooth',1],['square',.5],['triangle',2.01]],500);
     setInterval(()=>{if(!on||document.hidden)return;env.night>.5?cricket():Math.random()<.5&&chirp();},1700);
-    R=radio(ac,out);
+    R=radio(ac,out);R.onNext(n=>h.onSong&&h.onSong(n));
   }
   const ev=(g,t,a,p,d)=>{g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(p,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d);};
   const tone=(f,t,a,p,d,type='sine',to=0)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+a+d);ev(g,t,a,p,d);o.connect(g).connect(out);o.start(t);o.stop(t+a+d+.05);};
@@ -24,7 +24,7 @@ export function sound(h){
   const live=()=>ac&&on;
   const HORN={car:[[415,523]],bus_zurich:[[277.2],[329.6],[220]],bus_pokhara:[[523],[659],[784],[1047],[784],[1047]],moto:[[520]],bike:null,boat:[[196,247]],cow:null};
   const api={
-    get on(){return on;},get station(){return R&&R.i>=0?STATIONS[R.i]:'';},
+    get on(){return on;},get station(){return R?R.name:'';},get radio(){return R;},
     toggle(v=!on){on=v;if(on&&!ac)start();if(ac)(on?ac.resume():ac.suspend());h.onToggle(on);},
     frame(dt){if(!live())return;const t=N(),f=player.mode==='fly',v=player.veh,map=h.map(),ctx=h.ctx(),W=h.weather.W;
       const air=W.roof?.004:f?.1:v&&v.k.type==='balloon'?.05:v?Math.min(.12,player.speed*.0032):.03;
@@ -40,7 +40,8 @@ export function sound(h){
         if(ctx.buskers&&(mus-=.5)<0&&R.i<0){mus=2;for(const b of ctx.buskers){const d=Math.hypot(b.x-px,b.z-pz);if(d<48){mus=R.call(b.kind,ss(48,6,d))+2.2+Math.random()*2;break;}}}}
       if(ctx.bells&&(bellT-=dt)<0){bellT=.25;let best=1e9;for(const herd of ctx.bells)for(const c of herd){if(c.off)continue;const d=Math.hypot(c.x-player.pos.x,(c.y||0)-player.pos.y,c.z-player.pos.z);if(d<best)best=d;}
         if(v&&v.k.animal&&player.speed>1)best=Math.min(best,8);if(best<60&&Math.random()<.35)bell(ss(60,6,best));}},
-    step(){if(live())burst(N(),.06,h.snow()>.4?'highpass':'lowpass',h.snow()>.4?1800:700,h.snow()>.4?.05:.12);},
+    // steps are barely there: a soft tick on hard ground, a crunch in snow
+    step(){if(!live()||R.i>=0)return;const s=h.snow()>.4;burst(N(),.05,s?'highpass':'lowpass',s?1800:420,s?.016:.022);},
     flap(d=5){if(!live())return;const t=N(),v=.05*Math.max(.1,1-d/14);for(let i=0;i<14;i++)burst(t+i*.055+Math.random()*.03,.04,'bandpass',900+Math.random()*900,v*(1-i/18)*3,.9);},
     // digging, hammering, glass, doors
     block(k,dig){if(!live())return;const t=N(),r=.9+Math.random()*.2;if(k==='dirt'){burst(t,.11,'lowpass',620*r,.3,.7);if(dig)burst(t+.05,.09,'bandpass',1500*r,.1,.8);}else if(k==='wood'){tone(210*r,t,.002,.22,.07,'triangle',120);burst(t,.04,'bandpass',1700*r,.13,1.2);}else if(k==='glass'){for(let i=0;i<(dig?6:2);i++)tone((2300+Math.random()*2600)*r,t+i*.018,.001,.05,.12,'sine');if(dig)burst(t,.16,'highpass',3800,.1);}else if(k==='door'){tone(150*r,t,.01,.07,.18,'sawtooth',95);burst(t+.16,.05,'lowpass',700,.16);}else if(k==='no'){tone(880*r,t,.001,.09,.09,'square',700);burst(t,.05,'highpass',2600,.1);}else{burst(t,.07,'bandpass',900*r,.3,1.4);tone(170*r,t,.002,.13,.05,'square',90);if(dig)burst(t+.05,.12,'lowpass',500,.16);}},
@@ -56,10 +57,11 @@ export function sound(h){
     stamp(){if(!live())return;const t=N();burst(t,.09,'lowpass',420,.6);tone(92,t,.002,.35,.12,'sine',50);},
     shutter(){if(!live())return;const t=N();burst(t,.03,'highpass',2500,.22);burst(t+.09,.04,'highpass',1800,.18);},
     bang(d=100){if(!live())return;const t=N()+d/343,p=Math.min(.32,26/d);tone(150,t,.002,p,.3,'sine',38);burst(t,.9,'lowpass',900,p*.9,.5,160);burst(t+.25,.8,'highpass',4200,p*.12);},
-    // radio: one press goes to the next station, after the last comes silence
-    tune(i){if(!ac)return '';radioI=i===undefined?radioI:i;if(radioI>=STATIONS.length||radioI<0){R.stop();return '';}R.play(radioI);return STATIONS[radioI];},
-    nextStation(){if(!live())return null;radioI=R.i<0?(radioI>=STATIONS.length?0:radioI):radioI+1;const n=api.tune(radioI);if(!n)radioI=STATIONS.length;return n;},
-    radioOn(){if(live()&&R.i<0&&radioI<STATIONS.length)return api.tune(radioI);return '';},radioOff(){if(R)R.stop();}
+    // radio: one press goes to the next song, after the last comes silence
+    tune(i){if(!ac)return '';radioI=i===undefined?radioI:i;if(radioI>=R.n||radioI<0){R.stop();return '';}R.play(radioI);return R.name;},
+    nextStation(){if(!live())return null;radioI=R.i<0?(radioI>=R.n?0:radioI):R.i+1;const n=api.tune(radioI);if(!n)radioI=99;return n;},
+    radioOn(){if(live()&&R.i<0&&radioI<R.n)return api.tune(radioI);return '';},radioOff(){if(R){if(R.i>=0)radioI=R.i;R.stop();}},
+    ownSongs(l){if(!live())return 0;return R.files(l);}
   };
   return api;
 }
