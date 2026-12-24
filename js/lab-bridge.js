@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {stage,mesh,mat,INK,ACC,bindRange} from './lab/stage.js';
 import {block} from './lab/block.js';
-import {Player} from './world/player.js?v=9';
+import {Player} from './world/player.js?v=10';
 export function mount(reduced){
   const $=s=>document.querySelector(s);
   const st=stage($('#bridge-canvas'),{target:[0,2.3,0],dist:44,az:.42,el:.25,fov:30,shadow:15,sun:[-10,22,16],floorY:-1.4,shiftX:.235,narrowFov:1.7});if(!st)return false;

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {C,GFX,SEASON,SKY,rbox,mergeSoft,WIND,std} from './common.js?v=9';
+import {C,GFX,SEASON,SKY,rbox,mergeSoft,WIND,std} from './common.js?v=10';
 // Modern buildings without a single picture: the walls are worked out in the shader from the size of each block. Behind the glass
 // there are rooms (a ray is followed into a small box behind every window), and after dark some of them have the lights on.
 export const STYLE={plain:0,deco:1,glass:2,condo:3,shop:4,punched:5};
