@@ -57,8 +57,8 @@ export const KB=[
   a:'A small three.js world of Zürich and Pokhara built entirely from code, on GitHub Pages. This assistant matches your question to written notes with all-MiniLM-L6-v2, a 23 MB model that runs in your browser.'},
  {id:'lab',t:'The lab',q:['lab','explorables','interactive demos','games','what can i play with','load test','balcony','something funny'],
   a:'The <a href="lab.html">lab</a> has four models: pull a three-storey frame, walk across a footbridge, fill the El Uvito valley, and the <a href="lab.html#balcony-lab">load test</a>, where you put things on a balcony (momos, a yak, a Swiss cow) until it folds. In Zürich you can also run into the frame and walk the beam on the ETH terrace.'},
- {id:'world',t:'Things to do in the world',q:['what can i do here','how do i drive','keys','controls','how do i get in a car','races','where are the blueprints','easter eggs','how do i take a photo'],
-  a:'Walk up to a car, bike, boat, helicopter, balloon, cow or passing tram and press E. F opens the wing, H is the horn, R the radio, N the weather, P the camera. The chequered flags start races, nine blue rolls hide the projects, and the passport in the menu keeps count.'}
+ {id:'world',t:'Things to do in the world',q:['what can i do here','how do i drive','keys','controls','how do i get in a car','races','where are the blueprints','easter eggs','how do i take a photo','how do i build a house','can i dig','can i go inside eth'],
+  a:'Walk up to a car, bike, boat, helicopter, balloon, cow or passing tram and press E. F opens the wing, H is the horn, R the radio, N the weather, P the camera. The chequered flags start races, nine blue rolls hide the projects, and the passport in the menu keeps count. G starts digging and building: click digs, right click places, Q shows all blocks and three ready-made houses, and a bed makes it your home. The doors of the ETH main building are open.'}
 ];
 export const SMALL=[
  [/^(hi|hello|hey|namaste|hallo|gr[üu]ezi|servus|yo)\b/i,'Namaste! Ask me anything about Bikalpa’s work, studies or projects.'],

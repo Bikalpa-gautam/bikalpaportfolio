@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import {std,add,bake,inst,setInst,merge,meshH,rnd,reseed,pick,mix,ss,WIND,SEASON,sway,hullGeo} from './common.js?v=5';
-import {shore,tx,zRiver,HB,LIND,CHINA,ALPS,seti,BINDHYA,carParts} from './maps.js?v=5';
-import {spot} from './extras.js?v=5';
+import {std,add,bake,inst,setInst,merge,meshH,rnd,reseed,pick,mix,ss,WIND,SEASON,sway,hullGeo,crownGeo} from './common.js?v=6';
+import {shore,tx,zRiver,HB,LIND,CHINA,ALPS,seti,BINDHYA,carParts} from './maps.js?v=6';
+import {spot} from './extras.js?v=6';
 // The small things at street level: shop fronts, doors, chimneys, balconies, markings on the road, power lines, benches,
 // fountains, tea stalls, pigeons, and grass that grows around whoever is walking. Everything is instanced.
 const LITE=typeof matchMedia!=='undefined'&&matchMedia('(pointer:coarse)').matches;
@@ -119,7 +119,7 @@ export function details(scene,ctx,map,H){
     const HY=[];for(let k=0;k<3000&&HY.length<90;k++){const x=(rnd()-.5)*1700,z=-330+rnd()*1100,y=h(x,z);if(y<2||y>90||Math.abs(h(x+3,z)-h(x-3,z))>1.4||nearHouse(x,z)<4)continue;const q=nearRoad(x,z,1);if(q&&q[1]<5)continue;HY.push([x,y,z,rnd()*6,.8+rnd()*.5]);}
     stamp(scene,g=>{add(g,cyl(.07,.07,3.4,5),std('#6b5440'),0,1.7,0);add(g,cyl(1.25,.95,1.5,9),std('#d2b060'),0,1.1,0);add(g,new THREE.ConeGeometry(1.35,1.5,9),std('#c9a24e'),0,2.55,0);},HY);
     const CH=[[196,120],[-34,120],[80,-86],[250,70],[-240,-400],[600,-26]].map(([x,z])=>spot(ctx,map,x,z,3.4)).map(([x,z])=>[x,h(x,z),z,rnd()*6]);
-    stamp(scene,g=>{const s=std('#9b948a');add(g,cyl(3,3.2,.5,12),s,0,.2,0);add(g,cyl(2.1,2.2,.55,12),std('#aaa398'),0,.65,0);add(g,cyl(.36,.62,3.6,8),std('#7a6248'),0,2.4,0);for(const [x,y,z,r] of [[0,5.6,0,2.5],[1.7,4.7,.6,1.7],[-1.6,4.9,.5,1.8],[.2,4.7,-1.7,1.7],[.3,4.5,1.6,1.4]])add(g,new THREE.IcosahedronGeometry(r,1),std(x>0?'#4f8f45':'#5c9a44'),x,y,z);for(let i=0;i<9;i++){const a=i*.7;add(g,box(.3,.24,.03),std(['#2f6fb3','#f4efe6','#d9453a','#3a9a6a','#f2c84b'][i%5]),Math.sin(a)*.9,3.3+Math.sin(i)*.15,Math.cos(a)*.9,a);}},CH);CH.forEach(([x,,z])=>{col.push([x,z,2.3]);ctx.plat.push({seg:[x-.1,z,x+.1,z],w:3,y:h(x,z)+.45});});
+    stamp(scene,g=>{const s=std('#9b948a');add(g,cyl(3,3.2,.5,12),s,0,.2,0);add(g,cyl(2.1,2.2,.55,12),std('#aaa398'),0,.65,0);add(g,cyl(.36,.62,3.6,8),std('#7a6248'),0,2.4,0);for(const [x,y,z,r] of [[0,5.6,0,2.5],[1.7,4.7,.6,1.7],[-1.6,4.9,.5,1.8],[.2,4.7,-1.7,1.7],[.3,4.5,1.6,1.4]]){const m=add(g,crownGeo(),std(x>0?'#4f8f45':'#5c9a44',{vertexColors:true,flatShading:false,side:THREE.DoubleSide}),x,y,z);m.scale.setScalar(r*.62);m.rotation.y=x*2;m.userData.keep=true;}for(let i=0;i<9;i++){const a=i*.7;add(g,box(.3,.24,.03),std(['#2f6fb3','#f4efe6','#d9453a','#3a9a6a','#f2c84b'][i%5]),Math.sin(a)*.9,3.3+Math.sin(i)*.15,Math.cos(a)*.9,a);}},CH);CH.forEach(([x,,z])=>{col.push([x,z,2.3]);ctx.plat.push({seg:[x-.1,z,x+.1,z],w:3,y:h(x,z)+.45});});
     // prayer wheels that turn when somebody walks past
     const PW=[];for(const [x,z,a] of [[BINDHYA[0]+12.5,BINDHYA[1],Math.PI/2],[-46,-103,.4],[-33,-862,0]])for(let i=0;i<7;i++){const X=x+Math.cos(a)*(i-3)*.95,Q=z-Math.sin(a)*(i-3)*.95;PW.push({x:X,y:h(X,Q)+1.25,z:Q,ry:0,v:.2,s:1});}
     const wm=inst(merge([[cyl(.27,.27,.72,12),0,0,0,0,0,0],[cyl(.31,.31,.07,12),0,.36,0,0,0,0],[cyl(.31,.31,.07,12),0,-.36,0,0,0,0],...[0,1,2,3,4,5].map(i=>[box(.1,.42,.03),Math.sin(i*1.047)*.27,0,Math.cos(i*1.047)*.27,0,i*1.047,0])]),std('#d8a640',{metalness:.5,roughness:.34,dry:true}),PW);scene.add(wm);scene.add(inst(merge([[box(.12,2,.12),-.48,0,0,0,0,0],[box(1.05,.12,.7),0,1,0,0,0,0],[box(1.05,.5,.4),0,-1,0,0,0,0]]),std('#b8442f'),PW.map(p=>({x:p.x,y:p.y-.0,z:p.z,ry:0}))));
@@ -155,10 +155,11 @@ function meadow(scene,ctx,map,nearRoad,nearHouse,Z){const n=LITE?26:44,c=1.75,N=
   const gmat=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:1,side:THREE.DoubleSide});gmat.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal=normalize(vNormal);');};gmat.customProgramCacheKey=()=>'grass';
   const grass=inst(tuft,sway(gmat,.09),Array.from({length:N},()=>({x:0,y:-90,z:0,c:'#ffffff'})),false),FN=N>>3,flower=inst(merge([[new THREE.IcosahedronGeometry(.075,0),0,.42,0,0,0,0],[new THREE.IcosahedronGeometry(.06,0),.16,.33,.09,0,0,0],[new THREE.IcosahedronGeometry(.055,0),-.1,.3,.13,0,0,0]]),sway(std('#ffffff',{dry:true}),.09),Array.from({length:FN},()=>({x:0,y:-90,z:0,c:'#ffffff'})),false);
   for(const m of [grass,flower]){m.frustumCulled=false;m.receiveShadow=true;scene.add(m);}const FC=(Z?['#f2efe6','#e6a6b8','#ecd25a','#b9a3d9']:['#f2c84b','#e07a3a','#f4efe6','#d96a9b','#d9453a']).map(q=>new THREE.Color(q)),H1=(a,b)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5453;return s-Math.floor(s);};
+  ctx.mow=(x,z)=>{for(let q=0;q<N;q++)if(Math.abs(CX[q]*c-x)<3&&Math.abs(CZ[q]*c-z)<3)CX[q]=1e6;};
   ctx.upd.push((T,dt,pl)=>{if(!pl)return;const px=pl.pos.x/c,pz=pl.pos.z/c;if(pl.pos.y-meshH(map,pl.pos.x,pl.pos.z)>45)return;let done=0;for(let q=0;q<N;q++){const i=q%n,j=q/n|0,gx=i+n*Math.round((px-i)/n),gz=j+n*Math.round((pz-j)/n);if(gx===CX[q]&&gz===CZ[q])continue;if(++done>260)break;CX[q]=gx;CZ[q]=gz;
       const r1=H1(gx,gz),r2=H1(gz+7,gx-3),r3=H1(gx-11,gz+5),x=(gx+r1*.9-.45)*c,z=(gz+r2*.9-.45)*c,y=meshH(map,x,z),e=Math.hypot(meshH(map,x+1.5,z)-y,meshH(map,x,z+1.5)-y)/1.5;let ok=y>1.5&&y<(Z?150:170)&&e<.95&&Math.abs(x)<half-8&&Math.abs(z)<half-8,k=0;
       if(ok){k=(Math.round((z+half)/map.cell)*W+Math.round((x+half)/map.cell))*3;const R=map.col[k],G=map.col[k+1],B=map.col[k+2];ok=G>R*.98&&G>B*1.12;C.setRGB(R,G,B);if(ok&&snowy)ok=r3<.42;}
-      if(ok){const w=nearRoad(x,z,1);ok=(!w||w[1]>w[0][2]/2+.35)&&nearHouse(x,z)>.1;}
+      if(ok){const w=nearRoad(x,z,1);ok=(!w||w[1]>w[0][2]/2+.35)&&nearHouse(x,z)>.1&&!(ctx.touched&&ctx.touched(x,z));}
       t.x=x;t.z=z;t.y=ok?y-.03:-90;t.ry=r3*6.28;t.s=(snowy?.75:.85)+r1*.85;setInst(grass,q,t);if(snowy)C.set('#8f7a4a').lerp(K.set('#c2a873'),r2);else C.multiplyScalar(.82+r2*.5);grass.setColorAt(q,C);
       if(q%8===0){const f=q>>3,yes=ok&&!snowy&&r2>.35;t.y=yes?y:-90;t.s=.9+r1*.5;setInst(flower,f,t);flower.setColorAt(f,FC[(r3*FC.length)|0]);}}
     if(done){grass.instanceMatrix.needsUpdate=grass.instanceColor.needsUpdate=flower.instanceMatrix.needsUpdate=flower.instanceColor.needsUpdate=true;}});}

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import {std as std0,add,bake,inst,setInst,meshH,rnd,reseed,pick,mix,ss,glow,bunting,WIND,hullGeo} from './common.js?v=5';
-import {zRiver,tx,shore,HB,LIND,CHINA,seti} from './maps.js?v=5';
-import {xmas,winter} from './weather.js?v=5';
+import {std as std0,add,bake,inst,setInst,meshH,rnd,reseed,pick,mix,ss,glow,bunting,WIND,hullGeo} from './common.js?v=6';
+import {zRiver,tx,shore,HB,LIND,CHINA,seti} from './maps.js?v=6';
+import {xmas,winter} from './weather.js?v=6';
 // What makes the two places worth poking around in: vehicles to take, ziplines, musicians, dogs, speed cameras,
 // and in December the Christmas market, the street lights and somebody in red under a paraglider.
 const std=(c,o={})=>std0(c,{dry:true,...o});
@@ -23,7 +23,7 @@ function bulbs(scene,night,list,size=1){const n=list.length,p=new Float32Array(n
   const o=new THREE.Points(g,m);o.frustumCulled=false;o.renderOrder=3;scene.add(o);night.push(k=>{m.uniforms.uK.value=.34+k*.9;m.uniforms.uH.value=innerHeight*1.1;});return o;}
 
 export function furnish(scene,ctx,map,H){
-  const {upd,night,col}=ctx,Z=map.id==='zurich',P=(x,z,r)=>spot(ctx,map,x,z,r),W=(x,z,d)=>wetSpot(map,x,z,d),SK=(x,z,d=30)=>spot(ctx,map,x,z,1,.8,(a,b)=>runs(map,a,b,d));reseed(Z?99:77);ctx.park=[];ctx.zips=[];ctx.radars=[];ctx.buskers=[];ctx.taken=[];ctx.dogs=[];const park=(k,s,yaw,c,o)=>{if(k==='ski'){const [x,z]=s;yaw=Math.atan2(meshH(map,x-6,z)-meshH(map,x+6,z),meshH(map,x,z-6)-meshH(map,x,z+6));}ctx.park.push([k,s[0],s[1],yaw,c,o]);};
+  const {upd,night,col}=ctx,Z=map.id==='zurich',P=(x,z,r)=>spot(ctx,map,x,z,r),W=(x,z,d)=>wetSpot(map,x,z,d),SK=(x,z,d=30)=>spot(ctx,map,x,z,1,.8,(a,b)=>runs(map,a,b,d));reseed(Z?99:77);ctx.park=[];ctx.zips=[];ctx.radars=[];ctx.buskers=[];ctx.taken=Z?[[76,-44,17],[76,-64,14],[76,-24,14],[62,-44,9]]:[];ctx.dogs=[];const park=(k,s,yaw,c,o)=>{if(k==='ski'){const [x,z]=s;yaw=Math.atan2(meshH(map,x-6,z)-meshH(map,x+6,z),meshH(map,x,z-6)-meshH(map,x,z+6));}ctx.park.push([k,s[0],s[1],yaw,c,o]);};
   if(Z){
     park('roadster',[56.6,-26],3.1,'#d9633b');park('bike',[50.5,-54],2.6,'#2f6fb3');park('bus',P(HB[0]+30,HB[1]+20,5),1.9,'#f2c22e',{});park('moto',P(tx(-20)+8,-20,1.4),.3,'#1d2230');park('bike',P(LIND[0]+15,LIND[1]+4,1.2),1,'#3a9a6a');
     park('boat',W(...shore(0,.3,1,-9)),.6,'#d9633b');park('boat',W(...shore(0,.52,-1,-9)),.6,'#2f6fb3');park('boat',W(...shore(2,.86,-1,-12)),-2.5,'#3a9a6a');park('heli',P(-116,-70,5),.8,'#d7332a');park('balloon',P(-140,60,4),0,'#d9633b');

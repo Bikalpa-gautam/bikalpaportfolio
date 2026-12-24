@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import {meshH,mix,ss,add,bake,std as std0,rnd} from './common.js?v=5';
-import {zRiver,tx,shore,HB,LIND,CHINA,seti,LAKE,PISTE} from './maps.js?v=5';
-import {person,spot} from './extras.js?v=5';
-import {WORK} from './content.js?v=5';
+import {meshH,mix,ss,add,bake,std as std0,rnd} from './common.js?v=6';
+import {zRiver,tx,shore,HB,LIND,CHINA,seti,LAKE,PISTE} from './maps.js?v=6';
+import {person,spot} from './extras.js?v=6';
+import {WORK} from './content.js?v=6';
 // Things to do. Progress lives in this browser only (localStorage), nothing is sent anywhere.
 const std=(c,o={})=>std0(c,{dry:true,...o}),ACC='#d9633b';
 export const time=s=>{const m=s/60|0,r=(s-m*60).toFixed(1).padStart(4,'0');return m+':'+r;};
@@ -22,7 +22,7 @@ const SHEETS={zurich:[[3,44,-24.5],[1,44,-54.6],[2,0,-70,1],[5,-222,-28],[7,415,
 
 const KEY='bg-world-1';let S={v:{},r:{},b:{},g:{},n:{}};
 try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')};}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+export const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
 export const progress=S;
 
 export class Play{
