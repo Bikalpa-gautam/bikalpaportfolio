@@ -23,15 +23,15 @@ export function post(renderer,touch=false){
     void main(){float z=lz(v);if(z>260.){gl_FragColor=vec4(1.);return;}vec3 P=vp(v),px1=vp(v+vec2(p.x,0.)),px2=vp(v-vec2(p.x,0.)),py1=vp(v+vec2(0.,p.y)),py2=vp(v-vec2(0.,p.y));
       vec3 dx=abs(px1.z-P.z)<abs(P.z-px2.z)?px1-P:P-px2,dy=abs(py1.z-P.z)<abs(P.z-py2.z)?py1-P:P-py2,N=normalize(cross(dx,dy));
       float r=R*(1.+z*.022),a=fract((mod(floor(gl_FragCoord.x),4.)*4.+mod(floor(gl_FragCoord.y),4.))*.4375+mod(floor(gl_FragCoord.x),4.)*.0625)*6.2832,o=0.;vec2 sr=min(r/(z*ta)*.5,vec2(.12));
-      for(int i=0;i<${touch?8:12};i++){float k=(float(i)+.5)/${touch?8:12}.;a+=2.39996;vec2 u=v+vec2(cos(a),sin(a))*sr*sqrt(k);vec3 d=vp(u)-P;float l=dot(d,d);o+=max(0.,dot(d,N)-.004*z-.035)/(l+.09)*smoothstep(r*r*2.2,r*r*.3,l);}
-      float s=clamp(1.-o*r*1.5/${touch?8:12}.,0.,1.);gl_FragColor=vec4(mix(s,1.,smoothstep(140.,260.,z)),0.,0.,1.);}`,{dp:scn.depthTexture,nf,p:new THREE.Vector2(),ta:new THREE.Vector2(),R:.95});
+      for(int i=0;i<NA;i++){float k=(float(i)+.5)/float(NA);a+=2.39996;vec2 u=v+vec2(cos(a),sin(a))*sr*sqrt(k);vec3 d=vp(u)-P;float l=dot(d,d);o+=max(0.,dot(d,N)-.004*z-.035)/(l+.09)*smoothstep(r*r*2.2,r*r*.3,l);}
+      float s=clamp(1.-o*r*1.5/float(NA),0.,1.);gl_FragColor=vec4(mix(s,1.,smoothstep(140.,260.,z)),0.,0.,1.);}`,{dp:scn.depthTexture,nf,p:new THREE.Vector2(),ta:new THREE.Vector2(),R:.95});
   const aob=mk(LIN+`uniform sampler2D t;uniform vec2 p;void main(){float z=lz(v),s=0.,w=0.;for(int i=-2;i<2;i++)for(int j=-2;j<2;j++){vec2 u=v+(vec2(float(i),float(j))+.5)*p;float q=exp(-abs(lz(u)-z)/(z*.02+.05));s+=texture2D(t,u).r*q;w+=q;}gl_FragColor=vec4(s/w,0.,0.,1.);}`,{t:O.texture,dp:scn.depthTexture,nf,p:new THREE.Vector2()});
   // the lakes write no alpha, so the pass knows where water is; from there march along the mirrored view through the depth picture
   const mirror=mk(LIN+`uniform sampler2D t;uniform mat4 vp,ivp;uniform vec3 eye;uniform float T;
     vec3 prj(vec3 q){vec4 c=vp*vec4(q,1.);return vec3(c.xy/c.w*.5+.5,c.w);}
     void main(){gl_FragColor=vec4(0.);float m=1.-texture2D(t,v).a;if(m<.25)return;float d=texture2D(dp,v).r;vec4 h=ivp*vec4(v*2.-1.,d*2.-1.,1.);vec3 P=h.xyz/h.w,V=normalize(P-eye);float far=distance(P,eye);
       vec2 q=P.xz;vec3 N=normalize(vec3((sin(q.x*.9+T*1.1)+sin(q.x*.37-q.y*.61+T*.8)+.6*sin(q.y*2.3+q.x*1.7-T*1.9))*.011,1.,(sin(q.y*.83-T*.9)+sin(q.y*.43+q.x*.71+T*.7)+.6*sin(q.x*2.1-q.y*1.3+T*1.7))*.011)*vec3(1./(1.+far*.03+far*far*.0004),1.,1./(1.+far*.03+far*far*.0004)));
-      vec3 r=reflect(V,N);r.y=max(r.y,.004);float s=.9+far*.012,last=0.;vec2 hit=vec2(-1.);for(int i=0;i<${touch?18:34};i++){vec3 c=prj(P+r*s);if(c.z<=0.||c.x<0.||c.x>1.||c.y<0.||c.y>1.)break;float z=lz(c.xy);if(c.z>z&&c.z-z<s*.42+2.5&&texture2D(dp,c.xy).r<.99999){float a=last,b=s;for(int k=0;k<5;k++){float e=(a+b)*.5;vec3 g=prj(P+r*e);if(g.z>lz(g.xy))b=e;else a=e;}hit=prj(P+r*b).xy;break;}last=s;s*=${touch?'1.52':'1.24'};}
+      vec3 r=reflect(V,N);r.y=max(r.y,.004);float s=.9+far*.012,last=0.;vec2 hit=vec2(-1.);for(int i=0;i<NM;i++){vec3 c=prj(P+r*s);if(c.z<=0.||c.x<0.||c.x>1.||c.y<0.||c.y>1.)break;float z=lz(c.xy);if(c.z>z&&c.z-z<s*.42+2.5&&texture2D(dp,c.xy).r<.99999){float a=last,b=s;for(int k=0;k<5;k++){float e=(a+b)*.5;vec3 g=prj(P+r*e);if(g.z>lz(g.xy))b=e;else a=e;}hit=prj(P+r*b).xy;break;}last=s;s*=GM;}
       if(hit.x<0.)return;vec4 c=texture2D(t,hit);float F=.16+.84*pow(1.-clamp(dot(-V,N),0.,1.),2.6),e=smoothstep(0.,.07,hit.x)*smoothstep(1.,.93,hit.x)*smoothstep(1.,.9,hit.y);gl_FragColor=vec4(c.rgb,F*e*smoothstep(.25,.8,m)*.86*step(.5,c.a));}`,{t:scn.texture,dp:scn.depthTexture,nf,vp:VP,ivp:IVP,eye:new THREE.Vector3(),T:0});
   const final=mk(LIN+`uniform sampler2D t,b1,b2,r,ot,wt;uniform vec2 p,c0;uniform float uB,uR,uS,uV,uT,asp,uO,uW,foc,uD,uK;uniform int look;
     // the scene may be drawn with fewer pixels than the screen has: enlarge it with a Catmull-Rom filter, then sharpen without halos
@@ -60,15 +60,18 @@ export function post(renderer,touch=false){
         c=b+m+vec3(.92,.96,1.)*smoothstep(.1,.42,e)*.92+g*uB*.5;}
       gl_FragColor=vec4(c,1.);}`,{t:scn.texture,dp:scn.depthTexture,nf,b1:C.texture,b2:D.texture,r:R.texture,ot:O2.texture,wt:W.texture,p:px,c0:new THREE.Vector2(.5,.46),uB:.6,uR:0,uS:0,uV:.16,uT:0,asp:1.6,uO:1,uW:0,foc:10,uD:0,uK:0,look:0});
   const run=(m,target)=>{quad.material=m;renderer.setRenderTarget(target);renderer.render(sc,cam);};let last='',tick=0,lastS=null;
-  const api={look:0,glow:true,deep:!touch,mirror:true,scale:1,shade:1,
+  const K={ao:2,wet:touch?2:1.5};
+  // o: samples for contact shading, steps and growth of the march for reflections, and how much coarser than the scene both are drawn
+  const tune=o=>{K.ao=o.half;K.wet=o.wet;ao.defines={NA:o.ao};mirror.defines={NM:o.steps,GM:o.grow.toFixed(2)};ao.needsUpdate=mirror.needsUpdate=true;last='';};
+  const api={tune,look:0,glow:true,deep:!touch,mirror:true,scale:1,shade:1,
     render(scene,camera,o){
       renderer.getDrawingBufferSize(size);const w=Math.round(size.x*api.scale),h=Math.round(size.y*api.scale),deep=api.deep&&api.glow,wet=(deep||touch&&api.glow&&api.mirror)&&!!o.water,S=deep||wet||api.look>1||o.dof?scn:flat;
-      if(S.width!==w||S.height!==h)S.setSize(w,h);if(last!==w+'x'+h){last=w+'x'+h;for(const [r,k] of [[A,4],[C,4],[R,4],[B,8],[D,8],[O,2],[O2,2],[W,touch?2:1.5]])r.setSize(Math.max(2,w/k|0),Math.max(2,h/k|0));}
+      if(S.width!==w||S.height!==h)S.setSize(w,h);if(last!==w+'x'+h){last=w+'x'+h;for(const [r,k] of [[A,4],[C,4],[R,4],[B,8],[D,8],[O,K.ao],[O2,K.ao],[W,K.wet]])r.setSize(Math.max(2,w/k|0),Math.max(2,h/k|0));}
       for(const m of o.water||[])m.blendDstAlpha=THREE.ZeroFactor;renderer.setRenderTarget(S);
       // on slower devices the shadows are renewed every second or third frame
       const own=renderer.shadowMap.autoUpdate;tick++;if(api.shade>1&&own){renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=tick%api.shade===0||scene!==lastS;}renderer.render(scene,camera);renderer.shadowMap.autoUpdate=own;lastS=scene;for(const m of o.water||[])m.blendDstAlpha=THREE.OneFactor;px.set(1/w,1/h);final.uniforms.asp.value=w/h;nf.set(camera.near,camera.far);
       const auto=renderer.shadowMap.autoUpdate;renderer.shadowMap.autoUpdate=false;let ray=0;bright.uniforms.t.value=final.uniforms.t.value=S.texture;
-      if(deep){const ty=Math.tan(camera.fov*Math.PI/360);ao.uniforms.ta.value.set(ty*w/h,ty);ao.uniforms.p.value.set(2/w,2/h);aob.uniforms.p.value.set(2/w,2/h);run(ao,O);run(aob,O2);}
+      if(deep){const ty=Math.tan(camera.fov*Math.PI/360);ao.uniforms.ta.value.set(ty*w/h,ty);ao.uniforms.p.value.set(K.ao/w,K.ao/h);aob.uniforms.p.value.set(K.ao/w,K.ao/h);run(ao,O);run(aob,O2);}
       if(wet){VP.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);IVP.copy(VP).invert();mirror.uniforms.eye.value.copy(camera.position);mirror.uniforms.T.value=o.t;run(mirror,W);final.uniforms.uW.value=1;}else final.uniforms.uW.value=0;
       if(api.glow){
         bright.uniforms.th.value=o.night>.5?.42:.83;run(bright,A);
@@ -80,5 +83,5 @@ export function post(renderer,touch=false){
       const u=final.uniforms;u.uB.value=api.glow?o.bloom:0;u.uR.value=ray;u.uS.value=o.speed;u.uT.value=o.t;u.look.value=api.look;u.uO.value=deep?(o.ao??.72):0;u.foc.value=o.focus||10;u.uD.value=o.dof||0;u.uK.value=api.scale<.99?.55:0;
       run(final,null);renderer.shadowMap.autoUpdate=auto;
     }};
-  return api;
+  tune({ao:touch?8:12,steps:touch?18:34,grow:touch?1.52:1.24,half:2,wet:K.wet});return api;
 }

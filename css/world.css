@@ -96,14 +96,16 @@ kbd.wide{min-width:100px}
 .m-places a{font:400 clamp(64px,10.5vw,150px)/.92 var(--serif);letter-spacing:-.03em}
 .m-read{display:flex;flex-wrap:wrap;gap:6px 30px;margin-top:34px}
 .m-read a{font:400 clamp(30px,3vw,44px)/1.1 var(--serif)}
-#m-goto{display:flex;flex-direction:column;gap:4px;margin-bottom:46px}
+#m-goto{display:flex;flex-direction:column;gap:1px;margin-bottom:34px}
 #m-goto a{font:400 clamp(26px,2.4vw,34px)/1.2 var(--serif);font-style:italic;color:#d8d2c6}
 #m-goto a:before{content:"→ ";color:var(--acc);font-style:normal}
 .m-time{display:flex;flex-direction:column;gap:2px;font:400 28px var(--serif);color:#b9b6b0}
 .m-time button{text-align:left;width:max-content;transition:color .25s}.m-time button:hover,.m-time button:hover b{color:var(--acc)}
+.m-gfx{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:26px;font:400 28px/1.1 var(--serif);color:#b9b6b0}.m-gfx span{flex-basis:100%;margin-bottom:4px}
+.m-gfx button{padding:7px 18px 10px;border:1.5px solid rgba(244,239,230,.28);border-radius:99px;font:italic 400 26px/1 var(--serif);color:#d8d2c6;transition:background .25s,color .25s,border-color .25s}.m-gfx button:hover{border-color:var(--acc);color:var(--acc)}.m-gfx button[aria-checked=true]{background:var(--acc);border-color:var(--acc);color:var(--cream)}
 .m-time b{font-weight:400;color:var(--cream);font-variant-numeric:tabular-nums}
 #menu.on .m-places a:nth-child(2){transition-delay:.06s}#menu.on .m-read a:nth-child(1){transition-delay:.1s}#menu.on .m-read a:nth-child(2){transition-delay:.13s}#menu.on .m-read a:nth-child(3){transition-delay:.16s}#menu.on .m-read a:nth-child(4){transition-delay:.19s}#menu.on .m-read a:nth-child(5){transition-delay:.22s}#menu.on #m-goto a{transition-delay:.25s}
-@media(max-width:800px){.menu-inner{grid-template-columns:1fr;align-items:start;padding-top:96px}}
+@media(max-width:800px){.menu-inner{grid-template-columns:1fr;align-items:start;padding-top:96px}.m-gfx{gap:4px 6px}.m-gfx button{padding:7px 13px 10px;font-size:25px}}
 
 /* ---------- work ---------- */
 #work{position:fixed;inset:0;z-index:45;background:var(--bg);display:grid;grid-template-columns:minmax(320px,.9fr) 1.3fr;gap:clamp(24px,4vw,70px);padding:100px clamp(24px,5vw,80px) 50px;clip-path:inset(100% 0 0 0);transition:clip-path .8s cubic-bezier(.77,0,.18,1)}

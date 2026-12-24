@@ -1,10 +1,9 @@
 import * as THREE from 'three';
-import {tiles,std,add,bake,inst,setInst,merge,meshH,rnd,reseed,pick,mix,ss,WIND,SEASON,sway,hullGeo,crownGeo} from './common.js?v=7';
-import {shore,tx,zRiver,HB,LIND,CHINA,ALPS,seti,BINDHYA,carParts} from './maps.js?v=7';
-import {spot} from './extras.js?v=7';
+import {GFX,COARSE,tiles,std,add,bake,inst,setInst,merge,meshH,rnd,reseed,pick,mix,ss,WIND,SEASON,sway,hullGeo,crownGeo} from './common.js?v=8';
+import {shore,tx,zRiver,HB,LIND,CHINA,ALPS,seti,BINDHYA,carParts} from './maps.js?v=8';
+import {spot} from './extras.js?v=8';
 // The small things at street level: shop fronts, doors, chimneys, balconies, markings on the road, power lines, benches,
 // fountains, tea stalls, pigeons, and grass that grows around whoever is walking. Everything is instanced.
-const LITE=typeof matchMedia!=='undefined'&&matchMedia('(pointer:coarse)').matches;
 const box=(w=1,h=1,d=1)=>new THREE.BoxGeometry(w,h,d),cyl=(a,b,h,n=8)=>new THREE.CylinderGeometry(a,b,h,n);
 const gable=()=>{const g=new THREE.CylinderGeometry(1,1,1,3);g.rotateX(-Math.PI/2);g.scale(.5774,2/3,1);g.translate(0,1/3,0);return g;};
 // put copies of a small model at many places: [x,y,z,turn,scale]
@@ -129,7 +128,7 @@ export function details(scene,ctx,map,H){
     birdsOnGround(scene,ctx,map,H,[[182,58,9],[166,20,8],[410,20,9],[-232,-408,8],[-34,-160,9]],'hen');birdsOnGround(scene,ctx,map,H,[[BINDHYA[0]+4,BINDHYA[1]+11,14],[-40,122,10]],'pigeon');
   }
   /* ---------- reeds where the lake is shallow ---------- */
-  const RE=[],area=Z?[[60,100,130],[190,320,130],[330,520,130],[440,670,90],[120,200,120]]:[[0,40,190],[760,-60,160]];for(let k=0;k<26000&&RE.length<(LITE?260:620);k++){const [cx,cz,r]=area[k%area.length],x=cx+(rnd()-.5)*2*r,z=cz+(rnd()-.5)*2*r,y=h(x,z);if(y<-.5||y>.45||Math.sin(x*.07)+Math.sin(z*.09+1)<.5||nearHouse(x,z)<2)continue;const q=nearRoad(x,z,1);if(q&&q[1]<q[0][2]/2+1)continue;RE.push({x,y:y-.1,z,ry:rnd()*6,s:.8+rnd()*.7,c:Z&&SEASON.snow.value>.3?pick(['#b59a62','#c2a873','#a08a58']):pick(['#6f9a48','#86a852','#7fa04c'])});}
+  const RE=[],area=Z?[[60,100,130],[190,320,130],[330,520,130],[440,670,90],[120,200,120]]:[[0,40,190],[760,-60,160]];for(let k=0;k<26000&&RE.length<(COARSE?260:620);k++){const [cx,cz,r]=area[k%area.length],x=cx+(rnd()-.5)*2*r,z=cz+(rnd()-.5)*2*r,y=h(x,z);if(y<-.5||y>.45||Math.sin(x*.07)+Math.sin(z*.09+1)<.5||nearHouse(x,z)<2)continue;const q=nearRoad(x,z,1);if(q&&q[1]<q[0][2]/2+1)continue;RE.push({x,y:y-.1,z,ry:rnd()*6,s:.8+rnd()*.7,c:Z&&SEASON.snow.value>.3?pick(['#b59a62','#c2a873','#a08a58']):pick(['#6f9a48','#86a852','#7fa04c'])});}
   scene.add(inst(merge([...Array.from({length:9},(_,i)=>{const a=i*2.4,r=.08+i*.05;return [new THREE.ConeGeometry(.035,1.5+(i%3)*.35,3),Math.cos(a)*r,.8,Math.sin(a)*r,Math.sin(a)*.12,0,-Math.cos(a)*.12];}),...[0,1,2].map(i=>[cyl(.05,.05,.26,5),Math.cos(i*2)*.16,1.62+i*.08,Math.sin(i*2)*.16,0,0,0])]),sway(std('#ffffff'),.2),RE,false));
   meadow(scene,ctx,map,nearRoad,nearHouse,Z);
 }
@@ -149,17 +148,17 @@ function birdsOnGround(scene,ctx,map,H,flocks,kind){const hen=kind==='hen',B=[];
       const peck=!fl&&Math.sin(T*1.7+b.p*4)>.35?.55+Math.sin(T*13+b.p)*.35:0;t.x=b.x;t.y=b.y+hop;t.z=b.z;t.ry=b.ry;t.rx=peck;t.rz=0;t.s=b.s;t.order='YXZ';setInst(m,i,t);setInst(be,i,t);const F=fl?Math.sin(T*(hen?30:24)+b.p*5)*1.05:1.25;t.y+=.24*b.s;t.rx=0;[-1,1].forEach((s,k)=>{t.rz=s*(fl?F:-F);setInst(wl[k],i,t);});});
     if(any)for(const q of [m,be,...wl])q.instanceMatrix.needsUpdate=true;});}
 // grass and flowers in a ring round the player: cells that fall behind are planted again in front
-function meadow(scene,ctx,map,nearRoad,nearHouse,Z){const n=LITE?26:44,c=1.75,N=n*n,snowy=Z&&SEASON.snow.value>.4,W=map.N+1,half=map.size/2,CX=new Int32Array(N).fill(1e6),CZ=new Int32Array(N).fill(1e6),t={x:0,y:0,z:0,ry:0,s:1},C=new THREE.Color(),K=new THREE.Color();
+function meadow(scene,ctx,map,nearRoad,nearHouse,Z){const n=GFX.lite?26:GFX.ultra?112:44,c=GFX.ultra?1.3:1.75,N=n*n,snowy=Z&&SEASON.snow.value>.4,W=map.N+1,half=map.size/2,CX=new Int32Array(N).fill(1e6),CZ=new Int32Array(N).fill(1e6),t={x:0,y:0,z:0,ry:0,s:1},C=new THREE.Color(),K=new THREE.Color();
   const blade=(x,z,H,l,w=.026)=>{const g=new THREE.BufferGeometry(),a=x*9+z*5,s=Math.sin(a)*w,k=Math.cos(a)*w;g.setAttribute('position',new THREE.Float32BufferAttribute([x-s,0,z-k,x+s,0,z+k,x+k*l*4,H,z-s*l*4],3));g.computeVertexNormals();return [g,0,0,0,0,0,0];};
-  const tuft=merge(Array.from({length:LITE?9:15},(_,i)=>{const a=i*2.4,r=.04+i*.034;return blade(Math.cos(a)*r,Math.sin(a)*r,.2+((i*7)%5)*.05,.9+(i%3)*.4);}));const nn=tuft.attributes.normal,cc=new Float32Array(nn.count*3);for(let i=0;i<nn.count;i++){nn.setXYZ(i,0,1,0);cc.fill(i%3===2?1.3:.8,i*3,i*3+3);}tuft.setAttribute('color',new THREE.BufferAttribute(cc,3));
+  const tuft=merge(Array.from({length:GFX.lite?9:GFX.ultra?22:15},(_,i)=>{const a=i*2.4,r=.04+i*.034;return blade(Math.cos(a)*r,Math.sin(a)*r,.2+((i*7)%5)*.05,.9+(i%3)*.4);}));const nn=tuft.attributes.normal,cc=new Float32Array(nn.count*3);for(let i=0;i<nn.count;i++){nn.setXYZ(i,0,1,0);cc.fill(i%3===2?1.3:.8,i*3,i*3+3);}tuft.setAttribute('color',new THREE.BufferAttribute(cc,3));
   const gmat=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:1,side:THREE.DoubleSide});gmat.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal=normalize(vNormal);');};gmat.customProgramCacheKey=()=>'grass';
-  const grass=inst(tuft,sway(gmat,.09),Array.from({length:N},()=>({x:0,y:-90,z:0,c:'#ffffff'})),false),FN=N>>3,flower=inst(merge([[new THREE.IcosahedronGeometry(.075,0),0,.42,0,0,0,0],[new THREE.IcosahedronGeometry(.06,0),.16,.33,.09,0,0,0],[new THREE.IcosahedronGeometry(.055,0),-.1,.3,.13,0,0,0]]),sway(std('#ffffff',{dry:true}),.09),Array.from({length:FN},()=>({x:0,y:-90,z:0,c:'#ffffff'})),false);
+  const grass=inst(tuft,sway(gmat,.09),Array.from({length:N},()=>({x:0,y:-90,z:0,c:'#ffffff'})),false),FS=GFX.ultra?2:3,FN=N>>FS,flower=inst(merge([[new THREE.IcosahedronGeometry(.075,0),0,.42,0,0,0,0],[new THREE.IcosahedronGeometry(.06,0),.16,.33,.09,0,0,0],[new THREE.IcosahedronGeometry(.055,0),-.1,.3,.13,0,0,0]]),sway(std('#ffffff',{dry:true}),.09),Array.from({length:FN},()=>({x:0,y:-90,z:0,c:'#ffffff'})),false);
   for(const m of [grass,flower]){m.frustumCulled=false;m.receiveShadow=true;scene.add(m);}const FC=(Z?['#f2efe6','#e6a6b8','#ecd25a','#b9a3d9']:['#f2c84b','#e07a3a','#f4efe6','#d96a9b','#d9453a']).map(q=>new THREE.Color(q)),H1=(a,b)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5453;return s-Math.floor(s);};
   ctx.mow=(x,z)=>{for(let q=0;q<N;q++)if(Math.abs(CX[q]*c-x)<3&&Math.abs(CZ[q]*c-z)<3)CX[q]=1e6;};
-  ctx.upd.push((T,dt,pl)=>{if(!pl)return;const px=pl.pos.x/c,pz=pl.pos.z/c;if(pl.pos.y-meshH(map,pl.pos.x,pl.pos.z)>45)return;let done=0;for(let q=0;q<N;q++){const i=q%n,j=q/n|0,gx=i+n*Math.round((px-i)/n),gz=j+n*Math.round((pz-j)/n);if(gx===CX[q]&&gz===CZ[q])continue;if(++done>260)break;CX[q]=gx;CZ[q]=gz;
+  ctx.upd.push((T,dt,pl)=>{if(!pl)return;const px=pl.pos.x/c,pz=pl.pos.z/c;if(pl.pos.y-meshH(map,pl.pos.x,pl.pos.z)>45)return;let done=0;for(let q=0;q<N;q++){const i=q%n,j=q/n|0,gx=i+n*Math.round((px-i)/n),gz=j+n*Math.round((pz-j)/n);if(gx===CX[q]&&gz===CZ[q])continue;if(++done>(GFX.ultra?1600:260))break;CX[q]=gx;CZ[q]=gz;
       const r1=H1(gx,gz),r2=H1(gz+7,gx-3),r3=H1(gx-11,gz+5),x=(gx+r1*.9-.45)*c,z=(gz+r2*.9-.45)*c,y=meshH(map,x,z),e=Math.hypot(meshH(map,x+1.5,z)-y,meshH(map,x,z+1.5)-y)/1.5;let ok=y>1.5&&y<(Z?150:170)&&e<.95&&Math.abs(x)<half-8&&Math.abs(z)<half-8,k=0;
       if(ok){k=(Math.round((z+half)/map.cell)*W+Math.round((x+half)/map.cell))*3;const R=map.col[k],G=map.col[k+1],B=map.col[k+2];ok=G>R*.98&&G>B*1.12;C.setRGB(R,G,B);if(ok&&snowy)ok=r3<.42;}
       if(ok){const w=nearRoad(x,z,1);ok=(!w||w[1]>w[0][2]/2+.35)&&nearHouse(x,z)>.1&&!(ctx.touched&&ctx.touched(x,z));}
-      t.x=x;t.z=z;t.y=ok?y-.03:-90;t.ry=r3*6.28;t.s=(snowy?.75:.85)+r1*.85;setInst(grass,q,t);if(snowy)C.set('#8f7a4a').lerp(K.set('#c2a873'),r2);else C.multiplyScalar(.82+r2*.5);grass.setColorAt(q,C);
-      if(q%8===0){const f=q>>3,yes=ok&&!snowy&&r2>.35;t.y=yes?y:-90;t.s=.9+r1*.5;setInst(flower,f,t);flower.setColorAt(f,FC[(r3*FC.length)|0]);}}
+      t.x=x;t.z=z;t.y=ok?y-.03:-90;t.ry=r3*6.28;t.s=((snowy?.75:.85)+r1*.85)*(GFX.ultra?1.15:1);setInst(grass,q,t);if(snowy)C.set('#8f7a4a').lerp(K.set('#c2a873'),r2);else C.multiplyScalar(.82+r2*.5);grass.setColorAt(q,C);
+      if(q%(1<<FS)===0){const f=q>>FS,yes=ok&&!snowy&&r2>.35;t.y=yes?y:-90;t.s=.9+r1*.5;setInst(flower,f,t);flower.setColorAt(f,FC[(r3*FC.length)|0]);}}
     if(done){grass.instanceMatrix.needsUpdate=grass.instanceColor.needsUpdate=flower.instanceMatrix.needsUpdate=flower.instanceColor.needsUpdate=true;}});}

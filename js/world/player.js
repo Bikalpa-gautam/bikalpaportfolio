@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {meshH,std,rbox,mergeSoft,bake} from './common.js?v=7';
+import {meshH,std,rbox,mergeSoft,bake} from './common.js?v=8';
 // Third-person walker and swimmer with a paramotor wing; in vehicles (mode 'seat') vehicles.js moves the figure. The wing: glide, turn by banking, ride thermals and ridge lift, drift with the wind.
 const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.8,flatShading:true});
 export class Player{
