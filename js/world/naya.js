@@ -78,7 +78,7 @@ export const NAYA={
       K.box(x,Y+h1+H,z,w*.96,.9,d*.94,ry,c,'round');S.add(x,z,w/2,d/2,ry,0,Y+h1+H+.9);top(x,Y+h1+H+.9,z,w,d,ry);
       {const [a,b]=L(0,d/2+1.6);K.box(a,Y+h1-.5,b,w*.55,.3,3.4,ry,PAPER,'soft');neonBox(a,Y+h1-.15,b,w*.55+.12,.1,3.5,ry,n);for(const s of [-1,1]){const [e,f]=L(s*w*.24,d/2+2.9);K.put('metal_tube',{x:e,y:Y+1.95,z:f,sx:.16,sy:3.9,sz:.16,ry:0,c:'#e8e4da'});}}
       if(fin){const [a,b]=L(0,d/2+.25);K.box(a,Y+h1,b,3,H+4.4,1.3,ry,PAPER,'soft');for(const s of [-1,0,1]){const [e,f]=L(s*.8,d/2+.98);neonBox(e,Y+h1+H/2+2,f,.16,H+3.2,.12,ry,s?n:n2);}}
-      for(let f=1;f<=fl;f+=fl>5?2:1){for(const s of [-1,1]){const [e,g]=L(s*(w*.27+.9),d/2+.62);neonBox(e,Y+h1+f*fh+.1,g,w*.36,.09,.09,ry,f%2?n:n2);}}
+      for(let f=1;f<=fl;f+=fl>5?2:1){for(const s of [-1,1]){const [e,g]=L(s*(1.7+w*.33)/2,d/2+.5);neonBox(e,Y+h1+f*fh+.02,g,w*.33-1.7,.1,.1,ry,f%2?n:n2);}}
       if(!lite)for(let k=0;k<3;k++){const [e,f]=L((k-1)*w*.3+(k===1?w*.13:0),d/2+4.6);umb.push([e,Y,f,pick(NEON.slice(0,3).concat(['#f4efe6','#3fb6a8'])),1]);}};
     const tower=(x,z,kind,w,d,H,c)=>{const n=pick(NEON),base=Y;let y=base;K.wall(x,y,z,w+3,6,d+3,0,'#e8e2d6',4,6,5);S.add(x,z,(w+3)/2,(d+3)/2,0,0,y+6);y+=6;
       if(kind==='set'){let a=w,b=d,left=H;for(const p of [.48,.32,.2]){const h=H*p;K.wall(x,y,z,a,h,b,0,c,2,3.7,1.7);S.add(x,z,a/2,b/2,0,y-1,y+h);y+=h;neonBox(x,y+.1,z,a+.2,.2,b+.2,0,n);a*=.76;b*=.76;left-=h;}K.put('metal_tube',{x,y:y+9,z,sx:.5,sy:18,sz:.5,ry:0,c:'#c9ced5'});RED.push([x,y+18.4,z]);}
