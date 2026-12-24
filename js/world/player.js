@@ -34,7 +34,7 @@ export class Player{
     const cage=new THREE.Mesh(new THREE.TorusGeometry(.75,.04,6,20),mat('#30353f'));cage.position.set(0,1.35,-.55);wing.add(cage);
     this.prop=new THREE.Mesh(new THREE.BoxGeometry(1.35,.1,.04),mat('#1d2230'));this.prop.position.set(0,1.35,-.55);wing.add(this.prop);
     wing.visible=false;g.add(wing);
-    this.light=new THREE.PointLight(0xffc98a,0,28,1.6);this.light.position.set(0,2.6,0);g.add(this.light);
+    this.light=new THREE.PointLight(0xffc98a,0,28,1.6);this.light.position.set(0,2.6,0);
     this.pos=new THREE.Vector3();this.vel=new THREE.Vector3();this.yaw=0;this.camYaw=0;this.camPitch=.2;this.camDist=15;
     this.mode='walk';this.phase=0;this.speed=0;this.onGround=true;this.onPlat=null;this.onStep=null;this.bank=0;this.air=11.5;this.boost=0;this.throttle=0;this.vario=0;this.swim=0;this.moon=false;this.veh=null;this.flow=[0,0];this.hatName='hair';
   }
@@ -127,7 +127,7 @@ export class Player{
       if(q.y<gh+.9){free=(i-1)/12;break;}
       for(const [cx,cz,cr] of this.col){if(cr>1.6&&q.y<gh+13&&Math.abs(q.x-cx)<cr+1&&Math.abs(q.z-cz)<cr+1&&(q.x-cx)**2+(q.z-cz)**2<(cr+1)**2){free=Math.max(.18,(i-1)/12);break;}}}
     if(free<1)want.lerpVectors(target,want,free);
-    const gh=room||tight&&vb?-1e9:this.map.height(want.x,want.z)+1.2;if(want.y<gh)want.y=gh;const near=want.distanceTo(target);if(!fly)this.group.visible=near>1;
+    const gh=room||tight&&vb?-1e9:this.map.height(want.x,want.z)+1.2;if(want.y<gh)want.y=gh;const near=want.distanceTo(target);if(!fly)this.group.visible=near>(room?1.75:1);
     cam.position.lerp(want,Math.min(1,dt*(fly?3:tight?16:8)));cam.lookAt(target.x,target.y+(room||tight&&vb?.25:1.6),target.z);
   }
 }
