@@ -18,6 +18,7 @@ import {piste} from './maps.js?v=8';
 import {ICON,STAMP,icon} from './icons.js?v=8';
 import {mountGate} from './gate.js?v=8';
 import {people} from './people.js?v=8';
+import {loadPeople,staff,stranger} from './human.js?v=8';
 import {mountBot} from '../bot.js?v=8';
 
 const $=s=>document.querySelector(s);
@@ -134,11 +135,12 @@ const builder=new Builder({player,sfx,puffs:()=>puffs,snow:(y,x,z)=>map.id==='zu
 function canopy(c){const g=new THREE.Group(),arc=Math.PI*.62,t=new THREE.TorusGeometry(4,.42,6,22,arc);t.rotateZ((Math.PI-arc)/2);t.scale(1,1,3.2);const m=new THREE.Mesh(t,new THREE.MeshStandardMaterial({color:c,roughness:.8,flatShading:true}));m.position.y=2.4;m.castShadow=true;g.add(m);
   g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([-3.5,3.5,-2,2].flatMap((x,i)=>[new THREE.Vector3(0,1.6,0),new THREE.Vector3(x,i<2?4.2:5.8,0)])),new THREE.LineBasicMaterial({color:0x333333})));return g;}
 function ghost(kind){const g=new THREE.Group(),b=kind==='fly'?canopy('#ffffff'):model(kind,'#ffffff').g,m=new THREE.MeshBasicMaterial({color:0xf4efe6,transparent:true,opacity:.34,depthWrite:false});b.traverse(o=>{if(o.isMesh){o.material=m;o.castShadow=false;}});g.add(b);g.dy=kind==='fly'?0:.6;return g;}
+const ME={skin:'#c08a62',hair:'#1d1713',shirt:'#d9633b',pants:'#2b3346',shoe:'#f4efe6',extra:'#3f6a8a',sleeve:true,wear:['hair','pack']};
 function load(id){
   if(scene){scene.remove(player.group,fleet.beam,fleet.beam.target);dispose(scene);map&&map.depthTex&&map.depthTex.dispose();folk.stop();}
   map=MAPS[id];scene=new THREE.Scene();scene.fog=fog;scene.add(sky,rays,hemi,sun,sun.target,player.group,player.light);
   calm(5);ctx={cut:[],upd:[],night:[],col:[],plat:[],cars:[],rides:[],herds:[],honk:v=>{const d=Math.hypot(v.x-player.pos.x,v.z-player.pos.z);if(d<60)sfx.honk('car',.6*(1-d/60));},thermals:map.thermals.map(([x,z])=>({x,z,y:map.height(x,z)}))};
-  map.houses=[];map.waters=[];map.build(scene,ctx);player.setMap(map,ctx);puffs=new Puffs(scene);fleet.map=map;fleet.ctx=ctx;wx.attach(scene,map);
+  map.houses=[];map.waters=[];const crew=ctx.crew=staff(scene);map.build(scene,ctx);player.setMap(map,ctx);if(crew&&!player.fig)player.embody(crew,ME);puffs=new Puffs(scene);fleet.map=map;fleet.ctx=ctx;wx.attach(scene,map);
   furnish(scene,ctx,map,{gh:(x,z)=>fleet.gh(x,z,1e9),model,wing:canopy});if(id==='zurich'){hall=ctx.hall=eth(scene,ctx,map,{img:w=>`assets/${w.img}.webp`,work:i=>openWork(i),cv:()=>fade(()=>{location.href='cv.html';}),sfx,puffs:()=>puffs,sun:()=>sunDir});}else hall=null;player.walls=hall?p=>hall.walls(p):null;player.room=null;
   details(scene,ctx,map,{model,puffs:()=>puffs,flap:d=>sfx.flap(d)});fleet.attach(scene,ctx,map);play.attach(scene,ctx,map);builder.attach(scene,ctx,map);ctx.touched=(x,z)=>hall&&x>58&&x<90&&z>-73&&z<-15||!!builder.vox.edited(Math.floor(x),Math.floor(z));
   player.wear(id==='pokhara'?'topi':winter()?'beanie':'hair');player.scarf.visible=id==='zurich'&&winter();player.group.visible=true;
@@ -431,6 +433,7 @@ function step(dt){ // everything that moves
     const s=player.speed,F=60+(builder.on?10:player.room?6:0)+(fleet.cur&&fleet.cur.k.type!=='balloon'?ss(8,42,s)*17:player.mode==='fly'?4:0)+(fleet.zip?14:0);if(Math.abs(F-camera.fov)>.05){camera.fov+=(F-camera.fov)*Math.min(1,dt*3);camera.updateProjectionMatrix();}spd+=((fleet.cur?ss(20,44,s):fleet.zip?ss(10,30,s):0)-spd)*Math.min(1,dt*3);
     if((tT-=dt)<0){tT=.12;const p=player.mode;target=uiOpen||play.race||p==='seat'||p==='fly'||builder.on?null:(player.room?hall.near(player.pos):bedNear()||play.near(player)||fleet.near(player.pos));}
     builder.update(dt,camera,env);}
+  if(ctx.crew){player.show(dt);camera.updateMatrixWorld();ctx.crew.update(dt,camera);}
 }
 function hud(dt){
   updateMinimap();dash(dt);let on=false;const dk=env.night>.55;if(dk!==hud.dk){hud.dk=dk;document.body.classList.toggle('dark',dk);}
@@ -464,7 +467,7 @@ function begin(sound){
   if(location.hash==='#work')openWork();if(location.hash==='#passport')openPassport();if(location.hash==='#contact')openContact();
 }
 $('#enter-sound').onclick=()=>begin(true);$('#enter-quiet').onclick=()=>begin(false);
-setTimeout(()=>{
-  try{tuneGFX();watch();gfxMenu();load('zurich');$('#gate').classList.add('ready');frame();}
+setTimeout(async()=>{
+  try{await Promise.race([loadPeople().catch(e=>console.warn(e)),new Promise(r=>setTimeout(r,6000))]);tuneGFX();watch();gfxMenu();load('zurich');$('#gate').classList.add('ready');frame();}
   catch(err){console.error(err);$('#gate').classList.add('ready','broken');}
 },1500);

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {embody,crew} from './human.js?v=8';
 // Shared building blocks for both places.
 export const C=h=>new THREE.Color(h);
 // Season and weather: snow settles on whatever faces up, rain darkens and shines. std() materials take part unless {dry:true}.
@@ -637,5 +638,6 @@ export function walkers(scene,upd,map,curves,n,shirts){
   if(cold)parts.push({geo:J(SP(.193,12,7,0,1.61,0,1,1.05,1,1.55),new THREE.TorusGeometry(.175,.032,6,14).rotateX(Math.PI/2).translate(0,1.62,0),SP(.058,8,6,0,1.84,0)),y:0,colors:['#d9633b','#2f6fb3','#f4efe6','#3a9a6a','#e2b13c'],on:cap,o},{geo:J(new THREE.TorusGeometry(.13,.055,7,14).rotateX(Math.PI/2),B(.09,.3,.05,.09,-.14,.17,.02)),y:1.42,colors:['#f4efe6','#b8352c','#e2b13c','#8fb3d9'],on:i=>i%2===1,flat:1,o});
   if(!zh)parts.push({geo:J(cy(.23,.37,.82,0,0,0,0,14),cy(.375,.38,.06,0,-.38,0,0,14)),y:.42,colors:['#c2342b','#d96a9b','#2f8a6a','#e0a43a','#7a3b8a'],on:skirt,o},{geo:J(cy(.15,.185,.17,0,1.73,-.01,-.1,12)),y:0,colors:['#d9633b','#b8352c','#f4efe6'],on:cap,o},
     {geo:J(cy(.3,.17,.55,0,1.18,-.36,-.1,10),cy(.27,.27,.05,0,1.42,-.4,-.1,10),B(.36,.045,.37,0,1.67,-.03,.02,.25)),y:0,colors:['#a8763f','#b98c4a'],on:i=>i%6===5,o});
+  if(crew){const l=traffic(scene,upd,map,curves,n,[parts[parts.findIndex(p=>p.rain)]],{speed:1.4,lat:1.1,people:1});embody(l,upd,{cold,nepal:map.id==='pokhara',beach:map.id==='naya',skin:map.id==='naya'?undefined:SK,shirts,seed:map.id.length*31});return l;}
   return traffic(scene,upd,map,curves,n,parts,{speed:1.4,lat:1.1,people:1});
 }
