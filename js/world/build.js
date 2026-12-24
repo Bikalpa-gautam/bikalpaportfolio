@@ -51,7 +51,7 @@ export class Builder{
   no(){this.h.sfx.block('no');this.swing=1;const h=this.hit;if(h)for(let i=0;i<5;i++)this.h.puffs().add(h.x+.5+h.n[0]*.55,h.y+.5+h.n[1]*.55,h.z+.5+h.n[2]*.55,(Math.random()-.5)*4,Math.random()*3,(Math.random()-.5)*4,.25,.05,1,.8,.4,2,0,1,9);}
   dig(){if(this.cool>0)return;this.cool=.2;this.swing=1;const t=this.tree,h=this.hit;
     if(t){const n=(this.chop.get(t)||0)+1;this.chop.set(t,n);this.h.sfx.block('wood');this.burst(t.x-this.dir.x*.3,t.h+1.1,t.z-this.dir.z*.3,[.66,.46,.28],9);if(n>=4){this.chop.delete(t);this.ctx.trees.fell(t,this.dir.x,this.dir.z);this.h.sfx.crack();}return;}
-    if(!h)return;const p=this.h.player.pos;if(h.nat&&(!this.vox.free(h.x,h.z,h.y)||h.y<-5)){this.no();return;}
+    if(!h)return;const p=this.h.player.pos;if(this.h.may&&!this.h.may(h.x,h.z)){this.no();return;}if(h.nat&&(!this.vox.free(h.x,h.z,h.y)||h.y<-5)){this.no();return;}
     const id=this.vox.take(h),b=BL[id];this.h.sfx.block(b.snd,1);const C={grass:[.5,.42,.28],dirt:[.54,.38,.26],stone:[.58,.58,.6],wood:[.72,.52,.32],glass:[.8,.93,1]},c=b.id==='snow'?[.95,.97,1]:b.id==='sand'?[.86,.8,.62]:C[b.snd==='dirt'?'dirt':b.snd]||C.stone;this.burst(h.x+.5,h.y+.6,h.z+.5,c);
     if(h.nat&&(b.id==='gold'||b.id==='crystal')){this.h.gem(b.id);for(let i=0;i<26;i++)this.h.puffs().add(h.x+.5,h.y+.6,h.z+.5,(Math.random()-.5)*5,Math.random()*5,(Math.random()-.5)*5,1.1,.1,...(b.id==='gold'?[1,.8,.25]:[.5,.9,1]),2,0,1.5,6);}void p;}
   place(){if(this.cool>0)return;this.cool=.2;const h=this.hit,it=this.item;if(!it)return;if(it.startsWith('plan:')){this.cool=.6;this.plan(PLANS.find(p=>p.id===it.slice(5)));return;}if(!h)return;

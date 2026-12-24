@@ -62,7 +62,7 @@ export class Play{
     this.pin=null;this.h.task(true);this.show();}
   show(){const R=this.race;for(let k=0;k<2;k++){const a=this.arch[k],i=R.i+k,p=R.pts[i];if(!p){a.visible=false;continue;}const q=R.pts[i-1],n=R.pts[i+1]||p,air=p[2]!==undefined,boat=R.r.kind==='boat',yaw=Math.atan2(n[0]-q[0],n[1]-q[1]);a.visible=true;a.rotation.y=yaw;const rr=R.r.r;a.hoop.visible=air;a.half.visible=!air&&!boat;a.buoy.forEach(b=>{b.visible=boat;b.position.set(b.s*rr*.8,0,0);});a.hoop.scale.setScalar(rr);a.half.scale.set(rr*.9,rr*.9,rr*.9);a.position.set(p[0],air?p[2]:boat?0:this.h.gh(p[0],p[1],1e9)-.2,p[1]);}}
   quit(){const R=this.race;if(!R)return;this.race=null;for(const a of this.arch)a.visible=false;this.arrow.visible=false;if(this.ghost){this.scene.remove(this.ghost);this.ghost=null;}this.h.task(false);}
-  finish(){const R=this.race,t=R.t,r=R.r,best=S.r[r.id],m=r.medals.findIndex(x=>t<=x);const rec=!best||t<best;if(rec){S.r[r.id]=+t.toFixed(2);if(R.rec.length<900)S.g[r.id]=R.rec;save();}
+  finish(){const R=this.race,t=R.t,r=R.r;this.last=r.id;const best=S.r[r.id],m=r.medals.findIndex(x=>t<=x);const rec=!best||t<best;if(rec){S.r[r.id]=+t.toFixed(2);if(R.rec.length<900)S.g[r.id]=R.rec;save();}
     this.quit();this.h.sfx.chime(m===0?7:3);this.h.medal(m,t,best,rec);const p=this.h.player.pos;if(m>=0||rec)for(let i=0;i<(m===0?9:m===1?6:4);i++){const a=this.h.player.camYaw+(Math.random()-.5)*1.1,d=48+Math.random()*34;this.shots.push([.25+i*.32+Math.random()*.2,p.x+Math.sin(a)*d,p.y+16+Math.random()*20,p.z+Math.cos(a)*d]);}}
   festival(x,y,z,n=26){for(let i=0;i<n;i++)this.shots.push([i*.42+Math.random()*.3,x+(Math.random()-.5)*150,y+Math.random()*50,z+(Math.random()-.5)*150]);}
 
@@ -71,7 +71,8 @@ export class Play{
     N.forEach((q,i)=>{const k=(q.x>>4)*4096+(q.z>>4);(H.get(k)||H.set(k,[]).get(k)).push(i);});N.forEach((q,i)=>{for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const j of H.get(((q.x>>4)+a)*4096+(q.z>>4)+b)||[])if(j>i&&Math.hypot(N[j].x-q.x,N[j].z-q.z)<12&&!q.e.includes(j)){q.e.push(j);N[j].e.push(i);}});return this.graph=N;}
   bridged(x,z){return this.ctx.plat.some(p=>this.h.player.platY(p,x,z)!==null);}
   path(x,z,X,Z){const N=this.net(),near=(a,b)=>{let k=0,d=1e9;N.forEach((q,i)=>{const e=Math.hypot(q.x-a,q.z-b);if(e<d&&q.e.length){d=e;k=i;}});return k;},s=near(x,z),t=near(X,Z),D=new Float64Array(N.length).fill(1e9),B=new Int32Array(N.length).fill(-1),done=new Uint8Array(N.length),q=[[0,s]];D[s]=0;
-    while(q.length){let m=0;for(let i=1;i<q.length;i++)if(q[i][0]<q[m][0])m=i;const [,u]=q[m];q[m]=q[q.length-1];q.pop();if(done[u])continue;done[u]=1;if(u===t)break;for(const v of N[u].e){const d=D[u]+Math.hypot(N[v].x-N[u].x,N[v].z-N[u].z);if(d<D[v]){D[v]=d;B[v]=u;q.push([d+Math.hypot(N[v].x-N[t].x,N[v].z-N[t].z)*0,v]);}}}
+    const up=e=>{let i=q.length;q.push(e);while(i){const p=i-1>>1;if(q[p][0]<=e[0])break;q[i]=q[p];i=p;}q[i]=e;},pop=()=>{const r=q[0],e=q.pop();if(q.length){let i=0;for(;;){let c=i*2+1;if(c>=q.length)break;if(c+1<q.length&&q[c+1][0]<q[c][0])c++;if(q[c][0]>=e[0])break;q[i]=q[c];i=c;}q[i]=e;}return r;},hx=N[t].x,hz=N[t].z;
+    while(q.length){const u=pop()[1];if(done[u])continue;done[u]=1;if(u===t)break;for(const v of N[u].e){const d=D[u]+Math.hypot(N[v].x-N[u].x,N[v].z-N[u].z);if(d<D[v]){D[v]=d;B[v]=u;up([d+Math.hypot(N[v].x-hx,N[v].z-hz),v]);}}}
     if(D[t]>1e8)return [[x,z],[X,Z]];const out=[];for(let k=t;k>=0;k=B[k])out.push([N[k].x,N[k].z]);out.reverse();out.push([X,Z]);return out;}
   aim(x,z){this.pin=[x,z];this.route=null;this.rt=0;this.goal.position.set(x,Math.max(this.h.gh(x,z),0),z);this.goal.visible=true;}
   clear(){this.pin=null;this.route=null;this.goal.visible=false;this.arrow.visible=false;}

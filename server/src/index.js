@@ -16,7 +16,7 @@ const ready=env=>typeof env.INVITE_CODE==='string'&&env.INVITE_CODE.length>=8&&!
 const num=(v,a,b)=>typeof v==='number'&&Number.isFinite(v)?Math.max(a,Math.min(b,v)):null;
 const text=(v,n)=>typeof v==='string'?v.normalize('NFC').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g,' ').trim().slice(0,n):'';
 const colour=v=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)?v.toLowerCase():null;
-const MAPS_=new Set(['naya','zurich','pokhara']),EMOTES=new Set(['wave','dance','clap','sit','jump','point','cheer']),POKES=new Set(['wave','race','come','ring','gift']);
+const MAPS_=new Set(['naya','zurich','pokhara']),EMOTES=new Set(['','wave','dance','dance2','clap','cheer','point','talk','phone','bench','ground','lean']),POKES=new Set(['wave','race','come','ring','gift']);
 
 export default{
   async fetch(req,env){
@@ -65,6 +65,7 @@ export class World extends DurableObject{
     if(url.pathname==='/join')return this.join(q,ip);
     if(url.pathname==='/login')return this.login(q,ip);
     const u=await this.who((req.headers.get('authorization')||'').replace(/^Bearer /,''));if(!u)return this.json({error:'sign in'},401);
+    if(url.pathname==='/me')return this.json({ok:true,name:u.name,seat:u.seat});
     if(url.pathname==='/logout'){this.sql.exec('DELETE FROM sessions WHERE hash=?',u.session);return this.json({ok:true});}
     if(url.pathname==='/password'){if(this.blocked('p:'+u.id,8))return this.json({error:'wait'},429);
       if(typeof q.old!=='string'||q.old.length>200||!same(await derive(q.old,u.salt),u.hash)){this.miss('p:'+u.id,15);return this.json({error:'wrong'},403);}
@@ -96,7 +97,7 @@ export class World extends DurableObject{
     if(!u||!same(h,u.hash)){this.miss('l:'+ip,15);this.miss('u:'+id,60);return this.json({error:'wrong'},403);}
     this.sql.exec('DELETE FROM tries WHERE k=?','l:'+ip);return this.json({token:await this.session(id),name:u.name,seat:u.seat});
   }
-  look(l){const o={};if(l&&typeof l==='object'){for(const k of ['skin','hair','shirt','pants','house'])if(colour(l[k]))o[k]=l[k].toLowerCase();const h=num(l.hat,0,8);if(h!==null)o.hat=Math.round(h);}return o;}
+  look(l){const o={};if(l&&typeof l==='object'){for(const k of ['skin','hair','shirt','pants','shoe','extra'])if(colour(l[k]))o[k]=l[k].toLowerCase();const s=num(l.st,0,65535);if(s!==null)o.st=Math.round(s);}return o;}
 
   /* ---------- the live connection ---------- */
   async live(req){

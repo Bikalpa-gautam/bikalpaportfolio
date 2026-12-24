@@ -34,6 +34,7 @@ export function radio(ac,out){
     onNext(f){cb=f;},
     play(i){cur=i;oi=0;go();},
     stop(){cur=-1;vol(0,.12);clearTimeout(tm);tm=setTimeout(()=>el.pause(),500);},
+    loud(k){if(cur>=0)vol(.85*k,.2);},
     muffle(k){lp.frequency.setTargetAtTime(k?900:20000,ac.currentTime,.15);},
     level(){if(cur<0)return 0;an.getByteFrequencyData(bins);let s=0;for(let i=1;i<5;i++)s+=bins[i];return s/1020;},
     // the visitor's own songs: read in place, never uploaded

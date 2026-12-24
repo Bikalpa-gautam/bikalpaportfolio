@@ -79,6 +79,7 @@ export class Voxels{
   nat(x,y,z){return y+.5<this.ground(x,z);}
   at(x,y,z){return this.E.get(K(x,y,z));}
   id(v){return v&63;}
+  xyz(k){return UN(k);}
   solid(x,y,z){const e=this.at(x,y,z);return e===undefined?this.nat(x,y,z):e>0&&!!BL[e&63].solid;}
   opaque(x,y,z){const e=this.at(x,y,z);return e===undefined?this.nat(x,y,z):e>0&&!!BL[e&63].op;}
   edited(x,z){const c=this.cols.get(CK(x,z));return c&&c.n>0?c:null;}
@@ -89,7 +90,7 @@ export class Voxels{
   chunk(x,z){const k=(x>>4)*1024+(z>>4);let c=this.chunks.get(k);if(!c)this.chunks.set(k,c={k,x:x>>4,z:z>>4,cells:new Set(),m:[]});return c;}
   touch(x,z,r=1){for(let i=x-r>>4;i<=x+r>>4;i++)for(let j=z-r>>4;j<=z+r>>4;j++)if(r<2||this.chunks.has(i*1024+j))this.dirty.add(this.chunk(i<<4,j<<4));}
   put(x,y,z,v){ // v undefined: back to nature, 0: air, else block + turn*64
-    const k=K(x,y,z),ck=CK(x,z),old=this.E.get(k);if(old===v)return;let c=this.cols.get(ck);if(!c)this.cols.set(ck,c={n:0,ys:new Set(),open:false,top:0});
+    const k=K(x,y,z),ck=CK(x,z),old=this.E.get(k);if(old===v)return;if(this.h.edit&&!this.quiet&&!(v>0&&BL[v&63].part))this.h.edit(x,y,z,v);let c=this.cols.get(ck);if(!c)this.cols.set(ck,c={n:0,ys:new Set(),open:false,top:0});
     if(old>0){const b=BL[old&63];if(b.light)this.lamps.delete(k);if(b.door)this.door(k,null);}
     if(v===undefined){this.E.delete(k);c.ys.delete(y);this.chunk(x,z).cells.delete(k);}else{this.E.set(k,v);c.ys.add(y);this.chunk(x,z).cells.add(k);if(v>0){const b=BL[v&63];if(b.light)this.lamps.set(k,{x:x+.5,y:y+.5,z:z+.5,c:b.light,fire:b.fire,b});if(b.door)this.door(k,v>>6);}}
     c.n=c.ys.size;const j=this.jt(x,z),was=c.open;c.open=c.ys.has(j);let t=-999;for(const q of c.ys)if(this.opaque(x,q,z))t=Math.max(t,q);let q=j;while(this.at(x,q,z)===0)q--;if(this.at(x,q,z)===undefined)t=Math.max(t,q);c.top=t;this.any=true;
@@ -151,10 +152,10 @@ export class Voxels{
       if(hit){let v=e;if(e>0&&BL[e&63].part){for(let r=0;r<4;r++){const q=this.at(X-SIN[r],Y,Z-COS[r]);if(q>0&&BL[q&63].bed&&(q>>6)===r)return {x:X-SIN[r],y:Y,z:Z-COS[r],n:[0,1,0],v:q,t};}}const n=hit===2&&cy===this.jt(X,Z)&&d.y<.3?[0,1,0]:h?[px-X,py-Y,pz-Z]:[0,1,0];if(Math.abs(n[0])+Math.abs(n[1])+Math.abs(n[2])!==1){const a=[Math.abs(d.x),Math.abs(d.y),Math.abs(d.z)],m=a.indexOf(Math.max(...a));n[0]=n[1]=n[2]=0;n[m]=-Math.sign([d.x,d.y,d.z][m]);}return {x:X,y:cy,z:Z,n,v,nat:e===undefined,t,smooth:hit===2&&cy===this.jt(X,Z)};}
       px=X;py=Y;pz=Z;h=1;}return null;}
   // may this square be changed? roads, buildings, bridges and the shore are off limits
-  free(x,z,y=null){const X=x+.5,Z=z+.5,c=this.ctx,g=this.ground(x,z);if(g<.75||Math.hypot(X,Z)>this.map.bound-10)return false;if(c.roads&&!c.roads.clear(X,Z,.45,1))return false;if(c.col.some(([a,b,r])=>Math.abs(X-a)<r+.7&&Math.abs(Z-b)<r+.7&&Math.hypot(X-a,Z-b)<r+.55))return false;for(const p of c.plat)if(this.h.player.platY(p,X,Z)!==null&&(y===null||Math.abs(y-(p.y||0))<6))return false;return true;}
+  free(x,z,y=null){if(this.h.may&&!this.h.may(x,z))return false;const X=x+.5,Z=z+.5,c=this.ctx,g=this.ground(x,z);if(c.solids&&c.solids.inside(X,(y===null?g:y)+.6,Z,.4))return false;if(g<.75||Math.hypot(X,Z)>this.map.bound-10)return false;if(c.roads&&!c.roads.clear(X,Z,.45,1))return false;if(c.col.some(([a,b,r])=>Math.abs(X-a)<r+.7&&Math.abs(Z-b)<r+.7&&Math.hypot(X-a,Z-b)<r+.55))return false;for(const p of c.plat)if(this.h.player.platY(p,X,Z)!==null&&(y===null||Math.abs(y-(p.y||0))<6))return false;return true;}
 
   /* ---------- keeping it ---------- */
-  save(){try{const o=[];for(const [k,v] of this.E){const [x,y,z]=UN(k);if((BL[v&63]||{}).part)continue;o.push(x,y,z,v);}localStorage.setItem('bg-land-'+this.map.id,JSON.stringify(o));}catch(e){}}
+  save(){try{const o=[];for(const [k,v] of this.E){const [x,y,z]=UN(k);if((BL[v&63]||{}).part||this.h.shared&&this.h.shared(x,z))continue;o.push(x,y,z,v);}localStorage.setItem('bg-land-'+this.map.id,JSON.stringify(o));}catch(e){}}
   load(){let o=[];try{o=JSON.parse(localStorage.getItem('bg-land-'+this.map.id)||'[]');}catch(e){}for(let i=0;i+3<o.length;i+=4)this.set(o[i],o[i+1],o[i+2],o[i+3],1);this.saveT=0;for(const c of this.dirty)this.build(c);this.dirty.clear();}
   set(x,y,z,v,quiet){const b=v>0?BL[v&63]:null;if(v>0&&!b)return;if(b&&b.bed){const r=v>>6;this.put(x+SIN[r],y,z+COS[r],PART);}this.put(x,y,z,v);if(b&&b.solid&&this.ctx.trees){this.ctx.trees.near(x+.5,z+.5,1.6,t=>this.ctx.trees.remove(t));this.ctx.cut.forEach(f=>f(x+.5,z+.5));}void quiet;}
   take(h){const v=this.at(h.x,h.y,h.z);if(v>0){const b=BL[v&63],r=v>>6,back=()=>this.nat(h.x,h.y,h.z)?0:undefined;if(b.bed)this.put(h.x+SIN[r],h.y,h.z+COS[r],this.nat(h.x+SIN[r],h.y,h.z+COS[r])?0:undefined);this.put(h.x,h.y,h.z,back());return v&63;}const id=this.natId(h.x,h.y,h.z);this.put(h.x,h.y,h.z,0);return id;}

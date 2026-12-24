@@ -2,7 +2,7 @@ import {WIND,ss} from './common.js?v=8';
 import {radio} from './radio.js?v=8';
 // All the sound: wind, water, birds, cowbells, engines, horns, tyres, thunder and the radio. h gives access to the world.
 export function sound(h){
-  const {env,player}=h;let ac=null,out=null,wind,windF,motor,water,waterF,rain,rainG,eng,screech,on=false,bellT=0,wT=0,radioI=0,R=null,mus=3;
+  const {env,player}=h;let ac=null,out=null,wind,windF,motor,water,waterF,rain,rainG,eng,screech,on=false,bellT=0,wT=0,radioI=0,R=null,mus=3,sir=null;
   const N=()=>ac.currentTime;
   function start(){
     ac=new (window.AudioContext||window.webkitAudioContext)();out=ac.createGain();out.gain.value=1;out.connect(ac.destination);
@@ -45,6 +45,12 @@ export function sound(h){
     flap(d=5){if(!live())return;const t=N(),v=.05*Math.max(.1,1-d/14);for(let i=0;i<14;i++)burst(t+i*.055+Math.random()*.03,.04,'bandpass',900+Math.random()*900,v*(1-i/18)*3,.9);},
     // digging, hammering, glass, doors
     block(k,dig){if(!live())return;const t=N(),r=.9+Math.random()*.2;if(k==='dirt'){burst(t,.11,'lowpass',620*r,.3,.7);if(dig)burst(t+.05,.09,'bandpass',1500*r,.1,.8);}else if(k==='wood'){tone(210*r,t,.002,.22,.07,'triangle',120);burst(t,.04,'bandpass',1700*r,.13,1.2);}else if(k==='glass'){for(let i=0;i<(dig?6:2);i++)tone((2300+Math.random()*2600)*r,t+i*.018,.001,.05,.12,'sine');if(dig)burst(t,.16,'highpass',3800,.1);}else if(k==='door'){tone(150*r,t,.01,.07,.18,'sawtooth',95);burst(t+.16,.05,'lowpass',700,.16);}else if(k==='no'){tone(880*r,t,.001,.09,.09,'square',700);burst(t,.05,'highpass',2600,.1);}else{burst(t,.07,'bandpass',900*r,.3,1.4);tone(170*r,t,.002,.13,.05,'square',90);if(dig)burst(t+.05,.12,'lowpass',500,.16);}},
+    // two notes going up and down, louder the nearer they are
+    siren(v){if(!ac)return;if(!sir){if(!v)return;const o=ac.createOscillator(),g=ac.createGain(),l=ac.createBiquadFilter(),m=ac.createOscillator(),k=ac.createGain();o.type='square';o.frequency.value=505;m.type='square';m.frequency.value=.95;k.gain.value=70;m.connect(k).connect(o.frequency);l.type='lowpass';l.frequency.value=1500;g.gain.value=0;o.connect(l).connect(g).connect(out);o.start();m.start();sir=g;}sir.gain.setTargetAtTime(on?v*v*.045:0,ac.currentTime,.15);},
+    alarm(n){if(!live())return;const t=N();for(let i=0;i<Math.min(3,n);i++){tone(740,t+i*.16,.004,.1,.1,'square');tone(988,t+i*.16+.07,.004,.08,.1,'square');}},
+    pass(){if(live())tone(420,N(),.02,.06,.25,'sawtooth',150);},
+    coin(){if(!live())return;const t=N();tone(988,t,.003,.07,.09,'square');tone(1319,t+.07,.003,.07,.28,'square');},
+    ring(){if(!live())return;const t=N();for(let i=0;i<2;i++)for(const [f,d] of [[1175,0],[1397,.09],[1760,.18]])tone(f,t+i*.42+d,.004,.05,.16,'triangle');},
     whoosh(){if(live())tone(180,N(),.02,.05,.4,'sine',70);},
     thud(p){if(!live())return;const t=N();tone(120,t,.003,Math.min(.5,p*.05),.16,'sine',46);burst(t,.12,'lowpass',900,Math.min(.35,p*.035));},
     crack(){if(!live())return;const t=N();for(let i=0;i<4;i++)burst(t+i*.05+Math.random()*.03,.05,'bandpass',1200+Math.random()*1200,.22,1.5);burst(t+.5,.3,'lowpass',500,.25);},
