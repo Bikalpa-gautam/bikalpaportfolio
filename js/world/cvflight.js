@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import {Player} from './player.js?v=6';
-import {fbm,ridge,ss,mix,hash,rnd,reseed,pick,inst,setInst,std,sway,groundMaterial,houses,lin,paint,paint2,alpine,bunting,WIND} from './common.js?v=6';
+import {Player} from './player.js?v=7';
+import {fbm,ridge,ss,mix,hash,rnd,reseed,pick,inst,setInst,std,sway,groundMaterial,houses,lin,paint,paint2,alpine,bunting,WIND} from './common.js?v=7';
 // The CV as a flight: scrolling moves the wing forward along a valley. Each entry is a turnpoint cylinder;
 // the landscape changes with the chapter and the day runs from morning to a sunset landing.
 
@@ -16,7 +16,7 @@ export function startFlight(canvas,o){
   try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});}catch(e){return false;}
   if(!renderer.getContext())return false;
   const small=matchMedia('(max-width:760px)').matches,coarse=matchMedia('(pointer:coarse)').matches;
-  const PR_MAX=Math.min(devicePixelRatio,coarse?1.4:1.6);let pr=PR_MAX;renderer.setPixelRatio(pr);
+  const PR_MAX=Math.min(devicePixelRatio,coarse?1.75:1.6);let pr=PR_MAX;renderer.setPixelRatio(pr);
   const perf={n:0,sum:0,last:0},ADAPT=!/[?&]debug/.test(location.search);
   renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.outputColorSpace=THREE.SRGBColorSpace;
   const {D,D0,SEG,n,chapters}=o;reseed(5);
@@ -160,7 +160,7 @@ export function startFlight(canvas,o){
   addEventListener('resize',()=>{resize();if(o.still)frame(true);});resize();
   function frame(once){
     const now=performance.now(),raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;const t=now/1000;
-    if(ADAPT&&!once){perf.n++;perf.sum+=raw;if(now-perf.last>2500&&perf.n>40){const avg=perf.sum/perf.n;perf.n=perf.sum=0;perf.last=now;const nx=avg>.034?Math.max(.75,pr-.25):avg<.018?Math.min(PR_MAX,pr+.25):pr;if(nx!==pr){pr=nx;renderer.setPixelRatio(pr);resize();}}}
+    if(ADAPT&&!once){perf.n++;perf.sum+=raw;if(now-perf.last>2500&&perf.n>40&&(perf.k=(perf.k||0)+1)<2){perf.n=perf.sum=0;perf.last=now;}else if(now-perf.last>2500&&perf.n>40){const avg=perf.sum/perf.n;perf.n=perf.sum=0;perf.last=now;const nx=avg>.036?Math.max(Math.min(coarse?1.25:1,PR_MAX),pr-.25):avg<.018?Math.min(PR_MAX,pr+.25):pr;if(nx!==pr){pr=nx;renderer.setPixelRatio(pr);resize();}}}
     const target=o.still?90:Math.max(0,Math.min(D,o.progress()));sNow+=(target-sNow)*(once?1:1-Math.exp(-dt*2.4));if(Math.abs(target-sNow)<.05)sNow=target;
     WIND.t.value=t;WIND.w.value.set(.18,.08);WIND.x=1;WIND.z=0;WIND.speed=3;for(const f of upd)f(t,dt);
     light(sNow);place(sNow,t,once);o.onWaypoint&&o.onWaypoint(sNow);

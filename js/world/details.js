@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import {std,add,bake,inst,setInst,merge,meshH,rnd,reseed,pick,mix,ss,WIND,SEASON,sway,hullGeo,crownGeo} from './common.js?v=6';
-import {shore,tx,zRiver,HB,LIND,CHINA,ALPS,seti,BINDHYA,carParts} from './maps.js?v=6';
-import {spot} from './extras.js?v=6';
+import {tiles,std,add,bake,inst,setInst,merge,meshH,rnd,reseed,pick,mix,ss,WIND,SEASON,sway,hullGeo,crownGeo} from './common.js?v=7';
+import {shore,tx,zRiver,HB,LIND,CHINA,ALPS,seti,BINDHYA,carParts} from './maps.js?v=7';
+import {spot} from './extras.js?v=7';
 // The small things at street level: shop fronts, doors, chimneys, balconies, markings on the road, power lines, benches,
 // fountains, tea stalls, pigeons, and grass that grows around whoever is walking. Everything is instanced.
 const LITE=typeof matchMedia!=='undefined'&&matchMedia('(pointer:coarse)').matches;
@@ -48,7 +48,7 @@ export function details(scene,ctx,map,H){
       if(rnd()<.4){const [x,z]=loc(o.w*.3,-o.d*.32);L.dish.push({x,y:top+.75,z,s:.55,ry:2.6,rx:.5,order:'YXZ',c:'#c7cbd1'});}
       if(rnd()<.5)for(let i=0;i<3;i++){const [x,z]=loc(o.w*(-.36+i*.16),-o.d*.4);L.pot.push({x,y:top+.18,z,s:.34,c:'#b0573b'});L.plant.push({x,y:top+.55,z,s:.42,c:pick(['#4f8f45','#6fae3c'])});}}
   }
-  const cube=box(),M=c=>std('#ffffff',c),put=(k,geo,mat,sh=true)=>{if(L[k].length)scene.add(inst(geo,mat,L[k],sh));};
+  const cube=box(),M=c=>std('#ffffff',c),put=(k,geo,mat,sh=true)=>{if(!L[k].length)return;if((geo.index?geo.index.count:geo.attributes.position.count)/3*L[k].length>9000)tiles(scene,geo,mat,L[k],map.size,5,sh);else scene.add(inst(geo,mat,L[k],sh));};
   const gm=std('#2a3442',{roughness:.22,emissive:0xffc277,emissiveIntensity:0,dry:true}),dm=std('#26303f',{roughness:.25,emissive:0xffb868,emissiveIntensity:0,dry:true});night.push(k=>{gm.emissiveIntensity=k*.95;dm.emissiveIntensity=k*.6;});
   put('frame',cube,M(),false);put('bar',cube,M(),false);put('glass',cube,gm,false);put('door',cube,M(),false);put('awn',cube,M());put('strip',cube,M(),false);put('sign',cube,M(),false);put('step',cube,M(),false);put('chim',cube,M());put('cap',cube,M(),false);put('dorm',cube,M());put('dwin',cube,dm,false);put('droof',gable(),M());
   put('slab',cube,M());put('rebar',merge([-1,1].flatMap(i=>[-1,1].map(j=>[cyl(.025,.025,1.1,4),i*.09,.5,j*.09,i*.06,0,j*.05]))),std('#8a5a42'),false);put('cloth',cube,M(),false);put('line',cube,std('#3a3f48'),false);put('dish',new THREE.SphereGeometry(1,10,4,0,6.2832,0,.95),M({side:THREE.DoubleSide}),false);
