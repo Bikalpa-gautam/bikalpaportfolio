@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {GFX,SEASON,SKY,WIND,LAYER,Roads,std,inst,setInst,rnd,pick,ss,fbm,rgb,lin,noise,sway,mergeSoft,meshH,paint,paint2} from './common.js?v=13';
+import {GFX,SEASON,SKY,WIND,LAYER,Roads,std,inst,setInst,rnd,pick,ss,fbm,rgb,lin,noise,sway,tiled,mergeSoft,meshH,paint,paint2} from './common.js?v=13';
 import {HAZE} from './haze.js?v=13';
 import {CELL} from './foliage.js?v=13';
 // What the land round the towns needs: far mountains, mist, rocks, banana plants, cattle, and small plants from pictures of leaves.
@@ -82,7 +82,7 @@ export function bananas(scene,map,spots,cut){const P=[],N=[],L=[],V=(a,b)=>{P.pu
 
 /* ---------- cattle ---------- */
 // cows and goats: a soft body with legs that walk, a neck that bends down to graze, patches on the light ones
-function beast(goat){const lite=GFX.lite,a=lite?7:12,b=lite?5:9,B=(sx,sy,sz,x,y,z,rx=0)=>new THREE.SphereGeometry(1,a,b).scale(sx,sy,sz).rotateX(rx).translate(x,y,z),C=(r0,r1,h,x,y,z,rx=0,rz=0)=>new THREE.CylinderGeometry(r0,r1,h,lite?5:8).rotateX(rx).rotateZ(rz).translate(x,y,z);
+function beast(goat){const lite=GFX.lite,a=lite?6:12,b=lite?4:9,B=(sx,sy,sz,x,y,z,rx=0)=>new THREE.SphereGeometry(1,a,b).scale(sx,sy,sz).rotateX(rx).translate(x,y,z),C=(r0,r1,h,x,y,z,rx=0,rz=0)=>new THREE.CylinderGeometry(r0,r1,h,lite?5:8).rotateX(rx).rotateZ(rz).translate(x,y,z);
   const legs=[[-.24,.62],[.24,.62],[-.24,-.68],[.24,-.68]],body=[B(.42,.45,1.08,0,1.02,-.04),B(.33,.43,.42,0,1.02,.62),B(.36,.38,.36,0,1.1,-.72),B(.36,.36,.8,0,.92,-.08),C(.02,.035,.85,0,.84,-1.02,.12),B(.06,.12,.06,0,.42,-1.07)];if(!goat)body.push(B(.16,.13,.2,0,.62,-.5));
   const L=[];const count=g=>(g.index?g.index.count:g.attributes.position.count);for(const g of body)for(let i=0;i<count(g);i++)L.push(0);legs.forEach(([x,z],i)=>{for(const g of [C(.12,.075,.5,x,.58,z),C(.06,.055,.42,x,.2,z)]){body.push(g);for(let k=0;k<count(g);k++)L.push(i===0||i===3?1:-1);}const h=C(.075,.085,.1,x,.05,z+.01);body.push(h);for(let k=0;k<count(h);k++)L.push(i===0||i===3?1.5:-1.5);});
   const g=mergeSoft(body);g.setAttribute('aL',new THREE.Float32BufferAttribute(L,1));
@@ -115,12 +115,12 @@ export function herd(scene,upd,map,centres,n,colors,o={}){
 /* ---------- models in a few calls ---------- */
 // like bake() in common.js, but parts with different surfaces stay apart, so that stone stays stone and wood stays wood
 export function fuse(root,flat=true){root.updateMatrixWorld(true);const jobs=new Map(),inv=new THREE.Matrix4(),X=new THREE.Matrix4(),v=new THREE.Vector3(),N=new THREE.Matrix3();
-  const visit=(o,node)=>{for(const c of o.children){const m=c.material;if(c.isMesh&&!c.isInstancedMesh&&!c.children.length&&c.visible&&!c.userData.keep){if(!m.isMeshStandardMaterial||!m.userData.std||m.transparent||m.map||m.emissive.getHex()||m.vertexColors)continue;const u=m.userData,r=m.roughness<.22?.12:m.roughness<.5?.32:m.roughness<.7?.6:.9,t=m.metalness<.2?0:m.metalness,k=[u.std,r,Math.round(t*3),m.side,m.flatShading,c.castShadow,u.surf,u.span,u.whole,u.grain,u.bump].join('|');let J=jobs.get(node);if(!J)jobs.set(node,J=new Map());let b=J.get(k);if(!b)J.set(k,b={m,r,t,list:[],cast:c.castShadow});b.list.push(c);}
+  const visit=(o,node)=>{for(const c of o.children){const m=c.material;if(c.isMesh&&!c.isInstancedMesh&&!c.children.length&&c.visible&&!c.userData.keep){if(!m.isMeshStandardMaterial||!m.userData.std&&!m.userData.tile||m.transparent||m.map||m.emissive.getHex()||m.vertexColors)continue;const u=m.userData,r=m.roughness<.22?.12:m.roughness<.5?.32:m.roughness<.7?.6:.9,t=m.metalness<.2?0:m.metalness,k=[u.std,u.tile,r,Math.round(t*3),m.side,m.flatShading,c.castShadow,u.surf,...(GFX.lite?[]:[u.span,u.whole,u.grain,u.bump])].join('|');let J=jobs.get(node);if(!J)jobs.set(node,J=new Map());let b=J.get(k);if(!b)J.set(k,b={m,r,t,list:[],cast:c.castShadow});b.list.push(c);}
       else if(c.children.length&&!c.isInstancedMesh)visit(c,flat?node:c);}};visit(root,root);
   for(const [node,J] of jobs){inv.copy(node.matrixWorld).invert();for(const {m,r,t,list,cast} of J.values()){if(list.length<2)continue;const parts=list.map(o=>o.geometry.index?o.geometry.toNonIndexed():o.geometry),n=parts.reduce((s,g)=>s+g.attributes.position.count,0),p=new Float32Array(n*3),q=new Float32Array(n*3),c=new Float32Array(n*3);let i=0;
       list.forEach((o,k)=>{const P=parts[k].attributes.position,Q=parts[k].attributes.normal,l=o.material.color,flip=o.matrixWorld.determinant()<0;X.multiplyMatrices(inv,o.matrixWorld);N.getNormalMatrix(X);for(let a=0;a<P.count;a++){const e=flip?a-a%3+[0,2,1][a%3]:a;v.fromBufferAttribute(P,e).applyMatrix4(X).toArray(p,i);v.fromBufferAttribute(Q,e).applyMatrix3(N).normalize().toArray(q,i);c[i]=l.r;c[i+1]=l.g;c[i+2]=l.b;i+=3;}o.removeFromParent();});
-      const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(q,3));g.setAttribute('color',new THREE.BufferAttribute(c,3));const {std:s,surf,span,whole,grain,bump}=m.userData;
-      const z=new THREE.Mesh(g,std('#ffffff',{dry:s==='d',vertexColors:true,roughness:r,metalness:t,side:m.side,flatShading:m.flatShading,surf,span,whole,grain,bump}));z.castShadow=cast;z.receiveShadow=true;node.add(z);}}
+      const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(q,3));g.setAttribute('color',new THREE.BufferAttribute(c,3));const {std:s,surf,span,whole,grain,bump,tile}=m.userData;
+      const q2=std('#ffffff',{dry:s==='d',vertexColors:true,roughness:r,metalness:t,side:m.side,flatShading:m.flatShading,surf,span,whole,grain,bump}),z=new THREE.Mesh(g,tile?tiled(q2,...tile):q2);z.castShadow=cast;z.receiveShadow=true;node.add(z);}}
   return root;}
 /* ---------- crags ---------- */
 // The mountains of a map are drawn with corners six metres apart. This adds what lies between them: ribs, gullies and broken faces,
