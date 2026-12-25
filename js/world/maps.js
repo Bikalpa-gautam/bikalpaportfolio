@@ -237,7 +237,7 @@ export const ZURICH={
     swans(scene,upd,this);
     const moor=[];for(const [i,t0,t1,sd] of [[0,.12,.42,1],[0,.15,.5,-1],[1,.05,.3,1]])for(let t=t0;t<t1;t+=.022){const [x,z]=shore(i,t,sd,-4.5),[ax,az]=LAKE[i],[bx,bz]=LAKE[i+1];if(this.height(x,z)>-.8)continue;
       moor.push({x,y:.1,z,ry:Math.atan2(bx-ax,bz-az)+Math.PI/2*sd+(rnd()-.5)*.15,c:pick(['#e6e1d5','#a5835c','#ddd6c6','#4a6d8f','#94473a'])});}
-    const mb=inst(mergeSoft([hullGeo(4.2,1.5,.6),new THREE.BoxGeometry(1.24,.05,.28).translate(0,.47,.45),new THREE.BoxGeometry(1.12,.05,.28).translate(0,.47,-.75),new THREE.BoxGeometry(.62,.05,.4).translate(0,.52,1.6)]),boards('#ffffff',{span:.8,grain:.6}),moor);scene.add(mb);
+    const mb=inst(afloat([hullGeo(4.2,1.5,.6),hullGeo(3.7,.86,.02).translate(0,.26,0),new THREE.BoxGeometry(1.24,.05,.28).translate(0,.47,.45),new THREE.BoxGeometry(1.12,.05,.28).translate(0,.47,-.75),new THREE.BoxGeometry(.62,.05,.4).translate(0,.52,1.6)]),boards('#ffffff',{span:.8,grain:.6}),moor);scene.add(mb);
     const op=[24,30],og=new THREE.Group();og.position.set(op[0],this.height(...op)-.3,op[1]);og.rotation.y=-.6;
     const os=ashlar('#ddd3bd'),ob=ashlar('#beb39b'),ol=lime('#e3dac6');add(og,new THREE.BoxGeometry(18,9,12),ol,0,4.5,0);add(og,new THREE.BoxGeometry(18.8,9,14.6),ob,0,-4.4,.8);add(og,hipRoof(18.6,3.4,12.6),copper('#6a9685',{flatShading:true}),0,10.6,0);for(const [y,o,h] of [[8.75,.7,.35],[6.1,.3,.25],[.55,.3,1.1]])add(og,new THREE.BoxGeometry(18+o,h,12+o),os,0,y,0);
     for(let i=-3;i<=3;i++){add(og,new THREE.CylinderGeometry(.32,.38,5.6,GFX.lite?8:16),ashlar('#e2d9c5',{flatShading:false}),i*2.2,3.6,6.6);for(const y of [.75,6.45])add(og,new THREE.BoxGeometry(.95,.24,.95),os,i*2.2,y,6.6);}
@@ -307,6 +307,8 @@ function gorge(scene,map,zf,upd){let q=6151;const R=()=>(q=(q*16807)%2147483647)
   // a slow veil of spray over the pool
   const n=lite?26:70,p=new Float32Array(n*3),a=Array.from({length:n},()=>[R()*9,R(),R()]),g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));const m=new THREE.Points(g,sprayMat(17,.1));m.frustumCulled=false;scene.add(m);
   upd.push((t,dt)=>{for(let i=0;i<n;i++){const e=a[i];e[0]=(e[0]+dt)%9;const k=e[0]/9;p[i*3]=FALLS-5-k*(9+e[1]*8)+WIND.x*k*7;p[i*3+1]=.6+Math.sin(k*2.6)*(5+e[2]*6);p[i*3+2]=zf-13+e[1]*26+WIND.z*k*7;}g.attributes.position.needsUpdate=true;});}
+// open boats ride a little higher than the lake, or the waves would show inside
+const afloat=l=>mergeSoft(l).translate(0,.12,0);
 function mistSpots(map,areas,n){const out=[];for(const [cx,cz,R] of areas)for(let i=0,c=0;i<n*2&&c<n/areas.length;i++){const x=cx+(rnd()-.5)*R,z=cz+(rnd()-.5)*R,h=map.height(x,z);if(h>18)continue;c++;out.push([x,Math.max(0,h)+3+rnd()*6,z,90+rnd()*120]);}return out;}
 
 function hauptbahnhof(scene,map,{col,night}){
@@ -581,7 +583,7 @@ export const POKHARA={
     for(const [x,z,s] of [[-46,-110,.5],[-232,-412,.55],[-28,-866,.6],[600,-60,.7],[-120,-700,.4],[60,250,.45]])stupa(scene,this,x,z,s,col);
     /* ---------- the lake: doonga boats ---------- */
     const boats=[];for(let i=0;i<30;i++){const L=i<23?[0,40,145,58]:[760,-60,110,40],a=rnd()*Math.PI*2,r=.25+rnd()*.55;boats.push({L,x:L[0]+Math.cos(a)*L[2]*r,y:.1,z:L[1]+Math.sin(a)*L[3]*r,ry:rnd()*6,c:pick(['#a8402f','#34648f','#c99f3f','#3f7a58','#b2612f','#4d8b97','#b98476']),can:i%3===0});}
-    const doonga=()=>mergeSoft([hullGeo(4.6,1.25,.5),...[-1.1,.2,1.3].map(z=>new THREE.BoxGeometry(1.05,.05,.26).translate(0,.42,z))]),bm=inst(doonga(),boards('#ffffff',{span:.9,grain:.8}),boats);scene.add(bm);
+    const doonga=()=>afloat([hullGeo(4.6,1.25,.5),hullGeo(4.1,.74,.02).translate(0,.22,0),...[-1.1,.2,1.3].map(z=>new THREE.BoxGeometry(1.05,.05,.26).translate(0,.42,z))]),bm=inst(doonga(),boards('#ffffff',{span:.9,grain:.8}),boats);scene.add(bm);
     const stand=[];for(let a=-.32;a<.42;a+=.026){const c=Math.cos(.12),sn=Math.sin(.12),u=Math.cos(a)*145*.95,v=Math.sin(a)*58*.95,x=u*c-v*sn,z=40+u*sn+v*c;if(this.height(x,z)>-.6)continue;
       stand.push({x,y:.05,z,ry:Math.atan2(-x,40-z)+(rnd()-.5)*.12,c:pick(['#a8402f','#34648f','#c99f3f','#3f7a58','#b2612f','#4d8b97','#b98476','#d8d0be'])});}
     scene.add(inst(doonga(),boards('#ffffff',{span:.9,grain:.8}),stand));
