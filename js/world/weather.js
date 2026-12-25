@@ -33,17 +33,17 @@ export function weather(hooks){
   }
   const api={W,
     get live(){return live;},set live(v){live=v;},
-    attach(scene,map){scene.add(rain,snow,bolt);SEASON.snowY.value=map.id==='pokhara'?120:-100;W.cover=SEASON.snow.value=map.id==='zurich'&&winter()?.82:map.id==='pokhara'?.5:0;},
+    attach(scene,map){scene.add(rain,snow,bolt);SEASON.snowY.value=map.id==='pokhara'?120:-100;W.cover=SEASON.snow.value=map.cold?1:map.id==='zurich'&&winter()?.82:map.id==='pokhara'?.5:0;},
     set(k){if(KINDS[k]){if((W.kind==='rain'||W.kind==='storm')&&k!=='storm'&&k!=='rain')W.bow=1;W.kind=k;next=2.5;}},
     cycle(){const i=ORDER.indexOf(W.kind);api.set(ORDER[(i+1)%ORDER.length]);return W.kind;},
     // the real sky over the real place, asked for only when someone wants it
-    async real(map){const [la,lo]=map.id==='pokhara'?[28.2096,83.9856]:[47.3769,8.5417];
+    async real(map){const [la,lo]=map.id==='pokhara'?[28.2096,83.9856]:map.id==='alps'?[46.0207,7.7491]:[47.3769,8.5417];
       const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&current=temperature_2m,weather_code,wind_speed_10m,cloud_cover`);if(!r.ok)throw Error(r.status);
       const c=(await r.json()).current,w=c.weather_code,k=w>=95?'storm':(w>=71&&w<=77)||w===85||w===86?'snow':w>=51?'rain':w===45||w===48?'fog':c.cloud_cover>60?'clouds':'clear';return {k,t:Math.round(c.temperature_2m),wind:c.wind_speed_10m};},
     update(dt,t,cam,env,map){
       const K=KINDS[W.kind],e=Math.min(1,dt*.55);W.grey+=(K[0]-W.grey)*e;W.dim+=(K[1]-W.dim)*e;W.fog+=(K[2]-W.fog)*e;W.rain+=(K[3]-W.rain)*e;W.snow+=(K[4]-W.snow)*e;W.wind+=(K[5]-W.wind)*e;
       W.flash*=Math.exp(-dt*7);if(W.bow&&W.rain<.03)W.bow=Math.max(0,W.bow-dt/40);
-      const base=map.id==='pokhara'?.5:map.id==='zurich'&&winter()?.82:0,goal=W.snow>.4?1:base;W.cover+=(goal-W.cover)*Math.min(1,dt*(W.snow>.4?.05:W.rain>.3?.03:.02));SEASON.snow.value=W.cover;if(map.id==='pokhara')SEASON.snowY.value+=((W.snow>.4?26:120)-SEASON.snowY.value)*Math.min(1,dt*.05);
+      const base=map.cold?1:map.id==='pokhara'?.5:map.id==='zurich'&&winter()?.82:0,goal=W.snow>.4?1:base;W.cover+=(goal-W.cover)*Math.min(1,dt*(W.snow>.4?.05:W.rain>.3?.03:.02));SEASON.snow.value=W.cover;if(map.id==='pokhara')SEASON.snowY.value+=((W.snow>.4?26:120)-SEASON.snowY.value)*Math.min(1,dt*.05);
       SEASON.wet.value+=((W.rain>.2?1:0)-SEASON.wet.value)*Math.min(1,dt*(W.rain>.2?.25:.05));
       U.uC.value.copy(cam.position);U.uL.value.copy(env.light).lerp(env.hor,.4);if(env.night>.5)U.uL.value.addScalar(.18);
       vel.set(WIND.x*WIND.speed*1.4,-27,WIND.z*WIND.speed*1.4);off.addScaledVector(vel,dt);offS.x+=WIND.x*WIND.speed*.55*dt;offS.z+=WIND.z*WIND.speed*.55*dt;offS.y-=(2.1+WIND.speed*.12)*dt;

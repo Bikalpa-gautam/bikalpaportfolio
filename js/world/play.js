@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {meshH,mix,ss,add,bake,std as std0,rnd} from './common.js?v=15';
+import {runLine} from './zermatt.js?v=15';
 import {zRiver,tx,shore,HB,LIND,CHINA,seti,LAKE,PISTE} from './maps.js?v=15';
 import {person,spot} from './extras.js?v=15';
 import {WORK} from './content.js?v=15';
@@ -8,6 +9,9 @@ const std=(c,o={})=>std0(c,{dry:true,...o}),ACC='#d9633b';
 export const time=s=>{const m=s/60|0,r=(s-m*60).toFixed(1).padStart(4,'0');return m+':'+r;};
 // medals: gold, silver, bronze in seconds
 export const RACES=[
+  {id:'slalom',map:'alps',kind:'ski',name:'Slalom',r:4.6,medals:[54,64,80],pts:()=>runLine('race',36,6.5,.03,.96)},
+  {id:'wall',map:'alps',kind:'ski',name:'The Wall',r:8,medals:[72,86,108],pts:()=>runLine('wall',84,0,.015,.96)},
+  {id:'glacier',map:'alps',kind:'board',name:'Glacier by snowboard',r:6,medals:[42,50,62],pts:()=>runLine('glacier',58,7,.02,.95)},
   {id:'lake',map:'zurich',kind:'roadster',name:'Bahnhofstrasse to the Seedamm',r:7,medals:[34,41,55],pts:()=>[[tx(-96),-96],[tx(-60),-60],[tx(-24),-24],[tx(6),6],[-26,28],...[[0,.16],[0,.42],[0,.72],[1,.05],[1,.3],[1,.55],[1,.8],[2,.05],[2,.3],[2,.55],[2,.8]].map(([i,t])=>shore(i,t,1,27))]},
   {id:'steam',map:'zurich',kind:'boat',name:'Down the lake',r:9,medals:[57,65,82],pts:()=>[[0,.36,.2],[0,.6,-.5],[0,.85,.5],[1,.12,-.5],[1,.35,.5],[1,.58,-.5],[1,.8,.5],[2,.05,-.4],[2,.3,.4],[2,.55,-.3],[2,.8,0]].map(([i,t,s])=>{const w=mix([8,55,62,48][i],[55,62,48,12][i],t);return shore(i,t,Math.sign(s)||1,-w+Math.abs(s)*w*.9);})},
   {id:'downhill',map:'zurich',kind:'ski',name:'Glärnisch downhill',r:7,medals:[33,40,54],pts:()=>PISTE.map(([x,z])=>[x,z])},
@@ -38,7 +42,7 @@ export class Play{
     this.starts=RACES.filter(r=>r.map===map.id).map(r=>{const pts=r.pts(map),[x,z,y]=pts[0],air=y!==undefined,[X,Z]=air||r.kind==='boat'?(r.kind==='boat'?this.shoreOf(x,z):[x,z]):[x,z];const at=r.id==='towers'?[-622,170]:null,sx=at?at[0]:air?(r.id==='himal'?412:r.id==='phewa'?-58:-198):X,sz=at?at[1]:air?(r.id==='himal'?-60:r.id==='phewa'?-120:-30):Z,g=new THREE.Group();g.position.set(sx,this.h.gh(sx,sz)+.12,sz);
       const ring=add(g,new THREE.TorusGeometry(1.9,.13,6,30),std(ACC,{emissive:0xd9633b,emissiveIntensity:.7}),0,.1,0);ring.rotation.x=Math.PI/2;g.add(beam(ACC,1.8,16));const fl=new THREE.Group();fl.position.y=2.5;add(fl,new THREE.CylinderGeometry(.05,.05,2.2,5),std('#1d2230'),-.6,0,0);for(let i=0;i<4;i++)for(let j=0;j<3;j++)add(fl,new THREE.BoxGeometry(.32,.32,.05),std((i+j)%2?'#1d2230':'#f4efe6'),-.4+i*.32,.94-j*.32,0);bake(fl);g.add(fl);scene.add(g);return {r,pts,x:sx,z:sz,y:g.position.y,g,fl};});
     // blueprints
-    this.sheets=SHEETS[map.id].map(([i,x,z,k])=>{if(k===1&&map.id==='zurich'&&x===0)x=zRiver(z);if(k===2)x=seti(z);const y=k===2?10:this.h.gh(x,z,k?6:1e9),g=new THREE.Group();g.position.set(x,y+1.15,z);const p=add(g,new THREE.CylinderGeometry(.17,.17,1.15,12),std('#3568a8',{emissive:0x2a5fae,emissiveIntensity:.5}),0,0,0);p.rotation.z=1.15;for(const s of [-1,1]){const e=add(g,new THREE.CylinderGeometry(.19,.19,.09,12),std('#f4efe6'),s*.52*Math.sin(1.15),-s*.52*Math.cos(1.15)*-1,0);e.rotation.z=1.15;e.position.set(-s*.55*Math.sin(1.15),s*.55*Math.cos(1.15),0);}g.add(beam('#5f9be8',.55,9));g.children[g.children.length-1].position.y=-1;scene.add(g);g.visible=!S.b[i];return {i,g,x,y,z};});
+    this.sheets=(SHEETS[map.id]||[]).map(([i,x,z,k])=>{if(k===1&&map.id==='zurich'&&x===0)x=zRiver(z);if(k===2)x=seti(z);const y=k===2?10:this.h.gh(x,z,k?6:1e9),g=new THREE.Group();g.position.set(x,y+1.15,z);const p=add(g,new THREE.CylinderGeometry(.17,.17,1.15,12),std('#3568a8',{emissive:0x2a5fae,emissiveIntensity:.5}),0,0,0);p.rotation.z=1.15;for(const s of [-1,1]){const e=add(g,new THREE.CylinderGeometry(.19,.19,.09,12),std('#f4efe6'),s*.52*Math.sin(1.15),-s*.52*Math.cos(1.15)*-1,0);e.rotation.z=1.15;e.position.set(-s*.55*Math.sin(1.15),s*.55*Math.cos(1.15),0);}g.add(beam('#5f9be8',.55,9));g.children[g.children.length-1].position.y=-1;scene.add(g);g.visible=!S.b[i];return {i,g,x,y,z};});
     // gate pool
     this.arch=[0,1].map(k=>{const g=new THREE.Group(),m=k?this.nextMat:this.gateMat;g.hoop=add(g,new THREE.TorusGeometry(1,.045,8,36),m,0,0,0);g.half=add(g,new THREE.TorusGeometry(1,.05,8,24,Math.PI),m,0,0,0);g.buoy=[-1,1].map(s=>{const b=new THREE.Group();add(b,new THREE.CylinderGeometry(.5,.75,1.1,10),m,0,.3,0);add(b,new THREE.ConeGeometry(.42,1.2,8),std('#f4efe6'),0,1.35,0);g.add(b);b.s=s;return b;});g.visible=false;g.traverse(o=>{o.castShadow=false;});scene.add(g);return g;});
     {const s=new THREE.Shape();s.moveTo(0,1.15);s.lineTo(.92,-.75);s.lineTo(0,-.32);s.lineTo(-.92,-.75);const g=new THREE.ExtrudeGeometry(s,{depth:.26,bevelEnabled:true,bevelSize:.06,bevelThickness:.06,bevelSegments:1});g.translate(0,0,-.13);g.rotateX(Math.PI/2);g.rotateX(-.75);this.arrow=new THREE.Mesh(g,std(ACC,{emissive:0xd9633b,emissiveIntensity:.55,fog:false}));}this.arrow.visible=false;scene.add(this.arrow);
@@ -47,8 +51,8 @@ export class Play{
   shoreOf(x,z){for(let k=0;k<900;k++){const a=k*2.4,q=Math.sqrt(k)*2.2,X=x+Math.cos(a)*q,Z=z+Math.sin(a)*q;if(meshH(this.map,X,Z)>.7&&!(this.ctx.plan||this.ctx.col).some(([c,d,e])=>Math.hypot(X-c,Z-d)<e+2))return [X,Z];}return [x,z];}
 
   // something here to press E on?
-  near(p){if(this.race)return null;let b=null,bd=1e9;const t=(d,o)=>{if(d<bd){bd=d;b=o;}};
-    if(p.mode==='walk'){for(const s of this.starts){const d=Math.hypot(s.x-p.pos.x,s.z-p.pos.z);if(d<3.2&&Math.abs(s.y-p.pos.y)<4)t(d-3,{x:s.x,y:s.y+4.6,z:s.z,go:()=>this.begin(s)});}
+  near(p,ski){if(this.race)return null;let b=null,bd=1e9;const t=(d,o)=>{if(d<bd){bd=d;b=o;}};
+    if(p.mode==='walk'||ski){for(const s of this.starts){if(ski&&!/^(ski|board)$/.test(s.r.kind))continue;const d=Math.hypot(s.x-p.pos.x,s.z-p.pos.z);if(d<3.2&&Math.abs(s.y-p.pos.y)<4)t(d-3,{x:s.x,y:s.y+4.6,z:s.z,go:()=>this.begin(s)});}
       for(const z of this.ctx.zips){const d=Math.hypot(z.base[0]-p.pos.x,z.base[1]-p.pos.z);if(d<5.5)t(d,{x:z.base[0],y:p.pos.y+3.2,z:z.base[1],go:()=>this.h.fleet.grab(z)});}
       for(const g of this.ctx.dogs){const d=Math.hypot(g.x-p.pos.x,g.z-p.pos.z);if(!g.friend&&d<2.8)t(d,{x:g.x,y:g.y+1.9,z:g.z,go:()=>{this.ctx.dogs.forEach(q=>q.friend=false);g.friend=true;g.jump=1;S.n.dog=1;save();this.h.sfx.chime(5);}});}}
     return b;}
@@ -56,7 +60,7 @@ export class Play{
   /* ---------- races ---------- */
   begin(s){const {r,pts}=s,p=this.h.player,F=this.h.fleet;const [x,z,y]=pts[0],[x1,z1]=pts[1],yaw=Math.atan2(x1-x,z1-z);let mine=null;if(this.used){F.list.includes(this.used)&&this.used!==F.cur&&F.remove(this.used);this.used=null;}
     if(r.kind==='fly'){p.teleport(x,z,yaw);p.pos.y=y;p.toggleFly();p.boost=0;p.vel.y=0;}
-    else{mine=F.spawn(r.kind,x-Math.sin(yaw)*5,z-Math.cos(yaw)*5,yaw,ACC,y!==undefined?{y}:{});this.used=mine;F.enter(mine);p.camYaw=yaw;}
+    else{const sk=/^(ski|board)$/.test(r.kind);if(sk&&this.h.unski)this.h.unski();mine=F.spawn(r.kind,x-Math.sin(yaw)*5,z-Math.cos(yaw)*5,yaw,ACC,y!==undefined?{y}:sk&&this.map.cold?{own:1}:{});this.used=mine;F.enter(mine);p.camYaw=yaw;}
     if(this.h.fleet.camMode===3)this.h.fleet.camMode=0;
     this.race={s,r,pts,i:1,t:-3.2,yaw,mine,rec:[],rt:0,hold:[p.pos.x,p.pos.y,p.pos.z],n:0};
     const g=S.g[r.id];if(g){this.race.old=g;this.ghost=this.h.ghost(r.kind);this.scene.add(this.ghost);}

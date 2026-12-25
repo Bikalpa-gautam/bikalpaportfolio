@@ -9,7 +9,7 @@ export class Eye{
   // what is being looked at: my own vehicle, the one of a friend, or a tram, a train, a zipline
   subject(dt){const fl=this.f,p=fl.h.player,v=fl.cur||fl.ride&&fl.ride.f&&fl.ride.f.v,s=this.s;s.v=v||null;
     if(v){s.x=v.x;s.y=v.y;s.z=v.z;s.yaw=v.yaw;s.vx=v.vx;s.vy=v.vy;s.vz=v.vz;s.ax=v.ax||0;s.yr=v.yr||0;s.sp=v.sp;s.K=v.k;[s.D,s.H]=v.k.cam;s.ty=v.k.type==='balloon'?6:v.name==='bus'?2.6:v.k.car?1.05:1.5;}
-    else{const o=this.o,q=p.pos;s.vx=o&&dt?clamp((q.x-o.x)/dt,-70,70):0;s.vy=0;s.vz=o&&dt?clamp((q.z-o.z)/dt,-70,70):0;(this.o??=new THREE.Vector3()).copy(q);s.x=q.x;s.y=q.y;s.z=q.z;s.yaw=p.yaw;s.ax=s.yr=0;s.sp=p.speed;s.K=null;s.ty=1.5;s.D=fl.ride?fl.ride.k==='plane'?24:fl.ride.k==='steamer'?28:18:9;s.H=fl.ride?5:2.5;}
+    else{const o=this.o,q=p.pos;s.vx=o&&dt?clamp((q.x-o.x)/dt,-70,70):0;s.vy=0;s.vz=o&&dt?clamp((q.z-o.z)/dt,-70,70):0;(this.o??=new THREE.Vector3()).copy(q);s.x=q.x;s.y=q.y;s.z=q.z;s.yaw=p.yaw;s.ax=s.yr=0;s.sp=p.speed;s.K=null;s.ty=1.5;s.D=fl.ride?fl.ride.k==='plane'?24:fl.ride.k==='steamer'?28:fl.ride.k==='lift'?9.5:18:9;s.H=fl.ride?fl.ride.k==='lift'?2.4:5:2.5;}
     s.v3=Math.hypot(s.vx,s.vz);s.size=s.D/9;return s;}
   start(){this.key=null;this.L=null;}
   // walls: real boxes in Naya Bay, round footprints of the houses near by in the other two places

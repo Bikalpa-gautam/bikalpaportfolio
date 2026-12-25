@@ -16,7 +16,7 @@ const ready=env=>typeof env.INVITE_CODE==='string'&&env.INVITE_CODE.length>=8&&!
 const num=(v,a,b)=>typeof v==='number'&&Number.isFinite(v)?Math.max(a,Math.min(b,v)):null;
 const text=(v,n)=>typeof v==='string'?v.normalize('NFC').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g,' ').trim().slice(0,n):'';
 const colour=v=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)?v.toLowerCase():null;
-const MAPS_=new Set(['naya','zurich','pokhara']),EMOTES=new Set(['','wave','dance','dance2','clap','cheer','point','talk','phone','bench','ground','lean','pop']),POKES=new Set(['wave','race','come','ring','gift','ride','cash']);
+const MAPS_=new Set(['naya','zurich','pokhara','alps','amazon']),EMOTES=new Set(['','wave','dance','dance2','clap','cheer','point','talk','phone','bench','ground','lean','pop']),POKES=new Set(['wave','race','come','ring','gift','ride','cash']);
 
 export default{
   async fetch(req,env){

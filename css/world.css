@@ -384,3 +384,5 @@ body:before,body:after{content:"";position:fixed;left:0;right:0;height:0;z-index
 @media(max-height:520px){#phone{height:calc(100dvh - 16px);bottom:8px}}
 @media(max-width:760px){.atlas-disc{width:min(96vw,74vh)!important;height:min(96vw,74vh)!important}#atlas-names span{font-size:18px;padding:4px 10px 5px}}
 @media(max-height:520px){.atlas-disc{width:94vh!important}#atlas-names span{font-size:16px;padding:2px 9px 4px}.menu-inner{grid-template-rows:minmax(178px,auto) auto auto!important;gap:9px;padding-top:62px}.world.on b{font-size:52px!important}.world>a{padding:12px 20px 12px}.world.on>a{padding-bottom:9px}#m-goto{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:0 18px 14px;pointer-events:auto}#m-goto::-webkit-scrollbar{display:none}.m-read a{height:72px;padding:8px 14px 10px}.m-read svg,.m-read .orb{width:28px;height:28px;top:10px}.gate-actions{bottom:22px}.gate-actions button{padding:12px 26px 14px 20px;min-width:250px;font-size:25px}}
+
+#gear-btn{display:none!important}body.snowy #gear-btn{display:grid!important}

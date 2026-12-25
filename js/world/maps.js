@@ -11,7 +11,7 @@ let MASS=[];const mass=(g,step)=>{if(step)g.userData.step=step;MASS.push(g);retu
 
 const FLAGS=['#2f6fb3','#f4f2ec','#d9453a','#3a9a6a','#f2c84b'];
 const T=new THREE.Vector3(),T2=new THREE.Vector3();
-function church(scene,map,x,z,ry,spire,body='#f2eee6'){const g=new THREE.Group();g.position.set(x,map.height(x,z)-.4,z);g.rotation.y=ry;
+export function church(scene,map,x,z,ry,spire,body='#f2eee6'){const g=new THREE.Group();g.position.set(x,map.height(x,z)-.4,z);g.rotation.y=ry;
   const w=lime(body),st=ashlar('#b9b09c'),gl=pane(),tile=spire==='#8f5a45';add(g,new THREE.BoxGeometry(6,6,12),w,0,3,0);add(g,new THREE.BoxGeometry(6.2,1.1,12.2),st,0,.4,0);add(g,hipRoof(6.8,3.4,12.8),tiled(std('#8f5a45')),0,7.7,0);
   add(g,new THREE.BoxGeometry(3,13,3),w,0,6.5,-6.5);for(const y of [7.4,12.8])add(g,new THREE.BoxGeometry(3.25,.24,3.25),st,0,y,-6.5);add(g,new THREE.ConeGeometry(2.25,6,4),tile?tiled(std('#8f5a45')):copper(spire||'#4e7d6e',{flatShading:true}),0,16,-6.5,Math.PI/4);
   const arch=(x,y,z,ry,ww,hh)=>{const q=new THREE.Group();q.position.set(x,y,z);q.rotation.y=ry;add(q,new THREE.BoxGeometry(ww+.3,hh,.16),st,0,hh/2,0);add(q,new THREE.CylinderGeometry(ww/2+.15,ww/2+.15,.16,12).rotateX(Math.PI/2),st,0,hh,0);add(q,new THREE.BoxGeometry(ww,hh,.2),gl,0,hh/2,0);add(q,new THREE.CylinderGeometry(ww/2,ww/2,.2,12).rotateX(Math.PI/2),gl,0,hh,0);g.add(q);};
@@ -70,7 +70,7 @@ const swiss=(x,z,w,h)=>h>58?{x,z,w,d:w*1.2,h:3.6+rnd()*1.6,ry:rnd()*6.28,type:'c
   :{x,z,w,d:w*1.25,h:4+rnd()*2.6,ry:rnd()*6.28,type:rnd()<.6?'gable':'hip',body:pick(['#e9e1d0','#e2d6be','#ece7da','#dfcaa6','#d2c0a2','#cccdc2','#dcc09c','#e6d5b8']),roof:pick(['#9d5a42','#8b4d3d','#746f6b','#6e5040','#a4624a'])};
 
 export const ZURICH={
-  id:'zurich',name:'Zürich',size:2600,res:452,bound:1220,fieldPal:ZFIELD,hedge:'#55793b',
+  id:'zurich',snowy:true,name:'Zürich',size:2600,res:452,bound:1220,fieldPal:ZFIELD,hedge:'#55793b',
   spawn:[52,-40],yaw:-.62,lat:47.4,windDir:.15,windBase:4.5,
   goto:[['ETH',[52,-40]],['Hauptbahnhof',[-60,-104]],['Chinagarten',[CHINA[0]+8,CHINA[1]-6]],['Uetliberg',[-198,-34]],['Rapperswil',[425,592]],['Rhine Falls',[-172,-832]],['Glärnisch',[176,872]]],
   // the Limmat carries swimmers out of the lake, towards the station
@@ -680,4 +680,4 @@ function suspension(scene,upd,map,ax,az,bx,bz,plat){
 export {ALPS,zRiver,tx,shore,LAKE,HB,LIND,CHINA,seti,BINDHYA};
 export const MAPS={zurich:ZURICH,pokhara:POKHARA};
 // what is said and written differently in each place
-export const LOCAL={zurich:{land:'Schweiz',money:n=>`CHF ${n}.–`,rate:1,hush:'Nachtruhe!',morning:'Guete Morge!'},pokhara:{land:'नेपाल',money:n=>`रु ${n*100}`,rate:.7,hush:'Shhh.',morning:'शुभ प्रभात'},naya:{land:'Six neighbours',money:n=>`$ ${n}`,rate:1.2,hush:'Shhh.',morning:'Good morning.'}};
+export const LOCAL={alps:{land:'Schweiz',money:n=>`CHF ${n}.–`,rate:1.3,hush:'Pssst!',morning:'Guete Morge!'},zurich:{land:'Schweiz',money:n=>`CHF ${n}.–`,rate:1,hush:'Nachtruhe!',morning:'Guete Morge!'},pokhara:{land:'नेपाल',money:n=>`रु ${n*100}`,rate:.7,hush:'Shhh.',morning:'शुभ प्रभात'},naya:{land:'Six neighbours',money:n=>`$ ${n}`,rate:1.2,hush:'Shhh.',morning:'Good morning.'}};
