@@ -409,8 +409,8 @@ export function clouds(scene,upd,size,thermals=[],bands=[]){
     g.position.set((rnd()-.5)*size*1.3,230+rnd()*150,(rnd()-.5)*size*1.3);scene.add(g);list.push(g);}
   // cumulus that sit on top of the thermals, downwind like the rising air, and grow with the sun
   const cu=thermals.map(th=>{const g=new THREE.Group(),s=1.2+rnd()*.7;puff(g,mat,s*1.25,5+rnd()*3|0,.7,COARSE?2:4);scene.add(g);return {g,th,top:250+rnd()*70};});
-  let upCu=false;const L=size*.7;for(const g of [...list,...bank.map(b=>b.g)])g.visible=GFX.name==='light';
-  upd.push((t,dt,pl,env)=>{const up=GFX.name==='light'||!!pl&&pl.mode==='fly';upCu=up;
+  let upCu=false;const L=size*.7;for(const g of [...list,...bank.map(b=>b.g)])g.visible=false;
+  upd.push((t,dt,pl,env)=>{const up=!!pl&&pl.mode==='fly';upCu=up;
     list.forEach((g,i)=>{const k=.6+(i%3)*.25;g.position.x+=WIND.x*WIND.speed*dt*k;g.position.z+=WIND.z*WIND.speed*dt*k;
       if(g.position.x>L)g.position.x=-L;if(g.position.x<-L)g.position.x=L;if(g.position.z>L)g.position.z=-L;if(g.position.z<-L)g.position.z=L;});
     const sun=env?env.sun:1;

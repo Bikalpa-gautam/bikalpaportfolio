@@ -143,7 +143,7 @@ function load(id){
   drawMinimap();buildGoto();lightAt(hour);nearName='';syncDash();
   document.body.dataset.place=id;camera.position.copy(player.pos).add(new THREE.Vector3(0,160,40));intro=1;
 }
-const cGlow=new THREE.Color(.235,.165,.20),cSun=new THREE.Color();
+const cGlow=new THREE.Color(.175,.142,.150),cSun=new THREE.Color();
 const G1=new THREE.Color(.70,.745,.785),G2=new THREE.Color(.86,.88,.895),SR=h=>{const c=new THREE.Color(h);return c.convertLinearToSRGB();},NIGHT=SR('#0c1026');
 function lightAt(h){
   const maxEl=90-map.lat,el=maxEl*Math.sin(Math.PI*(h-6)/12),az=Math.PI*(h-6)/12;
@@ -160,7 +160,7 @@ function lightAt(h){
   if(el>-2)lightDir.copy(sunDir);else lightDir.set(-sunDir.x,Math.abs(sunDir.y)+.4,-sunDir.z).normalize();sun.userData.dir=lightDir;
   // strong sun, blue shade: the ratio a photograph has
   sun.intensity=el>-2?mix(.0,4.6,ss(-2,20,el)):mix(0,.62,ss(-2,-10,el));sun.intensity*=1-(1-W.dim)*1.25*(1-k*.4);if(el>-2)sun.color.copy(cSun);else sun.color.set('#9fb4ff');
-  hemi.intensity=(mix(1.0+g*.75,.5,k)+W.flash*2.6)*(pmrem?.5:1.05);if(scene){scene.environmentIntensity=mix(.8,.75,k);reflect();}hemi.color.set('#e0e6ec').lerp(cTmp.set('#e9d4c4'),low*(1-k)*.5).lerp(cTmp.set('#8094d6'),k);hemi.groundColor.set(SEASON.snow.value>.4&&map&&map.id==='zurich'?'#a9b0bd':'#8a8474').lerp(cTmp.set('#3a4260'),k);if(map&&map.glow){hemi.intensity*=1+k*.7;hemi.color.lerp(cTmp.set('#c2a0c8'),k*.45);hemi.groundColor.lerp(cTmp.set('#8a6a52'),k*.6);}void up;
+  hemi.intensity=(mix(1.0+g*.75,.5,k)+W.flash*2.6)*(pmrem?.5:1.05);if(scene){scene.environmentIntensity=mix(.8,.75,k);reflect();}hemi.color.set('#e0e6ec').lerp(cTmp.set('#e9d4c4'),low*(1-k)*.5).lerp(cTmp.set('#8094d6'),k);hemi.groundColor.set(SEASON.snow.value>.4&&map&&map.id==='zurich'?'#a9b0bd':'#8a8474').lerp(cTmp.set('#3a4260'),k);if(map&&map.glow){hemi.intensity*=1+k*1.1;hemi.color.lerp(cTmp.set('#b9a8b4'),k*.5);hemi.groundColor.lerp(cTmp.set('#a07c58'),k*.7);}void up;
   env.light.setRGB(1,1,1).lerp(cTmp.set(el<12?'#ffd2a8':'#ffffff'),1-ss(6,16,el)).multiplyScalar(mix(1,.26,k)*(1-(1-W.dim)*.5));
   UG.value=mix(.55,.46,k);if(builder.on)player.light.position.copy(camera.position).addScaledVector(UP_,.35);else player.light.position.set(player.pos.x,player.pos.y+2.6,player.pos.z);player.light.intensity=player.veh?0:builder.on?Math.max(k*1.5,wx.W.roof?.8:0):Math.max(player.room?0:k*2.4,player.room?.12+k*.5:0,wx.W.roof?1.1:0);renderer.toneMappingExposure=mix(mix(.92,1.06,low),1.5,k);
   ctx&&ctx.night.forEach(f=>f(k));
@@ -472,7 +472,7 @@ function draw(){
   const W=wx.W;rayMat.uniforms.uK.value=ss(-3,2,env.el)*(1-ss(6,16,env.el))*.3*(1-W.grey);rays.visible=rayMat.uniforms.uK.value>.005;
   if(rays.visible){rays.position.copy(camera.position).addScaledVector(sunDir,2600);rays.quaternion.copy(camera.quaternion);rays.scale.setScalar(3400);rayMat.uniforms.uCol.value.set('#ffc890');rayMat.uniforms.uT.value=simT;}
   sun.position.copy(player.pos).addScaledVector(sun.userData.dir,sun.userData.far||300);sun.target.position.copy(player.pos);
-  if(map){const d=Math.min(.2,Math.max(0,simT-(blown.t??simT)));blown.t=simT;blown.x+=WIND.x*WIND.speed*d*1.4;blown.z+=WIND.z*WIND.speed*d*1.4;if(GFX.name!=='light')heap.draw({t:simT,cover:Math.min(1,(map.cloud??.42)+W.grey*.55),wx:blown.x,wz:blown.z});}
+  if(map){const d=Math.min(.2,Math.max(0,simT-(blown.t??simT)));blown.t=simT;blown.x+=WIND.x*WIND.speed*d*1.4;blown.z+=WIND.z*WIND.speed*d*1.4;heap.draw({t:simT,cover:Math.min(1,(map.cloud??.42)+W.grey*.55),wx:blown.x,wz:blown.z});}
   skyMat.uniforms.uT.value=simT;{const q=CLOUDS,d=Math.min(.1,Math.max(0,simT-(q.t??simT)));q.t=simT;q[0]-=WIND.x*d*.03;q[1]-=WIND.z*d*.03;q[2]=GFX.lite||GFX.name==='auto'&&perf.q>0?0:.72*env.sun*(1-W.grey);}
  ctx.trees&&ctx.trees.follow(camera.position);
   fx.render(scene,camera,{water:map.waters,dof:photo.on?1:0,ao:player.room?.5:.72,focus:photo.on?photo.d:10,sun:sunDir,night:env.night,t:simT,speed:photo.on?0:spd*(player.mode==='fly'||fleet.cur&&fleet.cur.k.type==='heli'?.45:1),bloom:mix(.2,.72,env.night)+W.flash*.6,rays:ss(-2,3,env.el)*mix(1,.4,ss(14,40,env.el))*(1-W.grey)*.62});

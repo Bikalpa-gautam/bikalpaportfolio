@@ -32,7 +32,7 @@ export function post(renderer,touch=false){
     void main(){gl_FragColor=vec4(0.);float m=1.-texture2D(t,v).a;if(m<.25)return;float d=texture2D(dp,v).r;vec4 h=ivp*vec4(v*2.-1.,d*2.-1.,1.);vec3 P=h.xyz/h.w,V=normalize(P-eye);float far=distance(P,eye);
       vec2 q=P.xz;vec3 N=normalize(vec3((sin(q.x*.9+T*1.1)+sin(q.x*.37-q.y*.61+T*.8)+.6*sin(q.y*2.3+q.x*1.7-T*1.9))*.017,1.,(sin(q.y*.83-T*.9)+sin(q.y*.43+q.x*.71+T*.7)+.6*sin(q.x*2.1-q.y*1.3+T*1.7))*.017)*vec3(1./(1.+far*.03+far*far*.0004),1.,1./(1.+far*.03+far*far*.0004)));
       vec3 r=reflect(V,N);r.y=max(r.y,.004);float s=.9+far*.012,last=0.;vec2 hit=vec2(-1.);for(int i=0;i<NM;i++){vec3 c=prj(P+r*s);if(c.z<=0.||c.x<0.||c.x>1.||c.y<0.||c.y>1.)break;float z=lz(c.xy);if(c.z>z&&c.z-z<s*.42+2.5&&texture2D(dp,c.xy).r<.99999){float a=last,b=s;for(int k=0;k<5;k++){float e=(a+b)*.5;vec3 g=prj(P+r*e);if(g.z>lz(g.xy))b=e;else a=e;}hit=prj(P+r*b).xy;break;}last=s;s*=GM;}
-      if(hit.x<0.)return;vec4 c=texture2D(t,hit);float F=.05+.95*pow(1.-clamp(dot(-V,N),0.,1.),3.6),e=smoothstep(0.,.07,hit.x)*smoothstep(1.,.93,hit.x)*smoothstep(1.,.9,hit.y);gl_FragColor=vec4(c.rgb,F*e*smoothstep(.25,.8,m)*.86*step(.5,c.a));}`,{t:scn.texture,dp:scn.depthTexture,nf,vp:VP,ivp:IVP,eye:new THREE.Vector3(),T:0});
+      if(hit.x<0.)return;vec4 c=texture2D(t,hit);float F=.05+.95*pow(1.-clamp(dot(-V,N),0.,1.),3.6),e=smoothstep(0.,.07,hit.x)*smoothstep(1.,.93,hit.x)*smoothstep(1.,.9,hit.y);float al=F*e*smoothstep(.25,.8,m)*.86*step(.5,c.a);gl_FragColor=vec4(c.rgb*al,al);}`,{t:scn.texture,dp:scn.depthTexture,nf,vp:VP,ivp:IVP,eye:new THREE.Vector3(),T:0});
   const final=mk(LIN+`uniform sampler2D t,b1,b2,r,ot,wt;uniform vec2 p,c0;uniform float uB,uR,uS,uV,uT,asp,uO,uW,foc,uD,uK;uniform int look;
     // the scene may be drawn with fewer pixels than the screen has: enlarge it with a Catmull-Rom filter, then sharpen without halos
     vec3 up(vec2 u){vec2 s=u/p,c=floor(s-.5)+.5,f=s-c,w0=f*(-.5+f*(1.-.5*f)),w1=1.+f*f*(-2.5+1.5*f),w2=f*(.5+f*(2.-1.5*f)),w3=f*f*(-.5+.5*f),w=w1+w2,a=(c-1.)*p,m=(c+w2/w)*p,d=(c+2.)*p;
@@ -45,7 +45,7 @@ export function post(renderer,touch=false){
       float z=lz(u),zz=abs(lz(u+vec2(e.x,0.))+lz(u-vec2(e.x,0.))-2.*z)+abs(lz(u+vec2(0.,e.y))+lz(u-vec2(0.,e.y))-2.*z);return max(length(vec2(c+2.*f+j-a-2.*d-g,g+2.*i+j-a-2.*b-c)),smoothstep(.02,.08,zz/z)*.6);}
     void main(){vec3 c;
       if(uS>.01){vec2 d=(v-c0)*uS*.05*smoothstep(.12,.7,length((v-c0)*vec2(asp,1.)));c=vec3(0.);for(int i=0;i<6;i++)c+=texture2D(t,v-d*float(i)*.33).rgb;c/=6.;}else c=uK>0.?up(v):texture2D(t,v).rgb;
-      if(uW>.5){vec4 w=texture2D(wt,v);c=mix(c,w.rgb*vec3(.9,.96,1.),w.a);}
+      if(uW>.5){vec4 w=texture2D(wt,v);c=c*(1.-w.a)+w.rgb*vec3(.9,.96,1.);}
       if(uO>.01){float o=texture2D(ot,v).r;o=mix(1.,o,uO);c*=mix(vec3(o*o*.55+o*.45),vec3(o),smoothstep(.5,1.,lum(c))*.4)*vec3(1.)+vec3(.02,.03,.06)*(1.-o)*lum(c);}
       if(uD>.01){float z=lz(v),k=clamp(abs(z-foc)/z*1.15-.06,0.,1.)*uD;if(k>.01){vec3 s=c;float w=1.;for(int i=0;i<28;i++){float a=float(i)*2.39996,q=sqrt((float(i)+.5)/28.);vec2 u=v+vec2(cos(a)/asp,sin(a))*q*k*.018;float zs=lz(u),ks=clamp(abs(zs-foc)/zs*1.15-.06,0.,1.),g=zs<z-1.5?ks:1.;vec3 e=texture2D(t,u).rgb;g*=1.+smoothstep(.75,1.,lum(e))*2.;s+=e*g;w+=g;}c=mix(c,s/w,smoothstep(.01,.12,k));}}
       vec3 g=texture2D(b1,v).rgb*.55+texture2D(b2,v).rgb*.8;
