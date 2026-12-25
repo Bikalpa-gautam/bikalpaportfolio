@@ -272,7 +272,7 @@ function asphalt(m,path){m.userData.surf=-1;weathered(m,.3);const prev=m.onBefor
     // aR: metres from the middle, half the width. Worn darker and smoother where tyres run, patched, cracked, dusty along the edge
     sh.fragmentShader='varying vec2 vR;varying vec3 vRW;float gWet=0.;\n'+GLSL_NOISE+'\n'+SURF_GLSL+sh.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
       {float d=distance(cameraPosition,vRW),nk=1.-smoothstep(${GFX.lite?'25.,90.':'70.,320.'},d);vec2 p=vRW.xz;float big=fb(p*.045),mid=fb(p*.31);vec3 c=vec3(1.);float rg=.9;${path?'int L=1;float sc=2.6;':'int L=0;float sc=2.1;'}
-      if(nk>.01){vec3 a=sfC(p/sc,L),b=sfC(p.yx/(sc*2.9)+.3,L),n=sfN(p/sc,L);c=mix(vec3(1.),mix(a,b,.35),nk);normal=normalize(normal+(viewMatrix*vec4(n.x,0.,-n.y,0.)).xyz*nk*${path?'.8':'.7'});rg=mix(.9,n.z*1.04,nk);}
+      if(nk>.01){vec3 a=sfC(p/sc,L),b=sfC(p.yx/(sc*2.9)+.3,L),n=sfN(p/sc,L);c=mix(vec3(1.),mix(a,b,.35),nk);normal=normalize(normal+(viewMatrix*vec4(n.x,0.,-n.y,0.)).xyz*nk*${path?'.6':'.48'});rg=mix(.9,n.z*1.04,nk);}
       c*=.74+.34*big+.18*mid;float e=vR.y-abs(vR.x);
       ${path?'':`float lane=abs(abs(vR.x)-vR.y*.5),tr=1.-smoothstep(.25,.75,abs(lane-.78));c*=1.-.13*tr*(.5+mid);rg-=.09*tr;c*=1.-.16*(1.-smoothstep(.1,.5,lane))*smoothstep(.35,.7,fb(p*.21+3.));
       vec2 pc=floor(p/vec2(5.3,7.1)+big*.6);float ph=h2(pc+.5);vec2 pf=fract(p/vec2(5.3,7.1)+big*.6);float pa=step(.86,ph)*step(.12,pf.x)*step(pf.x,.62+.3*fract(ph*7.))*step(.15,pf.y)*step(pf.y,.5+.4*fract(ph*13.));c*=1.-.24*pa;
