@@ -16,7 +16,7 @@ export function post(renderer,touch=false){
   const bright=mk(`uniform sampler2D t;uniform vec2 p;uniform float th;void main(){vec3 c=(texture2D(t,v+p*vec2(1.,1.)).rgb+texture2D(t,v+p*vec2(-1.,1.)).rgb+texture2D(t,v+p*vec2(1.,-1.)).rgb+texture2D(t,v+p*vec2(-1.,-1.)).rgb)*.25;
     float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(th,1.,l),1.);}`,{t:scn.texture,p:px,th:.8});
   const blur=mk(`uniform sampler2D t;uniform vec2 d;void main(){vec3 c=texture2D(t,v).rgb*.227;for(int i=1;i<5;i++){float f=float(i),w=i==1?.1946:i==2?.1216:i==3?.0541:.0162;c+=(texture2D(t,v+d*f).rgb+texture2D(t,v-d*f).rgb)*w;}gl_FragColor=vec4(c,1.);}`,{t:null,d:new THREE.Vector2()});
-  const shafts=mk(`uniform sampler2D t;uniform vec2 s;void main(){vec2 d=(s-v)*.036,q=v;vec3 c=vec3(0.);float w=1.;for(int i=0;i<24;i++){q+=d;c+=texture2D(t,clamp(q,0.,1.)).rgb*w;w*=.94;}gl_FragColor=vec4(c/13.,1.);}`,{t:null,s:new THREE.Vector2()});
+  const shafts=mk(`uniform sampler2D t;uniform vec2 s;void main(){vec2 d=(s-v)*.036,q=v;vec3 c=vec3(0.);float w=1.;for(int i=0;i<24;i++){q+=d;c+=texture2D(t,clamp(q,0.,1.)).rgb*w;w*=.94;}gl_FragColor=vec4(c/13.*(.12+.88*smoothstep(.02,.24,length((s-v)*vec2(1.6,1.)))),1.);}`,{t:null,s:new THREE.Vector2()});
   // how much sky a point can see: sample a spiral round it and count what stands in front
   const ao=mk(LIN+`uniform vec2 p,ta;uniform float R;
     vec3 vp(vec2 u){float z=lz(u);return vec3((u*2.-1.)*ta*z,-z);}

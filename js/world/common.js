@@ -371,7 +371,7 @@ export function trees(scene,map,n,pickFn,extra=[]){
   const [gp,gt,gr]=treeShapes(),g=new Grove(rec,[[mp,pines],[mt,tall],[mr,round]],[mk,trunks]);g.near2([near(gp,leafMaterial(.2)),near(gt,leafMaterial(.2)),near(gr,leafMaterial(.2))],near(trunkShape(),barkMat()),NEAR);return g;
 }
 // far away a dozen large cards do
-function farShapes(){const q=GFX.lite?.7:GFX.ultra?2:1;return [crown('spruce',Math.round(30*q),3),crown('tall',Math.round(16*q),4),crown('round',Math.round(17*q),5)];}
+function farShapes(){const q=GFX.lite?.7:GFX.ultra?2:1;return [crown('spruce',Math.round(34*q),3),crown('tall',Math.round(22*q),4),crown('round',Math.round(26*q),5)];}
 let shapes=null;
 function treeShapes(){return shapes??=[crown('spruce',GFX.lite?42:GFX.ultra?98:70,3),crown('tall',GFX.lite?34:GFX.ultra?120:72,4),crown('round',GFX.lite?40:GFX.ultra?150:88,5)];}
 // one good tree for places that plant their own: crown and trunk as instanced copies
