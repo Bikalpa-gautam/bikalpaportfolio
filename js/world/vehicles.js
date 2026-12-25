@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import {std as std0,meshH,hullGeo,WIND,ss,mix,add,bake,rbox,GFX} from './common.js?v=11';
-import {Trail} from './fx.js?v=11';
-import {buildCar,TRAFFIC} from './cars.js?v=11';
+import {std as std0,meshH,hullGeo,WIND,ss,mix,add,bake,rbox,GFX} from './common.js?v=12';
+import {Trail} from './fx.js?v=12';
+import {buildCar,TRAFFIC} from './cars.js?v=12';
 // Everything you can get into. Anything on wheels, hooves or skis shares one ground model (grip, slope, air time);
 // boats, the helicopter and the balloon have their own.
 const std=(c,o={})=>std0(c,{dry:true,...o}),paint=c=>std(c,{roughness:.32,metalness:.12}),glass=()=>std('#26303f',{roughness:.12,metalness:.3}),chrome=()=>std('#cfd3d8',{roughness:.25,metalness:.7}),dark=()=>std('#22262e');

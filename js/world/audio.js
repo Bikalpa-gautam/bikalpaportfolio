@@ -1,5 +1,5 @@
-import {WIND,ss} from './common.js?v=11';
-import {radio} from './radio.js?v=11';
+import {WIND,ss} from './common.js?v=12';
+import {radio} from './radio.js?v=12';
 // All the sound: wind, water, birds, cowbells, engines, horns, tyres, thunder and the radio. h gives access to the world.
 export function sound(h){
   const {env,player}=h;let ac=null,out=null,wind,windF,motor,water,waterF,rain,rainG,eng,screech,on=false,bellT=0,wT=0,radioI=0,R=null,mus=3,sir=null;
@@ -59,6 +59,7 @@ export function sound(h){
       const one=seq.length===1,d=one?.34:kind==='bus_zurich'?.3:.11;seq.forEach((fs,i)=>fs.forEach(f=>{const o=ac.createOscillator(),g=ac.createGain(),l=ac.createBiquadFilter();l.type='lowpass';l.frequency.value=1700;o.type='sawtooth';o.frequency.value=f;const s=t+i*d;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.06*v,s+.02);g.gain.setValueAtTime(.06*v,s+d*.85);g.gain.linearRampToValueAtTime(0,s+d);o.connect(l).connect(g).connect(out);o.start(s);o.stop(s+d+.02);}));},
     thunder(dist){if(!live())return;const t=N()+dist/343,p=Math.min(.7,130/dist+.16);burst(t,.25,'lowpass',2200,p*.7*ss(700,150,dist));burst(t+.05,3.4,'lowpass',190,p*1.5,.4,60);burst(t+.6,2.6,'lowpass',120,p,.4,50);},
     chime(k=0){if(!live())return;const t=N();[0,4,7,12].forEach((n,i)=>tone(523.25*Math.pow(2,(n+k)/12),t+i*.075,.005,.07,.7,'triangle'));},
+    tick(){if(live())tone(1760,N(),.001,.014,.05,'triangle');},
     beep(hi){if(live())tone(hi?1046:523,N(),.005,.09,hi?.5:.18,'triangle');},
     stamp(){if(!live())return;const t=N();burst(t,.09,'lowpass',420,.6);tone(92,t,.002,.35,.12,'sine',50);},
     shutter(){if(!live())return;const t=N();burst(t,.03,'highpass',2500,.22);burst(t+.09,.04,'highpass',1800,.18);},

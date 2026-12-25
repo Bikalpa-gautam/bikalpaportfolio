@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import {std,rnd,reseed,pick,ss,mix,fbm,ridge,ellipse,inst,add,bake,rbox,mergeSoft,terrainMesh,meshH,waterMesh,Roads,Solids,traffic,trees,clouds,stars,birds,ranges,lamps,walkers,boulders,paint,paint2,shade,WIND,GFX,COARSE,hullGeo,glow,C} from './common.js?v=11';
-import {Kit,palms} from './city.js?v=11';
-import {trafficParts,TRAFFIC} from './cars.js?v=11';
-import {crew,stranger} from './human.js?v=11';
+import {std,rnd,reseed,pick,ss,mix,fbm,ridge,ellipse,inst,add,bake,rbox,mergeSoft,terrainMesh,meshH,waterMesh,Roads,Solids,traffic,trees,clouds,stars,birds,ranges,lamps,walkers,boulders,paint,paint2,shade,WIND,GFX,COARSE,hullGeo,glow,C} from './common.js?v=12';
+import {Kit,palms} from './city.js?v=12';
+import {trafficParts,TRAFFIC} from './cars.js?v=12';
+import {crew,stranger} from './human.js?v=12';
 // Naya Bay: an island city of our own. Beach boulevard, glass towers, a harbour, an airstrip across the bridge, green cliffs in the
 // north, and in the south a quiet street where six friends live next door to each other.
 const LV=3.2,SIDE=3.42,XS=[-180,-110,-40,30,100,170],ZS=[-320,-250,-180,-110,-40,30,100,170,240];
