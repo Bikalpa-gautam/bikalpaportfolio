@@ -322,10 +322,13 @@ export function traffic(scene,upd,map,curves,n,parts,o={}){
   let fr=0;upd.push((t,dt0,pl)=>{fr++;list.forEach((v,i)=>{let dt=dt0;
       if(pl&&v.x!==undefined&&!v.off){if((fr+i)%4&&Math.hypot(v.x-pl.pos.x,v.z-pl.pos.z)>150){v.acc=(v.acc||0)+dt;return;}dt+=v.acc||0;v.acc=0;}
       if(v.off){for(const {m} of meshes){tmp.x=0;tmp.z=0;tmp.y=-90;tmp.ry=tmp.rx=0;setInst(m,i,tmp);}return;}
+      if(!o.people&&o.red&&v.x!==undefined){// red lights, and the car in front
+        const fx=Math.sin(v.ry),fz=Math.cos(v.ry);let g=o.red(t,v.x,v.z,fx,fz);for(const q of list){if(q===v||q.x===undefined||q.off)continue;const dx=q.x-v.x,dz=q.z-v.z;if(dx>16||dx<-16||dz>16||dz<-16)continue;const a=dx*fx+dz*fz;if(a>0&&a<16&&Math.abs(dx*fz-dz*fx)<1.5&&Math.sin(q.ry)*fx+Math.cos(q.ry)*fz>.3)g=Math.min(g,a-6.4);}
+        const w=g>12?1:Math.max(0,g/12);v.q=(v.q??1)+(w-(v.q??1))*Math.min(1,dt*(w<(v.q??1)?5:1.1));if(g<.4)v.q=Math.min(v.q,Math.max(0,g/2));}
       if(!o.people&&pl&&v.x!==undefined){ // drivers brake for whoever stands in the road, and lose patience after a while
         const dx=pl.pos.x-v.x,dz=pl.pos.z-v.z,fx=Math.sin(v.ry),fz=Math.cos(v.ry),a=dx*fx+dz*fz,l=Math.abs(dx*fz-dz*fx),stop=a>0&&a<(o.stop||10)&&l<2.6&&Math.abs(pl.pos.y-v.y)<4;
         v.k=(v.k??1)+((stop?0:1)-(v.k??1))*Math.min(1,dt*(stop?6:1.5));if(stop){v.wait=(v.wait||0)+dt;if(v.wait>1.6){v.wait=-2.5;o.honk&&o.honk(v);}}else v.wait=0;}
-      if(v.hold>0)v.hold-=dt;else{v.u+=v.dir*v.sp*(v.k??1)*dt/v.cv.L;if(v.u>1||v.u<0){if(v.cv.closed)v.u=(v.u+1)%1;else{v.dir*=-1;v.u=Math.min(1,Math.max(0,v.u));}}}
+      if(v.hold>0)v.hold-=dt;else{v.u+=v.dir*v.sp*(v.k??1)*(v.q??1)*dt/v.cv.L;if(v.u>1||v.u<0){if(v.cv.closed)v.u=(v.u+1)%1;else{v.dir*=-1;v.u=Math.min(1,Math.max(0,v.u));}}}
       const u2=Math.min(1,v.u+.002),u1=u2-.002;v.cv.curve.getPointAt(u2,T);v.cv.curve.getPointAt(u1,P);T.sub(P).normalize();const side=o.lat!=null?v.sd:(o.side??1)*v.dir,lat=(o.lat!=null?v.cv.w/2+o.lat:v.cv.w*.22)*side;
       if(v.ox||v.oz){const e=Math.exp(-dt*(o.people?.55:.8));v.ox*=e;v.oz*=e;if(Math.abs(v.ox)+Math.abs(v.oz)<.02)v.ox=v.oz=0;}
       const x=P.x-T.z*lat+(v.ox||0),z=P.z+T.x*lat+(v.oz||0),gy=v.cv.yf?v.cv.yf(x,z):meshH(map,x,z);let ry=Math.atan2(T.x*v.dir,T.z*v.dir),hop=0;
@@ -660,7 +663,7 @@ export function lamps(scene,night,curves,map,every=22){
 }
 
 // people walking along the streets
-export function walkers(scene,upd,map,curves,n,shirts){
+export function walkers(scene,upd,map,curves,n,shirts,lat=1.1){
   const B=(w,h,d,x=0,y=0,z=0,r=.07,rx=0)=>{const g=rbox(w,h,d,r,GFX.lite?1:GFX.ultra?3:2);if(rx)g.rotateX(rx);return g.translate(x,y,z);},SP=(r,a,b,x,y,z,sx=1,sy=1,sz=1,th=Math.PI)=>new THREE.SphereGeometry(r,a,b,0,6.2832,0,th).scale(sx,sy,sz).translate(x,y,z),J=(...p)=>mergeSoft(p),o={flatShading:false},zh=map.id==='zurich',cold=zh&&[11,0,1].includes(new Date().getMonth()),SK=zh?['#e0b48f','#c99a74','#e8c3a2','#8a5a3c','#d9a985']:['#b07a55','#a06a45','#c08a62','#94603f'],
     TR=['#2b3340','#3b3330','#4a5160','#6b5440','#26303f'],HR=zh?['#2a1f1b','#6b4a2f','#b98c4a','#1d1d1f','#8d8780']:['#1d1713','#231a16','#1d1d1f'],skirt=i=>!zh&&i%4===1,cap=i=>cold?i%3===0:!zh&&i%5===2,coat=[...shirts];
   const cy=(a,b,h,x,y,z,rx=0,m=9)=>new THREE.CylinderGeometry(a,b,h,m).rotateX(rx).translate(x,y,z);
@@ -678,6 +681,6 @@ export function walkers(scene,upd,map,curves,n,shirts){
   if(cold)parts.push({geo:J(SP(.193,12,7,0,1.61,0,1,1.05,1,1.55),new THREE.TorusGeometry(.175,.032,6,14).rotateX(Math.PI/2).translate(0,1.62,0),SP(.058,8,6,0,1.84,0)),y:0,colors:['#d9633b','#2f6fb3','#f4efe6','#3a9a6a','#e2b13c'],on:cap,o},{geo:J(new THREE.TorusGeometry(.13,.055,7,14).rotateX(Math.PI/2),B(.09,.3,.05,.09,-.14,.17,.02)),y:1.42,colors:['#f4efe6','#b8352c','#e2b13c','#8fb3d9'],on:i=>i%2===1,flat:1,o});
   if(!zh)parts.push({geo:J(cy(.23,.37,.82,0,0,0,0,14),cy(.375,.38,.06,0,-.38,0,0,14)),y:.42,colors:['#c2342b','#d96a9b','#2f8a6a','#e0a43a','#7a3b8a'],on:skirt,o},{geo:J(cy(.15,.185,.17,0,1.73,-.01,-.1,12)),y:0,colors:['#d9633b','#b8352c','#f4efe6'],on:cap,o},
     {geo:J(cy(.3,.17,.55,0,1.18,-.36,-.1,10),cy(.27,.27,.05,0,1.42,-.4,-.1,10),B(.36,.045,.37,0,1.67,-.03,.02,.25)),y:0,colors:['#a8763f','#b98c4a'],on:i=>i%6===5,o});
-  if(crew){const l=traffic(scene,upd,map,curves,n,[parts[parts.findIndex(p=>p.rain)]],{speed:1.4,lat:1.1,people:1});embody(l,upd,{cold,nepal:map.id==='pokhara',beach:map.id==='naya',skin:map.id==='naya'?undefined:SK,shirts,seed:map.id.length*31});return l;}
-  return traffic(scene,upd,map,curves,n,parts,{speed:1.4,lat:1.1,people:1});
+  if(crew){const l=traffic(scene,upd,map,curves,n,[parts[parts.findIndex(p=>p.rain)]],{speed:1.4,lat,people:1});embody(l,upd,{cold,nepal:map.id==='pokhara',beach:map.id==='naya',skin:map.id==='naya'?undefined:SK,shirts,seed:map.id.length*31});return l;}
+  return traffic(scene,upd,map,curves,n,parts,{speed:1.4,lat,people:1});
 }
