@@ -13,14 +13,14 @@ def axang(a,t):a=nz(a);K=np.array([[0,-a[2],a[1]],[a[2],0,-a[0]],[-a[1],a[0],0]]
 def fr(d,l):d=nz(d);h=nz(np.cross(d,l));return np.stack([d,np.cross(h,d),h],1)   # along, side, across
 from scipy.spatial.transform import Rotation as Ro
 def half(a,b,t=.5):r=Ro.from_matrix(a.T@b).as_rotvec();return a@Ro.from_rotvec(r*t).as_matrix()
-SEAT={'sit','astride','bench','ground','hang','swim','float'};HANDS={'sit','astride','stand','ski','hang'};STILLFEET={'sit','astride','bench','ground','hang'}
+SEAT={'sit','astride','bench','ground','hang','swim','float','climb'};HANDS={'sit','astride','stand','ski','hang'};STILLFEET={'sit','astride','bench','ground','hang'}
 # hands a little lower than the old, taller figure had them, so that they meet wheels and handlebars
 REACH={'sit':(0,-.13,.03),'astride':(0,-.36,0),'ski':(0,-.03,-.42)}
 # a little higher on car seats, since the new figures are shorter from the hip up
 LIFT={'sit':.06,'bench':.06}
 AIR={'jump','fall'}
 # how far the fingers close: first joints, the others, thumb (degrees), left and right
-CURL={'':((20,28,8),)*2,'sit':((74,92,30),)*2,'astride':((78,96,32),)*2,'stand':((74,92,30),)*2,'ski':((78,96,32),)*2,'hang':((78,96,32),)*2,'run':((46,58,18),)*2,'walk':((26,34,10),)*2,'clap':((4,6,0),)*2,'wave':((20,28,8),(-2,4,0)),'phone':((20,28,8),(34,46,20)),'swim':((4,8,0),)*2,'float':((10,14,0),)*2,'point':((30,40,10),(6,8,14)),'cheer':((58,66,24),)*2,'dance':((34,44,12),)*2,'dance2':((40,50,14),)*2,'ground':((14,20,4),)*2,'fall':((6,12,0),)*2,'surf':((6,12,0),)*2,'talk':((18,24,6),(12,20,4))}
+CURL={'':((20,28,8),)*2,'climb':((34,40,10),)*2,'carry':((20,28,8),(76,94,34)),'slash':((20,28,8),(76,94,34)),'torch':((20,28,8),(76,94,34)),'ready':((60,72,26),(72,90,32)),'aim':((58,70,26),(66,84,30)),'bow':((74,92,32),(56,76,20)),'sit':((74,92,30),)*2,'astride':((78,96,32),)*2,'stand':((74,92,30),)*2,'ski':((78,96,32),)*2,'hang':((78,96,32),)*2,'run':((46,58,18),)*2,'walk':((26,34,10),)*2,'clap':((4,6,0),)*2,'wave':((20,28,8),(-2,4,0)),'phone':((20,28,8),(34,46,20)),'swim':((4,8,0),)*2,'float':((10,14,0),)*2,'point':((30,40,10),(6,8,14)),'cheer':((58,66,24),)*2,'dance':((34,44,12),)*2,'dance2':((40,50,14),)*2,'ground':((14,20,4),)*2,'fall':((6,12,0),)*2,'surf':((6,12,0),)*2,'talk':((18,24,6),(12,20,4))}
 # turning the forearm so that the palm looks at the thigh, or at the face with the phone
 SUP={'idle':(38,38),'walk':(38,38),'wave':(38,0),'phone':(38,62),'point':(20,0),'talk':(10,10),'lean':(0,0)}
 def build(sex):
@@ -86,7 +86,7 @@ def build(sex):
                 y+=[(p[Ft]+R[Ft]@(np.array([J[Ft][0],sole,J[Ft][2]-.06])-J[Ft]))[1],(p[To]+R[To]@(np.array([J[To][0],sole,J[To][2]+.05])-J[To]))[1],(p[To]+R[To]@(np.array([J[To][0],sole,J[To][2]])-J[To]))[1]]
                 yo+=[P(Ft,np.array([OJ[Ft][0],0,OJ[Ft][2]-.03]))[1],P(Ft,np.array([OJ[Ft][0],0,.17]))[1]]
             dy=min(yo)-min(y)
-            if name in('walk','clap','idle','stand','ski','wave','dance','dance2','point','phone','talk','lean','surf'):dy=-min(y)
+            if name in('walk','clap','idle','stand','ski','wave','dance','dance2','point','phone','talk','lean','surf','crouch','sneak','carry','ready','aim','bow','slash','torch'):dy=-min(y)
             up+=dy
         for i,k_ in enumerate(BN):RR[f,i]=R[k_];T[f,i]=p[k_]-R[k_]@(J[k_] if k_ in J else J[{'ShoulderHalf':'UpperArm','ElbowHalf':'LowerArm','Twist':'LowerArm','HipHalf':'UpperLeg','KneeHalf':'LowerLeg'}[k_[:-1]]+k_[-1]])
     return RR,T

@@ -18,13 +18,13 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-<script>/* the place that opens first: its picture stands there until the world does */(function(d,m){try{if(location.hash==='#back')m=JSON.parse(sessionStorage.getItem('bg-back')).m;}catch(e){}var f=m==='zurich'||m==='pokhara'?m:'';if(f)d.dataset.first=f;var l=document.createElement('link');l.rel='preload';l.as='image';l.href='assets/ui/'+(f||(innerWidth<=innerHeight*.9?'title-tall':'title'))+'.webp?v=15';document.head.appendChild(l);})(document.documentElement,location.hash.slice(1));</script>
-<link rel="stylesheet" href="css/world.css?v=15">
+<script>/* the place that opens first: its picture stands there until the world does */(function(d,m){try{if(location.hash==='#back')m=JSON.parse(sessionStorage.getItem('bg-back')).m;}catch(e){}var f=m==='zurich'||m==='pokhara'?m:'';if(f)d.dataset.first=f;var l=document.createElement('link');l.rel='preload';l.as='image';l.href='assets/ui/'+(f||(innerWidth<=innerHeight*.9?'title-tall':'title'))+'.webp?v=16';document.head.appendChild(l);})(document.documentElement,location.hash.slice(1));</script>
+<link rel="stylesheet" href="css/world.css?v=16">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
-<script type="module" src="js/world/app.js?v=15"></script>
+<script type="module" src="js/world/app.js?v=16"></script>
 </head>
 <body>
-<canvas id="world" aria-label="Naya Bay, Zürich and Pokhara in 3D"></canvas>
+<canvas id="world" aria-label="Naya Bay, Zürich, Zermatt, the Amazon and Pokhara in 3D"></canvas>
 
 <section id="gate">
   <i class="gate-sky"></i><i class="gate-shade"></i>
@@ -40,10 +40,11 @@
   <button id="menu-btn" aria-expanded="false" aria-controls="menu"><span>Menu</span><i></i></button>
 </header>
 <div class="hud-bottom">
-  <button id="minimap-btn" aria-label="Map"><canvas id="minimap" width="300" height="300"></canvas><svg id="mini-name" viewBox="0 0 220 220" aria-hidden="true"><defs><path id="rim" d="M 22,110 A 88,88 0 0 1 198,110"/></defs><text><textPath href="#rim" startOffset="50%" text-anchor="middle"></textPath></text></svg></button>
+  <button id="minimap-btn" aria-label="Map"><canvas id="minimap" width="300" height="300"></canvas><svg id="hp" viewBox="0 0 220 220" aria-hidden="true"><path d="M 54.6,180.9 A 90,90 0 0 0 165.4,180.9" pathLength="100"/><path class="v" d="M 54.6,180.9 A 90,90 0 0 0 165.4,180.9" pathLength="100"/></svg><svg id="eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12c3-5 6-7 9.500-7s6.500 2 9.500 7c-3 5-6 7-9.500 7s-6.500-2-9.500-7"/><circle cx="12" cy="12" r="3.200"/></svg><svg id="mini-name" viewBox="0 0 220 220" aria-hidden="true"><defs><path id="rim" d="M 22,110 A 88,88 0 0 1 198,110"/></defs><text><textPath href="#rim" startOffset="50%" text-anchor="middle"></textPath></text></svg></button>
   <div id="dash" aria-hidden="true"><b id="spd">0</b><i id="alt"></i></div>
   <div id="cue" aria-hidden="true"></div>
   <div class="tools">
+    <button id="gear-btn" title="Skis" aria-label="Skis or snowboard"><svg viewBox="0 0 24 24"><path d="M5 21 17 4M9 21 21 4M3 19l3 3M13 9l-6-3M17 13l3 3"/></svg></button>
     <button id="build-btn" title="Dig and build" aria-label="Dig and build" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg></button>
     <button id="fly-btn" title="Fly" aria-label="Fly"><svg viewBox="0 0 24 24"><path d="M3 9c3-4 15-4 18 0M3 9l9 9 9-9M8 8l4 10 4-10"/></svg></button>
     <button id="phone-btn" title="Phone" aria-label="Phone" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M8 3h8v18H8zM10.5 18h3"/></svg></button>
@@ -76,7 +77,14 @@
 <button id="radio-btn" class="pad" aria-label="Radio"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0M19 16a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0"/></svg></button>
 <button id="dig-btn" class="pad" aria-label="Dig"><svg viewBox="0 0 24 24"><path d="M14 10 5.5 18.5M4 17l3 3M13 7l4 4c3-1 4.5-4 4-8-4-.5-7 1-8 4"/></svg></button>
 <button id="place-btn" class="pad" aria-label="Place"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg></button>
+<button id="hit-btn" class="pad" aria-label="Use"><svg viewBox="0 0 24 24"><path d="M12 3.500v4M12 16.500v4M3.500 12h4M16.500 12h4M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10M12 11.800v.4"/></svg></button>
+<button id="arm-btn" class="pad" aria-label="Tool"></button>
+<button id="hide-btn" class="pad" aria-label="Hide"><svg viewBox="0 0 24 24"><path d="M2.5 12c3-5 6-7 9.500-7s6.500 2 9.500 7c-3 5-6 7-9.500 7s-6.500-2-9.500-7M4 20 20 4"/></svg></button>
 <i id="cross" aria-hidden="true"></i>
+<div id="arms" aria-label="Tools"></div>
+<div id="hunt" role="status" aria-label="Hunt"></div>
+<i id="hurt" aria-hidden="true"></i>
+<button id="grip" aria-label="Break free"><svg viewBox="0 0 24 24"><path d="M8 12V5.500a1.500 1.500 0 0 1 3 0V11M11 11V4a1.500 1.500 0 0 1 3 0v7M14 11V5.500a1.500 1.500 0 0 1 3 0V14c0 4-2.500 7-6 7-3 0-4.500-1.500-6-4l-2-3.500c-.7-1.400 1-2.500 2-1.500L8 14"/></svg></button>
 <div id="hotbar"></div>
 <section id="blocks" aria-label="Blocks"><div class="sheet"><div class="plans"></div><div class="all"></div></div><button class="x" aria-label="Close">✕</button></section>
 <div id="photo-bar"><button id="look-btn" aria-label="Look"><svg viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16M12 4v16M12 8h6.5M12 12h8M12 16h6.5"/></svg></button><button id="shoot-btn" aria-label="Take the picture"><i></i></button><button id="photo-close" aria-label="Close">✕</button></div>
@@ -87,6 +95,8 @@
     <div class="m-worlds">
       <div class="world" data-w="naya"><i data-pic="naya"></i><a href="#" data-go="naya"><b>Naya Bay</b></a></div>
       <div class="world" data-w="zurich"><i data-pic="zurich"></i><a href="#" data-go="zurich"><b>Zürich</b></a></div>
+      <div class="world" data-w="alps"><i data-pic="alps"></i><a href="#" data-go="alps"><b>Zermatt</b></a></div>
+      <div class="world" data-w="amazon"><i data-pic="amazon"></i><a href="#" data-go="amazon"><b>Amazon</b></a></div>
       <div class="world" data-w="pokhara"><i data-pic="pokhara"></i><a href="#" data-go="pokhara"><b>Pokhara</b></a></div>
       <div id="m-goto"></div>
     </div>

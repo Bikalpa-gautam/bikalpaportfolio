@@ -1,5 +1,5 @@
-import {WIND,ss} from './common.js?v=15';
-import {radio} from './radio.js?v=15';
+import {WIND,ss} from './common.js?v=16';
+import {radio} from './radio.js?v=16';
 // All the sound: wind, water, birds, cowbells, engines, horns, tyres, thunder and the radio. h gives access to the world.
 export function sound(h){
   const {env,player}=h;let ac=null,out=null,wind,windF,motor,water,waterF,rain,rainG,eng,screech,on=false,bellT=0,wT=0,radioI=0,R=null,mus=3,sir=null;
@@ -12,7 +12,7 @@ export function sound(h){
     [wind,windF]=loop(buf,'lowpass',420,.7);[water,waterF]=loop(buf,'bandpass',700,.6,1.7);[rain,rainG]=loop(wb,'highpass',2600,.4);[screech]=loop(wb,'bandpass',1500,7,.9);
     const mk=(types,cut)=>{const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=cut;const g=ac.createGain();g.gain.value=0;const os=types.map(([t,r])=>{const o=ac.createOscillator();o.type=t;o.r=r;o.frequency.value=60*r;o.connect(f);o.start();return o;});f.connect(g).connect(out);return {g,f,os};};
     motor=mk([['sawtooth',1]],300);eng=mk([['sawtooth',1],['square',.5],['triangle',2.01]],500);
-    setInterval(()=>{if(!on||document.hidden)return;env.night>.5?cricket():Math.random()<.5&&chirp();},1700);
+    setInterval(()=>{if(!on||document.hidden)return;if(h.map()&&h.map().wild){jungle();return;}env.night>.5?cricket():Math.random()<.5&&chirp();},1700);
     R=radio(ac,out);R.onNext(n=>h.onSong&&h.onSong(n));
   }
   const ev=(g,t,a,p,d)=>{g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(p,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d);};
@@ -20,6 +20,17 @@ export function sound(h){
   const burst=(t,d,type,f,p,q=.8,to=0)=>{const n=ac.createBufferSource(),b=ac.createBuffer(1,Math.max(1,ac.sampleRate*d|0),ac.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/x.length,1.6);n.buffer=b;const l=ac.createBiquadFilter();l.type=type;l.Q.value=q;l.frequency.setValueAtTime(f,t);if(to)l.frequency.exponentialRampToValueAtTime(to,t+d);const g=ac.createGain();g.gain.value=p;n.connect(l).connect(g).connect(out);n.start(t);};
   function chirp(){const t=N();for(let i=0;i<2+Math.random()*3;i++)tone(2600+Math.random()*900,t+i*.13,.01,.016,.09,'sine',4200+Math.random()*900);}
   function cricket(){const t=N();for(let i=0;i<4;i++)tone(4300,t+i*.06,.005,.006,.03,'triangle');}
+  // the rainforest: insects in waves, whistles that slide, frogs after dark, howler monkeys far away
+  function jungle(){const t=N(),n=env.night>.5,q=Math.random;for(let i=0;i<(n?9:5);i++)tone(n?3100+i%2*420:5200+q()*300,t+i*(n?.19:.33),.03,n?.008:.005,.12,'triangle');
+    if(!n&&q()<.55){const f=900+q()*1700,k=q();if(k<.4)for(let i=0;i<3;i++)tone(f,t+.2+i*.34,.05,.022,.22,'sine',f*(1.5-i*.12));else if(k<.7){tone(f*.7,t+.1,.25,.026,.5,'sine',f*1.25);tone(f*1.25,t+.95,.05,.02,.35,'sine',f*.6);}else for(let i=0;i<7;i++)tone(f*1.3,t+i*.085,.005,.016,.05,'square',f*1.1);}
+    if(n)for(let i=0;i<3+q()*4;i++)tone(240+q()*60,t+q()*1.4,.01,.03,.09,'triangle',420+q()*80);if(q()<.045)beast('howl',.22);}
+  function beast(k,v=1){if(!live()||v<=.02)return;const t=N(),R0=.92+Math.random()*.16;
+    // a voice: a rough tone through a throat that opens and closes
+    const voice=(f0,f1,d,p,cut0,cut1,am=0,at=.05)=>{const o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain(),l=ac.createBiquadFilter(),m=ac.createOscillator(),mg=ac.createGain(),x=ac.createGain();o.type='sawtooth';o2.type='square';for(const [q,r] of [[o,1],[o2,.503]]){q.frequency.setValueAtTime(f0*R0*r,t+at-.05);q.frequency.exponentialRampToValueAtTime(f1*R0*r,t+d);q.connect(x);}m.type='sawtooth';m.frequency.value=am||20;mg.gain.value=am?.55:0;x.gain.value=.6;m.connect(mg).connect(x.gain);l.type='lowpass';l.Q.value=3;l.frequency.setValueAtTime(cut0,t);l.frequency.linearRampToValueAtTime(cut1,t+d*.35);l.frequency.linearRampToValueAtTime(cut0*.8,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(p*v,t+at);g.gain.setValueAtTime(p*v,t+d*.55);g.gain.exponentialRampToValueAtTime(.0001,t+d);x.connect(l).connect(g).connect(out);for(const q of [o,o2,m]){q.start(t);q.stop(t+d+.05);}};
+    if(k==='growl'){voice(74,58,1.5,.30,240,520,26,.2);burst(t,1.3,'lowpass',420,.10*v,.7);}else if(k==='roar'){voice(150,70,1.15,.52,520,1500,31,.06);burst(t,.9,'bandpass',900,.24*v,.8,380);}else if(k==='hiss')burst(t,.9,'highpass',3600,.17*v,.5);else if(k==='rattle'){for(let i=0;i<26;i++)burst(t+i*.028,.02,'bandpass',5200,.15*v*Math.sin(i/25*3.1),2);burst(t+.2,.6,'highpass',4200,.08*v,.5);}
+    else if(k==='snort'){for(let i=0;i<3;i++)burst(t+i*.17,.10,'bandpass',620*R0,.34*v,1.6,300);voice(190,120,.35,.16,500,900,44);}else if(k==='click')for(let i=0;i<9;i++)burst(t+i*.055+Math.random()*.02,.014,'bandpass',2600+Math.random()*900,.2*v,3);else if(k==='snap'){burst(t,.05,'bandpass',1700,.5*v,1.2);tone(130,t,.002,.35*v,.14,'triangle',52);}
+    else if(k==='monkey'){for(let i=0;i<6;i++)tone((1250+Math.random()*300)*R0,t+i*.12,.012,.06*v,.09,'sawtooth',1750);}else if(k==='howl')voice(135,175,3.4,.5,300,620,17,.9);else if(k==='macaw'){for(let i=0;i<2;i++){tone(980*R0,t+i*.42,.02,.055*v,.3,'sawtooth',700);tone(1430*R0,t+i*.42,.02,.04*v,.28,'square',980);}}else if(k==='whistle')tone(1500,t,.05,.07*v,.7,'sine',2500);
+    else if(k==='twang'){tone(196,t,.002,.22*v,.22,'triangle',150);burst(t,.10,'bandpass',2400,.12*v,.9);}else if(k==='puff'){burst(t,.10,'bandpass',1500,.5*v,.7,500);tone(240,t,.002,.18*v,.08,'sine',90);}else if(k==='heart'){tone(58,t,.01,.34*v,.13,'sine',40);tone(52,t+.2,.01,.26*v,.13,'sine',38);}else if(k==='hurt')voice(230,150,.28,.22,700,1100,0,.02);}
   function bell(v){const t=N(),f=520+Math.random()*260;for(const [r,a] of [[1,1],[2.76,.5],[5.4,.25]])tone(f*r,t,.004,.05*v*a,.7/r+.3);}
   const live=()=>ac&&on;
   const HORN={car:[[415,523]],bus_zurich:[[277.2],[329.6],[220]],bus_pokhara:[[523],[659],[784],[1047],[784],[1047]],moto:[[520]],bike:null,boat:[[196,247]],cow:null};
@@ -34,7 +45,7 @@ export function sound(h){
       const S=v&&v.snd;if(S&&v.k.engine){const r=v.k.engine[0]*(1+v.rpm*v.k.engine[1]);for(const o of eng.os)o.frequency.setTargetAtTime(r*o.r,t,.05);eng.f.frequency.setTargetAtTime(300+v.rpm*v.k.engine[2]+v.load*500,t,.06);eng.g.gain.setTargetAtTime(v.k.engine[3]*(.45+v.load*.55),t,.08);}else eng.g.gain.setTargetAtTime(0,t,.1);
       screech.gain.setTargetAtTime(v&&v.slip>.25&&v.grounded&&v.onRoad&&h.snow()<.1?Math.min(.09,v.slip*.06):0,t,.04);
       if((wT-=dt)<0){wT=.5;let wet=0;const px=player.pos.x,pz=player.pos.z;for(let i=0;i<8;i++){const a=i*Math.PI/4;if(map.height(px+Math.cos(a)*18,pz+Math.sin(a)*18)<-.5)wet++;}
-        const agl=player.pos.y-map.height(px,pz),fall=map.id==='zurich'?ss(140,20,Math.hypot(px+120,pz-(-860+Math.sin(-120*.004)*45))):0;
+        const agl=player.pos.y-map.height(px,pz),fall=map.id==='zurich'?ss(140,20,Math.hypot(px+120,pz-(-860+Math.sin(-120*.004)*45))):map.fallAt?ss(330,30,Math.hypot(px-map.fallAt[0],pz-map.fallAt[1]))*1.5:0;
         water.gain.setTargetAtTime((wet/8*.05+fall*.16)*ss(60,5,agl+fall*40),t,.6);waterF.frequency.setTargetAtTime(500+fall*500+Math.sin(t*.7)*120,t,.4);
         // buskers
         if(ctx.buskers&&(mus-=.5)<0&&R.i<0){mus=2;for(const b of ctx.buskers){const d=Math.hypot(b.x-px,b.z-pz);if(d<48){mus=R.call(b.kind,ss(48,6,d))+2.2+Math.random()*2;break;}}}}
@@ -42,6 +53,7 @@ export function sound(h){
         if(v&&v.k.animal&&player.speed>1)best=Math.min(best,8);if(best<60&&Math.random()<.35)bell(ss(60,6,best));}},
     // steps are barely there: a soft tick on hard ground, a crunch in snow
     step(){if(!live()||R.i>=0)return;const s=h.snow()>.4;burst(N(),.05,s?'highpass':'lowpass',s?1800:420,s?.016:.022);},
+    beast,
     flap(d=5){if(!live())return;const t=N(),v=.05*Math.max(.1,1-d/14);for(let i=0;i<14;i++)burst(t+i*.055+Math.random()*.03,.04,'bandpass',900+Math.random()*900,v*(1-i/18)*3,.9);},
     // digging, hammering, glass, doors
     block(k,dig){if(!live())return;const t=N(),r=.9+Math.random()*.2;if(k==='dirt'){burst(t,.11,'lowpass',620*r,.3,.7);if(dig)burst(t+.05,.09,'bandpass',1500*r,.1,.8);}else if(k==='wood'){tone(210*r,t,.002,.22,.07,'triangle',120);burst(t,.04,'bandpass',1700*r,.13,1.2);}else if(k==='glass'){for(let i=0;i<(dig?6:2);i++)tone((2300+Math.random()*2600)*r,t+i*.018,.001,.05,.12,'sine');if(dig)burst(t,.16,'highpass',3800,.1);}else if(k==='door'){tone(150*r,t,.01,.07,.18,'sawtooth',95);burst(t+.16,.05,'lowpass',700,.16);}else if(k==='no'){tone(880*r,t,.001,.09,.09,'square',700);burst(t,.05,'highpass',2600,.1);}else{burst(t,.07,'bandpass',900*r,.3,1.4);tone(170*r,t,.002,.13,.05,'square',90);if(dig)burst(t+.05,.12,'lowpass',500,.16);}},

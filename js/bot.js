@@ -1,4 +1,4 @@
-import {KB,SMALL} from './kb.js?v=15';
+import {KB,SMALL} from './kb.js?v=16';
 // Answers come from hand-written notes. all-MiniLM-L6-v2 (23 MB, in /models) matches the question to a note; BM25 keyword search is the fallback.
 const TF='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1',EMB='Xenova/all-MiniLM-L6-v2';
 const $=s=>document.querySelector(s);

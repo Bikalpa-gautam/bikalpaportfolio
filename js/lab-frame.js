@@ -1,6 +1,6 @@
 // Three-storey shear frame: M ü + C u̇ + K u = −M·1·a_g. Unit floor masses, equal storey stiffness, 2% Rayleigh damping.
 import * as THREE from 'three';
-import {stage,mesh,mat,smooth,concrete,LAYER,ACC,bindRange} from './lab/stage.js?v=15';
+import {stage,mesh,mat,smooth,concrete,LAYER,ACC,bindRange} from './lab/stage.js?v=16';
 function jacobi3(A){ // eigen-decomposition of a symmetric 3×3 matrix
   const a=A.map(r=>r.slice()),V=[[1,0,0],[0,1,0],[0,0,1]];
   for(let sweep=0;sweep<30;sweep++){
