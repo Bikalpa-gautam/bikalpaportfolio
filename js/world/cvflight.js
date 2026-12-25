@@ -67,10 +67,12 @@ export function startFlight(canvas,o){
   const zFront=400,zBack=-(D+1500),L=zFront-zBack,WX=2200,cell=small?22:15,nx=Math.round(WX/cell),nz=Math.round(L/cell);
   const geo=new THREE.PlaneGeometry(WX,L,nx,nz);geo.rotateX(-Math.PI/2);geo.translate(0,0,(zFront+zBack)/2);
   const pos=geo.attributes.position,H=new Float32Array(pos.count),col=new Float32Array(pos.count*3),mask=new Float32Array(pos.count*2),tmp=[0,0,0,0,0];
-  for(let i=0;i<pos.count;i++){H[i]=height(pos.getX(i),pos.getZ(i));pos.setY(i,H[i]);}
-  const cx=WX/nx,cz=L/nz;
+  // the lines of the mesh run along the river and lie closer together there, so its banks stay smooth on a coarse mesh too
+  const riverX=s=>px(s)+34*Math.sin(s/190);
+  for(let i=0;i<pos.count;i++){const u=pos.getX(i),z=pos.getZ(i),q=u/(WX/2);pos.setX(i,riverX(-z)*(1-q*q)+u*mix(.3,1,ss(0,300,Math.abs(u))));H[i]=height(pos.getX(i),z);pos.setY(i,H[i]);}
+  const cz=L/nz;
   for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const k=j*(nx+1)+i,h=H[k];
-    const gx=(H[j*(nx+1)+Math.min(nx,i+1)]-H[j*(nx+1)+Math.max(0,i-1)])/(cx*2),gz=(H[Math.min(nz,j+1)*(nx+1)+i]-H[Math.max(0,j-1)*(nx+1)+i])/(cz*2);
+    const iR=j*(nx+1)+Math.min(nx,i+1),iL=j*(nx+1)+Math.max(0,i-1),gx=(H[iR]-H[iL])/(pos.getX(iR)-pos.getX(iL)),gz=(H[Math.min(nz,j+1)*(nx+1)+i]-H[Math.max(0,j-1)*(nx+1)+i])/(cz*2);
     tmp[3]=tmp[4]=0;color(pos.getX(k),pos.getZ(k),h,Math.hypot(gx,gz),tmp,gx,gz);col[k*3]=lin(tmp[0]);col[k*3+1]=lin(tmp[1]);col[k*3+2]=lin(tmp[2]);mask[k*2]=tmp[3];mask[k*2+1]=tmp[4];}
   geo.setAttribute('color',new THREE.BufferAttribute(col,3));geo.setAttribute('aMask',new THREE.BufferAttribute(mask,2));geo.computeVertexNormals();
   const gm={groundMat:groundMaterial({fieldPal:['#a6cf5a','#dcc25e','#c99a4e','#9fc6c2*','#e9cf48','#7fb04a','#b3cc6e','#9a7a55','#d9bf63','#8fc04e'],fieldSize:[44,28],terrPal:['#a6cf5a','#9bc957','#b2d26a','#a1cb5e'],hedge:'#5c7f3e'})};crags(gm,45);const ground=new THREE.Mesh(geo,gm.groundMat);ground.receiveShadow=true;scene.add(ground);
