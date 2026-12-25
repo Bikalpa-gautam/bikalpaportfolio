@@ -1,5 +1,5 @@
-import {WIND,ss} from './common.js?v=12';
-import {radio} from './radio.js?v=12';
+import {WIND,ss} from './common.js?v=13';
+import {radio} from './radio.js?v=13';
 // All the sound: wind, water, birds, cowbells, engines, horns, tyres, thunder and the radio. h gives access to the world.
 export function sound(h){
   const {env,player}=h;let ac=null,out=null,wind,windF,motor,water,waterF,rain,rainG,eng,screech,on=false,bellT=0,wT=0,radioI=0,R=null,mus=3,sir=null;
@@ -26,7 +26,7 @@ export function sound(h){
   const api={
     get on(){return on;},get station(){return R?R.name:'';},get radio(){return R;},
     toggle(v=!on){on=v;if(on&&!ac)start();if(ac)(on?ac.resume():ac.suspend());h.onToggle(on);},
-    frame(dt){if(!live())return;const t=N(),f=player.mode==='fly',v=player.veh,map=h.map(),ctx=h.ctx(),W=h.weather.W;
+    frame(dt){if(!live())return;const t=N(),f=player.mode==='fly',v=player.veh||player.host,map=h.map(),ctx=h.ctx(),W=h.weather.W;
       const air=W.roof?.004:f?.1:v&&v.k.type==='balloon'?.05:v?Math.min(.12,player.speed*.0032):.03;
       wind.gain.setTargetAtTime(air+Math.min(.12,WIND.speed*.006),t,.4);windF.frequency.setTargetAtTime(f?900+player.air*20:380+WIND.speed*20+(v?player.speed*16:0),t,.4);
       motor.g.gain.setTargetAtTime(f?player.throttle*.05:0,t,.15);motor.os[0].frequency.setTargetAtTime(60+player.throttle*50,t,.2);
@@ -48,6 +48,7 @@ export function sound(h){
     // two notes going up and down, louder the nearer they are
     siren(v){if(!ac)return;if(!sir){if(!v)return;const o=ac.createOscillator(),g=ac.createGain(),l=ac.createBiquadFilter(),m=ac.createOscillator(),k=ac.createGain();o.type='square';o.frequency.value=505;m.type='square';m.frequency.value=.95;k.gain.value=70;m.connect(k).connect(o.frequency);l.type='lowpass';l.frequency.value=1500;g.gain.value=0;o.connect(l).connect(g).connect(out);o.start();m.start();sir=g;}sir.gain.setTargetAtTime(on?v*v*.045:0,ac.currentTime,.15);},
     alarm(n){if(!live())return;const t=N();for(let i=0;i<Math.min(3,n);i++){tone(740,t+i*.16,.004,.1,.1,'square');tone(988,t+i*.16+.07,.004,.08,.1,'square');}},
+    pop(){if(!live())return;const t=N();burst(t,.09,'bandpass',1400,.3,.7);for(let i=0;i<5;i++)tone(1200+Math.random()*1500,t+.05+i*.045,.002,.03,.12,'triangle');},
     pass(){if(live())tone(420,N(),.02,.06,.25,'sawtooth',150);},
     coin(){if(!live())return;const t=N();tone(988,t,.003,.07,.09,'square');tone(1319,t+.07,.003,.07,.28,'square');},
     ring(){if(!live())return;const t=N();for(let i=0;i<2;i++)for(const [f,d] of [[1175,0],[1397,.09],[1760,.18]])tone(f,t+i*.42+d,.004,.05,.16,'triangle');},
@@ -65,7 +66,7 @@ export function sound(h){
     shutter(){if(!live())return;const t=N();burst(t,.03,'highpass',2500,.22);burst(t+.09,.04,'highpass',1800,.18);},
     bang(d=100){if(!live())return;const t=N()+d/343,p=Math.min(.32,26/d);tone(150,t,.002,p,.3,'sine',38);burst(t,.9,'lowpass',900,p*.9,.5,160);burst(t+.25,.8,'highpass',4200,p*.12);},
     // radio: one press goes to the next song, after the last comes silence
-    tune(i){if(!ac)return '';radioI=i===undefined?radioI:i;if(radioI>=R.n||radioI<0){R.stop();return '';}R.play(radioI);return R.name;},
+    tune(i,at=0){if(!ac)return '';radioI=i===undefined?radioI:i;if(radioI>=R.n||radioI<0){R.stop();return '';}R.play(radioI,at);return R.name;},
     nextStation(){if(!live())return null;radioI=R.i<0?(radioI>=R.n?0:radioI):R.i+1;const n=api.tune(radioI);if(!n)radioI=99;return n;},
     radioOn(){if(live()&&R.i<0&&radioI<R.n)return api.tune(radioI);return '';},radioOff(){if(R){if(R.i>=0)radioI=R.i;R.stop();}},
     ownSongs(l){if(!live())return 0;return R.files(l);}

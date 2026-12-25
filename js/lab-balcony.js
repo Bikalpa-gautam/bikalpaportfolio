@@ -1,8 +1,8 @@
 // Load test: a 2 m concrete balcony with a made-up capacity. The moment at the wall is Σ m·g·z, so where things land matters.
 import * as THREE from 'three';
-import {stage,mesh,mat,INK,lab} from './lab/stage.js?v=12';
-import {Player} from './world/player.js?v=12';
-import {plant} from './world/common.js?v=12';
+import {stage,mesh,mat,INK,lab} from './lab/stage.js?v=13';
+import {Player} from './world/player.js?v=13';
+import {plant} from './world/common.js?v=13';
 const G=9.81,MU=30000,DEPTH=2,HALF=2.6,FLOOR=3;
 const box=(w,h,d,c,x,y,z,p)=>mesh(new THREE.BoxGeometry(w,h,d),mat(c),x,y,z,p);
 const cyl=(rt,rb,h,c,x,y,z,p,seg=14)=>mesh(new THREE.CylinderGeometry(rt,rb,h,seg),mat(c),x,y,z,p);

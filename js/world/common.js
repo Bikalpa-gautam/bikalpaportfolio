@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {embody,crew} from './human.js?v=12';
+import {embody,crew} from './human.js?v=13';
 // Shared building blocks for both places.
 export const C=h=>new THREE.Color(h);
 // Season and weather: snow settles on whatever faces up, rain darkens and shines. std() materials take part unless {dry:true}.

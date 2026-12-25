@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {GFX,std as std0,rbox,mergeSoft} from './common.js?v=12';
+import {GFX,std as std0,rbox,mergeSoft} from './common.js?v=13';
 // Car bodies pulled over cross-sections, the way a clay model is swept: one table per car gives width, sill, shoulder and roof along
 // its length; wheel arches are cut by raising the lower edge. The same shapes serve the cars to drive and the traffic.
 // All designs are our own.
@@ -67,7 +67,7 @@ function rimMat(c){const m=S('#ffffff',{roughness:.42,metalness:.4,vertexColors:
 // a car to drive: returns a group with M.w wheels, M.l lamps (front, rear, front, rear), M.paint
 export function buildCar(type,c,M={}){const g=new THREE.Group(),A=carKit(type,true),put=(geo,m,cast=true,keep=false)=>{if(!geo)return null;const q=new THREE.Mesh(geo.clone(),m);q.castShadow=cast;q.receiveShadow=true;q.userData.keep=keep;g.add(q);return q;};
   M.paint=PAINT(c);put(A.paint,M.paint);put(A.dark,S('#17191e',{roughness:.65}));put(A.chrome,S('#d7dbe0',{roughness:.18,metalness:.9}));put(A.seat,S(M.leather||(type==='cabrio'?'#efe0c6':'#5a3b2a'),{roughness:.6}));
-  M.glass=new THREE.MeshPhysicalMaterial({color:M.tint||(type==='cabrio'?'#c8dbe4':'#0f1720'),roughness:.04,metalness:.2,transparent:true,opacity:type==='cabrio'?.35:.78,envMapIntensity:1.6,side:THREE.DoubleSide});const gl=put(A.glass,M.glass,false,true);if(gl)gl.renderOrder=1;
+  M.glass=new THREE.MeshPhysicalMaterial({color:M.tint||(type==='cabrio'?'#c8dbe4':'#0f1720'),roughness:.04,metalness:.2,transparent:true,opacity:type==='cabrio'?.35:.52,envMapIntensity:1.6,side:THREE.DoubleSide});const gl=put(A.glass,M.glass,false,true);if(gl)gl.renderOrder=1;
   const f=S('#fdf6e3',{emissive:new THREE.Color('#fff2d0'),emissiveIntensity:.12,roughness:.2}),r=S('#8f1410',{emissive:new THREE.Color('#ff2314'),emissiveIntensity:.05,roughness:.25});put(A.lf,f,false,true);put(A.lr,r,false,true);M.l=[f,r];M.w=[];
   for(const [x,y,z,R,w,front,s] of A.wheels){const W=wheelGeo(R,w,M.rims||(type==='super'?10:type==='muscle'?5:type==='suv'?6:5)),st=new THREE.Group(),sp=new THREE.Group();st.position.set(x,y,z);st.add(sp);{const q=new THREE.Mesh(W.clone(),M.rimM??=rimMat(M.rim));q.castShadow=true;q.userData.keep=true;sp.add(q);}g.add(st);M.w.push({st,sp,front,r:R});void s;}
   // the light under a tuned car

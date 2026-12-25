@@ -1,9 +1,9 @@
 import * as THREE from 'three';
-import {std,add,inst,ss,mix,fbm,ridge,rnd,reseed,pick,C,GFX,COARSE,houses,plant,meshH,boulders,hullGeo,bunting,glow,WIND,paint2,paint} from './common.js?v=12';
-import {sea,isleColor} from './isles.js?v=12';
-import {Kit,palms,cityNight} from './city.js?v=12';
-import {loadPeople,staff,stranger} from './human.js?v=12';
-import {model} from './vehicles.js?v=12';
+import {std,add,inst,ss,mix,fbm,ridge,rnd,reseed,pick,C,GFX,COARSE,houses,plant,meshH,boulders,hullGeo,bunting,glow,WIND,paint2,paint} from './common.js?v=13';
+import {sea,isleColor} from './isles.js?v=13';
+import {Kit,palms,cityNight} from './city.js?v=13';
+import {loadPeople,staff,stranger} from './human.js?v=13';
+import {model} from './vehicles.js?v=13';
 // The work as a voyage: scrolling sails a small boat from island to island, from the golden hour into the night of Naya Bay.
 // On every island stands one project, moving the way the project does.
 export const SEG=138,D0=118;

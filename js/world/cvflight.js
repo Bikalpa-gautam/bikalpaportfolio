@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import {Player} from './player.js?v=12';
-import {loadPeople,staff} from './human.js?v=12';
-import {fbm,ridge,ss,mix,hash,rnd,reseed,pick,inst,setInst,std,sway,groundMaterial,houses,clouds,lin,paint,paint2,alpine,bunting,WIND} from './common.js?v=12';
+import {Player} from './player.js?v=13';
+import {loadPeople,staff} from './human.js?v=13';
+import {fbm,ridge,ss,mix,hash,rnd,reseed,pick,inst,setInst,std,sway,groundMaterial,houses,clouds,lin,paint,paint2,alpine,bunting,WIND} from './common.js?v=13';
 // The CV as a flight: scrolling moves the wing forward along a valley. Each entry is a turnpoint cylinder;
 // the landscape changes with the chapter and the day runs from morning to a sunset landing.
 

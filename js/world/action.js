@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import {ss,meshH,WIND,GFX,glow} from './common.js?v=12';
-import {progress as S,save} from './play.js?v=12';
-import {crew,Person} from './human.js?v=12';
+import {ss,meshH,WIND,GFX,glow} from './common.js?v=13';
+import {progress as S,save} from './play.js?v=13';
+import {crew,Person} from './human.js?v=13';
 // What makes a place an open world: money, a police force that takes its job seriously (nobody is ever hurt; the worst that happens is a fine),
 // jumps and drifts that pay, near misses, a garage, and jobs that all have something to do with building things.
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),R=Math.random;
@@ -56,6 +56,7 @@ export class Action{
       const f=Math.abs(v.sp);if(v.grounded&&v.slip>.42&&f>8&&v.onRoad){this.drift+=f*dt*(1+v.slip)*2.2;this.dT=.9;}else if(this.drift>0&&(this.dT-=dt)<0){if(this.drift>90)this.pay(this.drift/6,'Drift');this.drift=0;}this.h.drifting(this.drift>90?Math.round(this.drift):0);
       if(!v.grounded){const agl=v.y-this.h.gh(v.x,v.z,v.y);v.peak=Math.max(v.peak||0,agl);if(v.air>.28&&agl>2.6&&f>15&&(this.sl=(this.sl||0)+dt/Math.max(.35,this.slow))<1.5)k=.36;}
       else{if(v.peak>2.4&&this.lastAir>.7){const pay=this.lastAir*70+v.peak*14;this.pay(pay,this.lastAir.toFixed(1)+' s',this.lastAir>1.8);S.n.air=Math.max(S.n.air||0,+this.lastAir.toFixed(1));save();}v.peak=0;this.sl=0;}this.lastAir=v.grounded?0:v.air||0;
+      if((v.wh||0)>.3&&v.grounded)this.wheel=(this.wheel||0)+f*dt;else if(this.wheel){if(this.wheel>22)this.pay(this.wheel*1.1,'Wheelie');this.wheel=0;}
       // close calls
       if(f>17)for(const c of this.ctx.cars)for(const a of c.list){if(a.off||a.x===undefined)continue;const dx=a.x-v.x,dz=a.z-v.z;if(Math.abs(dx)>6||Math.abs(dz)>6)continue;const s=Math.sin(v.yaw),co=Math.cos(v.yaw),l=Math.abs(dx*co-dz*s),q=Math.abs(dx*s+dz*co);if(q<2.4&&l>1.9&&l<3.1){const n=performance.now();if(n-(this.near.get(a)||0)>4000){this.near.set(a,n);this.pay(8+f*.5,'Close');v.nos=Math.min(1,(v.nos??1)+.14);this.h.sfx.pass();}}}
       // far too fast with a patrol car around
@@ -64,7 +65,7 @@ export class Action{
     if(this.h.still())k=1;this.slow+=(k-this.slow)*Math.min(1,dt*(k<this.slow?16:5));}
   /* ---------- jobs ---------- */
   start(j){const F=this.h.fleet,p=this.h.player;this.quit(false,true);let from=j.from,stops=j.stops;if(j.places){stops=j.places.map(id=>this.map.places.find(q=>q.id===id)).filter(Boolean).map(q=>{const N=this.h.play.net();let b=N[0],d=1e9;for(const n of N){const e=Math.hypot(n.x-q.pos[0],n.z-q.pos[1]);if(e<d&&n.e.length){d=e;b=n;}}return [b.x,b.z];});from=stops.shift();}
-    const n=stops[0],yaw=j.yaw??(n?Math.atan2(n[0]-from[0],n[1]-from[1]):0),v=F.spawn(j.veh,from[0],from[1],yaw,j.c,{tune:1});F.enter(v);p.camYaw=yaw;F.fresh=.6;this.job={j,v,stops,i:0,t:j.time,dmg:0,ok:1};this.h.play.quit();this.next();if(j.rule==='lose'){this.heat=0;setTimeout(()=>{if(this.job&&this.job.j===j){this.offence(3.3);this.job.run=1;}},1200);}this.h.task(true);this.h.toast(j.name);this.h.sfx.chime(0);}
+    const n=stops[0],yaw=j.yaw??(n?Math.atan2(n[0]-from[0],n[1]-from[1]):0),v=F.spawn(j.veh,from[0],from[1],yaw,j.c,{tune:1});F.enter(v);p.camYaw=yaw;this.job={j,v,stops,i:0,t:j.time,dmg:0,ok:1};this.h.play.quit();this.next();if(j.rule==='lose'){this.heat=0;setTimeout(()=>{if(this.job&&this.job.j===j){this.offence(3.3);this.job.run=1;}},1200);}this.h.task(true);this.h.toast(j.name);this.h.sfx.chime(0);}
   next(){const J=this.job,s=J.stops[J.i];if(s)this.h.play.aim(s[0],s[1]);else if(J.j.rule!=='lose')this.finish();}
   finish(){const J=this.job,left=J.t/J.j.time,b=Math.round(J.j.pay*(1+left*.6)*(1-(J.dmg||0)*.5));this.job=null;this.h.play.clear();this.h.task(false);S.n.jobs={...(S.n.jobs||{}),[J.j.id]:Math.max(b,(S.n.jobs||{})[J.j.id]||0)};this.pay(b,J.j.name,true);this.h.sfx.chime(7);const p=this.h.player.pos;for(let i=0;i<6;i++)this.h.play.shots.push([.3+i*.3,p.x+(R()-.5)*70,p.y+26+R()*18,p.z+(R()-.5)*70]);}
   quit(say=true,silent=false){if(!this.job)return;this.job=null;this.h.play.clear();this.h.task(false);if(!silent){this.h.sfx.block('no');void say;this.h.toast('Not today');}}
