@@ -73,7 +73,7 @@ function wallMat(nep){const lite=GFX.lite,m=new THREE.MeshStandardMaterial({colo
       #else
       if(!front&&r3<.1)has=0.;
       #endif
-      if(front&&vF.w>2.5&&c.y<.5){float dx=W*.5+vF.y;if(abs(x-dx)<.75){type=2;has=y>0.?1.:0.;cx=dx;ww=.98;wh=2.1;y0=.04;}else if(abs(cx-dx)<ww*.5+.66)has=0.;}
+      if(front&&vF.w>2.5&&c.y<.5){float dx=W*.5+vF.y;if(nx<1.5){ww=min(ww,W*.3);cx=W*.72;}if(abs(x-dx)<.75){type=2;has=y>0.?1.:0.;cx=dx;ww=.98;wh=2.1;y0=.04;}else if(abs(cx-dx)<ww*.5+.62)has=0.;}
       vec4 R=vec4(cx-ww*.5,y0,cx+ww*.5,y0+wh);float sw=chalet?.09:.13,px=max(aa.x/bw,aa.y/fh)*1.43,lod=smoothstep(.16,.4,px),flat_=smoothstep(.05,.2,px);
       #ifndef NEP
       if(timber&&y>(nf>1.5?fh:.45)){vec3 wd=mix(vec3(.115,.045,.03),vec3(.09,.06,.042),step(.21,s1))*(.75+.5*texture(uSC,vec3(vM*vec2(.9,.12)+seed,11.)).r/uSM[11].r*.5);float b=.085,k=0.;vec2 f=vec2(abs(fract(x/bw+.5)-.5)*bw,abs(fract(y/fh+.5)-.5)*fh);if(attic)f=vec2(min(abs(x-W*.27),abs(x-W*.73)),abs(y-H));
@@ -172,7 +172,7 @@ const gableWall=(ov,t=.05)=>{const s=1-1/ov-t,p=z=>[[-.5,0,z],[.5,0,z],[.5,s,z],
 // list items: {x,z,w,d,h,ry,body,roof,type:'hip'|'gable'|'flat'|'chalet',tank,top,trim}
 export function houses(scene,map,list,night,col){const Z=map.id==='zurich',nep=!Z&&(map.id==='pokhara'||list.some(o=>o.type==='flat')),lite=GFX.lite;
   const bodies=[],gw=[],cw=[],hips=[],gables=[],slabs=[],para=[],tanks=[],plinths=[],balc=[],ridge=[],pipe=[];
-  for(const o of list){const y=map.height(o.x,o.z),t=o.type||'hip',cs=Math.cos(o.ry),sn=Math.sin(o.ry),[nf,fh]=floors(o.h),seed=Math.abs(Math.sin(o.x*3.7+o.z*1.3))*90,kind=nep?0:t==='chalet'?2:Z&&Math.hypot(o.x+5,o.z+50)<150?0:1,S=q=>[kind+nf*10,fh,q,seed],F=[0,0,.5,3];
+  for(const o of list){const y=map.height(o.x,o.z),t=o.type||'hip',cs=Math.cos(o.ry),sn=Math.sin(o.ry),[nf,fh]=floors(o.h),seed=Math.abs(Math.sin(o.x*3.7+o.z*1.3))*90,kind=nep?0:t==='chalet'?2:Z&&Math.hypot(o.x+5,o.z+50)<150?0:1,S=q=>[kind+nf*10,fh,q,seed],F=[0,Math.floor(o.w/2.5+.35)<2?-o.w*.2:0,.5,3];
     const at=(lx,yy,lz)=>({x:o.x+cs*lx+sn*lz,y:y+yy,z:o.z-sn*lx+cs*lz,ry:o.ry});o.parts=[];const wall=(l,q)=>{l.push(q);o.parts.push([l,l.length-1]);};
     wall(bodies,{x:o.x,y:y+o.h/2-.6,z:o.z,sx:o.w,sy:o.h+1.2,sz:o.d,ry:o.ry,c:o.body,S:S(o.h/2-.6),F});
     if(t==='flat'){const tr=o.trim||'#bdb6aa';slabs.push({x:o.x,y:y+o.h-.13,z:o.z,sx:o.w*1.06,sy:.26,sz:o.d*1.06,ry:o.ry,c:tr});if(!lite)para.push({x:o.x,y:y+o.h,z:o.z,sx:o.w*1.04,sy:.42,sz:o.d*1.04,ry:o.ry,c:seed%1<.5?o.body:tr});

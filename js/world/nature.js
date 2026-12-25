@@ -18,9 +18,9 @@ export function ranges(scene,upd,layers){
       float vn(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return texture2D(uNz,(i+f+.5)/256.).r;}
       // ridges run down from the summits and split on the way
       float rg(vec2 p){float s=0.,a=.5;for(int i=0;i<${lite?2:4};i++){float n=1.-abs(vn(p)*2.-1.);s+=a*n*n;p=p*2.+vec2(0.,17.);a*=.5;}return s;}
-      void main(){float a=atan(vP.z,vP.x);vec2 d2=vec2(cos(a),sin(a));float w=vn(d2*9.+uS+vP.y*.004)*1.6+vn(d2*23.-uS)*.7,y=vP.y;vec2 p=vec2(a*40.7436654+w,y/uR*22.+uS*3.);
+      void main(){float a=atan(vP.z,vP.x);vec2 d2=vec2(cos(a),sin(a));float w=vn(d2*9.+uS+vP.y*.004)*1.6+vn(d2*23.-uS)*.7,y=vP.y;float big=smoothstep(110.,420.,vT);vec2 p=vec2(a*40.7436654+w,y/uR*mix(58.,22.,big)+uS*3.);p.x+=(1.-big)*(vn(p*.9+31.)-.5)*1.7;
         const float e=.045;float g=rg(p),gx=(rg(p+vec2(e,0.))-g)/e,gy=(rg(p+vec2(0.,e))-g)/e;
-        vec3 T=vec3(-d2.y,0.,d2.x),I=vec3(-d2.x,0.,-d2.y),N=normalize(I+vec3(0.,.62,0.)-T*gx*.95-vec3(0.,1.,0.)*gy*.35);
+        vec3 T=vec3(-d2.y,0.,d2.x),I=vec3(-d2.x,0.,-d2.y),N=normalize(I+vec3(0.,mix(1.1,.62,big),0.)-T*gx*mix(.5,.95,big)-vec3(0.,1.,0.)*gy*.35);
         float rel=clamp(y/max(vT,1.),0.,1.),f=vn(p*3.1+5.)*.6+vn(p*7.7)*.4,sn=smoothstep(uSY-90.,uSY+110.,y+(g-.55)*190.+(f-.5)*90.)*smoothstep(.16,.42,N.y+(f-.5)*.25);
         vec3 c=mix(uDark,uRock,smoothstep(.25,.75,rel+(f-.5)*.5))*(.62+.55*f)*(.55+.6*g);
         // woods on the lower slopes; in winter the open land between them is white and the trees are dusted
