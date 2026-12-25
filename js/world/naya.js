@@ -45,6 +45,8 @@ export const NAYA={
     if(z<-540)h+=9*Math.exp(-((x-62)**2+(z+606)**2)/500);
     // across the bridge
     const w=ellipse(x,z,-640,20,158,292,0)+n*.35;h=mix(h,3.4,ss(1.1,.94,w));
+    // the bank under the far end of the bridge
+    if(x<-474&&x>-530&&Math.abs(z+40)<20)h=Math.max(h,mix(-6,3.3,ss(-474,-480,x)*ss(19,11,Math.abs(z+40))));
     // limestone towers standing in the sea, a coral key with a lagoon, a rocky islet
     if(x<-230&&z>380)for(const [a,b,H,R] of KARST){const d2=(x-a)**2+(z-b)**2;if(d2>R*9)continue;const q=Math.sqrt(d2/R)*(1+(fbm(x*.05+a,z*.05)-.5)*.5);h=Math.max(h,H*ss(1.16,.78,q)*(.72+.5*fbm(x*.045+a,z*.045+b))-4*ss(.95,1.35,q));}
     {const d=Math.hypot(x-KEY[0],(z-KEY[1])*1.15)/78+n*.6;h=Math.max(h,mix(-6,2.6,ss(1.15,.82,d))-4.2*ss(.5,.24,d));}

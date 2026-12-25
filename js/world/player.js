@@ -98,7 +98,7 @@ export class Player{
     if(this.pos.y>520)this.pos.y=520;
     if(this.mode==='walk'){
             for(const [cx,cz,cr] of this.col){const dx=this.pos.x-cx,dz=this.pos.z-cz;if(Math.abs(dx)>cr+1||Math.abs(dz)>cr+1)continue;const d=Math.hypot(dx,dz),m=cr+.45;if(d<m&&d>1e-4){this.pos.x=cx+dx/d*m;this.pos.z=cz+dz/d*m;}}
-            if(this.solids)this.solids.push(this.pos,.42);
+            if(this.solids)this.solids.push(this.pos,.42,1.7,this.plat.some(p=>p.stair&&this.platY(p,this.pos.x,this.pos.z)!==null)?1.2:.45);
             if(this.walls)this.hitWall=this.walls(this.pos,prev);if(this.vox){this.vox.walls(this.pos,this.vel);const c=this.vox.ceiling(this.pos.x,this.pos.y,this.pos.z);if(c!==null&&this.vel.y>0){this.pos.y=Math.min(this.pos.y,c);this.vel.y=0;}
               if(this.vox.ladderAt(this.pos.x,this.pos.y,this.pos.z)){this.vel.y=inp.jump||inp.y>0?3.4:inp.run||inp.y<0?-3.2:0;this.pos.y=prev.y+this.vel.y*dt;this.climb=true;}else{if(this.climb&&this.vel.y>0&&inp.y>0)this.vel.y=4.6;this.climb=false;}}
     }

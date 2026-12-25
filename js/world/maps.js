@@ -55,7 +55,7 @@ const zRiver=z=>-3+(z-25)*.35+Math.sin(z*.03)*6,tx=z=>zRiver(z)-24;
 const LAKE=[[-3,25],[110,190],[250,420],[400,625],[430,665],[560,840],[700,1010],[820,1180]],LW=[8,55,62,48,12,42,38,36];
 const rhineZ=x=>-860+Math.sin(x*.004)*45,FALLS=-120;
 const ALPS=[[-150,715,70,100],[10,760,60,120],[330,700,60,92],[-320,700,60,80],[150,800,46,150]],LIND=[-45.5,-46],HB=[-76,-124],POLY=[[-29,-80],[37,-80]];
-const rail=(ctx,x,z,L,W)=>{const a=-Math.atan(.35);for(const e of [-1,1])(ctx.walls3??=[]).push([x+Math.sin(a)*e*(W/2-.13),z+Math.cos(a)*e*(W/2-.13),L/2,.15,a,2.5,3.95]);};
+const rail=(ctx,x,z,L,W)=>{const a=Math.atan(.35);for(const e of [-1,1])(ctx.walls3??=[]).push([x+Math.sin(a)*e*(W/2-.13),z+Math.cos(a)*e*(W/2-.13),L/2,.15,a,2.5,3.95]);};
 // a point on the lake shore: segment i at t, side s (1 = west, -1 = east), extra distance off the water line
 function shore(i,t,s,off){const [ax,az]=LAKE[i],[bx,bz]=LAKE[i+1],l=Math.hypot(bx-ax,bz-az),nx=-(bz-az)/l,nz=(bx-ax)/l,w=mix(LW[i],LW[i+1],t)+off;return [mix(ax,bx,t)+nx*w*s,mix(az,bz,t)+nz*w*s];}
 // the groomed run down the Glärnisch: x, z, height
@@ -211,8 +211,8 @@ export const ZURICH={
       // a flight of steps up along the wall
       const sm=ashlar('#bdb39e'),n=13;for(let i=0;i<n;i++){const a=mix(1.98,1.16,i/(n-1)),r=9.75,c=Math.cos(a),q=Math.sin(a),y=mix(6.1,9.02,i/(n-1)),dx=-q*r,dz=c*r*1.42;add(sq,new THREE.BoxGeometry(1.75,y+1,Math.hypot(dx,dz)*.82/(n-1)+.12),sm,c*r,(y-1)/2,q*r*1.42,Math.atan2(dx,dz));}
       scene.add(mass(bake(sq),.25));this.pad=(x,z)=>{const u=(x-LIND[0])/8.6,v=(z-LIND[1])/12.2;return u*u+v*v<1?9.29:null;};}
-    for(const z of [-70,-20]){const x=zRiver(z);const b=bake(stoneBridge(18,6,3));b.position.set(x,3.1,z);b.rotation.y=-Math.atan(.35);scene.add(b);rail(ctx,x,z,18,6);plat.push({seg:[x-8.5*.94,z+8.5*.33,x+8.5*.94,z-8.5*.33],w:5.5,y:3.1});}
-    { const z=10,x=zRiver(z);const b=bake(stoneBridge(22,8,4));b.position.set(x,3.1,z);b.rotation.y=-Math.atan(.35);scene.add(b);rail(ctx,x,z,22,8);plat.push({seg:[x-10.5*.94,z+10.5*.33,x+10.5*.94,z-10.5*.33],w:7.5,y:3.1});}
+    for(const z of [-70,-20]){const x=zRiver(z);const b=bake(stoneBridge(18,6,3));b.position.set(x,3.1,z);b.rotation.y=Math.atan(.35);scene.add(b);rail(ctx,x,z,18,6);plat.push({seg:[x-8.5*.94,z+8.5*.33,x+8.5*.94,z-8.5*.33],w:5.5,y:3.1});}
+    { const z=10,x=zRiver(z);const b=bake(stoneBridge(22,8,4));b.position.set(x,3.1,z);b.rotation.y=Math.atan(.35);scene.add(b);rail(ctx,x,z,22,8);plat.push({seg:[x-10.5*.94,z+10.5*.33,x+10.5*.94,z-10.5*.33],w:7.5,y:3.1});}
     const quay=[];for(let z=-560;z<26;z+=4)for(const s of [-1,1]){const x=zRiver(z)+s*6.2;quay.push({x,y:.6,z,sx:1,sy:2.2,sz:4.2,ry:Math.atan(.35),c:'#aaa291'});}
     scene.add(inst(new THREE.BoxGeometry(1,1,1),ashlar('#ffffff',{span:1.9}),quay,false),inst(new THREE.BoxGeometry(1.3,.16,1),ashlar('#ffffff',{span:1.3}),quay.map(q=>({...q,sx:1,sy:1,y:1.74,c:'#bfb7a5'})),false));
     hauptbahnhof(scene,this,ctx);polybahn(scene,this,ctx);chinagarten(scene,this,ctx);
@@ -635,9 +635,12 @@ export const POKHARA={
     mist(scene,upd,mistSpots(this,[[0,40,320],[330,0,700],[760,-60,260],[-300,250,500],[500,250,600]],80));
   }
 };
-function bindhyabasini(scene,map,{col,upd}){
+function bindhyabasini(scene,map,{col,upd,plat}){
   const [x,z]=BINDHYA,y=map.height(x,z),g=new THREE.Group();g.position.set(x,y-.2,z);
-  const wh=lime('#ece6d8',{flatShading:false,span:3}),pl=ashlar('#bdb39e');add(g,new THREE.BoxGeometry(22,1.2,22),pl,0,.6,0);add(g,new THREE.BoxGeometry(22.3,.14,22.3),flags('#b9ad9a',.7),0,1.16,0);add(g,new THREE.BoxGeometry(14,1,14),pl,0,1.6,0);add(g,new THREE.BoxGeometry(14.3,.14,14.3),flags('#c3b8a5',.6),0,2.08,0);for(const [w,o,y0] of [[4,7,1.2],[5,11,0]])for(let i=0;i<4;i++)add(g,new THREE.BoxGeometry(w,.26,.4),pl,0,y0+.13+i*.26,o+1.4-i*.4);
+  const wh=lime('#ece6d8',{flatShading:false,span:3}),pl=ashlar('#bdb39e');add(g,new THREE.BoxGeometry(22,8,22),pl,0,-2.8,0);add(g,new THREE.BoxGeometry(22.3,.14,22.3),flags('#b9ad9a',.7),0,1.16,0);add(g,new THREE.BoxGeometry(14,1,14),pl,0,1.6,0);add(g,new THREE.BoxGeometry(14.3,.14,14.3),flags('#c3b8a5',.6),0,2.08,0);for(const [w,o,y0] of [[4,7,1.2],[5,11,0]])for(let i=0;i<4;i++)add(g,new THREE.BoxGeometry(w,.26,.4),pl,0,y0+.13+i*.26,o+1.4-i*.4);
+  // the slope falls away in front: the steps go on down to the grass
+  for(let i=1;i<20;i++){const t=.26-.3*i,q=12.45+.3*i;add(g,new THREE.BoxGeometry(5,1.4,.31),pl,0,t-.7,q);if(y-.2+t<map.height(x,z+q)+.3){plat.push({seg:[x,z+q+.2,x,z+11],w:4.9,stair:1,yf:(X,Z)=>{const d=Z-z;return y-.2+(d>12.45?.41-(d-12.45):Math.min(1.24,.41+(12.45-d)*.65));}});break;}}
+ 
   const prof=[];for(let i=0;i<=44;i++){const t=i/44;prof.push(new THREE.Vector2(3.3*(1-t*t*.82)+.2+(i%4<2?.09:0),2+t*11));}
   const sh=new THREE.Mesh(new THREE.LatheGeometry(prof,8),lime('#ece6d8',{span:2.4}));sh.castShadow=true;sh.receiveShadow=true;g.add(sh);for(let i=0;i<4;i++){const a=i*Math.PI/2;add(g,new THREE.ConeGeometry(.9,5.6,4),wh,Math.sin(a)*2.9,4.7,Math.cos(a)*2.9,a+Math.PI/4);}
   add(g,new THREE.SphereGeometry(.9,18,12).scale(1,.7,1),gold(),0,13.3,0);add(g,new THREE.ConeGeometry(.22,2.2,10),gold(),0,14.9,0);add(g,new THREE.SphereGeometry(.34,12,8),gold(),0,14,0);

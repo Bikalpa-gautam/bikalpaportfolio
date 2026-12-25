@@ -56,6 +56,8 @@ export function dodge(ctx,map,lat){const S=ctx.solids,H=new Map(),done=new Map()
       let k=-lo;if(b===n)for(let j=0;j<K;j++)if(C[(m-1)*K+j]<C[(m-1)*K+k])k=j;for(let e=m-1;e>=0;e--){pl[a+e]=q(k+lo);stop[a+e]=bad(a+e,pl[a+e]);k=F[e*K+k];}i=b;}
     return any?{pl,stop,n}:null;};
   for(const v of ctx.people||[]){let a=done.get(v.cv.curve);if(!a)done.set(v.cv.curve,a={});if(a[v.sd]===undefined)a[v.sd]=path(v.cv,v.sd);v.way=a[v.sd];if(v.way){let i=Math.round(v.u*v.way.n),k=0;while(v.way.stop[i]&&k<400){k++;i=(i+1)%(v.way.n+1);}v.u=i/v.way.n;}}
+  // nobody stands inside a wall either
+  if(S&&ctx.crew)for(const p of ctx.crew.list){if(p.hero||p.M||!S.inside(p.x,p.y+1,p.z,.1))continue;const q={x:p.x,y:p.y,z:p.z};S.push(q,.45);p.x=q.x;p.z=q.z;}
   return done;}
 // low things of the new city that one would otherwise walk through: planters, walls, benches, pillars, sheds
 export function low(ctx,map,B){const S=ctx.solids,add=[];for(const b of B||[]){const [x,z,hw,hd,ry,y0,y1]=b,g=Math.max(meshH(map,x,z),S.top(x,z,y0+.35)??-99);if(y0>g+1.2||y1<g+.35||S.inside(x,(Math.max(y0,g)+y1)/2,z))continue;if(ctx.plat.some(p=>p.seg||p.at?false:x>p.x0-.5&&x<p.x1+.5&&z>p.z0-.5&&z<p.z1+.5))continue;add.push([...b,y1<g+.8?{lo:1}:{}]);}for(const b of add)S.add(...b);
