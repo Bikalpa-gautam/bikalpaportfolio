@@ -429,8 +429,11 @@ export function clouds(scene,upd,size,thermals=[],bands=[]){
 export function stars(scene,night){
   const sp=new Float32Array(2600*3);for(let i=0;i<2600;i++){const u=rnd()*Math.PI*2,v=Math.acos(rnd()*.95);sp.set([Math.sin(v)*Math.cos(u)*2800,Math.cos(v)*2800,Math.sin(v)*Math.sin(u)*2800],i*3);}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(sp,3));
-  const p=new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:2,sizeAttenuation:false,transparent:true,opacity:0,fog:false,depthWrite:false}));scene.add(p);
-  night.push(k=>{p.material.opacity=k;p.visible=k>.02;});return p;
+  // most of them faint, a few bright, some warm and some blue, and none in the haze above the horizon
+  const p=new THREE.Points(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,fog:false,blending:THREE.AdditiveBlending,uniforms:{k:{value:0},s:{value:1}},
+    vertexShader:`uniform float s;varying vec3 vC;float h(float n){return fract(sin(n)*43758.5453);}void main(){float i=float(gl_VertexID),a=h(i*1.31+.7),m=pow(a,7.);vC=mix(vec3(1.,.82,.66),vec3(.72,.84,1.),h(i*2.17+3.1))*(.16+.26*a+1.1*m)*smoothstep(.03,.3,normalize(position).y);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_PointSize=(1.35+2.*m)*s;}`,
+    fragmentShader:`uniform float k;varying vec3 vC;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(vC*k*smoothstep(.5,.12,d),1.);}`}));scene.add(p);const V=new THREE.Vector2();p.onBeforeRender=r=>{r.getDrawingBufferSize(V);p.material.uniforms.s.value=Math.max(1,V.y/900);};
+  night.push(k=>{p.material.uniforms.k.value=k;p.visible=k>.02;});return p;
 }
 
 /* ---------- houses ---------- */
