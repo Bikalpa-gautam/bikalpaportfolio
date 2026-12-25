@@ -14,7 +14,10 @@ The front page is a three.js world (three 0.170 from jsDelivr) with three places
 | `js/world/app.js` | Renderer, sky, sun and sun rays, day and night, minimap (nearest place written around the rim, click for the whole map with every place), menu and panels, travel route map, sound (wind, motor, birds, cowbells, water), controls, adaptive resolution |
 | `js/world/maps.js` | Zürich (old town, Hauptbahnhof, Lindenhof, St. Peter, Polybahn, ETH terrace, lake promenades, Chinagarten, swans, steamers, vineyards, lake to Rapperswil, Uetliberg, Rhine Falls, alpine pastures with chalets and cows, Glärnisch) and Pokhara (Phewa with doonga boats, Lakeside, Bindhyabasini, Seti gorge with suspension bridges, airport, buses, Begnas, Sarangkot, Peace Pagoda, terraces and paddies, tea houses and stupas on the trails, Annapurna Base Camp) |
 | `js/world/naya.js` | Naya Bay, an island city: Ocean Avenue with its hotels and beach, downtown, park with stage, marina, cable-stayed Setu Bridge, airstrip, harbour, Parrot Hill, and in the south the street with six plots (`PLOTS`) for friends |
-| `js/world/city.js` | Modern façades worked out in the shader, with rooms behind the glass; `Kit` turns thousands of blocks into a few draws; palms |
+| `js/world/surface.js` | The photographed surfaces: asphalt, paving, plaster, brick, concrete, stone, grass, forest floor, rock, sand, planks, bark, snow. Two array textures in `assets/surf/`, laid on by position, so nothing needs texture coordinates. `natural()` pulls every palette colour to what paint looks like outdoors |
+| `js/world/foliage.js` | Trees, palms, hedges and grass from leaf pictures drawn by a script (`leaves.webp`), swaying in the wind and lit from behind |
+| `js/world/haze.js` | Air: distance takes on the colour of the sky behind it, more so near the ground and towards the sun |
+| `js/world/city.js` | Façades worked out in the shader: brick, plaster, concrete or glass, windows set back into the wall with the sun's shadow in them, blinds, shops and rooms behind the glass, reflections of the other side of the street; `Kit` turns thousands of blocks into a few draws; palms |
 | `js/world/human.js` | Everybody: one skinned body from `models/people.bin`, movements blended on the processor, drawn for the player, friends and passers-by in two calls. Clothes and colours per person |
 | `js/world/cars.js` | Car bodies swept over cross-sections, for driving and for traffic |
 | `js/world/cam.js` | The camera of everything that moves: behind, further back, bonnet, and film, which cuts by itself between roadside, wheels, front, side and sky. Keeps out of walls and hills |
@@ -30,7 +33,7 @@ The front page is a three.js world (three 0.170 from jsDelivr) with three places
 | `js/world/eth.js` | The ETH main building as a hollow house. The hall has a pendulum, a clock that shows the time of the world, galleries with the projects in frames (**E** opens one) and a walking robot; the north wing is a lecture hall that projects the project covers, the south wing a test hall with a press and a shaking table (**E** starts them), with a reading room above it. Its walls are a list of boxes: `walls()` keeps the walker out, `room()` keeps the camera inside |
 | `js/world/voxel.js` | Ground that can be dug and built on, in cubes of 1 m. Only changed cells are stored; the smooth terrain gets a hole where the top cell is gone. Lamps and daylight are baked per vertex, doors open by themselves, gold and crystals lie deeper down |
 | `js/world/build.js` | The hands: first-person view, shovel, nine slots, block pictures rendered on the spot, three house plans that put themselves together, felling trees |
-| `js/world/post.js` | Contact shading, lake reflections in screen space, glow, light shafts, speed blur, depth of field for photos and the camera looks (film, ink, blueprint) |
+| `js/world/post.js` | Contact shading, reflections in lakes and on wet roads, glow, light shafts, speed blur, depth of field for photos and the camera looks (film, ink, blueprint) |
 | `js/world/audio.js`, `radio.js` | Sounds are synthesised in the browser: engines, horns, sirens, weather and quiet footsteps. `radio.js` plays the eight original songs in `music/`, or the visitor's own files without uploading them |
 | `js/world/fx.js`, `icons.js` | Dust, spray, fireworks, tyre and ski marks; line icons and passport stamps |
 | `js/world/people.js` | Passers-by: walk up to someone and they stop, turn to you and say hello (Grüezi, Hoi, Sali zäme… in Zürich; Namaste, K cha?… in Pokhara); walk into them and they say sorry (Äxgüsi, Entschuldigung; Maaf paun, Bato herera hidnus). Spoken with the browser's own voices when sound is on, a Nepali or Hindi voice for Pokhara where the device has one |
@@ -39,7 +42,7 @@ The front page is a three.js world (three 0.170 from jsDelivr) with three places
 | `js/world/player.js` | Walker and paramotor wing (banked turns, sink polar, thermals and ridge lift from `app.js`, wind drift) |
 | `js/world/content.js` | Work list (used by `work.html`, the hall at ETH and the passport) and the covers for projects without a picture |
 | `work.html`, `js/world/voyage.js` | Work as a voyage: scrolling sails a small boat past nine islands from the golden hour into the night of Naya Bay, one working model per project. `work.html#4` goes straight to the fourth. Without motion or WebGL it is a plain page |
-| `js/world/isles.js`, `js/world/sky.js`, `css/voyage.css` | What Work and Lab share with the open world: its sky, sea, clouds, light and effects, and one look for words, pills and dots |
+| `js/world/isles.js`, `js/world/sky.js`, `css/voyage.css` | What Work and Lab share with the open world: its sky, sea, clouds, light and effects, and one look for words, pills and dots. `sky.js` holds the sky by hour and direction and the clouds, which are marched through once into a dome and then only drift |
 | `cv.html`, `js/world/cvflight.js` | The CV as a flight: scrolling glides the same wing down a valley, one turnpoint per entry, from a morning launch to a sunset landing. Without motion (or without WebGL) it is a plain page; printing gives an A4 CV from the same data |
 | `lab.html`, `css/lab.css`, `js/lab-*.js`, `js/lab/` | A lagoon by day with four islands, one experiment on each: a three-storey frame, a footbridge over a channel, El Uvito as a terrain model that fills with water, and a balcony load test. `js/lab/stage.js` holds the lagoon and the camera that travels between them |
 
@@ -65,6 +68,8 @@ The canvas keeps a sharp pixel ratio (up to 2.25 on phones). The scene behind it
 | Ultra | More pixels than the screen has (up to 7.5 million), 4096 px shadows over twice the distance, finer reflections and contact shading, a wide meadow, 700 detailed trees, more people and traffic |
 
 Changing it builds the same place again on the spot. What stands where must not depend on the setting, since visitors build houses there: only `COARSE` (phone or not) may change the course of `rnd()`. If High or Ultra brings a page down or almost to a halt, it goes back to Auto.
+
+`std(colour, options)` in `common.js` makes every solid material. `surf` picks a photographed surface (`-1` for none, needed for anything that moves, because surfaces are laid on by position in the world), `span` its size in metres, `grain` and `bump` its strength, `joint` adds paving joints, `steel` is painted steel (`1` plates, `2` the ribs of a container).
 
 The terrain and everything that is spread over the whole map in large numbers (`tiles()` in `common.js`) is cut into tiles, so only what is in view is drawn. Noise in the shaders comes from one small texture (`noise()`).
 
@@ -100,4 +105,4 @@ Do not use Git LFS for `models/`: GitHub Pages would serve the pointer files.
 
 ## Credits
 
-Weather data by [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). Inter (`assets/inter-LICENSE.txt`), Natural Earth land outlines (`assets/THIRD-PARTY.txt`), project images from the credited academic projects.
+Surfaces from [Poly Haven](https://polyhaven.com/) and [ambientCG](https://ambientcg.com/), both CC0. Weather data by [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). Inter (`assets/inter-LICENSE.txt`), Natural Earth land outlines (`assets/THIRD-PARTY.txt`), project images from the credited academic projects.

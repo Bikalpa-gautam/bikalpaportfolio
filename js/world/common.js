@@ -270,7 +270,7 @@ export function waterMesh(scene,map,upd,o={}){
 /* ---------- roads: ribbons laid on the drawn terrain ---------- */
 function asphalt(m,path){m.userData.surf=-1;weathered(m,.3);const prev=m.onBeforeCompile,key=m.customProgramCacheKey();m.onBeforeCompile=(sh,r)=>{prev.call(m,sh,r);Object.assign(sh.uniforms,SURF,{uNz:{value:noise()}});sh.vertexShader='attribute vec2 aR;varying vec2 vR;varying vec3 vRW;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvR=aR;vRW=(modelMatrix*vec4(position,1.)).xyz;');
     // aR: metres from the middle, half the width. Worn darker and smoother where tyres run, patched, cracked, dusty along the edge
-    sh.fragmentShader='varying vec2 vR;varying vec3 vRW;\n'+GLSL_NOISE+'\n'+SURF_GLSL+sh.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+    sh.fragmentShader='varying vec2 vR;varying vec3 vRW;float gWet=0.;\n'+GLSL_NOISE+'\n'+SURF_GLSL+sh.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
       {float d=distance(cameraPosition,vRW),nk=1.-smoothstep(${GFX.lite?'25.,90.':'70.,320.'},d);vec2 p=vRW.xz;float big=fb(p*.045),mid=fb(p*.31);vec3 c=vec3(1.);float rg=.9;${path?'int L=1;float sc=2.6;':'int L=0;float sc=2.1;'}
       if(nk>.01){vec3 a=sfC(p/sc,L),b=sfC(p.yx/(sc*2.9)+.3,L),n=sfN(p/sc,L);c=mix(vec3(1.),mix(a,b,.35),nk);normal=normalize(normal+(viewMatrix*vec4(n.x,0.,-n.y,0.)).xyz*nk*${path?'.8':'.7'});rg=mix(.9,n.z*1.04,nk);}
       c*=.74+.34*big+.18*mid;float e=vR.y-abs(vR.x);
@@ -278,7 +278,9 @@ function asphalt(m,path){m.userData.surf=-1;weathered(m,.3);const prev=m.onBefor
       vec2 pc=floor(p/vec2(5.3,7.1)+big*.6);float ph=h2(pc+.5);vec2 pf=fract(p/vec2(5.3,7.1)+big*.6);float pa=step(.86,ph)*step(.12,pf.x)*step(pf.x,.62+.3*fract(ph*7.))*step(.15,pf.y)*step(pf.y,.5+.4*fract(ph*13.));c*=1.-.24*pa;
       float ck=abs(fb(p*.55)-.5),wh=step(.5,fb(p*.05+7.))*(1.-smoothstep(25.,90.,d));c*=mix(1.,.45+.55*smoothstep(.0,.011,ck),wh*(1.-pa));
       vec2 mh=vec2(mod(p.x+p.y*.0,1.),0.);`}
-      c=mix(c,vec3(1.35,1.27,1.12),(1.-smoothstep(.0,.9,e+mid*.5))*.45);diffuseColor.rgb*=c;roughnessFactor=mix(clamp(rg,.2,1.),.22,uWet*(.55+.45*smoothstep(.52,.4,fb(p*.13+11.))));if(uWet>.05)normal=normalize(mix(normal,normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz),uWet*.7));}`);};m.customProgramCacheKey=()=>key+'|road2'+(path?'p':'');return m;}
+      c=mix(c,vec3(1.35,1.27,1.12),(1.-smoothstep(.0,.9,e+mid*.5))*.45);diffuseColor.rgb*=c;float pd=smoothstep(.47,.38,fb(p*.13+11.)+(mid-.5)*.10-.05*smoothstep(1.4,.2,e));roughnessFactor=mix(clamp(rg,.2,1.),mix(.46+.3*(rg-.6),.07,pd),uWet);diffuseColor.rgb*=1.-uWet*(.22+.2*pd);gWet=uWet*(1.-min(1.,uSnow*1.3))*(.40+.52*pd)*(1.-smoothstep(60.,190.,d));if(uWet>.05)normal=normalize(mix(normal,normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz),uWet*(.3+.7*pd)));}`)
+    // how much of a mirror a wet road is goes into the alpha, where the effects pass reads it, as it does for water
+    .replace('#include <opaque_fragment>','#include <opaque_fragment>\ngl_FragColor.a=1.-gWet;');};m.customProgramCacheKey=()=>key+'|road2'+(path?'p':'');return m;}
 export class Roads{
   constructor(map){this.map=map;this.sets=new Map();this.curves=[];}
   // pts: [[x,z],…]; w: width; c: colour; o.lift: height above ground; o.minH: skip where the ground is lower (water)
