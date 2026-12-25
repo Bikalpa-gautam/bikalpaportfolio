@@ -1,6 +1,6 @@
 // Three-storey shear frame: M ü + C u̇ + K u = −M·1·a_g. Unit floor masses, equal storey stiffness, 2% Rayleigh damping.
 import * as THREE from 'three';
-import {stage,mesh,mat,INK,ACC,bindRange} from './lab/stage.js';
+import {stage,mesh,mat,ACC,bindRange} from './lab/stage.js?v=11';
 function jacobi3(A){ // eigen-decomposition of a symmetric 3×3 matrix
   const a=A.map(r=>r.slice()),V=[[1,0,0],[0,1,0],[0,0,1]];
   for(let sweep=0;sweep<30;sweep++){
@@ -19,19 +19,19 @@ function jacobi3(A){ // eigen-decomposition of a symmetric 3×3 matrix
 }
 export function mount(reduced){
   const $=s=>document.querySelector(s);
-  const st=stage($('#frame-canvas'),{target:[0,4.7,0],dist:34,az:.62,el:.3,fov:30,shadow:12,sun:[-12,24,14],floorY:-.5,shiftX:.18,narrowFov:1.45});if(!st)return false;
+  const st=stage('frame',$('#frame-lab .scene'),{target:[0,5,0],dist:29,az:.62,el:.13,shiftX:.17,narrow:1.62,shiftN:.2});if(!st)return false;
   const gf=$('#gf'),dmg=$('#dmg');
   const k=287,zeta=.02,w1=Math.sqrt(k*0.198062),w3=Math.sqrt(k*3.24698),alpha=2*zeta*w1*w3/(w1+w3),beta=2*zeta/(w1+w3);
   let K,C,modes,u=[0,0,0],v=[0,0,0],t=0,drag=-1,dragX=0;
   const S=.011,HS=3.1,cols=[],slabs=[];
   /* ---------- the model ---------- */
   const g=new THREE.Group();st.scene.add(g);
-  mesh(new THREE.CylinderGeometry(7.2,7.4,.5,64),mat('#e8e0d2'),0,-.25,0,st.scene);
+  mesh(new THREE.CylinderGeometry(6.4,6.9,.9,56),mat('#d8cdb8'),0,-.25,0,st.scene);
   const base=mesh(new THREE.BoxGeometry(7,.5,5.6),mat('#cfc5b4'),0,.25,0,g);
-  const colMat=[mat(INK),mat(INK),mat(INK)];
+  const BLUE='#2f4a6b',colMat=[mat(BLUE),mat(BLUE),mat(BLUE)];
   for(let s=0;s<3;s++)for(const [cx,cz] of [[-2.6,-1.9],[2.6,-1.9],[-2.6,1.9],[2.6,1.9]]){
     const geo=new THREE.BoxGeometry(.26,HS,.26,1,10,1),m=mesh(geo,colMat[s],cx,.5+s*HS+HS/2,cz,g);cols.push({m,s,cx,base:Float32Array.from(geo.attributes.position.array)});}
-  for(let i=0;i<3;i++)slabs.push(mesh(new THREE.BoxGeometry(6.4,.36,5),mat(i===2?ACC:'#2a3040',{emissive:0xd9633b,emissiveIntensity:0}),0,.5+(i+1)*HS,0,g));
+  for(let i=0;i<3;i++)slabs.push(mesh(new THREE.BoxGeometry(6.4,.36,5),mat(i===2?ACC:'#f1eadc',{emissive:0xd9633b,emissiveIntensity:0}),0,.5+(i+1)*HS,0,g));
   let hover=-1;const glow=()=>slabs.forEach((m,i)=>{m.material.emissiveIntensity=i===drag||i===hover?(i===2?.25:.55):0;});
   slabs.forEach((m,i)=>m.userData.i=i);
   mesh(new THREE.BoxGeometry(.5,.3,.5),mat('#f4efe6'),0,.5+3*HS+.33,0,slabs[2]).position.set(0,.33,0);
@@ -39,7 +39,7 @@ export function mount(reduced){
   function setK(){const k1=k*dmg.value/100;K=[[k1+k,-k,0],[-k,2*k,-k],[0,-k,k]];C=K.map(r=>r.map(x=>beta*x));for(let i=0;i<3;i++)C[i][i]+=alpha;
     modes=jacobi3(K).map(m=>({w:Math.sqrt(m.l),f:Math.sqrt(m.l)/(2*Math.PI),v:m.v}));
     modes.forEach((m,i)=>{$(`#fq${i} b`).textContent=m.f.toFixed(2);const mx=Math.max(...m.v.map(Math.abs));$(`#fq${i} polyline`).setAttribute('points',[[15,58],...m.v.map((x,j)=>[15+x/mx*11,58-(j+1)*17])].map(p=>p.join(',')).join(' '));});
-    const w=(100-dmg.value)/60;colMat[0].color.set(INK).lerp(new THREE.Color(ACC),w);}
+    const w=(100-dmg.value)/60;colMat[0].color.set(BLUE).lerp(new THREE.Color(ACC),w);}
   const ground=()=>{const f=+gf.value;if(!f)return{ug:0,ag:0};const U=2.2,w=2*Math.PI*f;return{ug:U*Math.sin(w*t),ag:-U*w*w*Math.sin(w*t)};};
   function step(dt){const n=8,h=dt/n;
     for(let s=0;s<n;s++){t+=h;const {ag}=ground(),a=[0,0,0];
@@ -60,7 +60,7 @@ export function mount(reduced){
   /* ---------- hands on: pull a floor, or turn the view ---------- */
   const ray=new THREE.Raycaster(),nd=new THREE.Vector2();let startX=0,startU=0,ppm=1,orbit=null;
   const hit=e=>{ray.setFromCamera(st.ndc(e,nd),st.camera);const h=ray.intersectObjects(slabs,false)[0];return h?h.object.userData.i:-1;};
-  const cv=st.renderer.domElement;
+  const cv=st.dom;
   cv.addEventListener('pointerdown',e=>{const i=hit(e);cv.setPointerCapture(e.pointerId);
     if(i>=0){drag=i;startX=e.clientX;startU=u[i];dragX=u[i];ppm=st.perPixel(slabs[i].getWorldPosition(new THREE.Vector3()))/S;cv.style.cursor='grabbing';glow();}
     else orbit={x:e.clientX,az:st.view.az};st.wake();});

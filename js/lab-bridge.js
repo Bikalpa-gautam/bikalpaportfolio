@@ -1,28 +1,20 @@
 // A light footbridge under a walker: steady-state single-mode response, D = 1/√((1−r²)² + (2ζr)²), r = f_step / f₁.
 import * as THREE from 'three';
-import {stage,mesh,mat,INK,ACC,bindRange} from './lab/stage.js';
-import {block} from './lab/block.js';
-import {Player} from './world/player.js?v=11';
+import {stage,mesh,mat,ACC,CREAM,bindRange} from './lab/stage.js?v=11';
 export function mount(reduced){
   const $=s=>document.querySelector(s);
-  const st=stage($('#bridge-canvas'),{target:[0,2.3,0],dist:44,az:.42,el:.25,fov:30,shadow:15,sun:[-10,22,16],floorY:-1.4,shiftX:.235,narrowFov:1.7});if(!st)return false;
+  const st=stage('bridge',$('#bridge-lab .scene'),{target:[0,3.4,0],dist:29,az:.4,el:.15,shiftX:.18,narrow:1.55,shiftN:.2});if(!st)return false;
   const pace=$('#pace'),z=$('#zeta'),f1=2.0,L=12.2,SEG=24,deckY=3.35;
   const daf=(r,zeta)=>1/Math.sqrt((1-r*r)**2+(2*zeta*r)**2);
   /* ---------- the bank, the stream and the bridge ---------- */
-  const bank=x=>{const a=Math.abs(x);return a>7?3.2:a<3.4?.55:.55+(3.2-.55)*(1-Math.cos(Math.PI*(a-3.4)/3.6))/2;};
-  const h=(x,zz)=>bank(x)+Math.sin(zz*.9+x*.4)*.08;
-  st.scene.add(block({w:22,d:12,nx:66,nz:24,h,colorAt:(x,zz,y,sl)=>y<.9?'#c9b48f':sl>.55?'#a7905f':Math.abs(x)>7.5&&Math.sin(x*1.3+zz*.8)>.6?'#93b45c':'#86ad55'}));
-  const water=mesh(new THREE.BoxGeometry(7.1,.62,11.96),new THREE.MeshStandardMaterial({color:'#5f9fb0',roughness:.15,metalness:.05,transparent:true,opacity:.82}),0,.48+.31,0,st.scene);water.castShadow=false;
+  // the island, its two banks and the channel between them belong to the ground of the lagoon (stage.js)
   for(const s of [-1,1]){mesh(new THREE.BoxGeometry(1.4,1.1,3),mat('#d3cab9'),s*6.75,2.75,0,st.scene);}
   const seg=new THREE.InstancedMesh(new THREE.BoxGeometry(L/SEG+.02,.24,1.9),mat('#ffffff'),SEG);seg.castShadow=seg.receiveShadow=true;st.scene.add(seg);
-  const post=new THREE.InstancedMesh(new THREE.BoxGeometry(.07,1.05,.07),mat(INK),(SEG/2+1)*2);post.castShadow=true;st.scene.add(post);
-  const rail=new THREE.InstancedMesh(new THREE.BoxGeometry(L/SEG+.02,.07,.07),mat(INK),SEG*2);rail.castShadow=true;st.scene.add(rail);
-  for(const [x,zz,s] of [[-9,-3.4,1.2],[-8.2,3.6,.9],[8.6,-3,1.1],[9.3,2.6,.8],[-9.6,.4,.7]]){const y=h(x,zz);mesh(new THREE.CylinderGeometry(.13,.18,1.2,5),mat('#6e5240'),x,y+.6*s,zz,st.scene).scale.setScalar(s);
-    mesh(new THREE.IcosahedronGeometry(1.25,0),mat(['#6f9c4c','#5f8f45','#7da557'][Math.abs(x*3|0)%3]),x,y+1.9*s,zz,st.scene).scale.setScalar(s);}
-  for(const [x,zz,s] of [[-1.6,-3,.45],[2.1,2.4,.6],[.4,4.4,.35]])mesh(new THREE.DodecahedronGeometry(1,0),mat('#9b958c'),x,.6,zz,st.scene).scale.set(s,s*.7,s);
-  const walker=new Player();walker.group.scale.setScalar(.95);walker.group.remove(walker.light);st.scene.add(walker.group);
+  const post=new THREE.InstancedMesh(new THREE.BoxGeometry(.07,1.05,.07),mat(CREAM),(SEG/2+1)*2);post.castShadow=true;st.scene.add(post);
+  const rail=new THREE.InstancedMesh(new THREE.BoxGeometry(L/SEG+.02,.07,.07),mat(CREAM),SEG*2);rail.castShadow=true;st.scene.add(rail);
+  let walker=null;st.people(()=>{walker=st.crew.add({skin:'#c08a62',hair:'#1d1713',shirt:ACC,pants:'#2b3346',shoe:CREAM,extra:'#3f6a8a',wear:['hair','pack']},{s:.98});walker.play('walk',.1);});
   /* ---------- response ---------- */
-  let t=0,s=.05,dir=1;const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),P=new THREE.Vector3(),Sc=new THREE.Vector3(1,1,1),E=new THREE.Euler(),cI=new THREE.Color(INK),cA=new THREE.Color(ACC),cc=new THREE.Color();
+  let t=0,s=.05,dir=1;const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),P=new THREE.Vector3(),Sc=new THREE.Vector3(1,1,1),E=new THREE.Euler(),cI=new THREE.Color('#2f4a6b'),cA=new THREE.Color(ACC),cc=new THREE.Color();
   const readD=$('#bridge-d'),dot=$('#daf-dot'),curve=$('#daf-curve'),band=$('#daf-band');
   const FX=f=>(f-1.2)/1.6*300,FY=(d,dm)=>100-Math.min(1,d/dm)*94;
   function drawCurve(){const zeta=z.value/100,dm=Math.min(60,daf(1,zeta)*1.08);let p='';for(let i=0;i<=160;i++){const f=1.2+1.6*i/160;p+=(i?'L':'M')+FX(f).toFixed(1)+' '+FY(daf(f/f1,zeta),dm).toFixed(1);}curve.setAttribute('d',p);
@@ -38,8 +30,7 @@ export function mount(reduced){
       for(const sd of [-1,1]){P.set(x,(ya+yb)/2+1.02,sd*.88);M.compose(P,Q,Sc);rail.setMatrixAt(i*2+(sd>0?1:0),M);}}
     for(let i=0;i<=SEG/2;i++){const q=i/(SEG/2);for(const sd of [-1,1]){P.set(-L/2+L*q,y(q)+.55,sd*.88);M.compose(P,Q.identity(),Sc);post.setMatrixAt(i*2+(sd>0?1:0),M);}}
     seg.instanceMatrix.needsUpdate=rail.instanceMatrix.needsUpdate=post.instanceMatrix.needsUpdate=true;seg.instanceColor.needsUpdate=true;
-    const wx=-L/2+L*s;walker.group.position.set(wx,y(s)+.12,-.15);walker.group.rotation.y=dir>0?Math.PI/2:-Math.PI/2;
-    const ph=Math.PI*fp*t,sw=reduced?0:Math.sin(ph)*.7;walker.legL.rotation.x=sw;walker.legR.rotation.x=-sw;walker.armL.rotation.x=-sw*.8;walker.armR.rotation.x=sw*.8;walker.body.position.y=Math.abs(Math.cos(ph))*.06;
+    if(walker){walker.x=st.isle.x-L/2+L*s;walker.y=st.isle.y+y(s)+.12;walker.z=st.isle.z-.15;walker.ry=dir>0?Math.PI/2:-Math.PI/2;walker.rate=reduced?0:fp/1.92;}
     readD.textContent='×'+D.toFixed(1);readD.classList.toggle('hot',D>6);
     dot.setAttribute('cx',FX(fp).toFixed(1));dot.setAttribute('cy',FY(D,dm).toFixed(1));
     return !reduced;

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {Player} from './player.js?v=11';
 import {loadPeople,staff} from './human.js?v=11';
-import {fbm,ridge,ss,mix,hash,rnd,reseed,pick,inst,setInst,std,sway,groundMaterial,houses,lin,paint,paint2,alpine,bunting,WIND} from './common.js?v=11';
+import {fbm,ridge,ss,mix,hash,rnd,reseed,pick,inst,setInst,std,sway,groundMaterial,houses,clouds,lin,paint,paint2,alpine,bunting,WIND} from './common.js?v=11';
 // The CV as a flight: scrolling moves the wing forward along a valley. Each entry is a turnpoint cylinder;
 // the landscape changes with the chapter and the day runs from morning to a sunset landing.
 
@@ -109,9 +109,8 @@ export function startFlight(canvas,o){
     const ring=new THREE.Mesh(new THREE.TorusGeometry(13,.55,6,48),std('#d9633b',{emissive:0xd9633b,emissiveIntensity:.5}));ring.rotation.x=Math.PI/2;ring.position.set(x,y+.6,-s);scene.add(ring);tps.push({m,s});}
 
   /* ---------- clouds and birds ---------- */
-  const puffs=[];for(let k=0;k<(small?36:70);k++){const s=rnd()*(D+400),side=rnd()<.5?-1:1,x=px(s)+side*(45+rnd()*420),y=95+rnd()*130,sc=1+rnd()*1.8;
-    for(let j=0;j<4+rnd()*4;j++)puffs.push({x:x+(j-3)*7*sc+(rnd()-.5)*5,y:y+rnd()*5*sc,z:-s+(rnd()-.5)*12*sc,s:(5+rnd()*7)*sc,sy:(3+rnd()*4)*sc,ry:rnd()*3});}
-  const cloudMesh=inst(new THREE.IcosahedronGeometry(1,0),new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,flatShading:true,transparent:true,opacity:.94,emissive:0x5a6680,emissiveIntensity:.22}),puffs,false);scene.add(cloudMesh);
+  // the same soft clouds as in the open world, a bank of them for every stretch of the valley
+  const cloudUpd=[],cEnv={sun:1,dir:new THREE.Vector3(),light:new THREE.Color(1,1,1),hor:new THREE.Color(),night:0};for(let s=300;s<D+700;s+=small?1250:950){const g=new THREE.Group();g.scale.setScalar(.62);g.position.set(px(s),4,-s);scene.add(g);clouds(g,cloudUpd,1100,[]);}
   const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.BufferAttribute(new Float32Array([0,0,.4,-1.1,.15,-.2,0,0,-.1,0,0,.4,1.1,.15,-.2,0,0,-.1]),3));
   const birds=[];for(let f=0;f<9;f++){const s=200+f*(D/9),x0=px(s)+(rnd()-.5)*300,y0=110+rnd()*80;for(let i=0;i<7;i++){const r=Math.ceil(i/2),sd=i%2?1:-1;birds.push({ox:x0+r*2.2*sd,oy:y0,oz:-s+r*2.4,p:rnd()*6,x:0,y:0,z:0,ry:0});}}
   const birdMesh=inst(bg,new THREE.MeshBasicMaterial({color:0x2a2c33,side:THREE.DoubleSide}),birds,false);birdMesh.frustumCulled=false;scene.add(birdMesh);
@@ -129,7 +128,7 @@ export function startFlight(canvas,o){
     float low=1.-smoothstep(.0,.35,sd.y);c+=sunCol*(smoothstep(.9993,.9996,s)*3.+pow(s,10.)*.3+pow(s,3.)*.14*low*(1.-smoothstep(0.,.3,vP.y)));gl_FragColor=vec4(c,1.);}`});
   const sky=new THREE.Mesh(new THREE.SphereGeometry(3000,32,16),skyMat);scene.add(sky);
   const hemi=new THREE.HemisphereLight(0xe6eef7,0x6b7a4f,1.05),sun=new THREE.DirectionalLight(0xfff0d8,2.5);scene.add(hemi,sun,sun.target);
-  const cTop=new THREE.Color(),cHor=new THREE.Color(),sd=new THREE.Vector3();
+  const cTmp=new THREE.Color(),cTop=new THREE.Color(),cHor=new THREE.Color(),sd=new THREE.Vector3();
   function light(s){const u=s/D,el=mix(16,40,ss(0,.42,u))-35*ss(.5,1,u)+2,az=mix(.2,-1.45,u);
     sd.set(Math.cos(az)*Math.cos(el*Math.PI/180),Math.sin(el*Math.PI/180),Math.sin(az)*Math.cos(el*Math.PI/180)).normalize();
     let i=0;while(i<KEYS.length-2&&el>KEYS[i+1][0])i++;const t=ss(KEYS[i][0],KEYS[i+1][0],el);cTop.copy(KEYS[i][1]).lerp(KEYS[i+1][1],t);cHor.copy(KEYS[i][2]).lerp(KEYS[i+1][2],t);
@@ -164,7 +163,7 @@ export function startFlight(canvas,o){
     const now=performance.now(),raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;const t=now/1000;
     if(ADAPT&&!once){perf.n++;perf.sum+=raw;if(now-perf.last>2500&&perf.n>40&&(perf.k=(perf.k||0)+1)<2){perf.n=perf.sum=0;perf.last=now;}else if(now-perf.last>2500&&perf.n>40){const avg=perf.sum/perf.n;perf.n=perf.sum=0;perf.last=now;const nx=avg>.036?Math.max(Math.min(coarse?1.25:1,PR_MAX),pr-.25):avg<.018?Math.min(PR_MAX,pr+.25):pr;if(nx!==pr){pr=nx;renderer.setPixelRatio(pr);resize();}}}
     const target=o.still?90:Math.max(0,Math.min(D,o.progress()));sNow+=(target-sNow)*(once?1:1-Math.exp(-dt*2.4));if(Math.abs(target-sNow)<.05)sNow=target;
-    WIND.t.value=t;WIND.w.value.set(.18,.08);WIND.x=1;WIND.z=0;WIND.speed=3;for(const f of upd)f(t,dt);
+    WIND.t.value=t;WIND.w.value.set(.18,.08);WIND.x=1;WIND.z=0;WIND.speed=3;for(const f of upd)f(t,dt);cEnv.dir.copy(sd);cEnv.hor.copy(cHor);cEnv.light.copy(sun.color).lerp(cTmp.set('#ffffff'),.45);for(const f of cloudUpd)f(t,once?0:dt,null,cEnv);
     light(sNow);place(sNow,t,once);o.onWaypoint&&o.onWaypoint(sNow);
     if(crew){pilot.mode=sNow>=LAND-2?'walk':'fly';pilot.speed=0;pilot.onGround=true;pilot.show(.016);camera.updateMatrixWorld();crew.update(.016,camera);}
     renderer.render(scene,camera);

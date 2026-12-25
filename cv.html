@@ -18,9 +18,10 @@
 @font-face{font-family:Inter;src:url(assets/inter-400.woff) format("woff");font-weight:400}
 @font-face{font-family:Inter;src:url(assets/inter-700.woff) format("woff");font-weight:700}
 :root{--bg:#e8ecea;--bg-rgb:232,236,234;--ink:#1d2230;--ink2:#3a4152;--cream:#f4efe6;--acc:#d9633b;--mute:#6f7484;--serif:"Instrument Serif",Georgia,serif;--ease:cubic-bezier(.2,.8,.2,1)}
+@view-transition{navigation:auto}
 *{box-sizing:border-box}
 html{scroll-snap-type:y proximity}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.5 var(--serif);-webkit-font-smoothing:antialiased}
+body{margin:0;background:linear-gradient(#a9b9dc 0,#efd9c4 40%,#a9c48a 62%,#86ad55 100%) fixed;color:var(--ink);font:400 18px/1.5 var(--serif);-webkit-font-smoothing:antialiased}
 a{color:inherit}
 ::selection{background:var(--acc);color:var(--cream)}
 :focus-visible{outline:2px solid var(--acc);outline-offset:4px}
@@ -28,6 +29,7 @@ a{color:inherit}
 .veil{position:fixed;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(var(--bg-rgb),.86) 0%,rgba(var(--bg-rgb),.62) 32%,rgba(var(--bg-rgb),0) 56%)}
 .top{position:fixed;inset:0 0 auto;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:18px clamp(16px,3vw,32px)}
 .top a,.top button{font:400 24px/1 var(--serif);text-decoration:none;color:var(--ink);background:rgba(var(--bg-rgb),.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(29,34,48,.12);border-radius:99px;padding:11px 20px 12px;cursor:pointer;transition:background .25s,color .25s,transform .3s var(--ease)}
+.top nav{display:flex;gap:6px}.top a[aria-current]{background:var(--acc);border-color:var(--acc);color:var(--cream)}
 .top a:hover,.top button:hover{background:var(--ink);color:var(--cream);transform:translateY(-2px)}
 /* the overlays that sit over the flight */
 .panel{position:fixed;left:clamp(20px,6vw,96px);bottom:clamp(40px,12vh,130px);width:min(48vw,780px);z-index:3;pointer-events:none}
@@ -77,6 +79,7 @@ a{color:inherit}
 #track button{position:relative}
 #track button:after{content:attr(data-t);position:absolute;right:34px;top:50%;translate:0 -50%;white-space:nowrap;font:italic 400 22px/1 var(--serif);color:var(--ink);background:rgba(var(--bg-rgb),.94);border:1px solid rgba(29,34,48,.12);border-radius:99px;padding:7px 14px 8px;opacity:0;transform:translateX(8px);transition:opacity .25s,transform .35s var(--ease);pointer-events:none;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
 @media(hover:hover){#track button:hover:after,#track button:focus-visible:after{opacity:1;transform:none}}
+@media(max-height:840px) and (min-width:761px){#track{gap:4px;top:calc(50% + 24px)}#track i{height:9px}#track button{height:20px}}
 #runway{position:relative}
 #runway b{position:absolute;left:0;width:1px;height:1px;scroll-snap-align:start}
 /* without motion, or without WebGL: the same entries as a plain page */
@@ -93,7 +96,7 @@ body.static #static{display:block;padding:calc(78vh + 40px) clamp(20px,6vw,96px)
 @media(max-width:760px){
   .veil{background:linear-gradient(0deg,rgba(var(--bg-rgb),.96) 0%,rgba(var(--bg-rgb),.86) 42%,rgba(var(--bg-rgb),0) 66%)}
   .panel{left:20px;right:36px;width:auto;bottom:calc(26px + env(safe-area-inset-bottom))}
-  .top a,.top button{font-size:21px;padding:10px 16px 11px}
+  .top{padding:16px}.top a{font-size:21px;padding:10px 15px 11px}.top #print-btn{display:none}
   #track{right:6px;gap:5px}#track button{width:20px;height:17px}#track button:before{width:7px;height:7px}#track i{height:8px}
   .entry h2{font-size:clamp(44px,12vw,64px)}
   .entry h2.long{font-size:clamp(30px,7.6vw,40px)}
@@ -121,7 +124,7 @@ body.static #static{display:block;padding:calc(78vh + 40px) clamp(20px,6vw,96px)
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
 <div class="veil" aria-hidden="true"></div>
-<header class="top"><a href="./">← World</a><button id="print-btn" type="button">Print</button></header>
+<header class="top"><a href="./#back">← World</a><nav><a href="work.html">Work</a><a href="lab.html">Lab</a><a href="cv.html" aria-current="page">CV</a><button id="print-btn" type="button">Print</button></nav></header>
 <section id="intro" class="panel">
   <h1>Bikalpa <em>Gautam</em></h1>
   <p>Civil engineer, MSc at ETH Zürich. <a href="mailto:bgautam@ethz.ch">bgautam@ethz.ch</a></p>
@@ -131,7 +134,7 @@ body.static #static{display:block;padding:calc(78vh + 40px) clamp(20px,6vw,96px)
 <section id="outro" class="panel" aria-hidden="true">
   <h2>Bikalpa Gautam</h2>
   <a class="mail" href="mailto:bgautam@ethz.ch">bgautam@ethz.ch</a>
-  <div class="btns"><button type="button" data-print>Print</button><a href="./">← World</a><button type="button" id="again">Fly again</button></div>
+  <div class="btns"><button type="button" data-print>Print</button><a href="./#back">← World</a><button type="button" id="again">Fly again</button></div>
 </section>
 <nav id="track" aria-label="Waypoints"></nav>
 <div id="runway"></div>
