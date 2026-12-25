@@ -141,7 +141,7 @@ function wallMat(nep){const lite=GFX.lite,m=new THREE.MeshStandardMaterial({colo
 
 /* ---------- roofs ---------- */
 // clay tiles with round ends, laid in rows from the eaves up, each with its own colour, and moss where it stays damp; tin: painted corrugated sheets
-export function tiled(m,row=.24,col=.21,tin=false){const prev=m.onBeforeCompile,key=m.customProgramCacheKey();m.userData.std=0;m.onBeforeCompile=(sh,r)=>{prev.call(m,sh,r);sh.uniforms.uSnR=SEASON.snow;Object.assign(sh.uniforms,SURF);
+export function tiled(m,row=.24,col=.21,tin=false){const prev=m.onBeforeCompile,key=m.customProgramCacheKey();m.userData.std=0;m.userData.tile=[row,col,tin];m.onBeforeCompile=(sh,r)=>{prev.call(m,sh,r);sh.uniforms.uSnR=SEASON.snow;Object.assign(sh.uniforms,SURF);
     sh.vertexShader='varying vec3 vTL,vTW;flat varying float vTS;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
       vTL=position;vTS=0.;{vec4 q=vec4(position,1.);
       #ifdef USE_INSTANCING
@@ -201,7 +201,7 @@ export function houses(scene,map,list,night,col){const Z=map.id==='zurich',nep=!
 export function frontage(o,side,u,half,kind){for(const [l,i] of o.parts||[]){if(!l.at)continue;l.at.setXYZW(i,side,u,half,kind);l.at.needsUpdate=true;}}
 function balcony(){const P=[],B=(w,h,d,x,y,z)=>P.push(new THREE.BoxGeometry(w,h,d).translate(x,y,z));B(1,.12,1,0,-.44,.1);B(1,.1,.1,0,.42,.55);B(1,.07,.07,0,-.26,.55);const n=GFX.lite?9:17;for(let i=0;i<n;i++)B(.72/n,.66,.04,-.5+(i+.5)/n,.07,.55);for(const s of [-1,1]){B(.02,.1,1,s*.49,.42,.1);for(let i=0;i<4;i++)B(.012,.66,.14,s*.49,.07,-.3+i*.24);}return mergeSoft(P);}
 // a black water tank with ribs and a lid
-function tank(lite){return new THREE.LatheGeometry([[0,0],[.58,0],[.6,.05],[.6,.3],[.63,.33],[.63,.4],[.6,.43],[.6,.68],[.63,.71],[.63,.78],[.6,.81],[.6,1.02],[.5,1.16],[.24,1.24],[.24,1.33],[0,1.34]].map(p=>new THREE.Vector2(...p)),lite?9:18);}
+function tank(lite){if(lite)return new THREE.LatheGeometry([[.6,0],[.62,1.02],[.24,1.24],[.24,1.33],[0,1.34]].map(p=>new THREE.Vector2(...p)),8);return new THREE.LatheGeometry([[0,0],[.58,0],[.6,.05],[.6,.3],[.63,.33],[.63,.4],[.6,.43],[.6,.68],[.63,.71],[.63,.78],[.6,.81],[.6,1.02],[.5,1.16],[.24,1.24],[.24,1.33],[0,1.34]].map(p=>new THREE.Vector2(...p)),18);}
 /* ---------- shop windows ---------- */
 // instanced boxes, turned with their front to +z: behind the glass a room with shelves full of goods, lit after dark
 export function shopGlass(night){const lite=GFX.lite,m=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.07,metalness:0,envMapIntensity:1.1}),k={value:0};m.userData.std=0;night.push(q=>{k.value=q;});
