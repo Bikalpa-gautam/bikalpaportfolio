@@ -113,7 +113,7 @@ function wallMat(nep){const lite=GFX.lite,m=new THREE.MeshStandardMaterial({colo
             vec3 frc=chalet?vec3(.5,.47,.4):s1<.8?vec3(.55,.53,.47):vec3(.14,.09,.06);float fw=.058,mu=1.-smoothstep(.028,.028+aa.x*2.,abs(f.x-.5)*ws.x);mu=max(mu,1.-smoothstep(.013,.013+aa.y*2.,min(abs(f.y-.34),abs(f.y-.67))*ws.y));
             #endif
             float lam=mix(max(1.-smoothstep(fw-aa.x,fw+aa.x,min(ed.x,ed.y)),mu),.2,flat_),on=step(.52,r)*uK,em=0.;vec3 rm;
-            ${lite?'rm=mix(vec3(.045,.05,.055),vec3(.1,.085,.07),r)*(.6+.4*f.y);em=on;':'rm=near>.02?room(c+seed,q-R.xy,rd,ws,on,em):vec3(.06,.06,.065);if(near<=.02)em=on;rm=mix(vec3(.06,.06,.065),rm,near);'}
+            ${lite?'rm=mix(vec3(.045,.05,.055),vec3(.1,.085,.07),r)*(.6+.4*f.y);em=on;':'rm=near>.02?room(c+seed,q-R.xy,rd,ws,on,em):vec3(.06,.06,.065);if(near<=.02)em=on;rm=mix(vec3(.11,.115,.12),rm,near);'}
             float cu=.13+.17*r2,X=min(f.x,1.-f.x);if(r2>.3&&X<cu+.05*(1.-f.y)){vec3 bc=mix(vec3(.5,.47,.4),r2>.75?vec3(.36,.17,.11):vec3(.42,.42,.38),step(.55,r3));rm=bc*(.42+.2*sin(q.x*46.+r*9.));em*=.6;}else if(r2<.14&&f.y>.5){rm=vec3(.34,.32,.28);em*=.5;}
             vec3 pn=normalize(vec3((hh(c+7.)-.5)*.03+(f.x>.5?.008:-.008),(hh(c+11.)-.5)*.03,-1.)),rr=reflect(rd,pn);float F=.05+.95*pow(1.-clamp(dot(-rd,pn),0.,1.),5.);refl=across(rr*vec3(1.,1.,-1.),uSkH,uSkT)*F*(1.-lam)*in_;
             ic=mix(rm*(1.-F),frc,lam);ig=1.-lam;emc=(rm*2.4+vec3(.1))*mix(vec3(1.,.62,.32),vec3(1.,.84,.64),fract(r*13.))*em*ig*in_*.85;
@@ -129,7 +129,7 @@ function wallMat(nep){const lite=GFX.lite,m=new THREE.MeshStandardMaterial({colo
       if(!chalet&&vFc>1.5&&y<H){float a=(x-(vFc>2.5?W-.17:.17))/.05,k=smoothstep(1.+aa.x*20.,1.-aa.x*20.,abs(a));float d=smoothstep(1.4,.8,abs((x+sh.x*.07-(vFc>2.5?W-.17:.17))/.05))*(1.-k);gSun*=1.-d*.8*fine;col=mix(col,mix(vec3(.105,.06,.04),vec3(.17,.18,.175),step(.6,s4))*(1.-.3*a*a),k*fine);gN.x+=k*a*.9*fine;}
       #endif
       // far away a wall with windows is one mixed colour
-      if(lod>.001&&!attic){float A=(front?1.:.75)*ww*wh/(bw*fh);vec3 r1=vec3(rd.xy,-abs(rd.z));float F=.1;col=mix(col,mix(wall,vec3(.05,.052,.058),A),lod);refl=mix(refl,mix(uSkH,uSkT,smoothstep(0.,.8,r1.y+.1))*F*A*.7,lod);emc=mix(emc,vec3(1.,.7,.42)*uK*A*.24,lod);gGl=mix(gGl,A*.5,lod);gSun=mix(gSun,1.,lod);gRo=mix(gRo,.75,lod);}
+      if(lod>.001&&!attic){float A=(front?1.:.75)*ww*wh/(bw*fh);vec3 r1=vec3(rd.xy,-abs(rd.z));float F=.1;col=mix(col,mix(wall,vec3(.1,.105,.112),A),lod);refl=mix(refl,mix(uSkH,uSkT,smoothstep(0.,.8,r1.y+.1))*F*A*.7,lod);emc=mix(emc,vec3(1.,.7,.42)*uK*A*.24,lod);gGl=mix(gGl,A*.5,lod);gSun=mix(gSun,1.,lod);gRo=mix(gRo,.75,lod);}
       gN=normalize(gN+vec3(slope,0.)*(1.-gGl));diffuseColor.rgb=col;
     }else{vec3 a=sfC(vWp.xz/3.1,5);diffuseColor.rgb=vec3(.3,.29,.27)*clamp(dot(a,vec3(.3333)),.4,1.5);}
     diffuseColor.rgb*=1.-.22*uWet;`)

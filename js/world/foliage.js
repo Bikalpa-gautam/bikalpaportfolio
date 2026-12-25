@@ -26,7 +26,9 @@ export function leafMaterial(amount=.2,o={}){const m=new THREE.MeshStandardMater
     s.fragmentShader='uniform sampler2D uLf;uniform float uSnow,uSnowY;uniform vec3 uSun,uSC2;varying vec2 vU;varying vec3 vWl;\n'+s.fragmentShader.replace('#include <map_fragment>',`{vec4 t=texture2D(uLf,vU);float lod=max(length(dFdx(vU*vec2(2048.,1024.))),length(dFdy(vU*vec2(2048.,1024.))));t.a*=1.+clamp(log2(max(lod,1.)),0.,5.)*.22;if(t.a<.42)discard;diffuseColor.rgb*=t.rgb;}`)
       .replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal=normalize(vNormal);')
       .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
-      {vec3 wn=(vec4(normal,0.)*viewMatrix).xyz;float sn=min(1.,uSnow*1.2)*smoothstep(.25,.7,wn.y)*smoothstep(uSnowY-14.,uSnowY+14.,vWl.y);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.68,.73,.82),sn*.9);
+      {vec3 wn=(vec4(normal,0.)*viewMatrix).xyz;float nb=.5+.5*sin(vWl.x*2.3+sin(vWl.z*1.9)*2.)*sin(vWl.z*2.1+vWl.y*1.7),lf=fract(sin(dot(floor(vU*vec2(72.,36.)),vec2(12.9898,78.233)))*43758.5453);
+      // snow lies on single leaves and twigs, more of it on the upper side of the crown
+      float sn=min(1.,uSnow*1.1)*smoothstep(.62,1.12,wn.y*.62+nb*.26+lf*.42)*smoothstep(.004,.03,dot(diffuseColor.rgb,vec3(.33)))*smoothstep(uSnowY-14.,uSnowY+14.,vWl.y);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.68,.73,.82),sn*.86);
       // light that comes through the leaves when one looks towards the sun
       vec3 ve=normalize(vWl-cameraPosition);totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.15,1.2,.6)*uSC2*(pow(max(dot(ve,uSun),0.),3.)*.75+.10)*(1.-sn);}`);};
   m.customProgramCacheKey=()=>'leaf'+amount+(o.root?'r':'');return m;}
