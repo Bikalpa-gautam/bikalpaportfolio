@@ -1,34 +1,34 @@
 import * as THREE from 'three';
-import {MAPS as OLD,LOCAL} from './maps.js?v=13';
-import {NAYA,PLOTS,plotAt} from './naya.js?v=13';
-import {Player} from './player.js?v=13';
-import {WORK} from './content.js?v=13';
-import {lampsOff} from './lamp.js?v=13';
-import {GFX,setGFX,EYE,noise,WIND,SKY,SEASON,ss,mix,field} from './common.js?v=13';
-import {post,LOOKS} from './post.js?v=13';
-import {skyMaterial,envMaterial,cloudscape,skyAt as skyOf} from './sky.js?v=13';
-import {loadSurfaces} from './surface.js?v=13';
-import {haze,HAZE} from './haze.js?v=13';
-import {loadLeaves} from './foliage.js?v=13';
-import {weather,xmas,winter} from './weather.js?v=13';
-import {sound} from './audio.js?v=13';
-import {Fleet,model} from './vehicles.js?v=13';
-import {Puffs} from './fx.js?v=13';
-import {furnish} from './extras.js?v=13';
-import {details} from './details.js?v=13';
-import {Builder,PALETTE,PLANS,BL,ID} from './build.js?v=13';
-import {eth} from './eth.js?v=13';
-import {UG} from './voxel.js?v=13';
-import {Play,RACES,progress,save as keep,time} from './play.js?v=13';
-import {piste} from './maps.js?v=13';
-import {ICON,STAMP,icon} from './icons.js?v=13';
-import {mountGate} from './gate.js?v=13';
-import {people} from './people.js?v=13';
-import {loadPeople,staff,stranger} from './human.js?v=13';
-import {mountBot} from '../bot.js?v=13';
-import {Action,JOBS} from './action.js?v=13';
-import {Phone} from './phone.js?v=13';
-import {Net,lookOf} from './net.js?v=13';
+import {MAPS as OLD,LOCAL} from './maps.js?v=14';
+import {NAYA,PLOTS,plotAt} from './naya.js?v=14';
+import {Player} from './player.js?v=14';
+import {WORK} from './content.js?v=14';
+import {lampsOff} from './lamp.js?v=14';
+import {GFX,setGFX,EYE,noise,WIND,SKY,SEASON,ss,mix,field} from './common.js?v=14';
+import {post,LOOKS} from './post.js?v=14';
+import {skyMaterial,envMaterial,cloudscape,skyAt as skyOf} from './sky.js?v=14';
+import {loadSurfaces} from './surface.js?v=14';
+import {haze,HAZE} from './haze.js?v=14';
+import {loadLeaves} from './foliage.js?v=14';
+import {weather,xmas,winter} from './weather.js?v=14';
+import {sound} from './audio.js?v=14';
+import {Fleet,model} from './vehicles.js?v=14';
+import {Puffs} from './fx.js?v=14';
+import {furnish} from './extras.js?v=14';
+import {details} from './details.js?v=14';
+import {Builder,PALETTE,PLANS,BL,ID} from './build.js?v=14';
+import {eth} from './eth.js?v=14';
+import {UG} from './voxel.js?v=14';
+import {Play,RACES,progress,save as keep,time} from './play.js?v=14';
+import {piste} from './maps.js?v=14';
+import {ICON,STAMP,icon} from './icons.js?v=14';
+import {mountGate} from './gate.js?v=14';
+import {people} from './people.js?v=14';
+import {loadPeople,staff,stranger} from './human.js?v=14';
+import {mountBot} from '../bot.js?v=14';
+import {Action,JOBS} from './action.js?v=14';
+import {Phone} from './phone.js?v=14';
+import {Net,lookOf} from './net.js?v=14';
 
 const MAPS={naya:NAYA,...OLD};
 const $=s=>document.querySelector(s);
@@ -247,8 +247,11 @@ function syncUi(){uiOpen=menu.classList.contains('on')||$('#panel').classList.co
 let picsIn=false;function pics(){if(picsIn)return;picsIn=true;for(const e of document.querySelectorAll('[data-pic]')){const u=`assets/ui/${e.dataset.pic}.webp`,m=new Image();m.onload=()=>{e.style.backgroundImage=`url(${u})`;e.classList.add('in');};m.src=u;}}
 function here(){for(const w of document.querySelectorAll('.world')){const on=map&&w.dataset.w===map.id;w.classList.toggle('on',on);if(on)w.append($('#m-goto'));}}
 let tickEl=null;menu.addEventListener('pointerover',e=>{const a=e.target.closest('a,button');if(a!==tickEl){tickEl=a;if(a&&e.pointerType==='mouse')sfx.tick();}});menu.addEventListener('click',e=>{if(e.target.closest('a,button'))sfx.beep(true);});
-function toggleMenu(on=!menu.classList.contains('on')){if(on){pics();here();if(!menu.classList.contains('on'))sfx.beep(false);}menu.classList.toggle('on',on);$('#menu-btn').setAttribute('aria-expanded',on);syncUi();}
+function toggleMenu(on=!menu.classList.contains('on')){if(on){pics();here();if(!menu.classList.contains('on'))sfx.beep(false);}menu.classList.toggle('on',on);document.body.classList.toggle('menu-on',on);$('#menu-btn').setAttribute('aria-expanded',on);$('#menu-btn span').textContent=on?'Close':'Menu';syncUi();}
 $('#menu-btn').onclick=()=>toggleMenu();
+/* ---------- the whole screen, where the browser allows it ---------- */
+{const root=document.documentElement,b=$('#full-btn'),ask=root.requestFullscreen||root.webkitRequestFullscreen,leave=document.exitFullscreen||document.webkitExitFullscreen,is=()=>!!(document.fullscreenElement||document.webkitFullscreenElement),show=()=>b.setAttribute('aria-pressed',is());
+  if(ask&&leave&&(document.fullscreenEnabled??document.webkitFullscreenEnabled??true)){b.hidden=false;b.onclick=()=>{toggleMenu(false);try{const r=is()?leave.call(document):ask.call(root,{navigationUI:'hide'});r&&r.catch&&r.catch(()=>{});}catch(e){}};for(const n of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(n,show);}}
 function buildGoto(){const h=progress.home;$('#m-goto').innerHTML=(h?`<a href="#" class="home" data-home>My home</a>`:'')+map.goto.map(([n],i)=>`<a href="#" data-goto="${i}">${esc(n)}</a>`).join('');}
 menu.addEventListener('click',e=>{
   const gb=e.target.closest('[data-gfx]');if(gb){toggleMenu(false);graphics(gb.dataset.gfx);return;}
@@ -482,12 +485,16 @@ function draw(){
 }
 // browsers hand out frames a little early or late; the world moves on evenly and catches up in small steps
 let evT=1/60,owed=0;function even(raw){if(raw>.12){owed=0;return raw;}evT+=(raw-evT)*.14;owed+=raw-evT;const c=Math.max(-evT*.18,Math.min(evT*.18,owed*.12));owed-=c;return evT+c;}
+// whatever goes wrong in one place must not stop the picture: note it, go on, and without the effects if they are the reason
+let bad=0;const logged=new Set(),log=e=>{const k=String(e&&e.message);if(!logged.has(k)){logged.add(k);console.error(e);}};
+function paint(){try{draw();bad=0;}catch(e){log(e);if(++bad>2){renderer.setRenderTarget(null);renderer.render(scene,camera);}}}
 function frame(){
   requestAnimationFrame(frame);if(!scene||window.__hold||brewing)return;
   const raw=clock.getDelta(),dt=Math.min(.05,even(raw));adapt(raw);heavy(raw);
-  if(photo.on){photo.move(dt);puffs.m.material.uniforms.uH.value=renderer.domElement.height*fx.scale*1.1;}else step(dt*action.slow);
+  try{if(photo.on){photo.move(dt);puffs.m.material.uniforms.uH.value=renderer.domElement.height*fx.scale*1.1;}else step(dt*action.slow);
   if(started){hud(dt);sfx.frame(dt);}
-  if(caught)fine();draw();
+  if(caught)fine();}catch(e){log(e);}
+  paint();
   if(photo.want){photo.want=0;const k=fx.scale;fx.scale=1;draw();const c=develop();fx.scale=k;blink();sfx.shutter();setTimeout(()=>card(c,'',true),250);}
 }
 
@@ -521,7 +528,7 @@ let lookT=0;const phone=new Phone({sfx,net,action,toast,map:()=>map,maps:()=>Obj
   join,
   job(j){const go=()=>action.start(j);leave();if(map.id!==j.map)travel(j.map,go);else fade(go);},opened(v){if(v){if(player.mode==='walk')player.emote='phone';keys.clear();}else if(player.emote==='phone')player.emote=null;}});
 action.h.patrol=v=>action.units.some(u=>Math.hypot(u.v.x-v.x,u.v.z-v.z)<90);
-if(/[?&]debug/.test(location.search))window.__w={net,phone,action,MAPS,JOBS,travel,visit,refit,street,plotAt,PLOTS,graphics,GFX,quality,perf,STEPS,adapt,builder,PLANS,ID,BL,buildMode,openBlocks,goHome,get hall(){return hall;},player,camera,load,folk,fleet,play,wx,fx,env,sfx,photo,puffs:()=>puffs,heap,sky:()=>{heap.draw({t:simT,cover:Math.min(1,(map.cloud??.42)+wx.W.grey*.55),wx:blown.x,wz:blown.z},true);reflect(true);},step,draw,hud,openPassport,openAtlas,openWork,stampIn,toast,input,keys,setHour:h=>{hour=h;hourTarget=null;},get hour(){return hour;},get target(){return target;},SEASON,get map(){return map;},get scene(){return scene;},get ctx(){return ctx;},renderer};
+if(/[?&]debug/.test(location.search))window.__w={net,phone,action,MAPS,JOBS,travel,visit,refit,street,plotAt,PLOTS,graphics,GFX,quality,perf,STEPS,adapt,builder,PLANS,ID,BL,buildMode,openBlocks,goHome,get hall(){return hall;},player,camera,load,folk,fleet,play,wx,fx,env,sfx,photo,puffs:()=>puffs,heap,heap,sky:()=>{heap.draw({t:simT,cover:Math.min(1,(map.cloud??.42)+wx.W.grey*.55),wx:blown.x,wz:blown.z},true);reflect(true);},step,draw,hud,openPassport,openAtlas,openWork,stampIn,toast,input,keys,setHour:h=>{hour=h;hourTarget=null;},get hour(){return hour;},get target(){return target;},SEASON,get map(){return map;},get scene(){return scene;},get ctx(){return ctx;},renderer};
 function begin(sound,quick){
   if(started)return;started=true;watch();if(quick)gate.stop();else{gate.burst();if(!still)dive(17.1);else{intro=0;hour=17.1;}}document.body.classList.add('started');$('#gate').classList.add(quick?'off':'gone');setTimeout(()=>$('#gate').remove(),1700);
   if(sound){sfx.toggle(true);if(!quick){sfx.whoosh();sfx.chime(-5);}}if(touch)document.body.classList.add('touch');else if(!quick&&still)cue('walk');

@@ -64,8 +64,10 @@ a{color:inherit}
 .hud-top>*,.hud-bottom>*{pointer-events:auto}
 #menu-btn{color:var(--cream);display:flex;align-items:center;gap:12px;background:var(--glass);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:1px solid var(--line);border-radius:99px;padding:10px 18px 12px 22px;font:400 24px/1 var(--serif);transition:background .25s,color .25s;position:relative;z-index:51}
 #menu-btn i{width:18px;height:8px;border-block:1.5px solid currentColor;transition:transform .4s var(--ease),height .4s var(--ease)}
-#menu-btn[aria-expanded=true] i{height:0;border-bottom:0;transform:rotate(45deg)}
+#menu-btn[aria-expanded=true] i{position:relative;height:0;border-bottom:0;transform:rotate(45deg)}#menu-btn[aria-expanded=true] i:after{content:"";position:absolute;left:0;right:0;top:-1.5px;border-top:1.5px solid currentColor;transform:rotate(90deg)}
 #menu-btn:hover{background:var(--cream);color:var(--ink)}
+/* the same button closes the menu, so it stays in front of it */
+.menu-on .hud-top{z-index:51}.menu-on .hud-top>:not(#menu-btn){visibility:hidden}
 .hud-bottom{position:fixed;inset:auto 0 0;z-index:20;display:flex;justify-content:space-between;align-items:flex-end;padding:20px 22px}
 #minimap-btn{position:relative;width:200px;height:200px;margin:-44px -30px -26px;display:grid;place-items:center;border-radius:50%}
 #minimap{width:140px;height:140px;border-radius:50%;border:2.5px solid var(--cream);box-shadow:0 0 0 5px var(--glass),0 0 0 6px var(--line),0 14px 36px -10px rgba(24,14,48,.7);transition:transform .4s var(--ease)}
@@ -138,6 +140,8 @@ kbd.wide{min-width:100px}
 .m-foot{display:flex;justify-content:space-between;align-items:center;gap:14px 30px;flex-wrap:wrap;color:#d8cfd2;font:400 25px/1.1 var(--serif);padding:2px 4px}
 .m-time{display:flex;gap:24px}.m-time button{transition:color .25s}.m-time button:hover,.m-time button:hover b{color:var(--hot)}
 .m-time b{font-weight:400;color:var(--cream);font-variant-numeric:tabular-nums}
+.m-full{display:flex;align-items:center;gap:9px;padding:6px 17px 8px 13px;border:1px solid var(--dusk-line);border-radius:99px;color:#e6dcd8;transition:background .25s,color .25s,border-color .25s}.m-full[hidden]{display:none}.m-full b{font:italic 400 23px/1 var(--serif)}.m-full svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.m-full .in{display:none}.m-full:hover{border-color:var(--hot);color:var(--hot)}
+.m-full[aria-pressed=true]{background:var(--acc);border-color:rgba(255,214,184,.5);color:var(--cream)}.m-full[aria-pressed=true] .in{display:block}.m-full[aria-pressed=true] .out{display:none}
 .m-gfx{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.m-gfx span{margin-right:8px}
 .m-gfx button{padding:6px 16px 9px;border:1px solid var(--dusk-line);border-radius:99px;font:italic 400 23px/1 var(--serif);color:#e6dcd8;transition:background .25s,color .25s,border-color .25s}.m-gfx button:hover{border-color:var(--hot);color:var(--hot)}.m-gfx button[aria-checked=true]{background:var(--acc);border-color:rgba(255,214,184,.5);color:var(--cream)}
 #menu.on .world:nth-child(2){transition-delay:0s,.06s,.06s,0s,0s}#menu.on .world:nth-child(3){transition-delay:0s,.12s,.12s,0s,0s}
@@ -145,7 +149,7 @@ kbd.wide{min-width:100px}
   .m-worlds{display:grid;grid-template-columns:1fr 1fr;gap:10px}.world{height:104px;border-radius:20px}.world.on{grid-column:1/-1;order:-1;height:auto;min-height:236px}.world>a{padding:12px 16px 14px}.world b{font-size:36px}.world.on b{font-size:62px}.world.on>a{padding-bottom:0;align-items:flex-start;padding-top:18px}
   #m-goto{padding:0 14px 14px;gap:6px}#m-goto a{font-size:21px;padding:7px 13px 9px}
   .m-read{grid-template-columns:repeat(3,1fr);gap:10px}.m-read a{height:92px;padding:9px 13px 11px;border-radius:18px}.m-read b{font-size:27px}.m-read svg,.m-read .orb{width:32px;height:32px;right:12px;top:11px}
-  .m-foot{flex-direction:column;align-items:flex-start;font-size:24px;gap:10px}.m-gfx span{flex-basis:100%}}
+  .m-foot{flex-direction:column;align-items:flex-start;font-size:24px;gap:10px}.m-gfx span{flex-basis:100%;line-height:38px}.m-full{position:absolute;left:14px;top:calc(23px + env(safe-area-inset-top));background:rgba(42,35,83,.55)}}
 @media(max-height:620px) and (min-width:801px){.menu-inner{grid-template-rows:minmax(210px,1fr) auto auto;padding-top:78px}.m-read a{height:84px}.world.on b{font-size:64px}}
 
 /* ---------- side panel (contact) ---------- */

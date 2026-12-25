@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import {ss,meshH,WIND,GFX,glow} from './common.js?v=13';
-import {progress as S,save} from './play.js?v=13';
-import {crew,Person} from './human.js?v=13';
+import {ss,meshH,WIND,GFX,glow} from './common.js?v=14';
+import {progress as S,save} from './play.js?v=14';
+import {crew,Person} from './human.js?v=14';
 // What makes a place an open world: money, a police force that takes its job seriously (nobody is ever hurt; the worst that happens is a fine),
 // jumps and drifts that pay, near misses, a garage, and jobs that all have something to do with building things.
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),R=Math.random;

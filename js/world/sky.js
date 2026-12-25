@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {noise,ss} from './common.js?v=13';
+import {noise,ss} from './common.js?v=14';
 // The sky of this world: the same sun, moon, clouds and colours of the day for the open world, the voyage and the lagoon.
 const NZ=`uniform sampler2D uNz;float vn(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return texture2D(uNz,(i+f+.5)/256.).r;}
 float vn3(vec3 p){float z=floor(p.z),f=p.z-z;f=f*f*(3.-2.*f);vec2 o=vec2(37.,17.)*z;return mix(vn(p.xy+o),vn(p.xy+o+vec2(37.,17.)),f);}`;
@@ -42,13 +42,15 @@ export function cloudscape(renderer,skyMat,touch){const W=touch?512:1024,H=touch
       t+=dt;}
     float al=1.-T;if(al>.002){vec3 c=L/al;float z=far/max(fw,1e-3),k=1.-exp(-max(0.,z-3.)/24.);c=mix(c,hor*1.01,k);c=mix(c,vec3(dot(c,vec3(.33))),uGrey*.6)*(1.-uGrey*.28);al*=1.-smoothstep(34.,66.,z);gl_FragColor=vec4(c*al,al);}else gl_FragColor=vec4(0.);}`});
   mat.defines={NS:touch?26:44,NL:touch?4:5};const quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),mat);quad.frustumCulled=false;const sc=new THREE.Scene(),cam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);sc.add(quad);
-  let row=0,cur=2,mixT=1,first=true,A=0,B=1;const snap=o=>{U.sunDir.value.copy(S.sunDir.value);U.sunCol.value.copy(S.sunCol.value);U.top.value.copy(S.top.value);U.hor.value.copy(S.hor.value);U.uGrey.value=S.uGrey.value;U.uCov.value=o.cover;U.uT.value=o.t;U.uW.value.set(-o.wx*.004,-o.wz*.004);};
+  // three pictures take turns: A is shown, B is what A fades into, cur is the one being painted
+  let row=0,cur=2,mixT=1,first=true,A=0,B=1,lost=0;const snap=o=>{U.sunDir.value.copy(S.sunDir.value);U.sunCol.value.copy(S.sunCol.value);U.top.value.copy(S.top.value);U.hor.value.copy(S.hor.value);U.uGrey.value=S.uGrey.value;U.uCov.value=o.cover;U.uT.value=o.t;U.uW.value.set(-o.wx*.004,-o.wz*.004);};
   const rows=n=>{const y=row,h=Math.min(n,H-row),auto=renderer.shadowMap.autoUpdate,was=renderer.getRenderTarget(),r=R[cur];renderer.shadowMap.autoUpdate=false;r.scissor.set(0,y,W,h);renderer.setRenderTarget(r);renderer.render(sc,cam);renderer.setRenderTarget(was);renderer.shadowMap.autoUpdate=auto;row+=h;return row>=H;};
   // o: {t, cover 0…1, wx, wz: how far the wind has carried them, in metres}
-  return {draw(o,all){if(first||all){snap(o);row=0;cur=A;rows(H);cur=B;row=0;rows(H);S.uCA.value=R[A].texture;S.uCB.value=R[B].texture;S.uMix.value=0;S.uVol.value=1;first=false;mixT=1;cur=3-A-B;row=0;snap(o);return;}
-      if(mixT<1){mixT=Math.min(1,mixT+.012);S.uMix.value=mixT;if(mixT>=1){A=B;B=cur=3-A-B;S.uCA.value=R[A].texture;S.uMix.value=0;row=0;snap(o);}return;}
-      if(rows(touch?3:6)){B=cur;S.uCB.value=R[B].texture;S.uMix.value=0;mixT=0;const q=3-A-B;cur=q;}},
-    get step(){return row;}};}
+  const draw=(o,all)=>{if(first||all){A=0;B=1;snap(o);row=0;cur=A;rows(H);cur=B;row=0;rows(H);S.uCA.value=R[A].texture;S.uCB.value=R[B].texture;S.uMix.value=0;S.uVol.value=1;first=false;mixT=1;cur=2;row=0;snap(o);return;}
+      if(mixT<1){mixT=Math.min(1,mixT+.012);S.uMix.value=mixT;if(mixT>=1){A=B;cur=(A+1)%3;S.uCA.value=R[A].texture;S.uMix.value=0;row=0;snap(o);}return;}
+      if(rows(touch?3:6)){B=cur;S.uCB.value=R[B].texture;S.uMix.value=0;mixT=0;}};
+  // clouds are decoration: if they ever fail they start again, and after a few times the sky stays as it is
+  return {draw(o,all){if(lost>3)return;try{draw(o,all);}catch(e){lost++;first=true;renderer.setRenderTarget(null);console.error(e);}},get step(){return row;},get shown(){return [A,B,cur,mixT,lost];}};}
 // what shiny things see: the same sky in linear light over a plain ground, renewed as the day goes on
 export const envMaterial=skyMat=>new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{...skyMat.uniforms,gnd:{value:new THREE.Color('#6b7a4f')}},vertexShader:'varying vec3 vP;void main(){vP=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:`uniform vec3 top,hor,sunCol,sunDir,gnd;uniform float uGrey,uVol;uniform sampler2D uCA;varying vec3 vP;${MAP}void main(){vec3 d=normalize(vP);float h=max(d.y,0.);vec3 sd=normalize(sunDir);float az=dot(normalize(d.xz+1e-5),normalize(sd.xz+1e-5)),lw=1.-smoothstep(.04,.42,abs(sd.y));vec3 hz=hor*mix(vec3(1.),mix(vec3(.50,.55,.70),vec3(1.05,1.,.96),pow(clamp(.5+.5*az,0.,1.),1.4)),lw*(1.-uGrey));vec3 c=mix(hz,top,1.-pow(1.-h,3.4));if(uVol>.5&&d.y>.01){vec4 k=texture2D(uCA,toUv(d));c=c*(1.-k.a)+k.rgb;}c=pow(max(c,0.),vec3(2.2));c=mix(vec3(dot(c,vec3(.2126,.7152,.0722))),c,.62);float s=max(dot(d,normalize(sunDir)),0.);c+=sunCol*(smoothstep(.985,.997,s)*9.+pow(s,24.)*.5)*(1.-uGrey);if(d.y<0.)c=mix(pow(hz,vec3(2.2))*.5,gnd*dot(hor,vec3(.33))*.8,smoothstep(0.,-.25,d.y));gl_FragColor=vec4(c,1.);}`});

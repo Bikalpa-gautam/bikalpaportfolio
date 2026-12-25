@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {meshH,ss,mix} from './common.js?v=13';
+import {meshH,ss,mix} from './common.js?v=14';
 // The eyes of whoever drives, sails, flies or rides along. Four views: behind, further behind, on the bonnet, and film,
 // where the camera cuts by itself between the roadside, the wheels, the sky and the front.
 const V=new THREE.Vector3(),T=new THREE.Vector3(),F=new THREE.Vector3(),UP=new THREE.Vector3(0,1,0),Q=new THREE.Quaternion();
