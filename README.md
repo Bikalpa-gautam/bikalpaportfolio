@@ -15,7 +15,7 @@ The front page is a three.js world (three 0.170 from jsDelivr) with three places
 | `js/world/maps.js` | Zürich (old town, Hauptbahnhof, Lindenhof, St. Peter, Polybahn, ETH terrace, lake promenades, Chinagarten, swans, steamers, vineyards, lake to Rapperswil, Uetliberg, Rhine Falls, alpine pastures with chalets and cows, Glärnisch) and Pokhara (Phewa with doonga boats, Lakeside, Bindhyabasini, Seti gorge with suspension bridges, airport, buses, Begnas, Sarangkot, Peace Pagoda, terraces and paddies, tea houses and stupas on the trails, Annapurna Base Camp) |
 | `js/world/naya.js` | Naya Bay, an island city: Ocean Avenue with its hotels and beach, downtown, park with stage, marina, cable-stayed Setu Bridge, airstrip, harbour, Parrot Hill, and in the south the street with six plots (`PLOTS`) for friends |
 | `js/world/city.js` | Modern façades worked out in the shader, with rooms behind the glass; `Kit` turns thousands of blocks into a few draws; palms |
-| `js/world/human.js` | Everybody: one skinned body from `models/people.bin`, movements blended on the processor, drawn for the player, friends and passers-by in two calls. Clothes and colours per person |
+| `js/world/human.js` | Everybody: a man and a woman with real proportions on one skeleton (`models/people.bin`, pictures in `assets/people/`), movements blended on the processor, drawn for the player, friends and passers-by in two calls. Colours, clothes, figure, face and hair per person; skin, cloth and hair each take light in their own way. Made by `tools/people/` (how to run it stands at the top of `build.mjs` and `build.py`) |
 | `js/world/cars.js` | Car bodies swept over cross-sections, for driving and for traffic |
 | `js/world/cam.js` | The camera of everything that moves: behind, further back, bonnet, and film, which cuts by itself between roadside, wheels, front, side and sky. Keeps out of walls and hills |
 | `js/world/action.js` | Money, police with one to five stars (nobody is ever hurt, the worst is a fine), drifts, jumps, close calls, the garage and the jobs |
@@ -99,5 +99,7 @@ node tools/embed-kb.mjs
 Do not use Git LFS for `models/`: GitHub Pages would serve the pointer files.
 
 ## Credits
+
+The people in the world are made from [MakeHuman](http://www.makehumancommunity.org) data: base body, body shapes, skins, hair and clothes by Data Collection AB, Joel Palmius and Jonas Hauquier, a bob and a hair bun by Margaret Toigo and RehmanPolanski, all CC0 1.0, taken from the npm package `ara3d-data`. Their basic movements come from "Worker" by Quaternius (CC0 1.0). Hats, helmet, sunglasses, backpack, scarf, skirt and all other movements are our own.
 
 Weather data by [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). Inter (`assets/inter-LICENSE.txt`), Natural Earth land outlines (`assets/THIRD-PARTY.txt`), project images from the credited academic projects.
