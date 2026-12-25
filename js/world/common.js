@@ -248,7 +248,7 @@ export function waterMesh(scene,map,upd,o={}){
       transformed.y+=sin(p-uT*1.7)*A+cos(wp4.x*.11-wp4.z*.07+uT*.9)*A*.55+sin(wp4.x*.031+wp4.z*.043-uT*.6)*A*.8;`);
     // a few layers of moving ripples give the slope; the bed shows through where it is shallow, and foam runs up the shore
     sh.fragmentShader='uniform float uT,uSize,uY,uN,uAmp;uniform vec2 uW;uniform sampler2D uDepth;uniform vec3 uShallow,uDeep,uSkyTop,uSkyHor,uSun,uSunCol;varying vec2 vWP;\nfloat gFoam=0.;\n'+GLSL_NOISE+`
-      float wv(vec2 p){vec2 w=uW*2.5+vec2(.6,.25);float a=n2(p*.16-w*uT*.10)*1.6+n2(vec2(p.x*.8+p.y*.6,p.y*.8-p.x*.6)*.43-w*uT*.24+7.)*.62;${GFX.lite?'':'a+=n2(vec2(p.x*.6-p.y*.8,p.y*.6+p.x*.8)*1.15-w*uT*.55+19.)*.24+n2(p*2.9-w*uT*.95+31.)*.085;'}return a;}
+      float wv(vec2 p){vec2 w=uW*2.5+vec2(.6,.25);float a=n2(p*.16-w*uT*.10)*1.6+n2(vec2(p.x*.8+p.y*.6,p.y*.8-p.x*.6)*.43-w*uT*.24+7.)*.62;a+=n2(vec2(p.x*.6-p.y*.8,p.y*.6+p.x*.8)*1.15-w*uT*.55+19.)*${GFX.lite?'.30':'.24+n2(p*2.9-w*uT*.95+31.)*.085'};return a;}
       `+sh.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
       {float d=length(vViewPosition),e=.10+d*.0016,k=(.34+length(uW)*1.6)*mix(.55,1.,uAmp)/(1.+d*.010);float a=wv(vWP),b=wv(vWP+vec2(e,0.)),c=wv(vWP+vec2(0.,e));normal=normalize((viewMatrix*vec4(-(b-a)/e*k,1.,-(c-a)/e*k,0.)).xyz);roughnessFactor=mix(.10,.32,smoothstep(20.,900.,d))+gFoam*.5;}`)
       .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
