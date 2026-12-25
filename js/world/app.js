@@ -5,7 +5,10 @@ import {Player} from './player.js?v=13';
 import {WORK} from './content.js?v=13';
 import {GFX,setGFX,noise,WIND,SKY,SEASON,ss,mix,field} from './common.js?v=13';
 import {post,LOOKS} from './post.js?v=13';
-import {skyMaterial,envMaterial,skyAt as skyOf} from './sky.js?v=13';
+import {skyMaterial,envMaterial,cloudscape,skyAt as skyOf} from './sky.js?v=13';
+import {loadSurfaces} from './surface.js?v=13';
+import {haze,HAZE} from './haze.js?v=13';
+import {loadLeaves} from './foliage.js?v=13';
 import {weather,xmas,winter} from './weather.js?v=13';
 import {sound} from './audio.js?v=13';
 import {Fleet,model} from './vehicles.js?v=13';
@@ -85,13 +88,13 @@ const CLOUDS=new Float32Array(4);{const S=THREE.ShaderChunk,u={value:CLOUDS},a='
   float clN(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return mix(mix(clH(i),clH(i+vec2(1.,0.)),f.x),mix(clH(i+vec2(0.,1.)),clH(i+1.),f.x),f.y);}
   float cloudShade(vec3 v){if(uCl.z<.01)return 1.;vec2 p=(cameraPosition+v*mat3(viewMatrix)).xz*.0056+uCl.xy;return 1.-uCl.z*smoothstep(.52,.68,clN(p)*.68+clN(p*2.7+5.)*.32);}
   `+S.lights_pars_begin;S.lights_fragment_begin=S.lights_fragment_begin.replace(a,a+'\n\t\tdirectLight.color*=cloudShade(geometryPosition);');}
-const fx=post(renderer,touch);
+haze();const fx=post(renderer,touch);
 const camera=new THREE.PerspectiveCamera(60,1,.4,7000);
 function resize(){calm(1);renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();}
 addEventListener('resize',()=>{if(GFX.name==='ultra')renderer.setPixelRatio(ratio());resize();});resize();
 
 /* ---------- sky with a moving sun and moon ---------- */
-const skyMat=skyMaterial(touch),envMat=envMaterial(skyMat);
+const skyMat=skyMaterial(touch),envMat=envMaterial(skyMat),heap=cloudscape(renderer,skyMat,touch),blown={x:0,z:0};
 const envScene=new THREE.Scene();envScene.add(new THREE.Mesh(new THREE.SphereGeometry(10,24,16),envMat));const pmrem=touch?null:new THREE.PMREMGenerator(renderer);let envRT=null,envKey='';
 function reflect(force){if(!pmrem||!scene)return;const k=[Math.round(env.el*(env.el>18?.25:.6)),Math.round(wx.W.grey*4),SEASON.snow.value>.4,map.id,env.night>.5].join();if(!force&&k===envKey)return;envKey=k;envMat.uniforms.gnd.value.set(SEASON.snow.value>.4&&map.id==='zurich'?'#a9b0bd':'#6b7a4f').convertSRGBToLinear();const r=pmrem.fromScene(envScene,0,.1,50);scene.environment=r.texture;if(envRT)envRT.dispose();envRT=r;}
 const sky=new THREE.Mesh(new THREE.SphereGeometry(3200,32,16),skyMat);sky.renderOrder=-3;
@@ -140,22 +143,26 @@ function load(id){
   drawMinimap();buildGoto();lightAt(hour);nearName='';syncDash();
   document.body.dataset.place=id;camera.position.copy(player.pos).add(new THREE.Vector3(0,160,40));intro=1;
 }
-const G1=new THREE.Color('#b4bfc8'),G2=new THREE.Color('#dde2e4'),cFog=new THREE.Color();
+const cGlow=new THREE.Color(.235,.165,.20),cSun=new THREE.Color();
+const G1=new THREE.Color(.70,.745,.785),G2=new THREE.Color(.86,.88,.895),SR=h=>{const c=new THREE.Color(h);return c.convertLinearToSRGB();},NIGHT=SR('#0c1026');
 function lightAt(h){
   const maxEl=90-map.lat,el=maxEl*Math.sin(Math.PI*(h-6)/12),az=Math.PI*(h-6)/12;
   const er=el*Math.PI/180;sunDir.set(Math.cos(az)*Math.cos(er),Math.sin(er),Math.sin(az)*Math.cos(er)).normalize();
   skyAt(el);
-  const k=ss(4,-8,el),W=wx.W,g=W.grey;if(g>.01){const q=mix(1,.07,k)*(1-(1-W.dim)*.3);cTmp.copy(G1).multiplyScalar(q);cTop.lerp(cTmp,g);cTmp.copy(G2).multiplyScalar(q);cHor.lerp(cTmp,g*.92);}if(W.flash>.02){cTop.lerp(G2,W.flash*.6);cHor.lerp(G2,W.flash*.5);}
-  if(map&&map.glow){const q=k*(1-g*.6);cTop.lerp(cTmp.set('#1a1650'),q*.75);cHor.lerp(cTmp.set(map.glow),q*.62);}
+  const k=ss(4,-8,el),W=wx.W,g=W.grey;if(g>.01){const q=mix(1,.12,k)*(1-(1-W.dim)*.3);cTmp.copy(G1).multiplyScalar(q);cTop.lerp(cTmp,g);cTmp.copy(G2).multiplyScalar(q);cHor.lerp(cTmp,g*.92);}if(W.flash>.02){cTop.lerp(G2,W.flash*.6);cHor.lerp(G2,W.flash*.5);}
+  // the lamps of a city light up the haze above it
+  if(map&&map.glow){const q=ss(-3,-10,el)*(1-g*.6);cTop.lerp(NIGHT,q*.6);cHor.lerp(cTmp.copy(cGlow),q*.8);}
   env.night=k;env.sun=ss(3,25,el)*mix(1,.15,g);skyMat.uniforms.top.value.copy(cTop);skyMat.uniforms.hor.value.copy(cHor);skyMat.uniforms.sunDir.value.copy(sunDir);skyMat.uniforms.uGrey.value=g;skyMat.uniforms.uBow.value=W.bow*ss(1,8,el)*ss(44,34,el);
-  SKY.top.value.copy(cTop);SKY.hor.value.copy(cHor);SKY.sun.value.copy(sunDir);SKY.sunCol.value.set(el<10?'#ffb070':'#fff1d6').multiplyScalar(ss(-2,3,el)*(1-g));env.hour=h;env.el=el;
-  skyMat.uniforms.sunCol.value.set(el<12?'#ffb070':'#fff1d6').multiplyScalar(ss(-3,2,el)*(1-g*.96));skyMat.uniforms.moon.value=k;
-  cFog.copy(cHor).convertSRGBToLinear();fog.color.copy(cHor).lerp(cFog,Math.max(g,k*.8));fog.far=mix(2900,1900,k)*mix(1,.17,W.fog);fog.near=mix(320,200,k)*mix(1,.05,W.fog);env.hor.copy(cHor);
+  const low=ss(14,1,el),up=ss(-1.5,2.5,el);cSun.setRGB(1,mix(.945,.62,low),mix(.86,.3,low));
+  SKY.top.value.copy(cTop).convertSRGBToLinear();SKY.hor.value.copy(cHor).convertSRGBToLinear();SKY.sun.value.copy(sunDir);SKY.sunCol.value.copy(cSun).multiplyScalar(ss(-2,3,el)*(1-g));env.hour=h;env.el=el;
+  skyMat.uniforms.sunCol.value.setRGB(1,mix(.95,.68,low),mix(.88,.42,low)).multiplyScalar(ss(-5,3,el)*(1-g*.96)*mix(1,.92,low));skyMat.uniforms.moon.value=k;
+  fog.color.copy(cHor);env.hor.copy(cHor);HAZE.set({sun:sunDir,k:(1-g*.8)*ss(-4,2,el),col:skyMat.uniforms.sunCol.value,low,thick:mix(1/mix(5200,3600,k),1/330,W.fog)*(1+g*.7),high:mix(700,2600,Math.max(W.fog,g*.7))});
   if(el>-2)lightDir.copy(sunDir);else lightDir.set(-sunDir.x,Math.abs(sunDir.y)+.4,-sunDir.z).normalize();sun.userData.dir=lightDir;
-  sun.intensity=el>-2?mix(.4,2.7,ss(-2,25,el)):mix(0,.75,ss(-2,-10,el));sun.intensity*=1-(1-W.dim)*1.25*(1-k*.4);sun.color.set(el>-2?(el<10?'#ffbf86':'#fff0d8'):'#a9bcff');
-  hemi.intensity=(mix(1.1+g*.35,.62,k)+W.flash*2.6)*(pmrem?.62:1);if(scene){scene.environmentIntensity=mix(.62,.8,k);reflect();}hemi.color.set('#e6eef7').lerp(cTmp.set('#8fa3dc'),k);hemi.groundColor.set(SEASON.snow.value>.4&&map&&map.id==='zurich'?'#a9b0bd':'#6b7a4f').lerp(cTmp.set('#3a4260'),k);if(map&&map.glow){hemi.intensity*=1+k*.75;hemi.color.lerp(cTmp.set('#ffe3c2'),.6*(1-k)).lerp(cTmp.set('#d3a6f0'),k*.6);hemi.groundColor.lerp(cTmp.set('#d9bf96'),.7*(1-k)).lerp(cTmp.set('#6a4a86'),k*.7);}
+  // strong sun, blue shade: the ratio a photograph has
+  sun.intensity=el>-2?mix(.0,4.6,ss(-2,20,el)):mix(0,.62,ss(-2,-10,el));sun.intensity*=1-(1-W.dim)*1.25*(1-k*.4);if(el>-2)sun.color.copy(cSun);else sun.color.set('#9fb4ff');
+  hemi.intensity=(mix(1.0+g*.75,.5,k)+W.flash*2.6)*(pmrem?.5:1.05);if(scene){scene.environmentIntensity=mix(.8,.75,k);reflect();}hemi.color.set('#e0e6ec').lerp(cTmp.set('#e9d4c4'),low*(1-k)*.5).lerp(cTmp.set('#8094d6'),k);hemi.groundColor.set(SEASON.snow.value>.4&&map&&map.id==='zurich'?'#a9b0bd':'#8a8474').lerp(cTmp.set('#3a4260'),k);if(map&&map.glow){hemi.intensity*=1+k*.7;hemi.color.lerp(cTmp.set('#c2a0c8'),k*.45);hemi.groundColor.lerp(cTmp.set('#8a6a52'),k*.6);}void up;
   env.light.setRGB(1,1,1).lerp(cTmp.set(el<12?'#ffd2a8':'#ffffff'),1-ss(6,16,el)).multiplyScalar(mix(1,.26,k)*(1-(1-W.dim)*.5));
-  UG.value=mix(.55,.46,k);if(builder.on)player.light.position.copy(camera.position).addScaledVector(UP_,.35);else player.light.position.set(player.pos.x,player.pos.y+2.6,player.pos.z);player.light.intensity=player.veh?0:builder.on?Math.max(k*1.5,wx.W.roof?.8:0):Math.max(player.room?0:k*2.4,player.room?.12+k*.5:0,wx.W.roof?1.1:0);renderer.toneMappingExposure=mix(1.05,1.42,k);
+  UG.value=mix(.55,.46,k);if(builder.on)player.light.position.copy(camera.position).addScaledVector(UP_,.35);else player.light.position.set(player.pos.x,player.pos.y+2.6,player.pos.z);player.light.intensity=player.veh?0:builder.on?Math.max(k*1.5,wx.W.roof?.8:0):Math.max(player.room?0:k*2.4,player.room?.12+k*.5:0,wx.W.roof?1.1:0);renderer.toneMappingExposure=mix(mix(.92,1.06,low),1.5,k);
   ctx&&ctx.night.forEach(f=>f(k));
 }
 function windAt(t){
@@ -465,9 +472,10 @@ function draw(){
   const W=wx.W;rayMat.uniforms.uK.value=ss(-3,2,env.el)*(1-ss(6,16,env.el))*.3*(1-W.grey);rays.visible=rayMat.uniforms.uK.value>.005;
   if(rays.visible){rays.position.copy(camera.position).addScaledVector(sunDir,2600);rays.quaternion.copy(camera.quaternion);rays.scale.setScalar(3400);rayMat.uniforms.uCol.value.set('#ffc890');rayMat.uniforms.uT.value=simT;}
   sun.position.copy(player.pos).addScaledVector(sun.userData.dir,sun.userData.far||300);sun.target.position.copy(player.pos);
+  if(map){const d=Math.min(.2,Math.max(0,simT-(blown.t??simT)));blown.t=simT;blown.x+=WIND.x*WIND.speed*d*1.4;blown.z+=WIND.z*WIND.speed*d*1.4;if(GFX.name!=='light')heap.draw({t:simT,cover:Math.min(1,(map.cloud??.42)+W.grey*.55),wx:blown.x,wz:blown.z});}
   skyMat.uniforms.uT.value=simT;{const q=CLOUDS,d=Math.min(.1,Math.max(0,simT-(q.t??simT)));q.t=simT;q[0]-=WIND.x*d*.03;q[1]-=WIND.z*d*.03;q[2]=GFX.lite||GFX.name==='auto'&&perf.q>0?0:.72*env.sun*(1-W.grey);}
  ctx.trees&&ctx.trees.follow(camera.position);
-  fx.render(scene,camera,{water:map.waters,dof:photo.on?1:0,ao:player.room?.5:.72,focus:photo.on?photo.d:10,sun:sunDir,night:env.night,t:simT,speed:photo.on?0:spd*(player.mode==='fly'||fleet.cur&&fleet.cur.k.type==='heli'?.45:1),bloom:mix(.42,.78,env.night)+W.flash*.6,rays:ss(-2,3,env.el)*mix(1,.4,ss(14,40,env.el))*(1-W.grey)*.62});
+  fx.render(scene,camera,{water:map.waters,dof:photo.on?1:0,ao:player.room?.5:.72,focus:photo.on?photo.d:10,sun:sunDir,night:env.night,t:simT,speed:photo.on?0:spd*(player.mode==='fly'||fleet.cur&&fleet.cur.k.type==='heli'?.45:1),bloom:mix(.2,.72,env.night)+W.flash*.6,rays:ss(-2,3,env.el)*mix(1,.4,ss(14,40,env.el))*(1-W.grey)*.62});
 }
 // browsers hand out frames a little early or late; the world moves on evenly and catches up in small steps
 let evT=1/60,owed=0;function even(raw){if(raw>.12){owed=0;return raw;}evT+=(raw-evT)*.14;owed+=raw-evT;const c=Math.max(-evT*.18,Math.min(evT*.18,owed*.12));owed-=c;return evT+c;}
@@ -510,7 +518,7 @@ let lookT=0;const phone=new Phone({sfx,net,action,toast,map:()=>map,maps:()=>Obj
   join,
   job(j){const go=()=>action.start(j);leave();if(map.id!==j.map)travel(j.map,go);else fade(go);},opened(v){if(v){if(player.mode==='walk')player.emote='phone';keys.clear();}else if(player.emote==='phone')player.emote=null;}});
 action.h.patrol=v=>action.units.some(u=>Math.hypot(u.v.x-v.x,u.v.z-v.z)<90);
-if(/[?&]debug/.test(location.search))window.__w={net,phone,action,MAPS,JOBS,travel,visit,refit,street,plotAt,PLOTS,graphics,GFX,quality,perf,STEPS,adapt,builder,PLANS,ID,BL,buildMode,openBlocks,goHome,get hall(){return hall;},player,camera,load,folk,fleet,play,wx,fx,env,sfx,photo,puffs:()=>puffs,step,draw,hud,openPassport,openAtlas,openWork,stampIn,toast,input,keys,setHour:h=>{hour=h;hourTarget=null;},get hour(){return hour;},get target(){return target;},SEASON,get map(){return map;},get scene(){return scene;},get ctx(){return ctx;},renderer};
+if(/[?&]debug/.test(location.search))window.__w={net,phone,action,MAPS,JOBS,travel,visit,refit,street,plotAt,PLOTS,graphics,GFX,quality,perf,STEPS,adapt,builder,PLANS,ID,BL,buildMode,openBlocks,goHome,get hall(){return hall;},player,camera,load,folk,fleet,play,wx,fx,env,sfx,photo,puffs:()=>puffs,heap,sky:()=>{heap.draw({t:simT,cover:Math.min(1,(map.cloud??.42)+wx.W.grey*.55),wx:blown.x,wz:blown.z},true);reflect(true);},step,draw,hud,openPassport,openAtlas,openWork,stampIn,toast,input,keys,setHour:h=>{hour=h;hourTarget=null;},get hour(){return hour;},get target(){return target;},SEASON,get map(){return map;},get scene(){return scene;},get ctx(){return ctx;},renderer};
 function begin(sound,quick){
   if(started)return;started=true;watch();if(quick)gate.stop();else{gate.burst();if(!still)dive(17.1);else{intro=0;hour=17.1;}}document.body.classList.add('started');$('#gate').classList.add(quick?'off':'gone');setTimeout(()=>$('#gate').remove(),1700);
   if(sound){sfx.toggle(true);if(!quick){sfx.whoosh();sfx.chime(-5);}}if(touch)document.body.classList.add('touch');else if(!quick&&still)cue('walk');
@@ -525,7 +533,7 @@ let back=null;if(location.hash==='#back'){try{back=JSON.parse(sessionStorage.get
 const first=back?back.m:MAPS[location.hash.slice(1)]?location.hash.slice(1):'naya';
 if(location.hash==='#work')openWork();
 setTimeout(async()=>{
-  try{await Promise.race([loadPeople().catch(e=>console.warn(e)),new Promise(r=>setTimeout(r,6000))]);tuneGFX();watch();gfxMenu();hour=back?back.h:17.1;load(first);
+  try{await Promise.race([Promise.all([loadPeople().catch(e=>console.warn(e)),loadSurfaces(touch,Math.min(touch?4:8,renderer.capabilities.getMaxAnisotropy())).catch(e=>console.warn(e)),loadLeaves(touch?2:6).catch(e=>console.warn(e))]),new Promise(r=>setTimeout(r,7000))]);tuneGFX();watch();gfxMenu();hour=back?back.h:17.1;load(first);
     if(back){player.teleport(back.x,back.z,back.yaw);player.pos.y=Math.max(player.pos.y,back.y+.05);if(back.f){player.toggleFly();player.pos.y=back.y;}player.camYaw=back.cy;player.camPitch=back.cp;if(back.w&&back.w!=='clear')wx.set(back.w);const q=player.camDist,c=player.camYaw;camera.position.copy(player.pos).add(new THREE.Vector3(-Math.sin(c)*q,3,-Math.cos(c)*q));intro=0;
       frame();begin(!!back.s,true);return;}
     hour=SHOTS[first].h;title(0);
