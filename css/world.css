@@ -35,9 +35,9 @@ a{color:inherit}
 #gate{position:fixed;inset:0;z-index:60;overflow:hidden;cursor:default}
 .gate-sky,.gate-shade{position:absolute;inset:0;transition:opacity 1.5s ease}
 /* a picture of the very view that is being built: first in a few coloured spots, then sharp, then alive */
-.gate-sky{--p:url(../assets/ui/title.webp?v=15);background:var(--p) center/cover,url(data:image/webp;base64,UklGRngAAABXRUJQVlA4IGwAAAAQBACdASoYAAoAPrVInkmnJCKhMAgA4BaJQBOgBAxDTjNyQL2W92GrsADeNBm/YKbR3dVheVg4xg/b4twCSRkgfq2gS64LDAxrOpTOZWUAEa3vV4fEk5Iq5fL/iSeCnQ0KFrjgJdF72AdgAAA=) center/cover #7f86a8;transform:scale(1.07);transition:opacity 1.5s ease,transform 8s cubic-bezier(.15,.6,.2,1)}
-@media(max-aspect-ratio:9/10){.gate-sky{--p:url(../assets/ui/title-tall.webp?v=15);background:var(--p) center/cover,url(data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAADwAQCdASoOABAAAoBCJQBOgCDpfa6ZQZwA99QHXOqZSReztFsY4uG6Rsy2e/fjcjT9kxpuMDrdGfwJVZOb4ZaSlM6wbTnmOKcNxmC4NGoszR+ePrQAAA==) center/cover #7f86a8}}
-[data-first=zurich] .gate-sky{background:url(../assets/ui/zurich.webp?v=15) center/cover #7f86a8}[data-first=pokhara] .gate-sky{background:url(../assets/ui/pokhara.webp?v=15) center/cover #7f86a8}
+.gate-sky{--p:url(../assets/ui/title.webp?v=16);background:var(--p) center/cover,url(data:image/webp;base64,UklGRngAAABXRUJQVlA4IGwAAAAQBACdASoYAAoAPrVInkmnJCKhMAgA4BaJQBOgBAxDTjNyQL2W92GrsADeNBm/YKbR3dVheVg4xg/b4twCSRkgfq2gS64LDAxrOpTOZWUAEa3vV4fEk5Iq5fL/iSeCnQ0KFrjgJdF72AdgAAA=) center/cover #7f86a8;transform:scale(1.07);transition:opacity 1.5s ease,transform 8s cubic-bezier(.15,.6,.2,1)}
+@media(max-aspect-ratio:9/10){.gate-sky{--p:url(../assets/ui/title-tall.webp?v=16);background:var(--p) center/cover,url(data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAADwAQCdASoOABAAAoBCJQBOgCDpfa6ZQZwA99QHXOqZSReztFsY4uG6Rsy2e/fjcjT9kxpuMDrdGfwJVZOb4ZaSlM6wbTnmOKcNxmC4NGoszR+ePrQAAA==) center/cover #7f86a8}}
+[data-first=zurich] .gate-sky{background:url(../assets/ui/zurich.webp?v=16) center/cover #7f86a8}[data-first=pokhara] .gate-sky{background:url(../assets/ui/pokhara.webp?v=16) center/cover #7f86a8}
 #gate.named .gate-sky,#gate.quick .gate-sky{transform:none}
 #gate.ready .gate-sky{opacity:0}
 /* the evening darkens towards the edges, so that the name and the buttons stand out from the picture */
@@ -386,3 +386,35 @@ body:before,body:after{content:"";position:fixed;left:0;right:0;height:0;z-index
 @media(max-height:520px){.atlas-disc{width:94vh!important}#atlas-names span{font-size:16px;padding:2px 9px 4px}.menu-inner{grid-template-rows:minmax(178px,auto) auto auto!important;gap:9px;padding-top:62px}.world.on b{font-size:52px!important}.world>a{padding:12px 20px 12px}.world.on>a{padding-bottom:9px}#m-goto{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:0 18px 14px;pointer-events:auto}#m-goto::-webkit-scrollbar{display:none}.m-read a{height:72px;padding:8px 14px 10px}.m-read svg,.m-read .orb{width:28px;height:28px;top:10px}.gate-actions{bottom:22px}.gate-actions button{padding:12px 26px 14px 20px;min-width:250px;font-size:25px}}
 
 #gear-btn{display:none!important}body.snowy #gear-btn{display:grid!important}
+
+/* ---------- the rainforest: strength round the map, the eye, tools ---------- */
+#hp,#eye,#arms,#hurt,#grip,#hit-btn,#arm-btn,#hide-btn{display:none}
+.wild #hp{display:block;position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;transition:opacity .8s}
+#hp path{fill:none;stroke:rgba(244,239,230,.24);stroke-width:8;stroke-linecap:round}
+#hp .v{stroke:#ff8a5c;stroke-dasharray:100;stroke-dashoffset:0;transition:stroke-dashoffset .25s,stroke .4s}
+#hp.full{opacity:.45}#hp.sick .v{stroke:#b9d24c}#hp.low .v{stroke:#f0432e;animation:beat .8s infinite}
+@keyframes beat{50%{stroke-width:12}}
+.wild #eye{--v:0;display:block;position:absolute;left:176px;top:82px;width:36px;height:36px;padding:6px;border-radius:50%;background:var(--glass);border:1px solid var(--line);fill:none;stroke:var(--cream);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;transition:background .3s,transform .3s}
+#eye path{transform-origin:50% 50%;transform:scaleY(calc(.14 + .86*var(--v)));transition:transform .25s}#eye circle{fill:currentColor;stroke:none;color:var(--cream);opacity:calc(var(--v)*1.6 - .25);transition:opacity .25s}
+#eye.seen{background:#c9762a;border-color:rgba(255,226,190,.6)}#eye.hunt{background:#c8321f;border-color:rgba(255,205,190,.7);animation:look .55s infinite alternate}
+@keyframes look{to{transform:scale(1.18)}}
+.wild #hurt{display:block;position:fixed;inset:0;z-index:15;opacity:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 42%,rgba(150,20,12,.62) 100%);transition:opacity .18s}
+#hurt.sick{background:radial-gradient(ellipse at center,transparent 38%,rgba(110,140,20,.6) 100%)}
+.wild #arms{display:flex;position:fixed;left:50%;bottom:22px;z-index:22;gap:5px;padding:7px;border-radius:18px;background:var(--glass);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:1px solid var(--line);transform:translate(-50%,0);opacity:0;pointer-events:none;transition:.35s var(--ease)}
+.wild.started:not(.landing):not(.build):not(.photo) #arms{opacity:1;pointer-events:auto}
+#arms button{position:relative;width:54px;height:54px;border-radius:12px;color:var(--cream);background:none;border:0;display:grid;place-items:center;transition:background .2s,color .2s}
+#arms button:hover{background:rgba(244,239,230,.12)}#arms button.on{background:var(--cream);color:var(--ink)}
+#arms svg,#arm-btn svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#arms kbd{position:absolute;left:6px;top:4px;font:600 13px/1 var(--sans);opacity:.6;border:0;background:none;padding:0;min-width:0;box-shadow:none;color:inherit}
+#arms em{position:absolute;right:6px;bottom:4px;font:600 15px/1 var(--sans);font-style:normal}
+.touch #arms{display:none!important}
+.wild.armed.aims #cross{opacity:.92}.wild.armed #cross.hit{animation:mark .35s var(--ease)}
+@keyframes mark{0%{transform:rotate(45deg) scale(1.7)}100%{transform:rotate(45deg) scale(1)}}
+.wild #grip.on{display:grid;place-items:center;position:fixed;left:50%;top:58%;z-index:30;width:104px;height:104px;margin:-52px;border-radius:50%;color:var(--cream);border:0;background:radial-gradient(closest-side,var(--glass) 82%,transparent 83%),conic-gradient(#ff8a5c calc(var(--k,0)*360deg),rgba(244,239,230,.25) 0);animation:push .32s infinite alternate}
+#grip svg{width:46px;height:46px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}@keyframes push{to{transform:scale(1.1)}}
+.touch.wild.started:not([data-seat=boat]):not([data-seat=heli]):not([data-seat=ground]):not(.build):not(.landing) :is(#arm-btn,#hide-btn){display:grid}
+.touch.wild.armed.started:not(.build):not(.landing) #hit-btn{display:grid}
+#hit-btn{right:calc(var(--e) + 80px)}#arm-btn{bottom:calc(var(--b) + 80px)}#hide-btn{right:calc(var(--e) + 80px);bottom:calc(var(--b) + 80px)}
+#arm-btn em{position:absolute;right:12px;bottom:10px;font:600 15px/1 var(--sans);font-style:normal}
+@media(max-width:900px){.wild #eye{left:140px;top:58px}}
+.touch.wild[data-seat=ride] #stick{display:grid!important}.touch.wild[data-seat=ride] #jump-btn{display:grid!important}

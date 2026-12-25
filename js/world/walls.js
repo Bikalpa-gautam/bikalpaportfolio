@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import {Solids,meshH} from './common.js?v=15';
-import {piste} from './maps.js?v=15';
+import {Solids,meshH} from './common.js?v=16';
+import {piste} from './maps.js?v=16';
 // Real walls for the towns: every house is as solid as it looks, roof included, and the big buildings get their
 // shape from their own geometry: cut at body height, whatever cannot be reached from outside is wall.
 const HIP=(rh,a,b)=>(u,v)=>Math.max(0,rh*Math.min(1-Math.abs(u)/a,(1-Math.abs(v)/b)/.8)),GABLE=(rh,a)=>u=>Math.max(0,rh*(1-Math.abs(u)/a));

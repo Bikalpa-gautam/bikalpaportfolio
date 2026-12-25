@@ -50,7 +50,17 @@ still('bench',{y:-.26,body:[-.1,0,0],leg:[[.12,-.02,1],[.05,-1,.12],0],arm:[[.2,
 still('ground',{y:-(hip-.1),body:[-.1,0,0],leg:[[.55,.22,.9],[-.9,-.22,.35],-.3],arm:[[.25,-.75,.45],[-.1,-.35,.9]]});
 still('lean',{y:-.02,body:[-.12,0,0],head:[.12,0,0],leg:[[.08,-1,.22],[.03,-1,.1],0],arm:[[.3,-.85,.12],[-.75,.1,.55]]});
 moving('fall',10,.8,(u,a)=>[{body:[.2,0,0],arm:[[.9,.35+.2*Math.sin(a),.1],[.7,.7+.2*Math.sin(a+1),.2]],legL:[[.2,-.9,.4+.2*Math.sin(a)],[.05,-.9,-.4],.7],legR:[[.2,-.9,.4-.2*Math.sin(a)],[.05,-.9,-.4],.7]}]);
-moving('surf',8,2,(u,a)=>[{body:[.12,1.1,.06*Math.sin(a)],head:[0,-.7,0],leg:[[.5,-.8,.18],[.18,-1,-.12],0],ground:1,armL:[[.95,.1+.1*Math.sin(a),.1],[.9,.15,.35]],armR:[[.95,.05-.1*Math.sin(a),.1],[.9,.1,.3]]}]);}
+moving('surf',8,2,(u,a)=>[{body:[.12,1.1,.06*Math.sin(a)],head:[0,-.7,0],leg:[[.5,-.8,.18],[.18,-1,-.12],0],ground:1,armL:[[.95,.1+.1*Math.sin(a),.1],[.9,.15,.35]],armR:[[.95,.05-.1*Math.sin(a),.1],[.9,.1,.3]]}]);
+// in the rainforest: crouch, sneak, climb, carry, aim, draw a bow, swing, hold a torch
+moving('crouch',8,3,(u,a)=>[{body:[.42+.02*Math.sin(a),0,0],head:[-.36,.1*Math.sin(a),0],legL:[[.16,-.16,1],[.04,-1,-.12],0],legR:[[.16,-.95,.34],[.06,-.3,-1],1.15],ground:1,armL:[[.2,-.62,.62],[-.22,-.3,.92]],armR:[[.24,-.86,.3],[-.16,-.45,.86]]}]);
+moving('sneak',20,1.1,(u,a)=>{const L=q=>{const s=Math.sin(q),c=Math.max(0,Math.cos(q)),t=.78+.44*s,k=t-1.32-.62*c;return [[.12,-Math.cos(t),Math.sin(t)],[.04,-Math.cos(k),Math.sin(k)],.45*c];};return [{body:[.62,.07*Math.sin(a),0],head:[-.52,0,0],legL:L(a),legR:L(a+Math.PI),ground:1,armL:[[.24,-.7,.45-.3*Math.sin(a)],[-.12,-.35,.9]],armR:[[.24,-.7,.45+.3*Math.sin(a)],[-.12,-.35,.9]]}];});
+moving('climb',16,1.15,(u,a)=>{const s=Math.sin(a);return [{body:[-.04,0,.05*s],head:[-.34,0,0],legL:[[.62,-.42+.36*s,.72],[-.34,-.88,.18],.2],legR:[[.62,-.42-.36*s,.72],[-.34,-.88,.18],.2],armL:[[.42,.42-.42*s,.75],[-.32,.86-.2*s,.5]],armR:[[.42,.42+.42*s,.75],[-.32,.86+.2*s,.5]]}];});
+still('carry',{armR:[[.2,-.95,.16],[-.02,-.42,.9]],leg:[[.1,-1,.06],[.06,-1,-.06],0],ground:1});
+still('ready',{chest:[.05,-.22,0],head:[0,.2,0],leg:[[.12,-1,.1],[.06,-1,-.1],0],ground:1,armL:[[.16,-.74,.62],[-.74,-.12,.66]],armR:[[.4,-.9,-.08],[-.42,-.3,.84]]});
+still('aim',{body:[.04,-.32,0],chest:[.05,-.3,0],head:[.05,.55,-.1],legL:[[.12,-1,.26],[.05,-1,-.06],0],legR:[[.18,-1,-.02],[.06,-1,-.3],0],ground:1,armL:[[.02,-.36,.93],[-.34,.36,.87]],armR:[[.72,-.5,.42],[-.78,.42,.46]]});
+still('bow',{body:[0,-.5,0],chest:[0,-.42,0],head:[0,.88,0],legL:[[.14,-1,.24],[.06,-1,-.06],0],legR:[[.2,-1,-.06],[.06,-1,-.2],0],ground:1,armL:[[.1,.02,1],[.02,.05,1]],armR:[[.9,.05,.02],[-.8,.12,.58]]});
+moving('slash',12,.46,(u,a)=>{const q=Math.min(1,Math.max(0,(u-.22)/.5)),k=q*q*(3-2*q),w=Math.min(1,u/.22);return [{body:[.05+.16*k,-.5*w+1.0*k,0],chest:[0,-.2*w+.45*k,0],head:[0,.5*w-1.05*k,0],legL:[[.14,-1,.3],[.05,-1,-.05],0],legR:[[.16,-1,-.1],[.06,-1,-.3],0],ground:1,armR:[[.62-1.15*k,.62-1.05*k,.1+.85*Math.sin(k*3.14)+.45*k],[.35-1.1*k,.9-1.35*k,.12+.75*k]],armL:[[.4,-.8,.2+.2*k],[-.2,-.2,.9]]}];});clips.slash[3]=0;
+still('torch',{armR:[[.34,-.46,.72],[.04,.84,.5]],leg:[[.1,-1,.06],[.06,-1,-.06],0],ground:1});}
 console.log('frames',frames.length,Object.entries(clips).map(([k,v])=>k+':'+v[1]).join(' '));
 /* ---------- file: header, then 3 x 4 matrices per bone and frame ---------- */
 const rest={};bones.forEach((b,i)=>{const p=new V3().setFromMatrixPosition(inv[i].clone().invert());rest[b.name]=[p.x*K,(p.z+LIFT)*K,-p.y*K].map(v=>+v.toFixed(4));});

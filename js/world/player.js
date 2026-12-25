@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {meshH,std,rbox,mergeSoft,bake} from './common.js?v=15';
+import {meshH,std,rbox,mergeSoft,bake} from './common.js?v=16';
 // Third-person walker and swimmer with a paramotor wing; in vehicles (mode 'seat') vehicles.js moves the figure. The wing: glide, turn by banking, ride thermals and ridge lift, drift with the wind.
 const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.8,flatShading:true});
 const FS=new THREE.Matrix4().makeScale(1.05,1.05,1.05);
@@ -43,11 +43,11 @@ export class Player{
   embody(crew,look){if(!crew)return;this.body.visible=false;this.fig=crew.add(look,{hero:true,M:new THREE.Matrix4()});this.fig.on=false;this.wear(this.hatName);}
   restyle(look){this.looks=look;if(this.fig){this.fig.dress(look);this.wear(this.hatName);}}
   show(dt){const f=this.fig;if(!f)return;f.on=this.group.visible&&!!this.group.parent;if(!f.on)return;this.group.updateWorldMatrix(true,false);f.M.copy(this.group.matrixWorld).multiply(FS);const v=this.speed;
-    if(this.mode==='seat')f.play(this.walkin?'run':this.posed||'sit',.2,1);else if(this.mode==='fly')f.play('hang',.3);else if(this.swim>.5)f.play(v>.7?'swim':'float',.35,v>.7?.7+v*.13:1);else if(this.climb)f.play('walk',.2,1);
-    else if(!this.onGround){this.fell=(this.fell||0)+dt;if(this.fell>.12)f.play(this.vel.y<-9?'fall':'jump',.14);}else if(v>.5){this.emote=null;f.play(v<2.7?'walk':'run',.2,v<2.7?Math.max(.5,v/1.5):.52+v*.085);}else if(this.emote)f.play(this.emote,.25);else f.play('idle',.28);if(this.onGround)this.fell=0;}
+    if(this.mode==='seat')f.play(this.walkin?'run':this.posed||'sit',.2,this.posed==='climb'?this.poseRate??0:1);else if(this.mode==='fly')f.play('hang',.3);else if(this.swim>.5)f.play(v>.7?'swim':'float',.35,v>.7?.7+v*.13:1);else if(this.climb)f.play('climb',.2,Math.abs(this.vel.y)>.5?Math.sign(this.vel.y):0);
+    else if(!this.onGround){this.fell=(this.fell||0)+dt;if(this.fell>.12)f.play(this.vel.y<-9?'fall':'jump',.14);}else if(this.crouch){this.emote=null;f.play(v>.35?'sneak':'crouch',.25,v>.35?Math.max(.5,v/1.7):1);}else if(v>.5){this.emote=null;f.play(v<2.7?'walk':'run',.2,v<2.7?Math.max(.5,v/1.5):.52+v*.085);}else if(this.emote)f.play(this.emote,.25);else f.play('idle',.28);if(this.onGround)this.fell=0;}
   wear(n){this.hatName=n;if(this.fig){const f=this.fig,l=this.looks||f.look,w=l.wear||['hair'],own=w.find(q=>['hair','long','bun','cap','beanie','topi'].includes(q))||'hair',long=own==='long'||own==='bun';for(const q of ['hair','long','bun','cap','beanie','topi','helmet'])f.wear(q,false);f.wear(n==='hair'?own:n,true);if(long||n==='hair')f.wear(n==='helmet'&&own==='bun'?'long':own,true);f.wear('scarf',this.scarf.visible);}for(const k in this.hats)this.hats[k].visible=k===n||(k==='hair'&&n!=='helmet'&&n!=='beanie');}
   // sitting, astride, standing or on skis
-  pose(p){this.posed=p==='bench'||p==='sit'||p==='astride'||p==='stand'||p==='ski'||p==='surf'||p==='hang'?p:'sit';const L=this.legL.rotation,R=this.legR.rotation,A=this.armL.rotation,B=this.armR.rotation;L.set(0,0,0);R.set(0,0,0);A.set(0,0,0);B.set(0,0,0);this.body.position.y=0;this.body.rotation.set(0,0,0);
+  pose(p){this.posed=p==='bench'||p==='sit'||p==='astride'||p==='stand'||p==='ski'||p==='surf'||p==='hang'||p==='climb'?p:'sit';const L=this.legL.rotation,R=this.legR.rotation,A=this.armL.rotation,B=this.armR.rotation;L.set(0,0,0);R.set(0,0,0);A.set(0,0,0);B.set(0,0,0);this.body.position.y=0;this.body.rotation.set(0,0,0);
     if(p==='sit'){L.x=R.x=-1.42;A.x=B.x=-1.05;}else if(p==='astride'){L.x=R.x=-.95;L.z=-.42;R.z=.42;A.x=B.x=-1.1;this.body.rotation.x=.16;}else if(p==='stand'){A.x=B.x=-.75;}else if(p==='ski'){L.x=R.x=-.38;A.x=B.x=-.6;A.z=-.35;B.z=.35;this.body.rotation.x=.34;}else if(p==='hang'){A.x=B.x=-2.95;L.x=.25;R.x=.1;}}
   setMap(map,ctx){this.map=map;this.solids=ctx.solids||null;this.col=ctx.col;this.plat=ctx.plat;this.teleport(map.spawn[0],map.spawn[1],map.yaw);this.camPitch=.2;}
   teleport(x,z,yaw){this.pos.set(x,0,z);this.pos.y=this.ground(x,z,1e9)+.1;this.vel.set(0,0,0);if(yaw!==undefined)this.yaw=this.camYaw=yaw;this.mode='walk';this.wing.visible=false;}
@@ -73,10 +73,10 @@ export class Player{
       const want=new THREE.Vector3().addScaledVector(fwd,inp.y).addScaledVector(right,inp.x);
       const n=Math.min(1,want.length());if(n>0)want.normalize();
       const ahead=this.map.height(this.pos.x+want.x*2,this.pos.z+want.z*2)-this.map.height(this.pos.x,this.pos.z),slope=Math.max(.55,Math.min(1.15,1-ahead*.18));
-      const sw=this.swim>.5,sp=(sw?(inp.run?5.4:3.4):(inp.run?12:5.6)*slope)*n;
+      const sw=this.swim>.5,sp=(sw?(inp.run?5.4:3.4):this.crouch?1.9:this.aimK>.4?3.2:(inp.run?12:5.6)*slope)*n;
       if(sw&&this.map.current){this.map.current(this.pos.x,this.pos.z,this.flow);this.pos.x+=this.flow[0]*dt;this.pos.z+=this.flow[1]*dt;}
       this.vel.x+=(want.x*sp-this.vel.x)*Math.min(1,dt*10);this.vel.z+=(want.z*sp-this.vel.z)*Math.min(1,dt*10);
-      if(n>.05){const target=Math.atan2(want.x,want.z);let d=target-this.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));this.yaw+=d*Math.min(1,dt*12);}
+      if(this.face){let d=this.camYaw-this.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));this.yaw+=d*Math.min(1,dt*16);}else if(n>.05){const target=Math.atan2(want.x,want.z);let d=target-this.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));this.yaw+=d*Math.min(1,dt*12);}
       if(inp.jump&&this.onGround&&!sw){this.vel.y=10.5;this.onGround=false;}
       this.vel.y-=(this.moon?4.6:28)*dt;
     }else{
@@ -99,6 +99,7 @@ export class Player{
     if(this.mode==='walk'){
             for(const [cx,cz,cr] of this.col){const dx=this.pos.x-cx,dz=this.pos.z-cz;if(Math.abs(dx)>cr+1||Math.abs(dz)>cr+1)continue;const d=Math.hypot(dx,dz),m=cr+.45;if(d<m&&d>1e-4){this.pos.x=cx+dx/d*m;this.pos.z=cz+dz/d*m;}}
             if(this.solids)this.solids.push(this.pos,.42,1.7,this.plat.some(p=>p.stair&&this.platY(p,this.pos.x,this.pos.z)!==null)?1.2:.45);
+            if(this.wood)this.wood.push(this.pos,.36);
             if(this.walls)this.hitWall=this.walls(this.pos,prev);if(this.vox){this.vox.walls(this.pos,this.vel);const c=this.vox.ceiling(this.pos.x,this.pos.y,this.pos.z);if(c!==null&&this.vel.y>0){this.pos.y=Math.min(this.pos.y,c);this.vel.y=0;}
               if(this.vox.ladderAt(this.pos.x,this.pos.y,this.pos.z)){this.vel.y=inp.jump||inp.y>0?3.4:inp.run||inp.y<0?-3.2:0;this.pos.y=prev.y+this.vel.y*dt;this.climb=true;}else{if(this.climb&&this.vel.y>0&&inp.y>0)this.vel.y=4.6;this.climb=false;}}
     }
@@ -127,8 +128,8 @@ export class Player{
   look(cam){const p=this.camPitch,c=Math.cos(p),b=this.onGround?Math.abs(Math.cos(this.phase))*.05*Math.min(1,this.speed/6):0,e=1.66+b;cam.position.set(this.pos.x,(this.ey=(this.ey===undefined||Math.abs(this.ey-this.pos.y)>2.5?this.pos.y:this.ey+(this.pos.y-this.ey)*.45))+e,this.pos.z);cam.lookAt(cam.position.x+Math.sin(this.camYaw)*c,cam.position.y-Math.sin(p),cam.position.z+Math.cos(this.camYaw)*c);}
   camera(cam,dt){
     if(this.eyes){this.look(cam);return;}this.ey=undefined;
-    const fly=this.mode==='fly',d=fly?22:this.camDist,p=fly?.2:this.camPitch;
-    const target=this.pos.clone().add(new THREE.Vector3(0,fly?3:1.45,0));
+    const fly=this.mode==='fly',ak=fly?0:this.aimK||0,d=fly?22:this.camDist*(1-ak)+3.1*ak,p=fly?.2:this.camPitch;
+    const target=this.pos.clone().add(new THREE.Vector3(-Math.cos(this.camYaw)*.72*ak,fly?3:1.45+.16*ak-(this.crouch?.45:0),Math.sin(this.camYaw)*.72*ak));
     const off=new THREE.Vector3(-Math.sin(this.camYaw)*Math.cos(p),Math.sin(p),-Math.cos(this.camYaw)*Math.cos(p)).multiplyScalar(d);
     const want=target.clone().add(off),q=new THREE.Vector3();
     let free=1;
@@ -138,6 +139,6 @@ export class Player{
       for(const [cx,cz,cr] of this.col){if(cr>1.6&&q.y<gh+13&&Math.abs(q.x-cx)<cr+1&&Math.abs(q.z-cz)<cr+1&&(q.x-cx)**2+(q.z-cz)**2<(cr+1)**2){free=Math.max(.18,(i-1)/12);break;}}}
     if(free<1)want.lerpVectors(target,want,free);
     const gh=room||tight&&vb?-1e9:this.map.height(want.x,want.z)+1.2;if(want.y<gh)want.y=gh;const near=want.distanceTo(target);if(!fly)this.group.visible=near>(room||tight&&vb?1.75:1);
-    cam.position.lerp(want,Math.min(1,dt*(fly?3:tight?16:8)));cam.lookAt(target.x,target.y+(room||tight&&vb?.25:fly?1.6:Math.min(1.6,.22+near*.085)),target.z);
+    cam.position.lerp(want,Math.min(1,dt*(fly?3:tight?16:8)));cam.lookAt(target.x,target.y+(room||tight&&vb?.25:fly?1.6:Math.min(1.6,.22+near*.085)*(1-ak)),target.z);
   }
 }

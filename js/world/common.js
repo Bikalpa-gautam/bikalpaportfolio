@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import {embody,crew} from './human.js?v=15';
-import {SURF,SURF_GLSL,LAYER,natural} from './surface.js?v=15';
-import {crown,trunk,leafMaterial,leafTint} from './foliage.js?v=15';
-import {lamplit,lampMap} from './lamp.js?v=15';
+import {embody,crew} from './human.js?v=16';
+import {SURF,SURF_GLSL,LAYER,natural} from './surface.js?v=16';
+import {crown,trunk,leafMaterial,leafTint} from './foliage.js?v=16';
+import {lamplit,lampMap} from './lamp.js?v=16';
 export {LAYER};
 // Shared building blocks for both places.
 export const C=h=>h&&h.isColor?h.clone():natural(new THREE.Color(h));
@@ -457,7 +457,7 @@ export function stars(scene,night){
 }
 
 /* ---------- houses ---------- */
-export {houses,tiled,hipGeo,hipRoof} from './house.js?v=15';
+export {houses,tiled,hipGeo,hipRoof} from './house.js?v=16';
 
 /* ---------- small things ---------- */
 // a line of little flags that flutter in the wind
@@ -472,12 +472,13 @@ export function bunting(scene,upd,a,b,sag,colors){
   upd.push(t=>{const push=(face.x*WIND.x+face.y*WIND.z)*Math.min(1.2,WIND.speed*.16);flags.forEach((f,i)=>{f.rx=push+Math.sin(t*7+i*1.3)*.12*WIND.speed*.15;setInst(m,i,f);});m.instanceMatrix.needsUpdate=true;});
   return m;
 }
+let pf=null;const softDot=()=>{if(pf)return pf;const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),q=g.createRadialGradient(32,32,2,32,32,32);q.addColorStop(0,'rgba(255,255,255,.85)');q.addColorStop(.5,'rgba(255,255,255,.32)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,64,64);return pf=new THREE.CanvasTexture(c);};
 // chimney smoke drifting with the wind
 export function smoke(scene,upd,sources){
   const N=sources.length*22,pos=new Float32Array(N*3),age=new Float32Array(N);
   for(let i=0;i<N;i++)age[i]=Math.random()*6;
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
-  const p=new THREE.Points(g,new THREE.PointsMaterial({color:0xe9e6e0,size:2.4,transparent:true,opacity:.42,depthWrite:false}));p.frustumCulled=false;scene.add(p);
+  const p=new THREE.Points(g,new THREE.PointsMaterial({map:softDot(),color:0xe9e6e0,size:3.4,transparent:true,opacity:.42,depthWrite:false}));p.frustumCulled=false;scene.add(p);
   upd.push((t,dt)=>{for(let i=0;i<N;i++){const s=sources[i%sources.length];age[i]+=dt;if(age[i]>6)age[i]=0;const a=age[i];
     pos[i*3]=s[0]+WIND.x*WIND.speed*a*.9+Math.sin(i+a)*.4;pos[i*3+1]=s[1]+a*1.6;pos[i*3+2]=s[2]+WIND.z*WIND.speed*a*.9+Math.cos(i+a)*.4;}
     g.attributes.position.needsUpdate=true;});
@@ -528,7 +529,7 @@ export function hullGeo(L=4.4,W=1.1,H=.55){
 }
 
 /* ---------- atmosphere ---------- */
-export {ranges,mist} from './nature.js?v=15';
+export {ranges,mist} from './nature.js?v=16';
 
 // boulders and scree
 export function boulders(scene,map,spots,color='#8d8780'){

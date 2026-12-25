@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {SEASON,WIND,ss,mix} from './common.js?v=15';
+import {SEASON,WIND,ss,mix} from './common.js?v=16';
 // Weather that blends from one kind to the next. Rain and snow fall in a box that travels with the camera (all on the GPU);
 // snow builds up on roofs and fields and melts again; thunder arrives as late as sound does.
 const KINDS={ // grey sky, light left, fog, rain, snow, wind factor
@@ -37,7 +37,7 @@ export function weather(hooks){
     set(k){if(KINDS[k]){if((W.kind==='rain'||W.kind==='storm')&&k!=='storm'&&k!=='rain')W.bow=1;W.kind=k;next=2.5;}},
     cycle(){const i=ORDER.indexOf(W.kind);api.set(ORDER[(i+1)%ORDER.length]);return W.kind;},
     // the real sky over the real place, asked for only when someone wants it
-    async real(map){const [la,lo]=map.id==='pokhara'?[28.2096,83.9856]:map.id==='alps'?[46.0207,7.7491]:[47.3769,8.5417];
+    async real(map){const [la,lo]=map.id==='pokhara'?[28.2096,83.9856]:map.id==='alps'?[46.0207,7.7491]:map.id==='amazon'?[-3.119,-60.0217]:[47.3769,8.5417];
       const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&current=temperature_2m,weather_code,wind_speed_10m,cloud_cover`);if(!r.ok)throw Error(r.status);
       const c=(await r.json()).current,w=c.weather_code,k=w>=95?'storm':(w>=71&&w<=77)||w===85||w===86?'snow':w>=51?'rain':w===45||w===48?'fog':c.cloud_cover>60?'clouds':'clear';return {k,t:Math.round(c.temperature_2m),wind:c.wind_speed_10m};},
     update(dt,t,cam,env,map){

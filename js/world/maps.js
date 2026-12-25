@@ -1,11 +1,11 @@
 import * as THREE from 'three';
-import {trafficParts,TRAFFIC,COLOURS} from './cars.js?v=15';
-import {mergeSoft,rbox,hipRoof,tiled,std,rnd,reseed,pick,ss,mix,hash,fbm,ridge,ellipse,polyDist,lineDist,nearAny,inst,setInst,add,merge,plant,terrainMesh,meshH,waterMesh,Roads,traffic,trees,clouds,stars,houses,bunting,smoke,birds,sway,hullGeo,SEASON,weathered,ranges,mist,lamps,walkers,paint,paint2,shade,field,WIND} from './common.js?v=15';
-import {bridges} from './bridges.js?v=15';
-import {fuse as bake,herd,boulders,bananas,cards,bushGeo,rockGeo,crags,draped,alpine} from './nature.js?v=15';
-import {ashlar,lime,concrete,boards,brick,rubble,copper,gold,iron,paint as coat,pane,flags,arches,stoneBridge,coach,steamer,dinghy,cascade,foam,sprayMat} from './landmarks.js?v=15';
-import {leafMaterial,leafTint} from './foliage.js?v=15';
-import {LAYER,GFX} from './common.js?v=15';
+import {trafficParts,TRAFFIC,COLOURS} from './cars.js?v=16';
+import {mergeSoft,rbox,hipRoof,tiled,std,rnd,reseed,pick,ss,mix,hash,fbm,ridge,ellipse,polyDist,lineDist,nearAny,inst,setInst,add,merge,plant,terrainMesh,meshH,waterMesh,Roads,traffic,trees,clouds,stars,houses,bunting,smoke,birds,sway,hullGeo,SEASON,weathered,ranges,mist,lamps,walkers,paint,paint2,shade,field,WIND} from './common.js?v=16';
+import {bridges} from './bridges.js?v=16';
+import {fuse as bake,herd,boulders,bananas,cards,bushGeo,rockGeo,crags,draped,alpine} from './nature.js?v=16';
+import {ashlar,lime,concrete,boards,brick,rubble,copper,gold,iron,paint as coat,pane,flags,arches,stoneBridge,coach,steamer,dinghy,cascade,foam,sprayMat} from './landmarks.js?v=16';
+import {leafMaterial,leafTint} from './foliage.js?v=16';
+import {LAYER,GFX} from './common.js?v=16';
 // the big buildings of the town that is being built; walls.js makes them solid
 let MASS=[];const mass=(g,step)=>{if(step)g.userData.step=step;MASS.push(g);return g;};
 
@@ -680,4 +680,4 @@ function suspension(scene,upd,map,ax,az,bx,bz,plat){
 export {ALPS,zRiver,tx,shore,LAKE,HB,LIND,CHINA,seti,BINDHYA};
 export const MAPS={zurich:ZURICH,pokhara:POKHARA};
 // what is said and written differently in each place
-export const LOCAL={alps:{land:'Schweiz',money:n=>`CHF ${n}.–`,rate:1.3,hush:'Pssst!',morning:'Guete Morge!'},zurich:{land:'Schweiz',money:n=>`CHF ${n}.–`,rate:1,hush:'Nachtruhe!',morning:'Guete Morge!'},pokhara:{land:'नेपाल',money:n=>`रु ${n*100}`,rate:.7,hush:'Shhh.',morning:'शुभ प्रभात'},naya:{land:'Six neighbours',money:n=>`$ ${n}`,rate:1.2,hush:'Shhh.',morning:'Good morning.'}};
+export const LOCAL={amazon:{land:'Amazônia',money:n=>`R$ ${n}`,rate:1.4,hush:'Psiu!',morning:'Bom dia!'},alps:{land:'Schweiz',money:n=>`CHF ${n}.–`,rate:1.3,hush:'Pssst!',morning:'Guete Morge!'},zurich:{land:'Schweiz',money:n=>`CHF ${n}.–`,rate:1,hush:'Nachtruhe!',morning:'Guete Morge!'},pokhara:{land:'नेपाल',money:n=>`रु ${n*100}`,rate:.7,hush:'Shhh.',morning:'शुभ प्रभात'},naya:{land:'Six neighbours',money:n=>`$ ${n}`,rate:1.2,hush:'Shhh.',morning:'Good morning.'}};
