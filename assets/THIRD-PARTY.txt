@@ -3,8 +3,8 @@ The route map uses Natural Earth public-domain 1:110m land (v5.1.2), stored in a
 models/Xenova/all-MiniLM-L6-v2: sentence-transformers/all-MiniLM-L6-v2, Apache-2.0, ONNX conversion by Xenova.
 transformers.js 3.8.1 (Apache-2.0) is loaded from jsDelivr at runtime.
 
-models/people.bin: body and basic movements refined from "Worker" by Quaternius (https://quaternius.com), CC0 1.0.
-Clothes, hair, further movements and the renderer are made for this site (tools/people).
+models/people.bin, assets/people: bodies, skins, hair and clothes from MakeHuman (http://www.makehumancommunity.org; Data Collection AB, Joel Palmius, Jonas Hauquier; hair by Margaret Toigo and RehmanPolanski), CC0 1.0; basic movements from "Worker" by Quaternius (https://quaternius.com), CC0 1.0.
+Hats, sunglasses, backpack, scarf, skirt, further movements and the renderer are made for this site (tools/people).
 
 music/: eight original songs written for this site (tools/music). Some instruments are samples from the FluidR3 GM
 soundfont by Frank Wen in the conversion by Benjamin Gleitzman (https://github.com/gleitz/midi-js-soundfonts),

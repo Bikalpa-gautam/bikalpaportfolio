@@ -18,7 +18,7 @@ The front page is a three.js world (three 0.170 from jsDelivr) with three places
 | `js/world/foliage.js` | Trees, palms, hedges and grass from leaf pictures drawn by a script (`leaves.webp`), swaying in the wind and lit from behind |
 | `js/world/haze.js` | Air: distance takes on the colour of the sky behind it, more so near the ground and towards the sun |
 | `js/world/city.js` | Façades worked out in the shader: brick, plaster, concrete or glass, windows set back into the wall with the sun's shadow in them, blinds, shops and rooms behind the glass, reflections of the other side of the street; `Kit` turns thousands of blocks into a few draws; palms |
-| `js/world/human.js` | Everybody: one skinned body from `models/people.bin`, movements blended on the processor, drawn for the player, friends and passers-by in two calls. Clothes and colours per person |
+| `js/world/human.js` | Everybody: a man and a woman with real proportions on one skeleton (`models/people.bin`, pictures in `assets/people/`), movements blended on the processor, drawn for the player, friends and passers-by in two calls. Colours, clothes, figure, face and hair per person; skin, cloth and hair each take light in their own way. Made by `tools/people/` (how to run it stands at the top of `build.mjs` and `build.py`) |
 | `js/world/cars.js` | Car bodies swept over cross-sections, for driving and for traffic |
 | `js/world/cam.js` | The camera of everything that moves: behind, further back, bonnet, and film, which cuts by itself between roadside, wheels, front, side and sky. Keeps out of walls and hills |
 | `js/world/action.js` | Money, police with one to five stars (nobody is ever hurt, the worst is a fine), drifts, jumps, close calls, the garage and the jobs |
@@ -104,5 +104,7 @@ node tools/embed-kb.mjs
 Do not use Git LFS for `models/`: GitHub Pages would serve the pointer files.
 
 ## Credits
+
+The people in the world are made from [MakeHuman](http://www.makehumancommunity.org) data: base body, body shapes, skins, hair and clothes by Data Collection AB, Joel Palmius and Jonas Hauquier, a bob and a hair bun by Margaret Toigo and RehmanPolanski, all CC0 1.0, taken from the npm package `ara3d-data`. Their basic movements come from "Worker" by Quaternius (CC0 1.0). Hats, helmet, sunglasses, backpack, scarf, skirt and all other movements are our own.
 
 Surfaces from [Poly Haven](https://polyhaven.com/) and [ambientCG](https://ambientcg.com/), both CC0. Weather data by [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). Inter (`assets/inter-LICENSE.txt`), Natural Earth land outlines (`assets/THIRD-PARTY.txt`), project images from the credited academic projects.
