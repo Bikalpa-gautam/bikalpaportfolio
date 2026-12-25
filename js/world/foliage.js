@@ -6,12 +6,16 @@ import {GFX,SEASON,SKY,WIND} from './common.js?v=17';
 const S=8,px=new Uint8Array(S*S*4);for(let i=0;i<S*S;i++)px.set([70,92,42,255],i*4);
 const tex=new THREE.DataTexture(px,S,S);tex.colorSpace=THREE.SRGBColorSpace;tex.needsUpdate=true;export const LEAF={map:{value:tex}};let wait=null;
 export function loadLeaves(aniso=4){return wait??=new Promise((ok,no)=>new THREE.TextureLoader().load('assets/surf/leaves.webp',t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=aniso;LEAF.map.value=t;ok();},undefined,no));}
+// the plants of the rainforest, painted (tools/look/jungle.py); fetched when somebody goes there
+export const WILD={map:{value:tex}};let wait2=null;
+export function loadWild(aniso=4){return wait2??=new Promise((ok,no)=>new THREE.TextureLoader().load('assets/surf/jungle.webp',t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=aniso;WILD.map.value=t;ok();},undefined,no));}
 // where each picture lies: u0, v0, u1, v1
-export const CELL={twig:[0,.5,.25,1],twig2:[.25,.5,.5,1],spruce:[.5,.5,.75,1],tuft:[.75,.5,1,1],frond:[0,.0625,.5,.4375],bloom:[.5,0,.75,.5],autumn:[.75,0,1,.5]};
+export const CELL={twig:[0,.5,.25,1],twig2:[.25,.5,.5,1],spruce:[.5,.5,.75,1],tuft:[.75,.5,1,1],frond:[0,.0625,.5,.4375],bloom:[.5,0,.75,.5],autumn:[.75,0,1,.5],
+  fern:[0,.625,.5,1],banana:[.5,.75,1,1],strap:[.5,.627,1,.748],ear:[0,.125,.25,.625],split:[.25,.125,.5,.625],seed:[.5,.125,.75,.625],hang:[.75,.126,1,.625],dead:[0,0,1,.125]};
 // a colour from the maps becomes a light tint of the picture
 export function leafTint(h,k=1){const c=new THREE.Color(h),L=.2126*c.r+.7152*c.g+.0722*c.b+.02,m=.42,b=(1.05+.55*Math.min(1,L*2.2))*k;return c.setRGB(b*(1+(c.r/L-1)*m),b*(1+(c.g/L-1)*m*.6),b*(1+(c.b/L-1)*m*.5));}
-export function leafMaterial(amount=.2,o={}){const m=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.62,side:THREE.DoubleSide});m.userData.std=0;
-  m.onBeforeCompile=s=>{lamplit(s);Object.assign(s.uniforms,{uLf:LEAF.map,uT:WIND.t,uW:WIND.w,uSnow:SEASON.snow,uSnowY:SEASON.snowY,uSun:SKY.sun,uSC2:SKY.sunCol});
+export function leafMaterial(amount=.2,o={}){const m=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:o.wild?.5:.62,side:THREE.DoubleSide});m.userData.std=0;
+  m.onBeforeCompile=s=>{lamplit(s);Object.assign(s.uniforms,{uLf:o.wild?WILD.map:LEAF.map,uT:WIND.t,uW:WIND.w,uSnow:SEASON.snow,uSnowY:SEASON.snowY,uSun:SKY.sun,uSC2:SKY.sunCol});
     s.vertexShader='attribute vec2 aUv;varying vec2 vU;varying vec3 vWl;uniform float uT;uniform vec2 uW;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
       vU=aUv;{vec3 ip=vec3(0.);
       #ifdef USE_INSTANCING
@@ -32,7 +36,7 @@ export function leafMaterial(amount=.2,o={}){const m=new THREE.MeshStandardMater
       float sn=min(1.,uSnow*1.1)*smoothstep(.62,1.12,wn.y*.62+nb*.26+lf*.42)*smoothstep(.004,.03,dot(diffuseColor.rgb,vec3(.33)))*smoothstep(uSnowY-14.,uSnowY+14.,vWl.y);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.68,.73,.82),sn*.86);
       // light that comes through the leaves when one looks towards the sun
       vec3 ve=normalize(vWl-cameraPosition);totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.15,1.2,.6)*uSC2*(pow(max(dot(ve,uSun),0.),3.)*.75+.10)*(1.-sn);}`);};
-  m.customProgramCacheKey=()=>'leaf'+amount+'r'+(o.root|0);return m;}
+  m.customProgramCacheKey=()=>'leaf'+amount+'r'+(o.root|0)+(o.wild?'w':'');return m;}
 /* ---------- geometry ---------- */
 const V=()=>new THREE.Vector3();
 class Cards{constructor(){this.p=[];this.n=[];this.c=[];this.u=[];}
@@ -44,11 +48,11 @@ class Cards{constructor(){this.p=[];this.n=[];this.c=[];this.u=[];}
   geo(){const g=new THREE.BufferGeometry(),A=(k,a,n)=>g.setAttribute(k,new THREE.Float32BufferAttribute(a,n));A('position',this.p,3);A('normal',this.n,3);A('color',this.c,3);A('aUv',this.u,2);return g;}}
 const rng=s=>{let q=s;return ()=>(q=(q*16807)%2147483647)/2147483647;};
 // a round crown (radius about 1.6), a slender one, and a spruce; n: how many cards
-export function crown(kind,n,seed=5){const R=rng(seed*7919+13),C=new Cards(),o=V();
+export function crown(kind,n,seed=5,fine=1){const R=rng(seed*7919+13),C=new Cards(),o=V();
   if(kind==='round'||kind==='tall'){const T=kind==='tall',ry=T?2.9:1.3,rx=T?.78:1.55,lit=p=>{const v=p.clone();v.x/=rx;v.z/=rx;v.y/=ry;v.y+=.22;return v.normalize();};
     // a few boughs, each with its own heap of twigs, so that the outline has bays and the sky shows through
     const B=[];const nb=T?9:8;for(let i=0;i<nb;i++){const t=(i+.5)/nb,y=T?-ry*.82+2*ry*.9*t:-.62*ry+1.35*ry*t,q=Math.sqrt(Math.max(.05,1-(y/ry)**2))*(T?.45:.62)*rx,a=i*2.39996+R()*.6;B.push([new THREE.Vector3(Math.cos(a)*q,y,Math.sin(a)*q),(T?.62:.82)*(.8+R()*.45)]);}
-    for(let i=0;i<n;i++){const [c,r]=B[i%nb],a=R()*6.283,u=R()*1.8-.75,w=Math.sqrt(Math.max(0,1-u*u)),d=new THREE.Vector3(Math.cos(a)*w,u,Math.sin(a)*w),out=c.clone().setY(c.y*.6).normalize();d.addScaledVector(out,.55).normalize();const at=c.clone().addScaledVector(d,-r*.25),h=r*(1.15+R()*.5),k=.5+.36*Math.min(1,Math.max(0,(c.y+d.y*r*.7+ry)/(2*ry)))+.14*R();
+    for(let i=0;i<n;i++){const [c,r]=B[i%nb],a=R()*6.283,u=R()*1.8-.75,w=Math.sqrt(Math.max(0,1-u*u)),d=new THREE.Vector3(Math.cos(a)*w,u,Math.sin(a)*w),out=c.clone().setY(c.y*.6).normalize();d.addScaledVector(out,.55).normalize();const at=c.clone().addScaledVector(d,-r*.25+r*(1-fine)*(.3+1.1*R())),h=r*(1.15+R()*.5)*fine,k=.5+.36*Math.min(1,Math.max(0,(c.y+d.y*r*.7+ry)/(2*ry)))+.14*R();
       C.card(R()<.5?'twig':'twig2',at,d,h*(.95+R()*.25),h,R()*3.14,lit,k*.62,k*1.12,.16+R()*.2);}}
   else{const W=Math.max(4,Math.round(n/7)),lit=p=>new THREE.Vector3(p.x*1.1,.55,p.z*1.1).normalize();for(let l=0;l<W;l++){const t=l/(W-1),y=-2.15+t*4.1,L=1.95*Math.pow(1-t,.82)+.28,m=l===W-1?3:7;for(let i=0;i<m;i++){const a=i/m*6.283+l*1.1+R()*.35,q=.28-.55*(1-t)+R()*.12,d=new THREE.Vector3(Math.cos(a),q,Math.sin(a)),k=.62+.38*t+.12*R();C.card('spruce',new THREE.Vector3(0,y,0),d,L*.92,L*(.92+R()*.2),(i%2?.55:-.55)+R()*.3,lit,k*.5,k*1.1,.16,GFX.lite?1:2);}}
     C.card('spruce',new THREE.Vector3(0,1.35,0),new THREE.Vector3(0,1,.02),.75,1.25,0,lit,.8,1.1);C.card('spruce',new THREE.Vector3(0,1.35,0),new THREE.Vector3(0,1,.02),.75,1.25,1.57,lit,.8,1.1);}

@@ -162,12 +162,15 @@ function lightAt(h){
   skyAt(el);
   const k=ss(4,-8,el),W=wx.W,g=W.grey;if(g>.01){const q=mix(1,.12,k)*(1-(1-W.dim)*.3);cTmp.copy(G1).multiplyScalar(q);cTop.lerp(cTmp,g);cTmp.copy(G2).multiplyScalar(q);cHor.lerp(cTmp,g*.92);}if(W.flash>.02){cTop.lerp(G2,W.flash*.6);cHor.lerp(G2,W.flash*.5);}
   // the lamps of a city light up the haze above it
-  if(map&&map.wild){hemi.intensity*=1.95-.5*k;hemi.color.lerp(cTmp.set('#e6efc8'),.35*(1-k));hemi.groundColor.lerp(cTmp.set('#8a9a5a'),.5*(1-k));}if(map&&map.glow){const q=ss(-3,-10,el)*(1-g*.6);cTop.lerp(NIGHT,q*.6);cHor.lerp(cTmp.copy(cGlow),q*.8);}
+  // light that has come through leaves is green and warm, and the blue of the sky hardly gets down here
+  if(map&&map.wild){const u=map.shade_||0;hemi.intensity*=(1.95-.5*k)*(1+.30*u);hemi.color.lerp(cTmp.set('#e4eeb4'),(.35+.45*u)*(1-k));hemi.groundColor.lerp(cTmp.set('#8f9650'),(.5+.3*u)*(1-k));if(scene)scene.environmentIntensity*=1-.62*u*(1-k);}if(map&&map.glow){const q=ss(-3,-10,el)*(1-g*.6);cTop.lerp(NIGHT,q*.6);cHor.lerp(cTmp.copy(cGlow),q*.8);}
   env.night=k;env.sun=ss(3,25,el)*mix(1,.15,g);skyMat.uniforms.top.value.copy(cTop);skyMat.uniforms.hor.value.copy(cHor);skyMat.uniforms.sunDir.value.copy(sunDir);skyMat.uniforms.uGrey.value=g;skyMat.uniforms.uBow.value=W.bow*ss(1,8,el)*ss(44,34,el);
   const low=ss(14,1,el),up=ss(-1.5,2.5,el);cSun.setRGB(1,mix(.945,.62,low),mix(.86,.3,low));
   SKY.top.value.copy(cTop).convertSRGBToLinear();SKY.hor.value.copy(cHor).convertSRGBToLinear();SKY.sun.value.copy(sunDir);SKY.sunCol.value.copy(cSun).multiplyScalar(ss(-2,3,el)*(1-g));env.hour=h;env.el=el;
   skyMat.uniforms.sunCol.value.setRGB(1,mix(.95,.68,low),mix(.88,.42,low)).multiplyScalar(ss(-5,3,el)*(1-g*.96)*mix(1,.92,low));skyMat.uniforms.moon.value=k;
   fog.color.copy(cHor);env.hor.copy(cHor);HAZE.set({sun:sunDir,k:(1-g*.8)*ss(-4,2,el),col:skyMat.uniforms.sunCol.value,low,thick:mix(1/mix(5200,3600,k),1/330,W.fog)*(1+g*.7),high:mix(700,2600,Math.max(W.fog,g*.7))});
+  // damp air under the trees
+  if(map&&map.wild){const u=(map.shade_||0)*(1-k*.6);if(u>.01){fog.color.lerp(cTmp.set(k>.5?'#141c22':'#8fa287'),u*.8);HAZE.A[4]+=u/(GFX.lite?300:260);HAZE.A[5]=mix(HAZE.A[5],90,u);}}
   if(el>-2)lightDir.copy(sunDir);else lightDir.set(-sunDir.x,Math.abs(sunDir.y)+.4,-sunDir.z).normalize();sun.userData.dir=lightDir;
   // strong sun, blue shade: the ratio a photograph has
   sun.intensity=el>-2?mix(.0,4.6,ss(-2,20,el)):mix(0,.62,ss(-2,-10,el));sun.intensity*=1-(1-W.dim)*1.25*(1-k*.4);if(el>-2)sun.color.copy(cSun);else sun.color.set('#9fb4ff');

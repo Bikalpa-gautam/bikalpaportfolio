@@ -1,5 +1,6 @@
 # packs surfaces: colour (rgb) and nrm (normal x, normal y, roughness), 512 px, tileable
-import cv2,numpy as np,sys
+import cv2,numpy as np,sys,os
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));import jungle
 A='/home/claude/dl/env/package/asset/';F='/home/claude/dl/tex/';N=512
 rd=lambda p,g=1:cv2.imread(p,cv2.IMREAD_COLOR if g else 0)
 def fit(im):return cv2.resize(im,(N,N),interpolation=cv2.INTER_AREA)
@@ -35,7 +36,8 @@ L=[('asphalt',asphalt),('paving',lambda:fto('floor.concrete')),('plaster',lambda
  ('rock',lambda:hav('rock_05_2k_jpg',['rock_05_diff_2k.jpg','rock_05_nor_2k.jpg','rock_05_rough_2k.jpg','rock_05_ao_2k.jpg'])),('sand',sand),
  ('planks',lambda:hav('brown_planks_04_2k_jpg',['brown_planks_04_diff_2k.jpg','brown_planks_04_nor_2k.jpg','brown_planks_04_rough_2k.jpg','brown_planks_04_ao_2k.jpg'])),
  ('bark',lambda:hav('bark_brown_02_2k_jpg',['bark_brown_02_diff_2k.jpg','bark_brown_02_nor_2k.jpg','bark_brown_02_rough_2k.jpg','bark_brown_02_ao_2k.jpg'])),
- ('snow',lambda:hav('Snow003_2K-JPG',['Snow003_2K_Color.jpg','Snow003_2K_Normal.jpg','Snow003_2K_Roughness.jpg']))]
+ ('snow',lambda:hav('Snow003_2K-JPG',['Snow003_2K_Color.jpg','Snow003_2K_Normal.jpg','Snow003_2K_Roughness.jpg'])),
+ ('litter',lambda:tuple(fit(x) for x in jungle.floor(1024))),('mossy',lambda:hav('mossy_rock_2k_jpg',['mossy_rock_diff_2k.jpg','mossy_rock_nor_2k.jpg','mossy_rock_rough_2k.jpg','mossy_rock_ao_2k.jpg']))]
 # does the older set use OpenGL normals? compare with the height map of the rock
 d=cv2.resize(rd(A+'rock_05_2k_jpg/rock_05_disp_2k.jpg',0),(N,N),interpolation=cv2.INTER_AREA).astype(np.float32);n=fit(rd(A+'rock_05_2k_jpg/rock_05_nor_2k.jpg')).astype(np.float32)
 gy=np.roll(d,-1,0)-np.roll(d,1,0);gx=np.roll(d,-1,1)-np.roll(d,1,1);print('green vs slope down the picture',np.corrcoef(gy.ravel(),n[:,:,1].ravel())[0,1].round(3),'(+ = OpenGL)  red',np.corrcoef(-gx.ravel(),n[:,:,2].ravel())[0,1].round(3))
@@ -47,5 +49,5 @@ import os;os.makedirs(out,exist_ok=True)
 # two tall strips; one request each
 cv2.imwrite(out+'colour.webp',np.vstack(C),[cv2.IMWRITE_WEBP_QUALITY,78]);cv2.imwrite(out+'normal.webp',np.vstack(M),[cv2.IMWRITE_WEBP_QUALITY,84])
 for q in mean:print(q)
-W=[cv2.resize(x,(256,256),interpolation=cv2.INTER_AREA) for x in C]+[cv2.resize(x,(256,256),interpolation=cv2.INTER_AREA) for x in M];cv2.imwrite('/home/claude/shots/surf.jpg',np.vstack([np.hstack(W[i:i+7]) for i in range(0,28,7)]))
+W=[cv2.resize(x,(256,256),interpolation=cv2.INTER_AREA) for x in C]+[cv2.resize(x,(256,256),interpolation=cv2.INTER_AREA) for x in M];cv2.imwrite('/home/claude/shots/surf.jpg',np.vstack([np.hstack(W[i:i+7]) for i in range(0,len(W)-6,7)]))
 print([ (f,os.path.getsize(out+f)//1024) for f in os.listdir(out)])

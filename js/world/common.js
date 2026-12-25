@@ -174,7 +174,7 @@ export function groundMaterial(map){
       {vec2 hq=floor(vW.xz),hd=abs(hq-uHC);if(max(hd.x,hd.y)<120.&&texture2D(uHole,(hq+.5)/256.).r>.5)discard;}
       #endif
       float wet=0.;
-      if(vMask.x>.01){
+      if(${map.wild?'false':'vMask.x>.01'}){
         vec2 rg=floor(vW.xz/330.+vec2(fb(vW.xz*.0042),fb(vW.xz*.0042+3.))*.7);float a=h2(rg+.5)*3.1416,c=cos(a),s=sin(a);vec2 lp=vW.xz-rg*330.;vec2 r=vec2(lp.x*c-lp.y*s,lp.x*s+lp.y*c);
         vec2 g=r/uFS+vec2(fb(vW.xz*.011),fb(vW.xz*.011+vec2(5.,-3.)))*.7,id=floor(g)+rg*131.,f=fract(g);
         float hh=h2(id*vec2(1.71,3.13)+.3);vec4 pc=uFP[int(min(hh*uFN,uFN-1.))];
@@ -198,13 +198,20 @@ export function groundMaterial(map){
           LAY(7,2.6,gs) LAY(9,6.,rk) LAY(10,3.,sd) LAY(8,2.4,so) LAY(1,3.4,pv)
           c/=max(w,.01);n/=max(w,.01);c=mix(vec3(dot(c,vec3(.3333))),c,.45);v*=mix(vec3(1.),clamp(c,.25,1.9),nk);gN=normalize(gN+(T*n.x+B*n.y)*nk*1.25);gRg=mix(.95,.55+.5*n.z,nk);}
         else v*=.97;diffuseColor.rgb=v;}
+      ${map.wild?`{// under the trees: fallen leaves of all ages, moss where it is damp, and further off, where no plants are drawn, their shade
+        float can=clamp(vMask.x,0.,1.),dn=distance(cameraPosition,vW),pn=fb(vW.xz*.23),pm=fb(vW.xz*.83+9.),near=1.-smoothstep(${GFX.lite?'30.,60.':GFX.ultra?'90.,170.':'55.,110.'},dn);
+        float lw=smoothstep(.10,.50,can+(pn-.5)*.9)*smoothstep(.5,.78,gN.y)*near;
+        if(lw>.01){vec2 q=vec2(vW.x,-vW.z),r=vec2(.8*q.x+.6*q.y,.8*q.y-.6*q.x)/3.3+.31;q/=2.5;float pk=smoothstep(.44,.56,fb(vW.xz*.61+3.));vec3 lc=mix(sfA(q,14),sfA(r,14),pk),na=sfN(q,14),nb=sfN(r,14);nb.xy=vec2(.8*nb.x-.6*nb.y,.8*nb.y+.6*nb.x);na=mix(na,nb,pk);
+          lc*=1.25+1.1*pn;lc=mix(lc,lc*vec3(1.15,.95,.8),smoothstep(.4,.7,pm));diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.35*lw),lc,lw*.96);gN=normalize(gN+vec3(na.x,0.,-na.y)*lw*1.5);gRg=mix(gRg,.72,lw);}
+        float mo=smoothstep(.50,.68,pn*.55+pm*.5)*smoothstep(.05,.4,can)*near;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.034,.055,.013)*(.35+.8*sfC(vec2(vW.x,-vW.z)/1.3,7).g),mo*.72);
+        float fa=smoothstep(.05,.5,can)*smoothstep(${GFX.lite?'16.,34.':GFX.ultra?'44.,80.':'32.,64.'},dn);diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.010,.018,.005),vec3(.030,.050,.013),smoothstep(.3,.75,fb(vW.xz*.71)*.6+fb(vW.xz*2.3)*.4)),fa*.93);}`:''}
       float gsn=0.;
       if(uSnow>.01){vec3 gn=normalize(mix(normalize(vWN),gN,.22));float pt=fb(vW.xz*.045)*.55+fb(vW.xz*.33)*.45;
         gsn=clamp((uSnow*1.75-pt)*3.2,0.,1.)*smoothstep(.36,.80,abs(gn.y)+(pt-.5)*.42)*smoothstep(uSnowY-16.,uSnowY+16.,vW.y)*smoothstep(.2,1.1,vW.y);
         vec3 sc=mix(vec3(.5,.58,.74),vec3(.71,.745,.8),smoothstep(.15,.8,fb(vW.xz*.02+vW.y*.05)));sc*=.95+.09*fb(vW.xz*vec2(.9,.35));sc+=step(.992,h2(floor(vW.xz*26.)))*.4*(1.-smoothstep(5.,17.,distance(cameraPosition,vW)));
         gsn*=.96;diffuseColor.rgb=mix(diffuseColor.rgb,sc,gsn);wet*=1.-gsn;}
       diffuseColor.rgb*=1.-.24*uWet*(1.-gsn);`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(gRg,.45,uWet*(1.-gsn)*.8),.12,wet);');};
-  mat.customProgramCacheKey=()=>'terrain6'+(GFX.lite?'l':'');mat.userData.U=U;
+  mat.customProgramCacheKey=()=>'terrain7'+(GFX.lite?'l':GFX.ultra?'u':'')+(map.wild?'w':'');mat.userData.U=U;
   return mat;
 }
 export function terrainMesh(map){
@@ -259,14 +266,15 @@ export function waterMesh(scene,map,upd,o={}){
       vec3 vd=normalize(vViewPosition),rv=reflect(-vd,normal),rw=normalize((vec4(rv,0.)*viewMatrix).xyz);rw.y=abs(rw.y);
       float fr=.022+.978*pow(1.-clamp(dot(normal,vd),0.,1.),5.);fr=min(fr,.82);
       vec3 skyc=mix(uSkyHor,uSkyTop,1.-pow(1.-rw.y,3.4));
+      ${o.shore?`{float rh=n2(rw.xz/max(length(rw.xz),.01)*19.)*.10;skyc=mix(uSkyHor*vec3(${o.shore}),skyc,smoothstep(.03,.24,rw.y+rh-.05));}`:''}
       totalEmissiveRadiance+=skyc*fr*(1.-gFoam);diffuseColor.rgb*=1.-fr*.8;`).replace('#include <color_fragment>',`#include <color_fragment>
       float gh=texture2D(uDepth,(vWP/uSize+.5)*(uN/(uN+1.))+.5/(uN+1.)).r*48.-8.;float dep=max(uY-gh,0.);
       vec3 wc=mix(uShallow,uDeep,1.-exp(-dep*.36));wc*=.86+.28*fb(vWP*.011+uT*.004);
       float sw=n2(vWP*.13+vec2(uT*.05,0.)),lace=fb(vWP*.9+vec2(sin(uT*.35),cos(uT*.3))*.5),run=sin(dep*5.2-uT*1.05+sw*6.);
       float foam=(1.-smoothstep(.04,.62+.3*sw,dep))*smoothstep(.34,.62,lace+.18)+(1.-smoothstep(.5,2.1,dep))*smoothstep(.72,1.,run)*smoothstep(.42,.66,lace)*.8;
       gFoam=clamp(foam,0.,1.)*step(gh,uY+.6);diffuseColor.rgb=mix(wc,vec3(.74,.77,.77),gFoam*.88);
-      diffuseColor.a=mix(max(mix(.30,1.,1.-exp(-dep*.85)),.12),1.,gFoam*.8);`);};
-  mat.customProgramCacheKey=()=>'water3'+(GFX.lite?'l':'');
+      diffuseColor.a=mix(max(mix(.30,1.,1.-exp(-dep*${(o.murk||.85).toFixed(2)})),.12),1.,gFoam*.8);`);};
+  mat.customProgramCacheKey=()=>'water3'+(GFX.lite?'l':'')+(o.murk||'')+(o.shore||'');
   const water=new THREE.Mesh(wg,mat);water.position.y=y;water.receiveShadow=true;scene.add(water);
   return water;
 }
