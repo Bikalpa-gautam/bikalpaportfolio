@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import {meshH,ss,mix,rbox,std,SEASON,GFX} from './common.js?v=16';
-import {boneIn,boneNow,restHand} from './human.js?v=16';
-import {iron,paint as coat,boards} from './landmarks.js?v=16';
+import {meshH,ss,mix,rbox,std,SEASON,GFX} from './common.js?v=17';
+import {boneIn,boneNow,restHand} from './human.js?v=17';
+import {iron,paint as coat,boards} from './landmarks.js?v=17';
 // Getting through the rainforest: ducking into ferns, climbing trees, keeping animals off with a blade, a bow, a rifle that
 // only makes them sleep, or fire. Nothing here dies; whoever runs out of strength wakes up at the last camp.
 const V=new THREE.Vector3(),W=new THREE.Vector3(),Q=new THREE.Quaternion(),M=()=>new THREE.Matrix4(),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
@@ -56,7 +56,7 @@ export class Survive{
   loose(){const a=this.held;this.held=null;if(a&&a.far)this.h.tell(a.own,'free',a.id);this.ui.grip(false);}
   // full strength and full quivers, for the start of a round
   fresh(){if(!this.on)return;if(this.held)this.loose();this.hp=100;this.poison=0;this.calm=9;this.stock={bow:16,dart:10};this.ui.arms(this);this.draw(1);}
-  won(a){this.h.kill(a.k);this.h.money(a.k==='jaguar'||a.k==='caiman'?90:a.k==='anaconda'?70:30,'');}
+  won(a){this.h.kill(a.k);if(this.h.hunting()){this.stock.bow=Math.min(16,this.stock.bow+3);this.stock.dart=Math.min(10,this.stock.dart+2);this.ui.arms(this);}this.h.money(a.k==='jaguar'||a.k==='caiman'?90:a.k==='anaconda'?70:30,'');}
   hunt(a,l){if(l>this.hl||l===0&&(!this.by||this.by===a)){this.hl=l;}this.by=a;this.ht=6;if(l===2&&this.beatT===undefined)this.beatT=0;}
   faint(){this.dead=2.6;const p=this.h.player;this.loose();this.pick(null,1);this.ui.sleep(()=>{const c=this.camp||this.map.spawn;if(p.mode==='seat')this.h.fleet.exit(true);if(p.mode==='fly')p.toggleFly();p.teleport(c[0],c[1]);this.hp=60;this.poison=0;this.dead=0;this.free=5;this.hl=0;for(const q of [...this.ctx.fauna.list])if(q.K.bad&&q.dm<60&&!/fell|sleep/.test(q.st))this.ctx.fauna.leave(q,p.pos);});}
   /* ---------- up a tree ---------- */

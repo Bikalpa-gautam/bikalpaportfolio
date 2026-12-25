@@ -1,9 +1,9 @@
 import * as THREE from 'three';
-import {std,rnd,reseed,pick,ss,mix,fbm,ridge,inst,setInst,add,merge,mergeSoft,rbox,terrainMesh,meshH,trees,clouds,stars,birds,lamps,walkers,paint,paint2,shade,WIND,GFX,LAYER,EYE,C,bunting,smoke,noise} from './common.js?v=16';
-import {fuse as bake,ranges,crags,draped,alpine} from './nature.js?v=16';
-import {houses,hipRoof,tiled,gableRoof} from './house.js?v=16';
-import {ashlar,lime,concrete,boards,iron,paint as coat,pane,gold,arches} from './landmarks.js?v=16';
-import {church} from './maps.js?v=16';
+import {std,rnd,reseed,pick,ss,mix,fbm,ridge,inst,setInst,add,merge,mergeSoft,rbox,terrainMesh,meshH,trees,clouds,stars,birds,lamps,walkers,paint,paint2,shade,WIND,GFX,LAYER,EYE,C,bunting,smoke,noise} from './common.js?v=17';
+import {fuse as bake,ranges,crags,draped,alpine} from './nature.js?v=17';
+import {houses,hipRoof,tiled,gableRoof} from './house.js?v=17';
+import {ashlar,lime,concrete,boards,iron,paint as coat,pane,gold,arches} from './landmarks.js?v=17';
+import {church} from './maps.js?v=17';
 // A ski area below a peak like a tooth: village, two lifts, six runs and a park with jumps.
 
 /* ---------- the runs: middle line, half width, colour ---------- */

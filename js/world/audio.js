@@ -1,5 +1,5 @@
-import {WIND,ss} from './common.js?v=16';
-import {radio} from './radio.js?v=16';
+import {WIND,ss} from './common.js?v=17';
+import {radio} from './radio.js?v=17';
 // All the sound: wind, water, birds, cowbells, engines, horns, tyres, thunder and the radio. h gives access to the world.
 export function sound(h){
   const {env,player}=h;let ac=null,out=null,wind,windF,motor,water,waterF,rain,rainG,eng,screech,on=false,bellT=0,wT=0,radioI=0,R=null,mus=3,sir=null;

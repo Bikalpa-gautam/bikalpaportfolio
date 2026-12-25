@@ -1,12 +1,12 @@
 import * as THREE from 'three';
-import {std,rnd,reseed,pick,ss,mix,fbm,ridge,inst,add,rbox,mergeSoft,terrainMesh,waterMesh,meshH,clouds,stars,birds,paint,paint2,shade,WIND,GFX,LAYER,Solids,smoke,C} from './common.js?v=16';
-import {fuse as bake,ranges,crags,draped,mist,bushGeo} from './nature.js?v=16';
-import {ashlar,boards,iron,paint as coat,flags,cascade,foam,sprayMat,rubble,gold} from './landmarks.js?v=16';
-import {leafMaterial,leafTint} from './foliage.js?v=16';
-import {stranger} from './human.js?v=16';
-import {hullGeo} from './common.js?v=16';
-import {Wood} from './wood.js?v=16';
-import {Fauna} from './fauna.js?v=16';
+import {std,rnd,reseed,pick,ss,mix,fbm,ridge,inst,add,rbox,mergeSoft,terrainMesh,waterMesh,meshH,clouds,stars,birds,paint,paint2,shade,WIND,GFX,LAYER,Solids,smoke,C} from './common.js?v=17';
+import {fuse as bake,ranges,crags,draped,mist,bushGeo} from './nature.js?v=17';
+import {ashlar,boards,iron,paint as coat,flags,cascade,foam,sprayMat,rubble,gold} from './landmarks.js?v=17';
+import {leafMaterial,leafTint} from './foliage.js?v=17';
+import {stranger} from './human.js?v=17';
+import {hullGeo} from './common.js?v=17';
+import {Wood} from './wood.js?v=17';
+import {Fauna} from './fauna.js?v=17';
 // The rainforest: a wide brown river with side arms and lagoons, a table mountain with a waterfall, a research station,
 // a village on stilts, a walkway in the treetops and a stone city that the forest has taken back.
 

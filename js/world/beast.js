@@ -1,10 +1,10 @@
 import * as THREE from 'three';
-import {GFX,noise,ss,mix,SEASON} from './common.js?v=16';
-import {lamplit} from './lamp.js?v=16';
+import {GFX,noise,ss,mix,SEASON} from './common.js?v=17';
+import {lamplit} from './lamp.js?v=17';
 // Animals: one skin each on a skeleton of its own (models/beasts.bin, made by tools/beasts). Legs are placed, not swung:
 // a foot stays where it stands while the body moves on, so cats can duck, pigs can trot and nobody slides.
 let D=null,wait=null;
-export const loadBeasts=()=>wait??=fetch('models/beasts.bin?v=16').then(r=>{if(!r.ok)throw Error('beasts');return r.arrayBuffer();}).then(b=>{const n=new DataView(b).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),o=4+n;D={};
+export const loadBeasts=()=>wait??=fetch('models/beasts.bin?v=17').then(r=>{if(!r.ok)throw Error('beasts');return r.arrayBuffer();}).then(b=>{const n=new DataView(b).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),o=4+n;D={};
   for(const h of H){const g=new THREE.BufferGeometry(),P=new Int16Array(b,o+h.p,h.n*3),F=new Float32Array(h.n*3),c=new Uint8Array(b,o+h.c,h.n*4),C=new Float32Array(h.n*3),lin=v=>v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4);for(let i=0;i<F.length;i++)F[i]=P[i]*h.k;for(let i=0;i<h.n;i++)for(let j=0;j<3;j++)C[i*3+j]=lin(c[i*4+j]/255);
     const N=new Int8Array(b,o+h.nr,h.n*4);g.setAttribute('position',new THREE.BufferAttribute(F,3));g.setAttribute('normal',new THREE.BufferAttribute(N,4,true));g.setAttribute('color',new THREE.BufferAttribute(C,3));g.setAttribute('skinIndex',new THREE.BufferAttribute(new Uint8Array(b,o+h.s,h.n*4),4));g.setAttribute('skinWeight',new THREE.BufferAttribute(new Uint8Array(b,o+h.w,h.n*4),4,true));g.setIndex(new THREE.BufferAttribute(new Uint16Array(b,o+h.i,h.t),1));g.boundingSphere=new THREE.Sphere(new THREE.Vector3(),4);
     D[h.id]={...h,g,ix:Object.fromEntries(h.J.map((q,i)=>[q[0],i]))};}return D;});

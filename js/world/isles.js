@@ -1,9 +1,9 @@
 import * as THREE from 'three';
-import {GFX,setGFX,COARSE,WIND,ss,mix,fbm,rnd,terrainMesh,waterMesh,stars,birds,ranges,paint,paint2,shade} from './common.js?v=16';
-import {daylight} from './day.js?v=16';
-import {haze} from './haze.js?v=16';
-import {crags} from './nature.js?v=16';
-import {post} from './post.js?v=16';
+import {GFX,setGFX,COARSE,WIND,ss,mix,fbm,rnd,terrainMesh,waterMesh,stars,birds,ranges,paint,paint2,shade} from './common.js?v=17';
+import {daylight} from './day.js?v=17';
+import {haze} from './haze.js?v=17';
+import {crags} from './nature.js?v=17';
+import {post} from './post.js?v=17';
 // A sea with islands under the sky of the open world: its ground, water, clouds, light and effects, for the pages about work and the lab.
 // o: {map, low} – the map says how high the land is; light(el,az) sets the time of day.
 export function sea(canvas,o){

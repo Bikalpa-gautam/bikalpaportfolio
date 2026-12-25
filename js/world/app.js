@@ -1,40 +1,40 @@
-import {solidify,stones,dodge,low} from './walls.js?v=16';
+import {solidify,stones,dodge,low} from './walls.js?v=17';
 import * as THREE from 'three';
-import {MAPS as OLD,LOCAL} from './maps.js?v=16';
-import {NAYA,PLOTS,plotAt} from './naya.js?v=16';
-import {ZERMATT} from './zermatt.js?v=16';
-import {AMAZON} from './amazon.js?v=16';
-import {Survive,ARMS} from './survive.js?v=16';
-import {Hunt} from './hunt.js?v=16';
-import {Skiing} from './ski.js?v=16';
-import {Player} from './player.js?v=16';
-import {WORK} from './content.js?v=16';
-import {lampsOff} from './lamp.js?v=16';
-import {GFX,setGFX,EYE,noise,WIND,SKY,SEASON,ss,mix,field} from './common.js?v=16';
-import {post,LOOKS} from './post.js?v=16';
-import {skyMaterial,envMaterial,cloudscape,skyAt as skyOf} from './sky.js?v=16';
-import {loadSurfaces} from './surface.js?v=16';
-import {haze,HAZE} from './haze.js?v=16';
-import {loadLeaves} from './foliage.js?v=16';
-import {weather,xmas,winter} from './weather.js?v=16';
-import {sound} from './audio.js?v=16';
-import {Fleet,model} from './vehicles.js?v=16';
-import {Puffs} from './fx.js?v=16';
-import {furnish} from './extras.js?v=16';
-import {details} from './details.js?v=16';
-import {Builder,PALETTE,PLANS,BL,ID} from './build.js?v=16';
-import {eth} from './eth.js?v=16';
-import {UG} from './voxel.js?v=16';
-import {Play,RACES,progress,save as keep,time} from './play.js?v=16';
-import {piste} from './maps.js?v=16';
-import {ICON,STAMP,icon} from './icons.js?v=16';
-import {mountGate} from './gate.js?v=16';
-import {people} from './people.js?v=16';
-import {loadPeople,staff,stranger} from './human.js?v=16';
-import {mountBot} from '../bot.js?v=16';
-import {Action,JOBS} from './action.js?v=16';
-import {Phone} from './phone.js?v=16';
-import {Net,lookOf,poseOf} from './net.js?v=16';
+import {MAPS as OLD,LOCAL} from './maps.js?v=17';
+import {NAYA,PLOTS,plotAt} from './naya.js?v=17';
+import {ZERMATT} from './zermatt.js?v=17';
+import {AMAZON} from './amazon.js?v=17';
+import {Survive,ARMS} from './survive.js?v=17';
+import {Hunt} from './hunt.js?v=17';
+import {Skiing} from './ski.js?v=17';
+import {Player} from './player.js?v=17';
+import {WORK} from './content.js?v=17';
+import {lampsOff} from './lamp.js?v=17';
+import {GFX,setGFX,EYE,noise,WIND,SKY,SEASON,ss,mix,field} from './common.js?v=17';
+import {post,LOOKS} from './post.js?v=17';
+import {skyMaterial,envMaterial,cloudscape,skyAt as skyOf} from './sky.js?v=17';
+import {loadSurfaces} from './surface.js?v=17';
+import {haze,HAZE} from './haze.js?v=17';
+import {loadLeaves} from './foliage.js?v=17';
+import {weather,xmas,winter} from './weather.js?v=17';
+import {sound} from './audio.js?v=17';
+import {Fleet,model} from './vehicles.js?v=17';
+import {Puffs} from './fx.js?v=17';
+import {furnish} from './extras.js?v=17';
+import {details} from './details.js?v=17';
+import {Builder,PALETTE,PLANS,BL,ID} from './build.js?v=17';
+import {eth} from './eth.js?v=17';
+import {UG} from './voxel.js?v=17';
+import {Play,RACES,progress,save as keep,time} from './play.js?v=17';
+import {piste} from './maps.js?v=17';
+import {ICON,STAMP,icon} from './icons.js?v=17';
+import {mountGate} from './gate.js?v=17';
+import {people} from './people.js?v=17';
+import {loadPeople,staff,stranger} from './human.js?v=17';
+import {mountBot} from '../bot.js?v=17';
+import {Action,JOBS} from './action.js?v=17';
+import {Phone} from './phone.js?v=17';
+import {Net,lookOf,poseOf} from './net.js?v=17';
 
 const MAPS={naya:NAYA,alps:ZERMATT,amazon:AMAZON,...OLD};
 const $=s=>document.querySelector(s);
@@ -135,7 +135,7 @@ const fleet=new Fleet({player,sfx,say,get puffs(){return puffs;},snow:(y,x,z)=>{
 const action=new Action({player,fleet,sfx,env,get play(){return play;},puffs:()=>puffs,model,gh:(x,z,y=1e9)=>fleet.gh(x,z,y),toast,task,clock:(t,i,n,em)=>{raceClock(t,i<0?-1:i+1,n);$('#task em').textContent=em||'';ckT='';},money(n,why,big){cashUp(n,why,big);if(n>0&&fleet.cur)for(const f of net.riders())net.send(['k',f.seat,'cash',Math.min(n,3000),why||'']);},stars:showStars,hidden:v=>$('#stars').classList.toggle('hide',v),drifting,busted,still:()=>!!(play.race||fleet.zip||fleet.ride),busy:()=>!!play.race||!started});
 const play=new Play({unski:()=>{const v=skiing.board;if(v)skiing.off(v);},player,sfx,say,fleet,get puffs(){return puffs;},gh:(x,z,y=1e9)=>fleet.gh(x,z,y),ghost,toast,task,clock:raceClock,count,medal(m,t,b,rec){medal(m,t,b,rec);if(m>=0)action.pay([600,350,180][m],'',true);const q=play.last;if(q&&rec)net.send(['r',q,Math.round(t*1000)]);},paid,stamp:stampIn,sheet:i=>{setTimeout(()=>note(WORK[i].t,'',()=>openWork(i)),900);}});
 $('#gear-btn').onclick=()=>skiing.toggle();
-const HOOK={player,fleet,toast,sfx,input,puffs:()=>puffs,cue:k=>cue(k),money:(n,w)=>action.pay(n,w,false),shake:v=>{fleet.shake=v;}},skiing=new Skiing(HOOK);let builder=null;const survive=new Survive(HOOK,armsUi());HOOK.friends=()=>net.F.values();HOOK.pose=poseOf;HOOK.seat=()=>net.me?net.me.seat:-1;HOOK.tell=(to,w,...a)=>net.send(['f',to,w,...a.map(v=>typeof v==='number'&&isFinite(v)?Math.round(v*100)/100:0)]);HOOK.zoo=L=>net.send(['z',L]);HOOK.act=(k,o,d)=>{if(net.on&&[...net.F.values()].some(f=>f.on&&f.map===map.id))net.send(['y',k,o.x,o.y,o.z,d.x,d.y,d.z].map((v,i)=>i<2?v:Math.round(v*1000)/1000));};HOOK.kill=k=>hunt.kill(k);HOOK.stamp=id=>stampIn({id,name:'Golden mask'});
+const HOOK={hunting:()=>hunt.on,player,fleet,toast,sfx,input,puffs:()=>puffs,cue:k=>cue(k),money:(n,w)=>action.pay(n,w,false),shake:v=>{fleet.shake=v;}},skiing=new Skiing(HOOK);let builder=null;const survive=new Survive(HOOK,armsUi());HOOK.friends=()=>net.F.values();HOOK.pose=poseOf;HOOK.seat=()=>net.me?net.me.seat:-1;HOOK.tell=(to,w,...a)=>net.send(['f',to,w,...a.map(v=>typeof v==='number'&&isFinite(v)?Math.round(v*100)/100:0)]);HOOK.zoo=L=>net.send(['z',L]);HOOK.act=(k,o,d)=>{if(net.on&&[...net.F.values()].some(f=>f.on&&f.map===map.id))net.send(['y',k,o.x,o.y,o.z,d.x,d.y,d.z].map((v,i)=>i<2?v:Math.round(v*1000)/1000));};HOOK.kill=k=>hunt.kill(k);HOOK.stamp=id=>stampIn({id,name:'Golden mask'});
 builder=HOOK.builder=new Builder({player,sfx,puffs:()=>puffs,snow:(y,x,z)=>map.cold||map.id==='zurich'&&winter()?.8:ss(120,150,y)*(map.id==='pokhara'?1:0),onToggle:onBuild,onPick:onPick,may:(x,z)=>!(map&&map.id==='naya')||net.may(x,z),shared:(x,z)=>!!map&&map.id==='naya'&&!!plotAt(x+.5,z+.5),edit:(x,y,z,v)=>{if(map.id==='naya')net.edit(x,y,z,v);},home(x,y,z){progress.home={map:map.id,x,y,z};keep();buildGoto();},gem(k){progress.n.gems=(progress.n.gems||0)+1;keep();sfx.chime(k==='gold'?6:8);toast('◆ '+progress.n.gems);}});player.vox=builder.vox;let hall=null;const UP_=new THREE.Vector3(0,1,0);
 function canopy(c){const g=new THREE.Group(),arc=Math.PI*.62,t=new THREE.TorusGeometry(4,.42,6,22,arc);t.rotateZ((Math.PI-arc)/2);t.scale(1,1,3.2);const m=new THREE.Mesh(t,new THREE.MeshStandardMaterial({color:c,roughness:.8,flatShading:true}));m.position.y=2.4;m.castShadow=true;g.add(m);
   g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([-3.5,3.5,-2,2].flatMap((x,i)=>[new THREE.Vector3(0,1.6,0),new THREE.Vector3(x,i<2?4.2:5.8,0)])),new THREE.LineBasicMaterial({color:0x333333})));return g;}
@@ -334,6 +334,7 @@ function nextRadio(){if(!sfx.on)sfx.toggle(true);action.venue=false;sfx.radio&&s
 function nextWeather(){let k=wx.cycle();if(k==='snow'&&(map.id==='naya'||map.wild)){wx.set('clear');k='clear';}toast({clear:'Clear',rain:'Rain',storm:'Storm',snow:'Snow'}[k]);}
 addEventListener('keydown',e=>{
   if(typing(e)||!started||e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key.toLowerCase();
+  if(k==='enter'&&!e.repeat&&!phone.on&&!photo.on&&hunt.r&&hunt.r.over){e.preventDefault();hunt.again();return;}
   if(k==='escape'){if(phone.on)phone.toggle(false);else if($('#blocks').classList.contains('on'))closeBlocks();else if(builder.on)buildMode(false);else if(photo.on)photo.set(false);else if($('#polaroid').classList.contains('on'))$('#polaroid').classList.remove('on');else if($('#passport').classList.contains('on'))$('#pp-close').click();else if(atlas.classList.contains('on'))closeAtlas();else if(panel.classList.contains('on'))$('#panel-close').click();else if(play.race)play.quit();else if(play.pin&&!play.fare)play.clear();else toggleMenu(false);return;}
   if(!e.repeat){kon=k===KON[kon]?kon+1:k===KON[0]?1:0;if(kon===KON.length){kon=0;player.moon=!player.moon;toast(player.moon?'Moon':'Earth');sfx.chime(9);}}
   if(photo.on){if(k==='p')photo.set(false);else if(k===' '||k==='enter'){e.preventDefault();if(!e.repeat)photo.shoot();}else if(k==='l')photo.look();else keys.add(k);return;}
@@ -529,8 +530,8 @@ function tuneIn(dt){if((tuT-=dt)>0||!sfx.on||!fleet.ride||!fleet.ride.f)return;t
 // into the car of a friend, or next to them when there is no seat left
 function join(s){const f=net.F.get(s);if(!f||!f.map)return;const go=()=>{const sit=()=>f.v&&f.here&&fleet.along(f);player.teleport(f.x??map.spawn[0],(f.z??map.spawn[1])+2.5,Math.PI);if(sit())return;if(f.y!==undefined&&f.y>player.pos.y+6){player.pos.y=f.y+2;player.toggleFly();}camera.position.copy(player.pos).add(new THREE.Vector3(0,4,7));};leave();if(map.id!==f.map)travel(f.map,()=>setTimeout(go,700));else fade(go);}
 // a round with friends: who brings down the most animals
-const hunt=new Hunt({get net(){return net;},sfx,changed:()=>phone&&phone.redraw(),
-  begin(m){const go=()=>{if(map.id!=='amazon')travel('amazon',()=>{hour=8.5;hourTarget=null;});};sfx.chime(5);if(map.id==='amazon'){hour=8.5;hourTarget=null;survive.fresh();toast(Math.round(m.all/6e4)+' minutes');}else note(m.solo?'Hunt':net.me&&m.by===net.me.seat?'You':net.name(m.by),'Hunt in the Amazon',go);if(m.solo||net.me&&m.by===net.me.seat)go();},
+const hunt=new Hunt({get net(){return net;},where:()=>map.id,mark:()=>{const c=$('#cross');c.classList.remove('kill');void c.offsetWidth;c.classList.add('kill');},go(r){if(map.id!=='amazon')return;survive.fresh();sfx.beep(true);toast(Math.round(r.all/6e4)+' minutes');},sfx,changed:()=>phone&&phone.redraw(),
+  begin(m){const go=()=>{if(map.id!=='amazon')travel('amazon',()=>{hour=8.5;hourTarget=null;});};sfx.chime(5);if(map.id==='amazon'){hour=8.5;hourTarget=null;survive.fresh();if(m.left<=m.all)toast(Math.round(m.all/6e4)+' minutes');}else note(m.solo?'Hunt':net.me&&m.by===net.me.seat?'You':net.name(m.by),'Hunt in the Amazon',go);if(m.solo||net.me&&m.by===net.me.seat)go();},
   done(won,t){sfx.chime(won?7:3);toast(t);if(map.id==='amazon'){const p=player.pos;for(let i=0;i<(won?9:4);i++){const a=player.camYaw+(Math.random()-.5)*1.2,d=40+Math.random()*40;play.shots.push([.25+i*.3,p.x+Math.sin(a)*d,p.y+26+Math.random()*18,p.z+Math.cos(a)*d]);}}}});
 const net=new Net({tool:()=>survive.on&&survive.arm,gone:()=>survive.on&&survive.gone,zoo:(s,L)=>{if(ctx&&ctx.fauna)ctx.fauna.got(s,L);},saw:(f,e)=>survive.saw(f,e),fight:(s,w,e)=>{if(ctx&&ctx.fauna&&survive.on)ctx.fauna.told(s,w,e);},hunt:m=>hunt.got(m),player,camera,sfx,fleet,env:()=>env,surf:(x,z)=>ctx.surf?ctx.surf(x,z):0,radio:onAir,pop:(x,y,z,sp,yaw)=>confetti(x,y,z,sp,yaw),boarded(f){toast(f.name+' gets in');sfx.thud(2.5);},map:()=>map,scene:()=>scene,wing:canopy,toast,homes:()=>street(),change:k=>phone&&phone.redraw(k),
   edits(s,L){if(map.id!=='naya')return;const p=PLOTS[s],V=builder.vox;V.quiet=1;for(let i=0;i+3<L.length;i+=4)V.set(L[i]+p.x,L[i+1],L[i+2]+p.z,L[i+3]<0?undefined:L[i+3],1);V.quiet=0;},

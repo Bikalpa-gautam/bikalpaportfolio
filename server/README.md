@@ -17,7 +17,7 @@ password or free a seat from the phone in the game. Once six seats are taken nob
 
 ## What is kept
 
-Name, avatar colours, home, messages, notes, best race times and game progress. Passwords are stored only as salted
+Name, avatar colours, home, messages, notes, best race times, hunts won and game progress. Passwords are stored only as salted
 PBKDF2 hashes, sessions only as hashes. Voice calls go directly between browsers and are never stored.
 
 `npm install && npm test` runs every rule on this computer.
