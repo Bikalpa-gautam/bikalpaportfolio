@@ -88,13 +88,14 @@ export function alpine(o,x,z,h,sl,gx,gz,P){
   const snow=Math.max(sn,deep);if(snow>0)paint2(o,'#e9ebee','#adc1e4',ss(-.05,.7,gz)*.9+ss(.5,1.4,sl)*.25,snow);
 }
 // upright boxes to bump into and to stand on: buildings, containers, ramps' sides. Kept in a grid of 32 m.
-export class Solids{constructor(){this.m=new Map();this.list=[];}
-  add(x,z,hw,hd,ry,y0,y1,o={}){const b={x,z,hw,hd,c:Math.cos(ry),s:Math.sin(ry),y0,y1,...o};this.list.push(b);const r=Math.hypot(hw,hd)+3;for(let i=Math.floor((x-r)/32);i<=Math.floor((x+r)/32);i++)for(let j=Math.floor((z-r)/32);j<=Math.floor((z+r)/32);j++){const k=i*4096+j;let a=this.m.get(k);if(!a)this.m.set(k,a=[]);a.push(b);}return b;}
-  near(x,z){return this.m.get(Math.floor(x/32)*4096+Math.floor(z/32))||NO;}
+export class Solids{constructor(n=32){this.n=n;this.m=new Map();this.list=[];}
+  add(x,z,hw,hd,ry,y0,y1,o={}){const b={x,z,hw,hd,c:Math.cos(ry),s:Math.sin(ry),y0,y1,...o};this.list.push(b);const n=this.n,r=Math.hypot(hw,hd)+3;for(let i=Math.floor((x-r)/n);i<=Math.floor((x+r)/n);i++)for(let j=Math.floor((z-r)/n);j<=Math.floor((z+r)/n);j++){const k=i*4096+j;let a=this.m.get(k);if(!a)this.m.set(k,a=[]);a.push(b);}return b;}
+  near(x,z){return this.m.get(Math.floor(x/this.n)*4096+Math.floor(z/this.n))||NO;}
   // push a round body of radius r out; returns [nx,nz,depth] of the last contact
-  push(p,r,h=1.7,step=.45){let q=null;for(const b of this.near(p.x,p.z)){if(b.off||p.y>=b.y1-step||p.y+h<=b.y0)continue;const dx=p.x-b.x,dz=p.z-b.z,u=dx*b.c-dz*b.s,v=dx*b.s+dz*b.c,ex=b.hw+r-Math.abs(u),ez=b.hd+r-Math.abs(v);if(ex<=0||ez<=0)continue;let nu=0,nv=0,d;const cu=Math.abs(u)-b.hw,cv=Math.abs(v)-b.hd;if(cu>0&&cv>0){const l=Math.hypot(cu,cv);if(l>=r)continue;d=r-l;nu=Math.sign(u)*cu/l;nv=Math.sign(v)*cv/l;}else if(ex<ez){d=ex;nu=Math.sign(u)||1;}else{d=ez;nv=Math.sign(v)||1;}const nx=nu*b.c+nv*b.s,nz=-nu*b.s+nv*b.c;p.x+=nx*d;p.z+=nz*d;q=[nx,nz,d];}return q;}
-  top(x,z,y){let t=null;for(const b of this.near(x,z)){if(b.off||b.y1>y||t!==null&&b.y1<t)continue;const dx=x-b.x,dz=z-b.z;if(Math.abs(dx*b.c-dz*b.s)<=b.hw&&Math.abs(dx*b.s+dz*b.c)<=b.hd)t=b.y1;}return t;}
-  inside(x,y,z,m=0){for(const b of this.near(x,z)){if(b.off||y>b.y1+m||y<b.y0-m)continue;const dx=x-b.x,dz=z-b.z;if(Math.abs(dx*b.c-dz*b.s)<b.hw+m&&Math.abs(dx*b.s+dz*b.c)<b.hd+m)return b;}return null;}}
+  push(p,r,h=1.7,step=.45,car=false){let q=null;for(const b of this.near(p.x,p.z)){if(b.off||car&&b.car||p.y>=b.y1-(b.lo&&!car?.8:step)||p.y+h<=b.y0)continue;const dx=p.x-b.x,dz=p.z-b.z,u=dx*b.c-dz*b.s,v=dx*b.s+dz*b.c,ex=b.hw+r-Math.abs(u),ez=b.hd+r-Math.abs(v);if(ex<=0||ez<=0)continue;let nu=0,nv=0,d;const cu=Math.abs(u)-b.hw,cv=Math.abs(v)-b.hd;if(cu>0&&cv>0){const l=Math.hypot(cu,cv);if(l>=r)continue;d=r-l;nu=Math.sign(u)*cu/l;nv=Math.sign(v)*cv/l;}else if(ex<ez){d=ex;nu=Math.sign(u)||1;}else{d=ez;nv=Math.sign(v)||1;}const nx=nu*b.c+nv*b.s,nz=-nu*b.s+nv*b.c;p.x+=nx*d;p.z+=nz*d;q=[nx,nz,d];}return q;}
+  // b.rf: a pitched roof on top, height above the wall at (u,v); whoever is in it is put on it
+  top(x,z,y){let t=null;for(const b of this.near(x,z)){if(b.off||b.y1>(b.rf?y+.1:y)||!b.rf&&t!==null&&b.y1<t)continue;const dx=x-b.x,dz=z-b.z,u=dx*b.c-dz*b.s,v=dx*b.s+dz*b.c;if(Math.abs(u)<=b.hw&&Math.abs(v)<=b.hd){const q=b.rf?b.y1+b.rf(u,v):b.y1;if(t===null||q>t)t=q;}}return t;}
+  inside(x,y,z,m=0){for(const b of this.near(x,z)){if(b.off||y>b.y1+m+(b.rise||0)||y<b.y0-m)continue;const dx=x-b.x,dz=z-b.z,u=dx*b.c-dz*b.s,v=dx*b.s+dz*b.c;if(Math.abs(u)<b.hw+m&&Math.abs(v)<b.hd+m&&(!b.rf||y<b.y1+b.rf(u,v)+m))return b;}return null;}}
 const NO=[];
 export const lin=c=>c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4);
 
@@ -226,6 +227,8 @@ export function terrainMesh(map){
   return G;
 }
 // height of the drawn triangles (matches PlaneGeometry's split of each cell)
+// the ground one sees: raised squares lie above the terrain
+export const gnd=(map,x,z)=>{const y=meshH(map,x,z),q=map.pad?map.pad(x,z):null;return q!==null&&q>y?q:y;};
 export function meshH(map,x,z){
   const N=map.N,c=map.cell,fx=(x+map.size/2)/c,fz=(z+map.size/2)/c;let i=Math.floor(fx),j=Math.floor(fz);
   if(i<0||j<0||i>=N||j>=N)return map.height(x,z);const u=fx-i,v=fz-j,W=N+1,H=map.H;
@@ -339,11 +342,11 @@ export function traffic(scene,upd,map,curves,n,parts,o={}){
         const dx=pl.pos.x-v.x,dz=pl.pos.z-v.z,fx=Math.sin(v.ry),fz=Math.cos(v.ry),a=dx*fx+dz*fz,l=Math.abs(dx*fz-dz*fx),stop=a>0&&a<(o.stop||10)&&l<2.6&&Math.abs(pl.pos.y-v.y)<4;
         v.k=(v.k??1)+((stop?0:1)-(v.k??1))*Math.min(1,dt*(stop?6:1.5));if(stop){v.wait=(v.wait||0)+dt;if(v.wait>1.6){v.wait=-2.5;o.honk&&o.honk(v);}}else v.wait=0;}
       if(v.hold>0)v.hold-=dt;else{v.u+=v.dir*v.sp*(v.k??1)*(v.q??1)*dt/v.cv.L;const ua=v.cv.sp?v.cv.sp.ua:0,ub=v.cv.sp?v.cv.sp.ub:1;if(v.u>ub||v.u<ua){if(v.cv.closed)v.u=(v.u+1)%1;else{v.dir*=-1;v.u=Math.min(ub,Math.max(ua,v.u));}}}
-      const u2=Math.min(1,v.u+.002),u1=u2-.002;v.cv.curve.getPointAt(u2,T);v.cv.curve.getPointAt(u1,P);T.sub(P).normalize();const side=o.lat!=null?v.sd:(o.side??1)*v.dir,lat=(o.lat!=null?v.cv.w/2+o.lat:v.cv.w*.22)*side;
+      const u2=Math.min(1,v.u+.002),u1=u2-.002;v.cv.curve.getPointAt(u2,T);v.cv.curve.getPointAt(u1,P);T.sub(P).normalize();const side=o.lat!=null?v.sd:(o.side??1)*v.dir,lat=(o.lat!=null?v.cv.w/2+o.lat:v.cv.w*(o.lane||.22))*side;
       if(v.ox||v.oz){const e=Math.exp(-dt*(o.people?.55:.8));v.ox*=e;v.oz*=e;if(Math.abs(v.ox)+Math.abs(v.oz)<.02)v.ox=v.oz=0;}
-      // people keep their feet dry: where the edge of the path dips into the water they walk in the middle of it
-      if(o.people&&!(v.y>1.4)){const g=v.cv.yf?1:meshH(map,P.x-T.z*lat,P.z+T.x*lat);v.lk=v.lk===undefined?+(g>=.5):v.lk+((g<.5?0:1)-v.lk)*Math.min(1,dt*1.6);}
-      const lt=o.people?lat*(v.lk??1):lat,x=P.x-T.z*lt+(v.ox||0),z=P.z+T.x*lt+(v.oz||0),gy=v.cv.yf?v.cv.yf(x,z):meshH(map,x,z);let ry=Math.atan2(T.x*v.dir,T.z*v.dir),hop=0;
+      // people go round walls, poles and water (walls.js) and turn back where there is no way
+      let lt=lat,ld=0;if(v.way){const W=v.way,f=Math.min(W.n-.001,Math.max(0,v.u*W.n)),i0=f|0;if(W.stop[Math.round(f)]&&!(v.hold>0)){v.dir*=-1;v.u=Math.min(1,Math.max(0,v.u+v.dir*1.5/W.n));}ld=W.pl[i0+1]-W.pl[i0];lt=W.pl[i0]+ld*(f-i0);}
+      const x=P.x-T.z*lt+(v.ox||0),z=P.z+T.x*lt+(v.oz||0),gy=v.cv.yf?v.cv.yf(x,z):o.people?meshH(map,x,z):Math.max(.3,meshH(map,x,z));let ry=ld?Math.atan2((T.x-T.z*ld)*v.dir,(T.z+T.x*ld)*v.dir):Math.atan2(T.x*v.dir,T.z*v.dir),hop=0;
       if(o.people){v.x=x;v.z=z;v.y=gy;const want=v.hold>0?v.face:ry;if(v.ry===undefined)v.ry=want;let d=want-v.ry;d-=Math.round(d/6.2832)*6.2832;v.ry+=d*Math.min(1,dt*9);ry=v.ry;
         if(v.hop>0){v.hop=Math.max(0,v.hop-dt);hop=Math.sin(v.hop/.45*Math.PI)*.32;}}else{v.x=x;v.z=z;v.y=gy;v.ry=ry;}
       if(o.people){const go=v.hold>0?0:1;v.mv=(v.mv??1)+(go-(v.mv??1))*Math.min(1,dt*7);v.ph=(v.ph??i*1.7)+dt*v.sp*4.4*go;}
@@ -368,7 +371,7 @@ export function trees(scene,map,n,pickFn,extra=[]){
     const sl=Math.hypot(map.height(x+3,z)-h,map.height(x,z+3)-h)/3;
     const r=pickFn(x,z,h,sl);if(r)put(x,z,h,r);
   }
-  for(const e of extra)put(e.x,e.z,map.height(e.x,e.z),e);
+  for(const e of extra)put(e.x,e.z,e.y??map.height(e.x,e.z),e);
   const far=(g,m,l)=>l.length?tiles(scene,g,m,l,map.size,5,GFX.ultra):null,[fp,ft,fr]=farShapes(),fm=()=>leafMaterial(.2),mp=far(fp,fm(),pines),mr=far(fr,fm(),round),mt=far(ft,fm(),tall),mk=far(new THREE.CylinderGeometry(.12,.25,2.3,GFX.lite?4:5,1,true).translate(0,.25,0),std('#6a5a4c',{surf:-1}),trunks);
   const NEAR=GFX.lite?44:GFX.ultra?700:170,near=(g,m)=>{const q=inst(g,m,Array.from({length:NEAR},()=>({x:0,y:-999,z:0,c:'#ffffff'})));q.frustumCulled=false;scene.add(q);return q;};
   const [gp,gt,gr]=treeShapes(),g=new Grove(rec,[[mp,pines],[mt,tall],[mr,round]],[mk,trunks]);g.near2([near(gp,leafMaterial(.2)),near(gt,leafMaterial(.2)),near(gr,leafMaterial(.2))],near(trunkShape(),barkMat()),NEAR);return g;
@@ -529,7 +532,7 @@ export {ranges,mist} from './nature.js?v=14';
 
 // boulders and scree
 export function boulders(scene,map,spots,color='#8d8780'){
-  const list=[];for(const [cx,cz,R,n] of spots)for(let i=0;i<n;i++){const a=rnd()*6.28,d=Math.sqrt(rnd())*R,x=cx+Math.cos(a)*d,z=cz+Math.sin(a)*d,s=.4+rnd()*rnd()*2.6;list.push({x,y:map.height(x,z)+s*.3,z,s,sy:s*.7,rx:rnd()*3,ry:rnd()*3,c:pick(['#8d8780','#9b958c','#7d776f','#a7a199'])});}
+  const list=[];for(const [cx,cz,R,n] of spots)for(let i=0;i<n;i++){const a=rnd()*6.28,d=Math.sqrt(rnd())*R,x=cx+Math.cos(a)*d,z=cz+Math.sin(a)*d,s=.4+rnd()*rnd()*2.6;(map.rocks??=[]).push([x,z,s*.8]);list.push({x,y:map.height(x,z)+s*.3,z,s,sy:s*.7,rx:rnd()*3,ry:rnd()*3,c:pick(['#8d8780','#9b958c','#7d776f','#a7a199'])});}
   scene.add(inst(new THREE.DodecahedronGeometry(1,0),std('#ffffff'),list));
 }
 

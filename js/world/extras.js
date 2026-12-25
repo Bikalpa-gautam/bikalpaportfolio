@@ -72,7 +72,7 @@ function christmas(scene,ctx,map,H,Z,P){
   scene.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(wire),new THREE.LineBasicMaterial({color:0x3a3f48,transparent:true,opacity:.5})));
   if(Z){ // the tree and the market by the opera
     const [x,z]=P(-58,56,13.5),y=meshH(map,x,z),g=new THREE.Group();g.position.set(x,y,z);add(g,new THREE.CylinderGeometry(.5,.7,2.4,8),std('#6b4a35'),0,1.2,0);for(let i=0;i<6;i++){const t=i/5;const c=add(g,new THREE.ConeGeometry(4.6-t*3.2,4-t*1.1,9),std0('#2b5a3c'),0,3.2+i*2.05,0);c.rotation.y=i*.7;}
-    add(g,new THREE.OctahedronGeometry(.75,0),std('#ffe08a',{emissive:0xffc860,emissiveIntensity:1.4}),0,16.2,0);scene.add(g);const mk=new THREE.Group();if(!map.goto.some(a=>a[0]==='Wienachtsmärt'))map.goto.splice(2,0,['Wienachtsmärt',[x+7,z-15]]);col.push([x,z,2.6]);
+    add(g,new THREE.OctahedronGeometry(.75,0),std('#ffe08a',{emissive:0xffc860,emissiveIntensity:1.4}),0,16.2,0);scene.add(g);const mk=new THREE.Group();if(!map.goto.some(a=>a[0]==='Wienachtsmärt'))map.goto.splice(2,0,['Wienachtsmärt',[x+7,z-15]]);col.push([x,z,2.6]);(map.rocks??=[]).push([x,z,4]);
     for(let i=0;i<230;i++){const t=i/230,a=i*.52,r=(4.7-t*4.2)*(1-.14*((t*6)%1));L.push([x+Math.cos(a)*r,y+2.2+t*12.6,z+Math.sin(a)*r,FEST[i%5]]);}
     const stalls=[];for(let i=0;i<9;i++){const a=i/9*6.283+.3,q=P(x+Math.cos(a)*12,z+Math.sin(a)*12,1.9);stalls.push([...q,Math.atan2(x-q[0],z-q[1])]);}
     for(const [i,[a,b,ry]] of stalls.entries()){const s=new THREE.Group(),h=meshH(map,a,b);s.position.set(a,h,b);s.rotation.y=ry;add(s,new THREE.BoxGeometry(3,1,.5),std('#8a5a3c'),0,.6,1);add(s,new THREE.BoxGeometry(3,2.5,.12),std('#7a4f35'),0,1.25,-1);for(const e of [-1,1])add(s,new THREE.BoxGeometry(.12,2.5,2),std('#7a4f35'),e*1.45,1.25,0);

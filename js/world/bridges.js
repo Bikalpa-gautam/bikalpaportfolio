@@ -41,7 +41,9 @@ export function bridges(scene,ctx,map,roads){
       for(const r of [R[0],R[R.length-1]])for(const e of [-1,1]){const g=new THREE.Group();g.position.set(r.x+r.nx*(hw-.15)*e,r.y,r.z+r.nz*(hw-.15)*e);g.rotation.y=Math.atan2(r.tx,r.tz);add(g,rbox(.62,2.4,.62,.04,1),cp,0,0,0);add(g,rbox(.78,.16,.78,.05,1),cp,0,1.26,0);scene.add(g);S.push([g.position.x,g.position.z,.31,.31,g.rotation.y,r.y-1.2,r.y+1.3]);}
       const poly=R.filter((r,i)=>!i||r.t>R[i-1].t+1e-6),c=poly[poly.length>>1],rad=s.len/2+hw+2;
       const yAt=(x,z)=>{if(Math.abs(x-c.x)>rad||Math.abs(z-c.z)>rad)return null;let best=hw,y=null;const last=poly.length-2;for(let i=0;i<=last;i++){const a=poly[i],b=poly[i+1],dx=b.x-a.x,dz=b.z-a.z,l=dx*dx+dz*dz,f=((x-a.x)*dx+(z-a.z)*dz)/l;if(!i&&f<-.1||i===last&&f>1.1)continue;const k=Math.max(0,Math.min(1,f)),d=Math.hypot(x-a.x-dx*k,z-a.z-dz*k);if(d<best){best=d;y=a.y+(b.y-a.y)*k+lift;}}return y;};
-      parts.push(yAt);ctx.plat.push({at:yAt,y:s.ya,road:true});}
+      parts.push(yAt);ctx.plat.push({at:yAt,y:s.ya,road:true});
+      // a street that ends beside the bridge: its traffic turns back a few metres before it
+      const off=u=>{const q=cv2.curve.getPointAt(u,P);let d=99;for(const r of poly)d=Math.min(d,Math.hypot(r.x-q.x,r.z-q.z));return d;};let cv2;for(cv2 of roads.curves){if(cv2===cv||!cv2.sp)continue;const st=2/cv2.L;if(off(cv2.sp.ua)<hw+2){let u=cv2.sp.ua;while(u<.4&&off(u)<hw+7)u+=st;cv2.sp.ua=u;}if(off(cv2.sp.ub)<hw+2){let u=cv2.sp.ub;while(u>.6&&off(u)<hw+7)u-=st;cv2.sp.ub=u;}}}
     cv.yf=(x,z)=>{let y=meshH(map,x,z);for(const f of parts){const q=f(x,z);if(q!==null&&q>y)y=q;}return y;};}
   for(const [k,m] of [['st',st],['cp',cp],['low',low]]){if(!G[k].length)continue;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(G[k],3));g.computeVertexNormals();const o=new THREE.Mesh(g,m);o.castShadow=o.receiveShadow=true;scene.add(o);}
 }

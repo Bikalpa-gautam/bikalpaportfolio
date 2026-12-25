@@ -97,11 +97,11 @@ export function cityMat(round=0){const m=new THREE.MeshStandardMaterial({color:0
   m.customProgramCacheKey=()=>'city2'+round+(GFX.lite?'l':'');return m;}
 export const cityNight=k=>{U.k.value=k;};
 // collects blocks and turns them into a few big draws, sorted into squares so that whatever is out of view costs nothing
-export class Kit{constructor(){this.L=new Map();}
+export class Kit{constructor(){this.L=new Map();this.B=[];}
   put(kind,o){let a=this.L.get(kind);if(!a)this.L.set(kind,a=[]);a.push(o);return o;}
   // a block of building: centre, size, turn, colour, style, floor height, bay width
   wall(x,y,z,w,h,d,ry,c,st=0,fh=3.4,bw=3,shape='box'){return this.put('wall_'+shape,{x,y:y+h/2,z,sx:w,sy:h,sz:d,ry,c,s:[st,fh,bw,Math.abs(Math.sin(x*3.7+z*1.3))*90]});}
-  box(x,y,z,w,h,d,ry,c,kind='box'){return this.put(kind,{x,y:y+h/2,z,sx:w,sy:h,sz:d,ry,c});}
+  box(x,y,z,w,h,d,ry,c,kind='box'){if(h>=.3&&Math.min(w,d)>=.25)this.B.push([x,z,w/2,d/2,ry||0,y,y+h]);return this.put(kind,{x,y:y+h/2,z,sx:w,sy:h,sz:d,ry,c});}
   build(scene,night,size=2600){const unit={box:()=>new THREE.BoxGeometry(1,1,1),soft:()=>rbox(1,1,1,.06,2),cyl:()=>new THREE.CylinderGeometry(.5,.5,1,GFX.lite?18:36),round:()=>roundBox(),hex:()=>new THREE.CylinderGeometry(.5,.5,1,6),tube:()=>new THREE.CylinderGeometry(.5,.5,1,8),ball:()=>new THREE.SphereGeometry(.5,14,10)},mats={};const neon=new THREE.MeshBasicMaterial({color:0xffffff,toneMapped:true}),nc=new THREE.Color();
     const out=[];for(const [kind,list] of this.L){const [k,shape]=kind.split('_'),geo=unit[shape||(unit[k]?k:'box')](),W=k==='wall',Z=GROUND[k];let mat;if(Z)mat=mats[k]??=std('#ffffff',{roughness:.92,surf:LAYER[Z[0]],span:Z[1],grain:Z[2],bump:Z[3],joint:Z[4]});else if(W)mat=mats[shape]??=cityMat(shape==='box'?0:shape==='round'?2:1);else if(k==='steel'||k==='rib')mat=mats[k]??=std('#ffffff',{roughness:.55,steel:k==='rib'?2:1});else if(k==='neon')mat=neon;else if(k==='metal')mat=mats.metal??=std('#ffffff',{roughness:.3,metalness:.6,flatShading:false});else mat=mats[k==='box'?'std':'smooth']??=std('#ffffff',{flatShading:k==='box',roughness:k==='box'?.82:.6,grain:k==='box'?.6:.3,bump:k==='box'?.8:.3});
       const T=new Map(),n=W?5:6;for(const o of list){const q=Math.max(0,Math.min(n-1,Math.floor((o.x/900+.5)*n)))*n+Math.max(0,Math.min(n-1,Math.floor((o.z/1300+.5)*n)));let l=T.get(q);if(!l)T.set(q,l=[]);l.push(o);}

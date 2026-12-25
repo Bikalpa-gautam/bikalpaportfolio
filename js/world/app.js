@@ -1,3 +1,4 @@
+import {solidify,stones,dodge,low} from './walls.js?v=14';
 import * as THREE from 'three';
 import {MAPS as OLD,LOCAL} from './maps.js?v=14';
 import {NAYA,PLOTS,plotAt} from './naya.js?v=14';
@@ -139,9 +140,9 @@ function load(id){
   if(scene){scene.remove(player.group,fleet.beam,fleet.beam.target);dispose(scene);map&&map.depthTex&&map.depthTex.dispose();folk.stop();}
   lampsOff();map=MAPS[id];scene=new THREE.Scene();scene.fog=fog;scene.add(sky,rays,hemi,sun,sun.target,player.group,player.light);
   calm(5);ctx={cut:[],upd:[],night:[],col:[],plat:[],cars:[],rides:[],herds:[],honk:v=>{const d=Math.hypot(v.x-player.pos.x,v.z-player.pos.z);if(d<60)sfx.honk('car',.6*(1-d/60));},thermals:map.thermals.map(([x,z])=>({x,z,y:map.height(x,z)}))};
-  map.houses=[];map.waters=[];const crew=ctx.crew=staff(scene);map.build(scene,ctx);player.setMap(map,ctx);if(crew&&!player.fig)player.embody(crew,lookOf(outfit()));else player.restyle(lookOf(outfit()));puffs=new Puffs(scene);fleet.map=map;fleet.ctx=ctx;wx.attach(scene,map);
+  map.houses=[];map.waters=[];map.rocks=[];const crew=ctx.crew=staff(scene);map.build(scene,ctx);player.setMap(map,ctx);if(crew&&!player.fig)player.embody(crew,lookOf(outfit()));else player.restyle(lookOf(outfit()));puffs=new Puffs(scene);fleet.map=map;fleet.ctx=ctx;wx.attach(scene,map);
   if(!map.own)furnish(scene,ctx,map,{gh:(x,z)=>fleet.gh(x,z,1e9),model,wing:canopy});if(id==='zurich'){hall=ctx.hall=eth(scene,ctx,map,{img:w=>`assets/${w.img}.webp`,work:i=>openWork(i),cv:()=>visitPage('cv.html'),sfx,puffs:()=>puffs,sun:()=>sunDir});}else hall=null;player.walls=hall?p=>hall.walls(p):null;player.room=null;
-  if(!map.own)details(scene,ctx,map,{model,puffs:()=>puffs,flap:d=>sfx.flap(d)});fleet.attach(scene,ctx,map);play.attach(scene,ctx,map);builder.attach(scene,ctx,map);action.attach(scene,ctx,map);net.attach();street();ctx.touched=(x,z)=>hall&&x>58&&x<90&&z>-73&&z<-15||!!builder.vox.edited(Math.floor(x),Math.floor(z));
+  if(!map.own)details(scene,ctx,map,{model,puffs:()=>puffs,flap:d=>sfx.flap(d)});if(!map.own){solidify(ctx,map);player.solids=ctx.solids;player.col=ctx.col;player.teleport(map.spawn[0],map.spawn[1],map.yaw);}else{low(ctx,map,ctx.boxes);ctx.col.push(...stones(ctx,map));}dodge(ctx,map,map.own?1.6:1.1);fleet.attach(scene,ctx,map);play.attach(scene,ctx,map);builder.attach(scene,ctx,map);action.attach(scene,ctx,map);net.attach();street();ctx.touched=(x,z)=>hall&&x>58&&x<90&&z>-73&&z<-15||!!builder.vox.edited(Math.floor(x),Math.floor(z));
   player.wear(id==='pokhara'?'topi':id==='zurich'&&winter()?'beanie':'hair');player.scarf.visible=id==='zurich'&&winter();player.group.visible=true;
   drawMinimap();buildGoto();lightAt(hour);nearName='';syncDash();
   document.body.dataset.place=id;camera.position.copy(player.pos).add(new THREE.Vector3(0,160,40));intro=1;
@@ -192,7 +193,7 @@ function drawMinimap(){
       if(snow>.3){r=mix(r,.9,.6);q=mix(q,.93,.6);b=mix(b,.97,.6);}const s=.9+Math.max(-.28,Math.min(.25,(H[Math.max(0,k-W-1)]-h)*.07));r*=s;q*=s;b*=s;}
     D[k*4]=r*255;D[k*4+1]=q*255;D[k*4+2]=b*255;D[k*4+3]=255;}
   g.putImageData(img,0,0);const big=document.createElement('canvas');big.width=big.height=MS;const o=big.getContext('2d');o.imageSmoothingQuality='high';o.drawImage(c,0,0,MS,MS);const X=v=>(v/map.size+.5)*MS;
-  o.fillStyle=map.id==='zurich'?'rgba(122,74,60,.75)':'rgba(120,92,84,.6)';for(const [x,z,r] of ctx.col)if(r>1.6){const w=Math.max(1.6,r*1.5/map.size*MS);o.fillRect(X(x)-w/2,X(z)-w/2,w,w);}
+  o.fillStyle=map.id==='zurich'?'rgba(122,74,60,.75)':'rgba(120,92,84,.6)';for(const [x,z,r] of ctx.plan||ctx.col)if(r>1.6){const w=Math.max(1.6,r*1.5/map.size*MS);o.fillRect(X(x)-w/2,X(z)-w/2,w,w);}
   o.lineCap=o.lineJoin='round';const P=new THREE.Vector3();for(const pass of [0,1])for(const {curve,L,w} of ctx.roads.curves){o.beginPath();const n=Math.max(2,L/12|0);for(let i=0;i<=n;i++){curve.getPointAt(i/n,P);i?o.lineTo(X(P.x),X(P.z)):o.moveTo(X(P.x),X(P.z));}o.strokeStyle=w<3?(pass?'#e9cfa4':'rgba(120,90,60,.35)'):pass?'#fbf7ee':'rgba(70,66,70,.55)';o.lineWidth=(w<3?1.1:w*.62)+(pass?0:1.6);o.stroke();}
   mini={big,R:map.bound};}
 const px=v=>(v/map.size+.5)*MS;

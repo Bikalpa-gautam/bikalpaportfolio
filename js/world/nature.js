@@ -56,7 +56,7 @@ export function rockGeo(){const d=GFX.lite?1:2;if(stone&&stone.d===d)return ston
   for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);v.multiplyScalar(.82+.36*fbm(v.x*1.7+4+v.y,v.z*1.7+v.y*1.3,3));for(const [n,q] of cut){const e=v.dot(n);if(e>q)v.addScaledVector(n,(q-e)*.85);}p.setXYZ(i,v.x*1.12,v.y,v.z);}
   g.computeVertexNormals();g.d=d;return stone=g;}
 export function boulders(scene,map,spots,color){
-  const list=[];for(const [cx,cz,R,n] of spots)for(let i=0;i<n;i++){const a=rnd()*6.28,d=Math.sqrt(rnd())*R,x=cx+Math.cos(a)*d,z=cz+Math.sin(a)*d,s=.4+rnd()*rnd()*2.6;list.push({x,y:map.height(x,z)+s*.18,z,s,sy:s*.7,rx:rnd()*3,ry:rnd()*3,c:pick(['#847d74','#8f887d','#756f67','#99928a'])});}
+  const list=[];for(const [cx,cz,R,n] of spots)for(let i=0;i<n;i++){const a=rnd()*6.28,d=Math.sqrt(rnd())*R,x=cx+Math.cos(a)*d,z=cz+Math.sin(a)*d,s=.4+rnd()*rnd()*2.6;(map.rocks??=[]).push([x,z,s*.8]);list.push({x,y:map.height(x,z)+s*.18,z,s,sy:s*.7,rx:rnd()*3,ry:rnd()*3,c:pick(['#847d74','#8f887d','#756f67','#99928a'])});}
   scene.add(inst(rockGeo(),std(color&&color[0]==='#'?color:'#ffffff',{surf:LAYER.rock,span:2.1,grain:1,bump:1.6}),list));}
 
 /* ---------- small plants made of cards ---------- */

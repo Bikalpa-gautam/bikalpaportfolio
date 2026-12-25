@@ -110,7 +110,9 @@ export const NAYA={
     let helipad=null;const DT=[[0,1,[[-23,-20,'set',26,26,128,'#4f7f95'],[16,16,'cyl',24,24,92,'#b9836a']]],[0,2,[[-10,2,'twist',30,30,152,'#3f6f8f']]],[0,3,[[-16,16,'hex',26,26,96,'#7a6f9a'],[18,-14,'box',22,26,74,'#5f9a95']]],[1,1,[[0,-4,'twin',44,26,118,'#c98f6a']]],[1,2,[[-15,-14,'cyl',26,26,138,'#4a8f9a'],[17,16,'set',24,24,84,'#a56f7f']]],[1,3,[[2,4,'set',34,30,170,'#3f5f86']]]];
     for(let i=0;i<5;i++)for(let j=0;j<8;j++){const [x0,z0,x1,z1]=cell(i,j),cx=(x0+x1)/2,cz=(z0+z1)/2,dt=DT.find(q=>q[0]===i&&q[1]===j),park=i===2&&(j===4||j===5),skate=i===2&&j===7,court=i===1&&j===4;
       slab(x0,z0,x1,z1,park?'#64873f':dt?'#aaa59c':court?'#a29d93':'#b4ada2');
-      if(dt){for(const [a,b,k,w,d,H,c] of dt[2]){const y=tower(cx+a,cz+b,k,w,d,H,c);if(k==='box')helipad=[cx+a,y,cz+b];}for(let k=0;k<4;k++){K.box(cx+(k%2?1:-1)*24,Y,cz+(k<2?1:-1)*26,5,.7,2,0,PAPER,'soft');K.box(cx+(k%2?1:-1)*24,Y+.5,cz+(k<2?1:-1)*26,4.5,.5,1.5,0,'#6fa04c','soft');}grove(x0,z0,x1,z1,7);}
+      if(dt){const n0=S.list.length,p0=PALM.length,old=[],fit=(v,l,w)=>{const m=Math.max(0,l/2-(w+3)/2-1.7);return Math.max(-m,Math.min(m,v));};// towers keep off the pavement
+        for(const [a0,b0,k,w,d,H,c] of dt[2]){const a=fit(a0,x1-x0,w),b=fit(b0,z1-z0,d),y=tower(cx+a,cz+b,k,w,d,H,c);old.push([cx+a0,cz+b0,(w+3)/2,(d+3)/2]);if(k==='box')helipad=[cx+a,y,cz+b];}
+        const now=S.list.slice(n0),was=old.map(q=>S.add(...q,0,0,Y+6));for(const q of now)q.off=true;for(let k=0;k<4;k++){K.box(cx+(k%2?1:-1)*24,Y,cz+(k<2?1:-1)*26,5,.7,2,0,PAPER,'soft');K.box(cx+(k%2?1:-1)*24,Y+.5,cz+(k<2?1:-1)*26,4.5,.5,1.5,0,'#6fa04c','soft');}grove(x0,z0,x1,z1,7);for(const q of now)q.off=false;for(const q of was)q.off=true;for(let q=PALM.length-1;q>=p0;q--)if(S.inside(PALM[q].x,Y+1.5,PALM[q].z,1.4))PALM.splice(q,1);}
       else if(i===4){for(let k=0;k<2;k++){const z=cz+(k?16:-15.5),fl=4+(rnd()*5|0);hotel(153.5-8,z,26,19,fl,PASTEL[(j*2+k)%PASTEL.length],Math.PI/2);}for(let k=0;k<2;k++)condo(118,cz+(k?16:-15),24,14,4+(rnd()*4|0),pick(PASTEL),Math.PI/2);K.box(131,Y-.1,cz,9,.25,24,0,'#e9f3f2','soft');POOL.push([131,cz,7.4,21]);grove(x0+2,z0+2,x1-12,z1-2,5);}
       else if(park||skate||court)continue;
       else if(i<2&&j>4||i===0&&j===4){if(j===7&&i===1){garage(cx,cz);continue;}for(let k=0;k<4;k++){const x=cx+(k%2?15:-15),z=cz+(k<2?-15:15);shop(x,z,22,17,rnd()<.5?3.2:6.4,pick(PASTEL),k<2?0:0);}grove(x0,z0,x1,z1,6);}
@@ -152,7 +154,7 @@ export const NAYA={
     for(let z=48;z<178;z+=1.6)if((z*10|0)%32<16)K.box(-478.7,3.45,z,.18,.03,1.5,0,'#d9b13a');for(let a=0;a<6;a++)for(const s of [-7.2,7.2])K.box(-504.5,3.45,84+a*17+s,23,.03,.14,0,'#cfcabd');
     crane(scene,upd,-487,70);crane(scene,upd,-487,132);this.ship(scene,ctx,K);
     /* ---------- lighthouse, look-out ---------- */
-    lighthouse(scene,ctx,62,meshH(map,62,-604),-604);S.add(62,-604,3.4,3.4,0,0,60);{const y=66;const g=new THREE.Group();g.position.set(-25,y,-474);add(g,new THREE.CylinderGeometry(8,8.6,.7,28),std('#d9b98c',{flatShading:false}),0,.15,0);for(let i=0;i<16;i++){const a=i/16*6.283;if(i>10&&i<14)continue;add(g,new THREE.CylinderGeometry(.05,.05,1.1,6),std(PAPER),Math.cos(a)*7.7,1,Math.sin(a)*7.7);}scene.add(bake(g));}
+    lighthouse(scene,ctx,62,meshH(map,62,-604),-604);S.add(62,-604,3.4,3.4,0,0,60);{const y=66;const g=new THREE.Group();g.position.set(-25,y,-474);plat.push({seg:[-25.1,-474,-24.9,-474],w:15.6,y:y+.5});add(g,new THREE.CylinderGeometry(8,8.6,.7,28),std('#d9b98c',{flatShading:false}),0,.15,0);for(let i=0;i<16;i++){const a=i/16*6.283;if(i>10&&i<14)continue;add(g,new THREE.CylinderGeometry(.05,.05,1.1,6),std(PAPER),Math.cos(a)*7.7,1,Math.sin(a)*7.7);}scene.add(bake(g));}
     mast(scene,-62,meshH(map,-62,-505),-505,RED);col.push([-62,-505,2]);
     /* ---------- our street ---------- */
     for(const p of PLOTS){const c='#7fae52',w=15.4;for(const s of [-1,1]){K.box(p.x+15,4,p.z+15+s*15.3,30.6,.7,.7,0,c,'soft');}const bx=p.i%2?p.x+30.3:p.x-.3;K.box(bx,4,p.z+15,.7,.7,30.6,0,c,'soft');void w;const fx=p.i%2?p.x-.2:p.x+30.2;for(const s of [-1,1])K.box(fx,4,p.z+15+s*10,.3,1,11,0,PAPER,'soft');neonBox(fx,5.06,p.z+4.8,.32,.07,.5,0,NEON[p.i]);for(const s of [-1,1]){K.box(fx,4,p.z+15+s*4.3,.7,1.5,.7,0,PAPER,'soft');K.put('neon_ball',{x:fx,y:5.7,z:p.z+15+s*4.3,sx:.42,sy:.42,sz:.42,ry:0,c:NEON[p.i]});}
@@ -173,14 +175,15 @@ export const NAYA={
     palms(scene,PALM,upd);for(const p of PALM)col.push([p.x,p.z,.22]);boulders(scene,this,[[ROCK[0],ROCK[1],110,46],[62,-616,50,16],[-150,-430,60,18],[KEY[0]+40,KEY[1],60,8]]);
     lawn(scene,upd,map,[gx0,gz0,gx1,gz1],pc);beach(scene,umb.filter(q=>!q[4]),lite);pools(scene,POOL);
     /* ---------- people and traffic ---------- */
-    const loops=[[0,5,0,8],[0,2,0,4],[2,5,3,8],[1,4,1,6],[3,5,0,4],[0,3,4,8]].map(([a,b,c,d])=>{const x0=XS[a],x1=XS[b],z0=ZS[c],z1=ZS[d],r=9,p=[];const seg=(ax,az,bx,bz)=>{const n=Math.max(2,Math.round(Math.hypot(bx-ax,bz-az)/35));for(let i=0;i<=n;i++)p.push(new THREE.Vector3(mix(ax,bx,i/n),0,mix(az,bz,i/n)));};seg(x0+r,z0,x1-r,z0);seg(x1,z0+r,x1,z1-r);seg(x1-r,z1,x0+r,z1);seg(x0,z1-r,x0,z0+r);const curve=new THREE.CatmullRomCurve3(p,true,'centripetal');curve.arcLengthDivisions=600;return {curve,L:curve.getLength(),w:8.4,closed:true};});
+    const loops=[[0,5,0,8],[0,2,0,4],[2,5,3,8],[1,4,1,6],[3,5,0,4],[0,3,4,8]].map(([a,b,c,d])=>{const x0=XS[a],x1=XS[b],z0=ZS[c],z1=ZS[d],r=9,p=[];const seg=(ax,az,bx,bz)=>{const l=Math.hypot(bx-ax,bz-az),n=Math.max(2,Math.round(l/35)),at=[0,3/l,9/l];for(let i=1;i<n;i++)at.push(i/n);at.push(1-9/l,1-3/l,1);for(const t of at)p.push(new THREE.Vector3(mix(ax,bx,t),0,mix(az,bz,t)));};// points close to the corners keep the straights straight
+     seg(x0+r,z0,x1-r,z0);seg(x1,z0+r,x1,z1-r);seg(x1-r,z1,x0+r,z1);seg(x0,z1-r,x0,z0+r);const curve=new THREE.CatmullRomCurve3(p,true,'centripetal');curve.arcLengthDivisions=600;return {curve,L:curve.getLength(),w:8.4,closed:true};});
     const span=new THREE.CatmullRomCurve3([[-110,-40],[-222,-40],[-300,-40],[-354,-40],[-410,-40],[-482,-40],[-505,-40],[-540,-28],[-556,10],[-556,110]].map(([x,z])=>new THREE.Vector3(x,0,z)),false,'centripetal'),SP={curve:span,L:span.getLength(),w:12,yf:(x,z)=>Math.abs(z+40)<8&&x<BR.x0&&x>BR.x1?deck(x):meshH(map,x,z)};
-    const CC=COLOURS;ctx.cars.push({k:'car',list:traffic(scene,upd,this,[...loops,SP],COARSE?30:46,trafficParts(TRAFFIC,CC),{speed:12,night,honk:ctx.honk,red:redLight}),colors:CC});
+    const CC=COLOURS;ctx.cars.push({k:'car',list:traffic(scene,upd,this,[...loops,SP],COARSE?30:46,trafficParts(TRAFFIC,CC),{speed:12,night,honk:ctx.honk,red:redLight,lane:.18}),colors:CC});
     const wk=[...[0,1,2,3,4,5].map(i=>rc(roads.curves[i].curve)),...roads.curves.slice(6,15)].map(c=>({curve:c.curve,L:c.L,w:c.w,yf:()=>SIDE})),bw=new THREE.CatmullRomCurve3([[183,-310],[183,-100],[183,60],[183,236]].map(([x,z])=>new THREE.Vector3(x,0,z)),false,'centripetal'),BW={curve:bw,L:bw.getLength(),w:4,yf:()=>SIDE};
     ctx.people=walkers(scene,upd,this,[BW,...wk.slice(0,3),BW,...wk.slice(3,9),BW,...wk.slice(9)],COARSE?90:140,['#ff7a5c','#3fb6a8','#f2c84b','#f4efe6','#e88fb0','#4f7fc9','#ffffff','#8fd18a','#ff9a3c','#c9a8f0'],1.6);
     party(scene,ctx,map,night);
     this.streets=roads;
-    K.build(scene,night);
+    K.build(scene,night);ctx.boxes=K.B;
     /* ---------- lights ---------- */
     strings(scene,night,upd,RED,STR,FIRE,SCREEN,STAGE,ctx);
     if(helipad)add(scene,new THREE.CylinderGeometry(7,7,.12,30),std('#3b4252',{flatShading:false}),helipad[0],helipad[1]+.1,helipad[2]),add(scene,new THREE.TorusGeometry(5.4,.18,6,36).rotateX(Math.PI/2),std('#ffe14a',{emissive:0xffe14a,emissiveIntensity:.5}),helipad[0],helipad[1]+.2,helipad[2]);
