@@ -35,7 +35,7 @@ mat4 bn(float b,int r){int x=int(b+.5)*3;vec4 a=texelFetch(uB,ivec2(x,r),0),c=te
 const FRAG=`varying vec3 vC1,vC2;varying vec4 vX;varying float vRy;uniform float uWet;
 `,PAINT=`vec4 tx=texture2D(map,vMapUv);{vec3 c;
   if(vX.x>3.5&&vX.x<4.5){if(tx.a<.42)discard;c=tx.rgb*2.*vC1;}
-  else{float k=tx.a;if(vX.x>.5&&vX.x<1.5)k=1.-(1.-k)*(1.-.35*vX.w);if(vX.x<.5&&vX.w>1.5){float y=vRy*26.,w=fwidth(y)+.02,f=abs(fract(y)-.5);k=1.-(1.-smoothstep(.2-w,.2+w,f))*(1.-clamp(w-.3,0.,1.));}c=tx.rgb*2.*mix(vC2,vC1,k);}
+  else{float k=tx.a;if(vX.x>.5&&vX.x<1.5)k=1.-(1.-k)*(1.-.5*vX.w);if(vX.x<.5&&vX.w>1.5){float y=vRy*26.,w=fwidth(y)+.02,f=abs(fract(y)-.5);k=1.-(1.-smoothstep(.2-w,.2+w,f))*(1.-clamp(w-.3,0.,1.));}c=tx.rgb*2.*mix(vC2,vC1,k);}
   diffuseColor.rgb*=c*(1.-.2*uWet*step(.5,abs(vX.x-1.)));}`;
 function mats(tex,fine){const U={uB:{value:tex}},DEF=`#define BONES ${D.H.bones.length}\n#define HELMET ${D.P.helmet}\n${fine?'#define FINE\n':''}`,off='vec3 transformed=on?(sk*vec4(rp,1.)).xyz:vec3(0.);';
   const m=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.88,metalness:0,side:THREE.DoubleSide,map:D.map,normalMap:fine?D.nrm:null});m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,{uWet:SEASON.wet});s.vertexShader=DEF+VERT+s.vertexShader.replace('#include <beginnormal_vertex>',SKINV+LOOK+'vec3 objectNormal=on?mat3(sk)*(aN.xyz+aG.xyz*(2.*e2.x)):vec3(0.,1.,0.);').replace('#include <begin_vertex>',off);
@@ -47,7 +47,7 @@ function mats(tex,fine){const U={uB:{value:tex}},DEF=`#define BONES ${D.H.bones.
   const d=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,side:THREE.DoubleSide});d.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.vertexShader=DEF+VERT+s.vertexShader.replace('#include <begin_vertex>',SKINV+off).replace('#include <beginnormal_vertex>','');};d.customProgramCacheKey=()=>'peopleD'+fine;return [m,d];}
 const hex=h=>typeof h==='number'?h:parseInt(String(h||'#888888').slice(1),16),K=new THREE.Color();
 // colours as cloth has them in daylight; skin keeps more of its own
-const cloth=h=>{natural(K.setHex(hex(h)));const l=.2126*K.r+.7152*K.g+.0722*K.b,q=.86;return K.setRGB(l+(K.r-l)*q,l+(K.g-l)*q,l+(K.b-l)*q).getHex();},skinC=h=>{K.setHex(hex(h));const l=.2126*K.r+.7152*K.g+.0722*K.b,q=.8;return K.setRGB(l+(K.r-l)*q,l+(K.g-l)*q,l+(K.b-l)*q).getHex();};
+const cloth=h=>{natural(K.setHex(hex(h)));const l=.2126*K.r+.7152*K.g+.0722*K.b,q=.86;return K.setRGB(l+(K.r-l)*q,l+(K.g-l)*q,l+(K.b-l)*q).getHex();},skinC=h=>{K.setHex(hex(h));const l=.2126*K.r+.7152*K.g+.0722*K.b,q=.84;return K.setRGB(l+(K.r-l)*q,l+(K.g-l)*q,l+(K.b-l)*q).getHex();};
 const lumi=h=>{K.setHex(hex(h));return .2126*K.r+.7152*K.g+.0722*K.b;},clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),HATS=['cap','beanie','topi','helmet'],OWN={hair:['h2','h4'],long:['lo','bo'],bun:['bu','bu']};
 /* a person: where, which way, what movement. look: {skin,hair,shirt,pants,shoe,extra,fem,wear:[…],long,sleeve}, and for made-up people v (a number for face, figure and haircut) and pat (1 woven stripes, 2 bands) */
 export class Person{
