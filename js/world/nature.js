@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {GFX,SEASON,SKY,WIND,LAYER,Roads,std,inst,setInst,rnd,pick,ss,fbm,rgb,lin,noise,sway,mergeSoft,meshH} from './common.js?v=13';
+import {GFX,SEASON,SKY,WIND,LAYER,Roads,std,inst,setInst,rnd,pick,ss,fbm,rgb,lin,noise,sway,mergeSoft,meshH,paint,paint2} from './common.js?v=13';
 import {HAZE} from './haze.js?v=13';
 import {CELL} from './foliage.js?v=13';
 // What the land round the towns needs: far mountains, mist, rocks, banana plants, cattle, and small plants from pictures of leaves.
@@ -143,3 +143,10 @@ export const draped=map=>{const R=new Roads(map);R.add=function(pts,w,c,o={}){co
     const D=[];for(let i=0;i<=n;i++)D.push(Math.max(bulge(i/n),i<n?bulge((i+.5)/n):0));let last=null,lf=false;
     for(let i=0;i<n;i++){const fine=Math.max(D[i],D[i+1])>.07,k=fine?m:1,q=fine?(GFX.lite?2:4):1;let A=last&&lf===fine?last:row(i/n,k);for(let e=1;e<=q;e++){const B=row((i+e/q)/n,k);if(A.ok&&B.ok)join(A,B);A=B;}last=A;lf=fine;}
     this.curves.push({curve,L,w});return curve;};return R;};
+/* ---------- the ground of the high mountains ---------- */
+// the high mountains: layered rock, darker in the gullies, green ledges low down, scree under the walls, snow that lies where it can hold
+export function alpine(o,x,z,h,sl,gx,gz,P){const n=fbm(x*.05,z*.05),rk=Math.max(ss(P.steep0,P.steep1,sl)*ss(P.minH||0,(P.minH||0)+25,h),ss(P.rock0,P.rock1,h+n*24)),A=P.rockA||'#77706a',B=P.rockB||'#9a9080',D=P.rockC||'#4f4a46',f=fbm(x*.19+9,z*.19-4,3),w=fbm(x*.017+2,z*.017+5,3);
+  if(rk>0){const st=.5+.5*Math.sin(h*.21+w*13+n*2.4);paint2(o,A,B,st*.65+f*.35,rk);paint(o,D,rk*ss(.52,.3,f)*.8);if(st<.2)paint(o,D,rk*.45);if(P.granite)paint(o,P.granite,rk*ss(P.snow0-40,P.snow0+60,h)*.35);
+    paint(o,'#6f7a48',rk*ss(1.45,.75,sl)*ss(P.snow0-10,P.snow0-60,h)*ss(.42,.6,f*.5+n*.5)*.9);paint2(o,'#a09a8e','#878074',f,rk*ss(.62,.8,sl)*ss(1.12,.9,sl)*ss(.45,.62,w)*.75);}
+  const big=fbm(x*.011+3,z*.011-7),e=h+(big-.5)*70+n*10+(f-.5)*46,sn=ss(P.snow0,P.snow1,e)*(1-ss(P.snowSteep-.25,P.snowSteep+.5,sl+(.5-f)*1.5)*.96),deep=ss(P.snow1+20,P.snow1+120,h)*(1-ss(P.snowSteep+.35,P.snowSteep+1.15,sl+(.5-f)*1.9)*.93),snow=Math.max(sn,deep);
+  if(snow>0)paint2(o,'#e8e9ea','#c2cbd8',ss(-.05,.7,gz)*.75+ss(.5,1.4,sl)*.25,snow);}

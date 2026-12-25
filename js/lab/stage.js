@@ -1,12 +1,13 @@
 import * as THREE from 'three';
-import {ss,mix,fbm,reseed,rnd,boulders,GFX,meshH} from '../world/common.js?v=13';
+import {ss,mix,fbm,reseed,rnd,GFX,LAYER,std,meshH} from '../world/common.js?v=13';
+import {boulders} from '../world/nature.js?v=13';
 import {sea,isleColor} from '../world/isles.js?v=13';
 import {palms} from '../world/city.js?v=13';
 import {loadPeople,staff} from '../world/human.js?v=13';
 // The lab lies in a lagoon by day: four islands under the same sky as the rest of the world, one experiment on each. One picture fills the
 // screen; scrolling carries the camera from island to island, and every experiment keeps its own view that can be turned by hand.
 export const INK='#1d2230',ACC='#d9633b',CREAM='#f4efe6';
-export const mat=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.85,flatShading:true,...o});
+export const mat=(c,o={})=>std(c,{roughness:.85,...o}),smooth=(c,o={})=>std(c,{roughness:.45,flatShading:false,surf:-1,...o}),concrete=(c='#bdb5a6',o={})=>std(c,{surf:LAYER.concrete,span:2.6,grain:1,...o}),boards=(c,o={})=>std(c,{surf:LAYER.planks,span:.9,grain:.9,...o}),pane=()=>std('#1d262f',{roughness:.07,surf:-1,envMapIntensity:1.3});export {LAYER};
 export function mesh(geo,m,x=0,y=0,z=0,parent){const o=new THREE.Mesh(geo,typeof m==='string'?mat(m):m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;parent&&parent.add(o);return o;}
 export const bank=x=>{const a=Math.abs(x);return a>7?3.2:a<3.4?.35:.35+(3.2-.35)*(1-Math.cos(Math.PI*(a-3.4)/3.6))/2;};
 

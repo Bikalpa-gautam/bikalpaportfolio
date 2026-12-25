@@ -1,6 +1,6 @@
 // Three-storey shear frame: M ü + C u̇ + K u = −M·1·a_g. Unit floor masses, equal storey stiffness, 2% Rayleigh damping.
 import * as THREE from 'three';
-import {stage,mesh,mat,ACC,bindRange} from './lab/stage.js?v=13';
+import {stage,mesh,mat,smooth,concrete,LAYER,ACC,bindRange} from './lab/stage.js?v=13';
 function jacobi3(A){ // eigen-decomposition of a symmetric 3×3 matrix
   const a=A.map(r=>r.slice()),V=[[1,0,0],[0,1,0],[0,0,1]];
   for(let sweep=0;sweep<30;sweep++){
@@ -26,12 +26,12 @@ export function mount(reduced){
   const S=.011,HS=3.1,cols=[],slabs=[];
   /* ---------- the model ---------- */
   const g=new THREE.Group();st.scene.add(g);
-  mesh(new THREE.CylinderGeometry(6.4,6.9,.9,56),mat('#d8cdb8'),0,-.25,0,st.scene);
-  const base=mesh(new THREE.BoxGeometry(7,.5,5.6),mat('#cfc5b4'),0,.25,0,g);
-  const BLUE='#2f4a6b',colMat=[mat(BLUE),mat(BLUE),mat(BLUE)];
+  mesh(new THREE.CylinderGeometry(6.4,6.9,.9,56),mat('#c2b69e',{surf:LAYER.stone,span:2,grain:1,flatShading:false}),0,-.25,0,st.scene);
+  const base=mesh(new THREE.BoxGeometry(7,.5,5.6),concrete('#b9b1a2'),0,.25,0,g);
+  const BLUE='#2f4a6b',colMat=[0,1,2].map(()=>smooth(BLUE,{metalness:.2}));
   for(let s=0;s<3;s++)for(const [cx,cz] of [[-2.6,-1.9],[2.6,-1.9],[-2.6,1.9],[2.6,1.9]]){
     const geo=new THREE.BoxGeometry(.26,HS,.26,1,10,1),m=mesh(geo,colMat[s],cx,.5+s*HS+HS/2,cz,g);cols.push({m,s,cx,base:Float32Array.from(geo.attributes.position.array)});}
-  for(let i=0;i<3;i++)slabs.push(mesh(new THREE.BoxGeometry(6.4,.36,5),mat(i===2?ACC:'#f1eadc',{emissive:0xd9633b,emissiveIntensity:0}),0,.5+(i+1)*HS,0,g));
+  for(let i=0;i<3;i++)slabs.push(mesh(new THREE.BoxGeometry(6.4,.36,5),mat(i===2?'#b9583a':'#c9c1b1',{emissive:0xd9633b,emissiveIntensity:0,surf:LAYER.concrete,span:2.6,grain:1}),0,.5+(i+1)*HS,0,g));
   let hover=-1;const glow=()=>slabs.forEach((m,i)=>{m.material.emissiveIntensity=i===drag||i===hover?(i===2?.25:.55):0;});
   slabs.forEach((m,i)=>m.userData.i=i);
   mesh(new THREE.BoxGeometry(.5,.3,.5),mat('#f4efe6'),0,.5+3*HS+.33,0,slabs[2]).position.set(0,.33,0);

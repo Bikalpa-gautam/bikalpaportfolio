@@ -99,7 +99,7 @@ function wallMat(nep){const lite=GFX.lite,m=new THREE.MeshStandardMaterial({colo
         if(type==0&&y<R.y)col*=1.-.3*(1.-smoothstep(.0,.1,min(abs(x-R.x+.04),abs(x-R.z-.04))))*smoothstep(1.1,.0,R.y-y)*clamp(run,.4,1.3)*near;
         float in_=bx(vM,R,aa)*(1.-ln);
         if(in_>.004){float dp=${nep?'.13':'.17'},dd=dp*(1.-flat_);vec3 d=vec3(rd.xy,max(rd.z,.03)),nn=vec3(0.,0.,-1.);vec2 q=vM+d.xy/d.z*dd,ws=R.zw-R.xy;float rev=0.,tz=dd;
-          float bk=bx(q,R,aa*.8);vec2 q0=q;if(bk<.999){float tx=((d.x>0.?R.z:R.x)-x)/d.x,ty=((d.y>0.?R.w:R.y)-y)/d.y,t=min(tx,ty);rev=1.-bk;tz=t*d.z;q=vM+d.xy*t;nn=tx<ty?vec3(-sign(d.x),0.,0.):vec3(0.,-sign(d.y),0.);}
+          float bk=bx(q,R,aa*.8);vec2 q0=q;if(bk<.999){float tx=((d.x>0.?R.z:R.x)-x)/d.x,ty=((d.y>0.?R.w:R.y)-y)/d.y,t=min(tx,ty);rev=1.-bk;tz=clamp(t*d.z,0.,dd);q=vM+d.xy*max(t,0.);nn=tx<ty?vec3(-sign(d.x),0.,0.):vec3(0.,-sign(d.y),0.);}
           float lit=1.;if(S.z<0.){vec2 o=q+S.xy/max(-S.z,.02)*tz;lit=mix(bx(o,R,vec2(.01+tz*.05)),.75,flat_);}
           vec3 ic=vec3(0.),rc=tr*(.5+.45*(1.-tz/max(dd,.001)));float ig=0.;gN=mix(gN,nn,in_*rev);q=q0;
           if(bk<.01){}else if(type==1){ // a roller shutter
