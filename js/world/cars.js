@@ -27,8 +27,10 @@ export function cut(T,f){const I=[],O=[],E=[];for(let k=0;k<T.length;k+=3){const
     tri(A,a,p,q);tri(B,p,b,c);tri(B,p,c,q);if(!same(p,q))E.push([p,q,n===1?a:mixV(b,c,.5)]);}return {I,O,E};}
 // what lies between f=a and f=b, and the rest
 export const band=(T,f,a,b)=>{const p=cut(T,v=>f(v)-b),q=cut(p.I,v=>a-f(v));return {I:q.I,O:[...p.O,...q.O]};};
+// what lies inside an outline without dents, s metres in from its edge: one straight cut after the other. null if it has dents
+const clip=(T,at,P,s=0)=>{const n=P.length;let A=0;for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n];A+=a[0]*b[1]-b[0]*a[1];}const d=A>0?1:-1;for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n],c=P[(i+2)%n];if(((b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0]))*d<-1e-6)return null;}for(let i=0;i<n&&T.length;i++){const a=P[i],b=P[(i+1)%n],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=(b[1]-a[1])/l*d,ny=-(b[0]-a[0])/l*d;T=cut(T,v=>{const p=at(v);return (p[0]-a[0])*nx+(p[1]-a[1])*ny+s;}).I;}return T;};
 // smaller triangles where f is near zero, so that small shapes are not missed
-export function refine(T,f,size,reach=1){for(let k=0;k<4;k++){const O=[];let any=0;for(let i=0;i<T.length;i+=3){const V=[T[i],T[i+1],T[i+2]];let l=0,e=0;for(let j=0;j<3;j++){const a=V[j],b=V[(j+1)%3],d=Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);if(d>l+1e-9){l=d;e=j;}}
+export function refine(T,f,size,reach=1,passes=4){for(let k=0;k<passes;k++){const O=[];let any=0;for(let i=0;i<T.length;i+=3){const V=[T[i],T[i+1],T[i+2]];let l=0,e=0;for(let j=0;j<3;j++){const a=V[j],b=V[(j+1)%3],d=Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);if(d>l+1e-9){l=d;e=j;}}
       if(l>size&&Math.min(...V.map(v=>Math.abs(f(v))))<l*reach){const a=V[e],b=V[(e+1)%3],c=V[(e+2)%3],m=mixV(a,b,.5);O.push(a,m,c,m,b,c);any=1;}else O.push(...V);}T=O;if(!any)break;}return T;}
 export const push=(T,d)=>T.map(v=>{const o=v.slice();o[0]+=v[3]*d;o[1]+=v[4]*d;o[2]+=v[5]*d;return o;});
 export const turned=T=>{const O=[];for(let i=0;i<T.length;i+=3)for(const k of [0,2,1]){const v=T[i+k].slice();v[3]*=-1;v[4]*=-1;v[5]*=-1;O.push(v);}return O;};
@@ -36,6 +38,8 @@ export const turned=T=>{const O=[];for(let i=0;i<T.length;i+=3)for(const k of [0
 export const rims=E=>E.map(([p,q,c])=>{const e=[q[0]-p[0],q[1]-p[1],q[2]-p[2]],n=[p[3]+q[3],p[4]+q[4],p[5]+q[5]],w=[n[1]*e[2]-n[2]*e[1],n[2]*e[0]-n[0]*e[2],n[0]*e[1]-n[1]*e[0]];return (c[0]-p[0])*w[0]+(c[1]-p[1])*w[1]+(c[2]-p[2])*w[2]>0?[q,p]:[p,q];});
 // the side walls of an opening, d deep; out: seen from the other side
 export function walls(E,d,out=false){const T=[];for(const [p,q,c] of E){const a=push([p,q],-d),e=[q[0]-p[0],q[1]-p[1],q[2]-p[2]],n=[p[3]+q[3],p[4]+q[4],p[5]+q[5]];let w=[e[1]*n[2]-e[2]*n[1],e[2]*n[0]-e[0]*n[2],e[0]*n[1]-e[1]*n[0]];const l=Math.hypot(...w)||1,s=((c[0]-p[0])*w[0]+(c[1]-p[1])*w[1]+(c[2]-p[2])*w[2]>0?1:-1)*(out?-1:1);w=w.map(x=>x*s/l);const N=v=>{const o=v.slice();o[3]=w[0];o[4]=w[1];o[5]=w[2];return o;},[A,B,C,D]=[p,q,a[1],a[0]].map(N);s>0?T.push(A,C,B,A,D,C):T.push(A,B,C,A,C,D);}return T;}
+// a rim whose walls go straight down
+export const plumb=E=>E.map(([p,q,c])=>[p,q].map(v=>{const o=v.slice();o[3]=o[5]=0;o[4]=1;return o;}).concat([c]));
 /* outlines: signed distance, inside is negative */
 const seg=(x,y,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1)));return [Math.hypot(x-a[0]-dx*t,y-a[1]-dy*t),dx*(y-a[1])-dy*(x-a[0]),t];};
 // corners of an outline rounded off
@@ -77,7 +81,7 @@ const stops=(nc,ns,extra=[])=>{const s=new Set();for(let i=0;i<=nc;i++){s.add(+(
 export function hull(K,fine){const f=outline(K.z[0],K.z[1],K.L[0],K.L[1],K.n[0],K.n[1],curve(K.hw)),W=ways(f),[lo,sh,rr,run,rise,yc,amp]=['lo','sh','r','run','rise','yc','amp'].map(k=>curve(K[k]??0)),[S,F,R]=[K.side,K.front,K.rear].map(curve),za=K.z[1]-K.L[1],zb=K.z[0]+K.L[0],kz=z=>1+(za-z)/(za-zb),Q=K.wr*(K.arch||1.1),fl=K.flare??.012;
   const off=(y,z,N)=>{const a=N[1]>0?N[1]*N[1]:0,b=N[1]<0?N[1]*N[1]:0,s=1-a-b;let o=s*S(y)+a*F(y)+b*R(y);for(const w of K.wz||[]){const d=Math.max(0,Math.hypot(z-w,y-K.wr)-Q);o+=fl*s*Math.exp(-(d*d)/.0064);}if(K.amp!==undefined){const d=yc(z)-y;if(d>0)o-=amp(z)*s*Math.exp(-d/(K.fade||.14));}return o;};
   const extra=[];for(const w of K.wz||[])for(const d of fine>1?[-1.2,-1,-.86,-.6,-.3,0,.3,.6,.86,1,1.2]:fine?[-1.15,-1,-.8,-.4,0,.4,.8,1,1.15]:[-1,-.88,-.5,0,.5,.88,1])extra.push(kz(w+Q*d));
-  const ks=stops(fine>1?8:fine?6:4,fine>1?9:fine?5:4,extra),low=fine>1?[0,.12,.3,.5,.7,.88,1]:fine?[0,.2,.55,1]:[0,.35,.75],up=fine>1?[0,.5,1]:fine?[0,1]:[1],bz=fine>1?[.33,.67,1]:[.5,1],cp=fine?(K.top?[.85,.6,.5,.3,0]:fine>1?[.75,.4,0]:[.6,0]):[.5,0];
+  const ks=fine<0?stops(2,2):stops(fine>1?8:fine?6:4,fine>1?9:fine?5:4,extra),low=fine>1?[0,.12,.3,.5,.7,.88,1]:fine>0?[0,.2,.55,1]:fine<0?[0]:[0,.35,.75],up=fine>1?[0,.5,1]:fine>0?[0,1]:[1],bz=fine>1?[.33,.67,1]:[.5,1],cp=fine>0?(K.top?[.85,.6,.5,.3,0]:fine>1?[.75,.4,0]:[.6,0]):fine<0?[0]:[.5,0];
   const P=ks.map(k=>{const [x,z]=f(k),N=facing(f,k),[a,b]=W(k),y0=lo(z),y1=sh(z),r=rr(z),c=Math.min(y1-r-.02,Math.max(y0+.1,yc(z)||y1-r-.1)),at=(y,o)=>[x+N[0]*o,y,z+N[1]*o,0,0,0,a,b,0,z,x],O=[];if(x<1e-5&&k!==0&&k!==3)void 0;
     for(const t of low){const y=mix(y0,c-(fine?.004:0),t);O.push(at(y,off(y,z,N)));}for(const t of up){const y=mix(c+(fine?.004:0),y1-r,t);O.push(at(y,off(y,z,N)));}
     const o0=off(y1-r,z,N),o1=off(y1,z,N)-.004,P0=[o0,y1-r],P1=[o1,y1],P2=[o1-r,y1+r*.1];for(const t of bz){const u=1-t;O.push(at(P0[1]*u*u+P1[1]*2*u*t+P2[1]*t*t,P0[0]*u*u+P1[0]*2*u*t+P2[0]*t*t));}O.push(at(y1+r*.1+run(z)*.1,o1-r-run(z)));
@@ -87,7 +91,7 @@ export function hull(K,fine){const f=outline(K.z[0],K.z[1],K.L[0],K.L[1],K.n[0],
   const nose=(a,y,s=1)=>{let k0=0,k1=3;for(let i=0;i<30;i++){const k=(k0+k1)/2;(W(k)[s>0?0:1]<a)===(s>0)?k0=k:k1=k;}const k=(k0+k1)/2,[x,z]=f(k),N=facing(f,k),o=off(y,z,N);return {x:x+N[0]*o,y,z:z+N[1]*o,nx:N[0],nz:N[1]};};
   return {T:skin(P),P,ks,lo,sh,off,outAt,nose,Q,deck:(x,z)=>{const k=kz(z),i=Math.max(1,ks.findIndex(q=>q>=k)),B=P[Math.min(P.length-1,i<0?P.length-1:i)];let y=B[B.length-1][1];for(let j=1;j<B.length;j++)if(B[j][0]<=x&&B[j-1][0]>x&&B[j][1]>.4){const t=(B[j-1][0]-x)/(B[j-1][0]-B[j][0]);y=mix(B[j-1][1],B[j][1],t);break;}return y;}};}
 // the cabin: from an outline at the belt to a smaller one at the roof
-export function dome(C,fine,open=false){const fb=outline(C.b.z[0],C.b.z[1],C.b.L[0],C.b.L[1],C.b.n[0],C.b.n[1],curve(C.b.hw)),ft=outline(C.t.z[0],C.t.z[1],C.t.L[0],C.t.L[1],C.t.n[0],C.t.n[1],curve(C.t.hw)),yb=curve(C.b.y),yt=curve(C.t.y),[r0,r1,r2]=C.r,ks=stops(fine>1?8:fine?5:4,fine>1?6:3),bz=fine>1?[.33,.67,1]:[.5,1],cp=fine>1?[.7,.35,0]:[.5,0],vs=fine>1?[0,.2,.45,.7,1]:[0,.4,1];
+export function dome(C,fine,open=false){const fb=outline(C.b.z[0],C.b.z[1],C.b.L[0],C.b.L[1],C.b.n[0],C.b.n[1],curve(C.b.hw)),ft=outline(C.t.z[0],C.t.z[1],C.t.L[0],C.t.L[1],C.t.n[0],C.t.n[1],curve(C.t.hw)),yb=curve(C.b.y),yt=curve(C.t.y),[r0,r1,r2]=C.r,ks=fine<0?stops(2,1):stops(fine>1?8:fine?5:4,fine>1?6:3),bz=fine>1?[.33,.67,1]:[.5,1],cp=fine>1?[.7,.35,0]:fine<0?[0]:[.5,0],vs=fine>1?[0,.2,.45,.7,1]:fine<0?[0,1]:[0,.4,1];
   const at=(k,v,d=0)=>{const a=fb(k),b=ft(k),A=[a[0],yb(a[1]),a[1]],B=[b[0],yt(b[1]),b[1]],N0=facing(fb,k),N1=facing(ft,k);let nx=N0[0]+N1[0],nz=N0[1]+N1[1];const l=Math.hypot(nx,nz)||1;nx/=l;nz/=l;const s=nx*nx,o=(C.bulge||0)*4*v*(1-v)*(s+(1-s)*(C.bow??1.4))+d;return {p:[mix(A[0],B[0],v)+nx*o,mix(A[1],B[1],v),mix(A[2],B[2],v)+nz*o],n:[nx,nz],len:Math.hypot(B[0]-A[0],B[1]-A[1],B[2]-A[2]),m:[(A[0]+B[0])/2,(A[2]+B[2])/2]};};
   const P=ks.map(k=>{const e=at(k,1),n=e.n,r=n[1]>0?mix(r1,r0,n[1]**2):mix(r1,r2,n[1]**2),q=Math.min(.5,r/e.len),O=[],mk=(p,v)=>[p[0],p[1],p[2],0,0,0,k,0,v,e.m[1],e.m[0]];for(const t of vs)O.push(mk(at(k,(1-q)*t).p,(1-q)*t));const A=O[O.length-1],T1=e.p,T2=[T1[0]-n[0]*r,T1[1]+r*(C.lift??.12),T1[2]-n[1]*r];
     for(const t of bz){const u=1-t;O.push(mk([0,1,2].map(i=>A[i]*u*u+T1[i]*2*u*t+T2[i]*t*t),1-q+q*t));}const B=O[O.length-1];if(B[0]<0||k===0||k===3)B[0]=0;const g=C.crown*Math.min(1,(B[0]/.35)**2);for(const w of cp)O.push([B[0]*w,B[1]+g*(1-w*w),B[2],0,0,0,k,0,1.3,e.m[1],e.m[0]]);if(k===0||k===3)for(const v of O)v[0]=0;return O;});
@@ -161,13 +165,13 @@ export function carKit(type,fine=GFX.lite?1:2){fine=+fine;const hi=fine>1,key=ty
   let T=B.T;const {paint,glass,matte,gloss,metal,lens,lf,lr}=J,wx=w=>curve(K.hw)(w)-K.ww/2-.004,add=(h,t,c)=>h.two(t,c);
   const top=v=>v[4]>.42,flank=v=>v[4]<.6;
   /* wheel arches */
-  for(const w of K.wz){const f=v=>v[8]>1?1:Math.hypot(v[2]-w,v[1]-K.wr)-B.Q,c=cut(T,f);T=c.O;if(fine)add(matte,walls(c.E.filter(e=>e[0][1]>B.lo(w)+.005),.03),'#0c0d0e');const R=B.Q+.004,x0=B.outAt(w,K.wr+B.Q)-(fine?.03:.004),x1=x0-K.ww-.09,P=[],m=hi?14:fine?9:5;for(let i=0;i<=m;i++){const a=i/m*(Math.PI+.7)-.35,y=Math.sin(a),z=Math.cos(a);P.push([[x0,K.wr+R*y,w+R*z,0,-y,-z],[x1,K.wr+R*y,w+R*z,0,-y,-z]]);}
-    const W=[];for(let i=0;i<m;i++){const [a,b]=P[i],[d,e]=P[i+1];W.push(a,d,b,d,e,b);const s=v=>[v[0],v[1],v[2],1,0,0];W.push([x1,K.wr,w,1,0,0],s(e),s(b));}add(matte,W,'#08090a');}
+  for(const w of K.wz){const f=v=>v[8]>1?1:Math.hypot(v[2]-w,v[1]-K.wr)-B.Q,c=cut(T,f);T=c.O;if(fine)add(matte,walls(c.E.filter(e=>e[0][1]>B.lo(w)+.005),.03),'#0c0d0e');const R=B.Q+(fine?.004:.014),x0=B.outAt(w,K.wr+B.Q)+(fine?-.03:.025),x1=x0-K.ww-.09,P=[],m=hi?14:9;for(let i=0;i<=m;i++){const a=i/m*(Math.PI+.5)-.25,y=Math.sin(a),z=Math.cos(a);P.push([[Math.min(x0,B.outAt(w+R*z,Math.max(K.wr+R*y,B.lo(w)+.05))+(fine?-.012:.004)),K.wr+R*y,w+R*z,0,-y,-z],[x1,K.wr+R*y,w+R*z,0,-y,-z]]);}
+    const W=[];for(let i=0;i<m;i++){const [a,b]=P[i],[d,e]=P[i+1];W.push(a,b,d,d,b,e);const s=v=>[v[0],v[1],v[2],1,0,0];W.push([x1,K.wr,w,1,0,0],s(e),s(b));}add(matte,W,'#08090a');}
   /* the floor, narrow between the wheels */
   if(!fine)add(matte,[[0,.3,K.z[0]+.4,0,-1,0],[.62,.3,K.z[0]+.4,0,-1,0],[.62,.3,K.z[1]-.4,0,-1,0],[0,.3,K.z[0]+.4,0,-1,0],[.62,.3,K.z[1]-.4,0,-1,0],[0,.3,K.z[1]-.4,0,-1,0]],'#0a0a0b');else{const F=[],lim=z=>K.wz.some(w=>Math.abs(z-w)<B.Q+.03)?B.outAt(K.wz[0],K.wr)-K.ww-.12:9,row=B.P.map(p=>p[0]);for(let i=0;i<row.length-1;i++){const a=row[i],b=row[i+1],m=v=>Math.min(v[0],lim(v[2])),p=(x,v)=>[x,v[1]+.004,v[2],0,-1,0];tri(F,p(m(a),a),p(0,a),p(0,b));tri(F,p(m(a),a),p(0,b),p(m(b),b));}add(matte,F,'#0a0a0b');}
   /* what lies under the cabin or between the seats is open */
   let C=null;if(K.cab)C=dome(K.cab,fine);
-  if(K.open){const f=xz(poly(K.pit,.16)),t=[],r=[];for(let i=0;i<T.length;i+=3)(T[i][4]>.3&&T[i+1][4]>.3&&T[i+2][4]>.3?t:r).push(T[i],T[i+1],T[i+2]);const c=cut(refine(t,f,.12),f);T=[...r,...c.O];const lip=cut(c.O,v=>f(v)-.02);T=[...r,...lip.O];add(gloss,push(lip.I,.004),TRIM);add(matte,walls(c.E,.42),'#26221f');}
+  if(K.open){const f=xz(poly(K.pit,.16)),t=[],r=[];for(let i=0;i<T.length;i+=3)(T[i][4]>.3&&T[i+1][4]>.3&&T[i+2][4]>.3?t:r).push(T[i],T[i+1],T[i+2]);const c=cut(refine(t,f,.12),f);T=[...r,...c.O];const lip=cut(c.O,v=>f(v)-.02);T=[...r,...lip.O];add(gloss,push(lip.I,.004),TRIM);add(matte,walls(plumb(c.E),.42),'#26221f');}
   else{const L=[];for(let k=0;k<=3;k+=fine?.05:.15){const p=C.fb(k),n=facing(C.fb,k);L.push([Math.max(0,p[0]-n[0]*.02),p[1]-n[1]*.02]);}const f=poly([...L,...L.slice(1,-1).reverse().map(p=>[-p[0],p[1]])]),c=cut(T,v=>v[8]>1&&v[4]>.3?f(v[0],v[2]):1);T=c.O;
     // black strip in front of the windscreen, where the wipers are
     if(fine){const d=cut(T,v=>top(v)&&v[2]>.3?f(v[0],v[2])-.075:1);T=d.O;add(matte,d.I,'#101114');}}
@@ -176,21 +180,21 @@ export function carKit(type,fine=GFX.lite?1:2){fine=+fine;const hi=fine>1,key=ty
   /* the back below the bumper */
   {const f=v=>Math.max(v[1]-(K.lo[0][1]+.085),v[FB]-(K.hw[0][1]+.16)),c=cut(T,v=>v[2]<K.z[0]+.75?f(v):1);T=c.O;add(matte,c.I,TRIM);}
   /* lamps, grilles, openings */
-  const patch=(f,s=0,q=.19)=>{const N=[];for(let i=0;i<T.length;i+=3)if(Math.min(f(T[i]),f(T[i+1]),f(T[i+2]))<.4)N.push(T[i],T[i+1],T[i+2]);return cut(refine(N,f,q,.7),v=>f(v)+s).I;};
-  const hole=(f,q)=>{if(!fine)return {I:push(patch(f,0,q),.004),E:[]};T=refine(T,f,hi?.13:.19,.7);const c=cut(T,f);T=c.O;return c;};// traffic wears its lamps as patches on an uncut skin
-  const grille=(g,w)=>{const f=w(poly(g.p,.022)),c=hole(f,.34),d=g.d||.045;if(!fine){add(matte,c.I,'#0b0c0d');if(g.frame===1)add(metal,push(bars(c.I,v=>v[1],.09,.014),.004),'#6d7074');}else{add(matte,push(c.I,-d),'#040405');add(gloss,walls(c.E,d),'#0e0f11');const H=v=>v[1],X=s=>v=>(w===by?v[FB]:v[FA])*.62+s*v[1],S=g.fill==='x'&&hi?[...bars(c.I,X(1),g.pitch,g.bar),...bars(c.I,X(-1),g.pitch,g.bar)]:bars(c.I,H,hi?g.pitch:g.pitch*1.8,hi?g.bar:g.bar*1.5);add(gloss,push(S,-.012),'#1a1b1e');
+  const patch=(f,s=0,q=.19,at=null,O=null)=>{const N=[];for(let i=0;i<T.length;i+=3)if(Math.min(f(T[i]),f(T[i+1]),f(T[i+2]))<.4)N.push(T[i],T[i+1],T[i+2]);return O&&clip(N,at,O,s)||cut(refine(N,f,q,.7),v=>f(v)+s).I;};
+  const hole=(f,q,at,O)=>{if(!fine)return {I:push(patch(f,0,q,at,O),.004),E:[]};T=refine(T,f,hi?.13:.19,.7);const c=cut(T,f);T=c.O;return c;};// traffic wears its lamps as patches on an uncut skin
+  const grille=(g,w)=>{const f=w(poly(g.p,.022)),c=hole(f,.34,w===by?BY:AY,g.p),d=g.d||.045;if(!fine){add(matte,c.I,'#0b0c0d');if(g.frame===1)add(metal,push(bars(c.I,v=>v[1],.09,.014),.004),'#6d7074');}else{add(matte,push(c.I,-d),'#040405');add(gloss,walls(c.E,d),'#0e0f11');const H=v=>v[1],X=s=>v=>(w===by?v[FB]:v[FA])*.62+s*v[1],S=g.fill==='x'&&hi?[...bars(c.I,X(1),g.pitch,g.bar),...bars(c.I,X(-1),g.pitch,g.bar)]:bars(c.I,H,hi?g.pitch:g.pitch*1.8,hi?g.bar:g.bar*1.5);add(gloss,push(S,-.012),'#1a1b1e');
       if(g.frame){const R=ribbon(trace(T,w===by?BY:AY,shut(soft(g.p,.022))),-.013,.001,.003,.5,-.5);add(g.frame===1?metal:gloss,R,g.frame===1?'#c3c7cc':'#0c0d0f');}}
     for(const [a,y,r] of g.eyes||[])eye(a,y,r,.03);};
   // a round lamp: ring, bowl and lens
   const eye=(a,y,r,deep=.035)=>{const s=B.nose(a,y),nx=s.nx*.35,nz=1,l=Math.hypot(nx,nz),ry=Math.atan2(nx/l,nz/l),x=s.x-s.nx*deep,z=s.z-s.nz*deep;if(!fine){lf.geo(put(new THREE.CircleGeometry(r*.9,8),0,0,0,0,ry).translate(s.x+s.nx*.006,y,s.z+s.nz*.006),'#ffffff',true);return;}
     metal.geo(put(lathe([[r*1.08,-.02],[r*1.06,.01],[r*.98,.012],[r*.86,.0]],16,'z'),0,0,0,0,ry).translate(x,y,z),'#b9bdc3',true);gloss.geo(put(lathe([[r*.86,.0],[r*.5,-.02],[.001,-.026]],14,'z'),0,0,0,0,ry).translate(x,y,z),'#0d0f12',true);lf.geo(put(new THREE.SphereGeometry(r*.62,10,4,0,6.2832,0,1.3).rotateX(Math.PI/2).scale(1,1,.6),0,0,0,0,ry).translate(x,y,z-.02*nz),'#ffffff',true);};
   for(const g of K.grille)grille(g,ay);if(K.rgrille)grille(K.rgrille,by);
-  {const L=K.lamp,f=ay(poly(L.p,.018)),c=hole(f);if(fine){add(lens,c.I);add(gloss,push(c.I,-.055),'#16181b');add(gloss,walls(c.E,.055),'#3d4147');if(L.strip){const ys=L.p.map(p=>p[1]),low=v=>{let b=-1e9;for(let i=0;i<L.p.length;i++){const p=L.p[i],q=L.p[(i+1)%L.p.length],a=v[FA];if((p[0]-a)*(q[0]-a)<0)b=Math.max(b,p[1]+(q[1]-p[1])*(a-p[0])/(q[0]-p[0]));}return b;};void ys;const s=cut(cut(refine(c.I,v=>f(v)+.012,hi?.05:.11),v=>f(v)+.009).I,v=>-f(v)-.02).I.slice();const S=[];for(let i=0;i<s.length;i+=3){const m=mixV(mixV(s[i],s[i+1],.5),s[i+2],.333);if(low(m)-m[1]<.022&&low(m)>-1e8)S.push(s[i],s[i+1],s[i+2]);}add(lf,push(S,-.012));}else add(gloss,push(c.I,-.006),'#b3560f');}
-    else{add(gloss,c.I,'#25282d');if(L.strip)add(lf,push(patch(f,.018,.12),.007));else add(gloss,push(c.I,.002),'#b3560f');}
+  {const L=K.lamp,f=ay(poly(L.p,.018)),c=hole(f,.19,AY,L.p);if(fine){add(lens,c.I);add(gloss,push(c.I,-.055),'#16181b');add(gloss,walls(c.E,.055),'#3d4147');if(L.strip){const ys=L.p.map(p=>p[1]),low=v=>{let b=-1e9;for(let i=0;i<L.p.length;i++){const p=L.p[i],q=L.p[(i+1)%L.p.length],a=v[FA];if((p[0]-a)*(q[0]-a)<0)b=Math.max(b,p[1]+(q[1]-p[1])*(a-p[0])/(q[0]-p[0]));}return b;};void ys;const s=cut(cut(refine(c.I,v=>f(v)+.012,hi?.05:.11),v=>f(v)+.009).I,v=>-f(v)-.02).I.slice();const S=[];for(let i=0;i<s.length;i+=3){const m=mixV(mixV(s[i],s[i+1],.5),s[i+2],.333);if(low(m)-m[1]<.022&&low(m)>-1e8)S.push(s[i],s[i+1],s[i+2]);}add(lf,push(S,-.012));}else add(gloss,push(c.I,-.006),'#b3560f');}
+    else{add(gloss,c.I,'#25282d');if(L.strip)add(lf,push(patch(f,.018,.12,AY,L.p),.007));else add(gloss,push(c.I,.002),'#b3560f');}
     for(const [a,y,r] of L.eyes||[])eye(a,y,r);}
-  for(const L of K.tail){const f=by(poly(L.p,.016)),c=hole(f);if(fine)add(gloss,walls(c.E,.012),BLACK);add(gloss,push(c.I,fine?-.006:0),'#4d0608');add(lr,push(fine?cut(cut(refine(c.I,v=>f(v)+.014,hi?.05:.11),v=>f(v)+.012).I,v=>-f(v)-.026).I:patch(f,.013,.12),fine?.003:.007));if(hi){const m=cut(c.I,v=>f(v)+.034).I;add(gloss,push(bars(m,v=>v[FB],.045,.024),-.001),'#7a1013');}}
+  for(const L of K.tail){const f=by(poly(L.p,.016)),c=hole(f,.19,BY,L.p);if(fine)add(gloss,walls(c.E,.012),BLACK);add(gloss,push(c.I,fine?-.006:0),'#4d0608');add(lr,push(fine?cut(cut(refine(c.I,v=>f(v)+.014,hi?.05:.11),v=>f(v)+.012).I,v=>-f(v)-.026).I:patch(f,.013,.12,BY,L.p),fine?.003:.007));if(hi){const m=cut(c.I,v=>f(v)+.034).I;add(gloss,push(bars(m,v=>v[FB],.045,.024),-.001),'#7a1013');}}
   if(K.fog){const [a,y]=K.fog,f=ay(poly([[a-.1,y-.05],[a+.1,y-.05],[a+.13,y+.045],[a-.08,y+.045]],.03)),c=hole(f);add(matte,push(c.I,-.03),'#0a0b0c');if(fine){add(matte,walls(c.E,.03),TRIM);eye(a+.01,y,.034,.02);}}
-  if(K.vent){const f=zy(poly(K.vent.p,.05)),c=hole(v=>v[8]>1?1:f(v));if(fine){add(gloss,walls(c.E,.09),'#0c0d0f');add(matte,push(c.I,-.09),'#030304');add(gloss,push(bars(c.I,v=>v[1],.06,.01),-.03),'#141518');}else add(matte,c.I,'#050506');}
+  if(K.vent){const f=zy(poly(K.vent.p,.05)),c=hole(v=>v[8]>1?1:f(v),.19,ZY,K.vent.p);if(fine){add(gloss,walls(c.E,.09),'#0c0d0f');add(matte,push(c.I,-.09),'#030304');add(gloss,push(bars(c.I,v=>v[1],.06,.01),-.03),'#141518');}else add(matte,c.I,'#050506');}
   /* place for the number plate */
   if(K.plate){const [yt,y]=K.plate;void yt;const f=by(poly([[-1,y-.075],[.285,y-.075],[.30,y+.06],[-1,y+.06]],.02));if(fine&&!K.rgrille){const c=hole(f);add(gloss,push(c.I,-.018),'#0f1012');add(paint,walls(c.E,.018));}
     const s=B.nose(0,y,-1),zz=s.z+(K.rgrille?-.02:fine?.004:-.012);gloss.geo(block(.53,.115,.012,0,y-.005,zz-.004,.004),'#1a1b1d');gloss.geo(block(.50,.095,.012,0,y-.005,zz-.008,.003),'#b4b3aa');if(K.plateF){const q=B.nose(0,K.plateF);gloss.geo(block(.53,.115,.014,0,K.plateF,q.z+.004,.004),'#1a1b1d');gloss.geo(block(.50,.095,.014,0,K.plateF,q.z+.008,.003),'#b4b3aa');}}
@@ -265,13 +269,17 @@ const look=(kind,lite)=>function(s){s.uniforms.uNz={value:noise()};if(kind==='la
     q=instanceMatrix*q;
     #endif
     vCw=(modelMatrix*q).xyz;}`);
-  let f=s.fragmentShader;const E=`vec3 rW=normalize((vec4(reflect(-geometryViewDir,normal),0.)*viewMatrix).xyz);vec2 rR=row(rW);`;
+  if(kind==='mix'){s.vertexShader='attribute vec3 aM;varying vec2 vM;\n'+s.vertexShader.replace('#include <color_vertex>',`vColor=color;vM=aM.xy;
+    #ifdef USE_INSTANCING_COLOR
+    vColor.xyz=mix(color.xyz,color.xyz*instanceColor.xyz,aM.z);
+    #endif`);}
+  let f=s.fragmentShader;const mixed=kind==='mix',coat=kind==='paint'||mixed;if(mixed)f=f.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=vM.x;').replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor=vM.y;');const E=`vec3 rW=normalize((vec4(reflect(-geometryViewDir,normal),0.)*viewMatrix).xyz);vec2 rR=row(rW);`;
   if(kind==='lamp'){s.fragmentShader='uniform vec3 uSn;\n'+f.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance*=smoothstep(.07,-.139,uSn.y);');return;}
-  if(kind==='paint')f=f.replace('#include <color_fragment>',`#include <color_fragment>
+  if(coat)f=f.replace('#include <color_fragment>',`#include <color_fragment>
     // no factory mixes sweets: strong colours are deepened a little
     {vec3 c=diffuseColor.rgb;float a=max(c.r,max(c.g,c.b)),b=min(c.r,min(c.g,c.b)),t=(a-b)/max(a,1e-3),L=dot(c,vec3(.2126,.7152,.0722));diffuseColor.rgb=mix(vec3(L),c,mix(1.,.86,t*smoothstep(.05,.4,L)))*mix(1.,.70,t*smoothstep(.12,.6,a));}
     float dU=smoothstep(.62,.16,vCp.y+.10*nS(vCp.zx*3.)-.05)*(.35+.65*nS(vCp.zy*vec2(9.,14.)));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.20,.17,.135),dU*.34);`)
-    .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=min(1.,roughnessFactor+dU*.3);')
+    .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nroughnessFactor=min(1.,roughnessFactor+dU*.3);')
     .replace('#include <clearcoat_normal_fragment_maps>',`#include <clearcoat_normal_fragment_maps>
     #ifdef USE_CLEARCOAT
     {vec2 p=vec2(vCp.z,vCp.y+vCp.x);float k=.0045*(1.-smoothstep(4.,22.,length(vViewPosition)));clearcoatNormal=normalize(clearcoatNormal+k*vec3(nS(p*34.)-.5,nS(p*34.+19.)-.5,0.)*2.);}
@@ -279,15 +287,15 @@ const look=(kind,lite)=>function(s){s.uniforms.uNz={value:noise()};if(kind==='la
     #ifdef USE_CLEARCOAT
     material.clearcoat*=1.-.75*dU;material.clearcoatRoughness=min(1.,material.clearcoatRoughness+dU*.25);
     #endif`);
-  s.fragmentShader=(lite?"uniform vec3 uSt,uSh;\n":"")+SEE+"\n"+f.replace('#include <lights_fragment_maps>',lite?`#include <lights_fragment_maps>
-    {${E}float F=.045+.955*pow(1.-clamp(dot(normal,geometryViewDir),0.,1.),5.);vec3 sk=mix(uSh,uSt,sqrt(clamp(rW.y,0.,1.)));sk=mix(sk,uSh*rR.y,rR.x);if(rW.y<0.)sk=mix(sk,uSh*.28,smoothstep(0.,-.12,rW.y));reflectedLight.indirectSpecular+=sk*mix(F,1.,${kind==='glass'?'.10':'.05'});}`:`#include <lights_fragment_maps>
+  s.fragmentShader=(mixed?'varying vec2 vM;\n':'')+(lite?"uniform vec3 uSt,uSh;\n":"")+SEE+"\n"+f.replace('#include <lights_fragment_maps>',lite?`#include <lights_fragment_maps>
+    {${E}float F=.045+.955*pow(1.-clamp(dot(normal,geometryViewDir),0.,1.),5.);vec3 sk=mix(uSh,uSt,sqrt(clamp(rW.y,0.,1.)));sk=mix(sk,uSh*rR.y,rR.x);if(rW.y<0.)sk=mix(sk,uSh*.28,smoothstep(0.,-.12,rW.y));reflectedLight.indirectSpecular+=sk*mix(F,1.,${kind==='glass'?'.10':'.05'})${mixed?'*(1.-smoothstep(.45,.7,vM.x))':''};}`:`#include <lights_fragment_maps>
     #ifdef USE_ENVMAP
     {${E}float g=dot(radiance,vec3(.3333));vec3 wl=vec3(1.03,1.,.95)*rR.y;radiance=mix(radiance,(g*.6+iblIrradiance*.13)*wl*1.5,rR.x*.9);
     #ifdef USE_CLEARCOAT
     g=dot(clearcoatRadiance,vec3(.3333));clearcoatRadiance=mix(clearcoatRadiance,(g*.6+iblIrradiance*.13)*wl*1.5,rR.x);
-    #elif ${kind==='paint'?1:0}
+    #elif ${coat?1:0}
     // a thin clear coat for the cars that are drawn in many copies
-    {float F=.04+.96*pow(1.-clamp(dot(normal,geometryViewDir),0.,1.),5.);vec3 cc=getIBLRadiance(geometryViewDir,normal,.04);cc=mix(cc,(dot(cc,vec3(.2))+iblIrradiance*.13)*wl*1.5,rR.x)*F*(1.-.75*dU);reflectedLight.indirectSpecular+=cc;}
+    {float F=.04+.96*pow(1.-clamp(dot(normal,geometryViewDir),0.,1.),5.);vec3 cc=getIBLRadiance(geometryViewDir,normal,.04);cc=mix(cc,(dot(cc,vec3(.2))+iblIrradiance*.13)*wl*1.5,rR.x)*F*(1.-.75*dU)${mixed?'*(1.-smoothstep(.45,.7,vM.x))':''};reflectedLight.indirectSpecular+=cc;}
     #endif
     }
     #endif`);};
@@ -321,20 +329,28 @@ function spoiler(g,M,A){const y=A.yTop(A.z0+.25),z=A.z0+.2,w=A.f(A.z0+.3)*2-.1,H
   for(const [h,m] of [[H,M.paint],[D,heapMat('gloss')]]){const o=new THREE.Mesh(h.out(m!==M.paint),m);o.castShadow=true;o.userData.keep=true;g.add(o);}}
 // police: white with a wide band of blue and yellow squares and lights on the roof
 function police(g,M,A){const b=M.bar=[],y=A.top+.005,base=new THREE.Mesh(new Heap().geo(block(1.16,.035,.27,0,y+.02,-.28,.014),'#101114').geo(block(.14,.07,.25,0,y+.07,-.28,.02),'#15161a').out(),heapMat('gloss'));base.userData.keep=true;g.add(base);for(const s of [-1,1]){const m=S('#5d86d6',{emissive:new THREE.Color('#1f6bff'),emissiveIntensity:0,roughness:.1}),q=new THREE.Mesh(block(.49,.075,.25,s*.32,y+.075,-.28,.035,0,0,0,2),m);q.userData.keep=true;g.add(q);b.push(m);}
-  const H=new Heap(),K=A.K,Q=(v,z0,z1,y0,y1)=>Math.max(Math.abs(v[2]-(z0+z1)/2)-(z1-z0)/2,Math.abs(v[1]-(y0+y1)/2)-(y1-y0)/2),side=skinSide(K);for(let i=0;i<10;i++)for(let j=0;j<2;j++){const z=-1.72+i*.34,h=.545+j*.13,c=cut(side,v=>Q(v,z,z+.34,h,h+.13)).I;H.two(push(c,.0025),(i+j)%2?'#1c4796':'#d9bd2f');}
+  const H=new Heap(),K=A.K,side=skinSide(K);for(let i=0;i<10;i++)for(let j=0;j<2;j++){const z=-1.72+i*.34,h=.545+j*.13,c=band(band(side,v=>v[2],z,z+.34).I,v=>v[1],h,h+.13).I;H.two(push(c,.0025),(i+j)%2?'#1c4796':'#d9bd2f');}
   const o=new THREE.Mesh(H.out(),heapMat('gloss',{roughness:.35}));o.userData.keep=true;o.receiveShadow=true;g.add(o);}
 const skinSide=K=>{const B=hull(K,GFX.lite?1:2);let T=[];for(let i=0;i<B.T.length;i+=3)if(B.T[i][3]>.75&&B.T[i][8]<1&&B.T[i][1]>.4)T.push(B.T[i],B.T[i+1],B.T[i+2]);for(const w of K.wz)T=cut(T,v=>Math.hypot(v[2]-w,v[1]-K.wr)-B.Q-.012).O;return T;};
 /* ---------- traffic: the same bodies, drawn in many copies ---------- */
 export const TRAFFIC=['sedan','suv','sedan','van','sedan','muscle'];
 const none=new THREE.Color(0),P=(kind,o)=>({flatShading:false,surf:-1,emissive:none,...o,...(kind?{onBeforeCompile:look(kind,GFX.lite),customProgramCacheKey:()=>'car'+kind+(GFX.lite?'l':'')}:{})});
-export const kitMats=()=>({paint:P('paint',{roughness:.4,metalness:.2,envMapIntensity:1.1}),glass:P('glass',{roughness:.05,metalness:.1,envMapIntensity:1.4}),matte:P('',{roughness:.88,vertexColors:true}),gloss:P('',{roughness:.24,metalness:.35,vertexColors:true}),lf:P('lamp',{roughness:.12,emissive:new THREE.Color('#fff0cf'),emissiveIntensity:2.4}),lr:P('lamp',{roughness:.2,emissive:new THREE.Color('#ff0f06'),emissiveIntensity:1.1})});
+export const kitMats=()=>({paint:P('paint',{roughness:.4,metalness:.2,envMapIntensity:1.1}),glass:P('glass',{roughness:.05,metalness:.1,envMapIntensity:1.4}),matte:P('',{roughness:.88,vertexColors:true}),gloss:P('',{roughness:.24,metalness:.35,vertexColors:true}),lf:P('lamp',{roughness:.12,emissive:new THREE.Color('#fff0cf'),emissiveIntensity:2.4}),lr:P('lamp',{roughness:.2,emissive:new THREE.Color('#ff0a04'),emissiveIntensity:1})});
 // six pieces per type: paint, glass, dull black with the tyres, shiny with the rims, front and rear lamps
 export const slim=new Map();
 export function slimKit(t){let A=slim.get(t);if(A)return A;const K=carKit(t,false),H=new Heap(),G=new Heap(),mrg=(h,g)=>{if(!g)return;const p=g.attributes.position.array,n=g.attributes.normal.array,c=g.attributes.color.array;for(let i=0;i<p.length;i++){h.p.push(p[i]);h.n.push(n[i]);h.c.push(c[i]);}};mrg(H,K.matte);mrg(G,K.gloss);mrg(G,K.metal);
   for(const [x,y,z,r,w,,s] of K.wheels){const W=wheelGeo(r,w,K.K.rims>8?5:K.K.rims,{rimr:K.K.rimr,lo:1,plain:1}).clone(),c=W.attributes.color.array,p=W.attributes.position.array,n=W.attributes.normal.array;for(let i=0;i<c.length;i+=9){const h=c[i]>.9?G:H;for(let k=0;k<9;k+=3){h.p.push(p[i+k]*s+x,p[i+k+1]+y,p[i+k+2]*s+z);h.n.push(n[i+k]*s,n[i+k+1],n[i+k+2]*s);const v=c[i+k]>.9?.56:c[i+k];h.c.push(v,v,v*1.03);}}}
   A={...K,matte:H.out(),gloss:G.out(),metal:null};A.n=['paint','glass','matte','gloss','lf','lr'].reduce((q,k)=>q+(A[k]?A[k].attributes.position.count/3:0),0);slim.set(t,A);return A;}
+// the same in one piece, with or without its lamps, and the settings of its material
+const ones=new Map(),pour=(H,M,q,ro,me,ti,c)=>{if(!q)return;const p=q.attributes.position.array,n=q.attributes.normal.array,a=q.attributes.color&&!c?q.attributes.color.array:null,l=c?lin(c):null;for(let i=0;i<p.length;i+=3){H.p.push(p[i],p[i+1],p[i+2]);H.n.push(n[i],n[i+1],n[i+2]);if(a)H.c.push(a[i],a[i+1],a[i+2]);else H.c.push(l.r,l.g,l.b);M.push(ro,me,ti);}},mixGeo=(H,M)=>{const g=H.out();g.setAttribute('aM',new THREE.Float32BufferAttribute(M,3));return g;};
+export function onePiece(t,lamps=true){const k=t+lamps;let g=ones.get(k);if(g)return g;const A=slimKit(t),H=new Heap(),M=[];pour(H,M,A.paint,.38,.16,1,'#ffffff');pour(H,M,A.glass,.05,.1,0,'#0c1114');pour(H,M,A.matte,.88,0,0);pour(H,M,A.gloss,.26,.3,0);if(lamps){pour(H,M,A.lf,.14,.1,0,'#7d868b');pour(H,M,A.lr,.2,0,0,'#5a0b0e');}ones.set(k,g=mixGeo(H,M));return g;}
+export const mixO=()=>P('mix',{vertexColors:true,roughness:1,metalness:1,envMapIntensity:1.15});
 export function trafficParts(types,C){const out=[],m=kitMats();[...new Set(types)].forEach(t=>{const A=slimKit(t),on=i=>types[i%types.length]===t;
-    out.push({geo:A.paint,y:0,colors:C,on,o:m.paint},{geo:A.glass,y:0,colors:['#0c1114'],on,flat:1,o:m.glass},{geo:A.matte,y:0,colors:['#ffffff'],on,flat:1,o:m.matte},{geo:A.gloss,y:0,colors:['#ffffff'],on,flat:1,o:m.gloss},{geo:A.lf,y:0,colors:['#aab2b6'],on,flat:1,o:m.lf},{geo:A.lr,y:0,colors:['#8f1216'],on,flat:1,o:m.lr});});return out;}
+    out.push({geo:onePiece(t,false),y:0,colors:C,on,o:mixO()},{geo:A.lf,y:0,colors:['#aab2b6'],on,flat:1,o:m.lf},{geo:A.lr,y:0,colors:['#8f1216'],on,flat:1,o:m.lr});});return out;}
+// a car more than a block away: body, a dark band of glass, four dark wheels
+export function mini(t){const k='mini'+t;let g=ones.get(k);if(g)return g;const K=CARS[t],B=hull(K,-1),C=dome(K.cab,-1),H=new Heap(),M=[],mark=(ro,me,ti)=>{while(M.length<H.p.length)M.push(ro,me,ti);},W=[],R=[],Q=[];
+  for(let i=0;i<B.T.length;i+=3){const q=[B.T[i],B.T[i+1],B.T[i+2]];if(!q.every(v=>v[8]>1&&v[2]<K.cab.b.z[1]&&v[2]>K.cab.b.z[0]))Q.push(...q);}for(let i=0;i<C.T.length;i+=3){const q=[C.T[i],C.T[i+1],C.T[i+2]];(q.every(v=>v[8]<1)?W:R).push(...q);}
+  H.two(Q);H.two(R);mark(.35,.15,1);H.two(W,'#0c1114');mark(.06,.1,0);for(const w of K.wz){const x=B.outAt(w,K.wr);H.geo(new THREE.CircleGeometry(K.wr*1.08,9).rotateY(Math.PI/2).translate(x+.012,K.wr,w),'#121213',true);H.geo(new THREE.CircleGeometry(K.wr*.62,7).rotateY(Math.PI/2).translate(x+.02,K.wr,w),'#74777b',true);}mark(.9,0,0);ones.set(k,g=mixGeo(H,M));return g;}
 /* ---------- two wheels: also for whatever stands at the kerb ---------- */
 // a tyre on a thin rim with wire spokes, axle along x
 export function bikeWheel(r,w,o={}){const H=new Heap(),n=o.lo?14:28,q=r-w*1.5;H.geo(new THREE.TorusGeometry(r-w,w,o.lo?4:8,n).rotateY(Math.PI/2),'#141416');H.geo(lathe([[q,-w*.7],[q-w*.7,-w*.5],[q-w*.7,w*.5],[q,w*.7]].map(a=>[a[0],a[1]]),n),'#a9adb1');H.geo(lathe([[q,w*.7],[q-w*.72,w*.5],[q-w*.72,-w*.5],[q,-w*.7]],n),'#8f9397');
