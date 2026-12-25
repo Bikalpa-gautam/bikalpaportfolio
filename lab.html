@@ -11,8 +11,8 @@
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/voyage.css?v=11">
-<link rel="stylesheet" href="css/lab.css?v=11">
+<link rel="stylesheet" href="css/voyage.css?v=12">
+<link rel="stylesheet" href="css/lab.css?v=12">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
 </head>
 <body class="noon">
@@ -90,14 +90,14 @@
 
 <noscript><p style="position:relative;padding:40px">This page needs JavaScript. Here is the <a href="cv.html">CV</a>.</p></noscript>
 <script type="module">
-import {lagoon} from './js/lab/stage.js?v=11';
+import {lagoon} from './js/lab/stage.js?v=12';
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches,secs=[...document.querySelectorAll('.hero,.lab')];
 // where the page is, counted in islands: 0 the overview, 1 the first experiment …
 const progress=()=>{const y=scrollY;let i=0;while(i<secs.length-1&&secs[i+1].offsetTop<=y+1)i++;const a=secs[i].offsetTop,b=i<secs.length-1?secs[i+1].offsetTop:a+innerHeight;return Math.min(secs.length-1,i+(y-a)/(b-a));};
 const see=()=>{const f=progress();document.body.classList.toggle('far',f<.5);secs.forEach((s,i)=>s.classList.toggle('here',Math.abs(f-i)<.5));};addEventListener('scroll',see,{passive:true});see();
 addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||e.target.matches('input'))return;const k=e.key;if(k==='Escape'){location.href='./#back';return;}const d=k==='ArrowRight'||k==='j'?1:k==='ArrowLeft'||k==='k'?-1:0;if(!d)return;e.preventDefault();secs[Math.max(0,Math.min(secs.length-1,Math.round(progress())+d))].scrollIntoView({behavior:'smooth'});});
 const S=lagoon(document.querySelector('#sky'),{progress,still});
-if(S){const M=await Promise.all(['frame','bridge','terrain','balcony'].map(f=>import(`./js/lab-${f}.js?v=11`)));
+if(S){const M=await Promise.all(['frame','bridge','terrain','balcony'].map(f=>import(`./js/lab-${f}.js?v=12`)));
   for(const m of M){try{const r=m.mount(still);if(r&&r.catch)r.catch(console.error);}catch(e){console.error(e);}}S.go();document.body.classList.add('on-air');}
 else document.body.classList.add('nogl');
 </script>

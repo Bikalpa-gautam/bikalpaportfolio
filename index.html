@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Bikalpa Gautam</title>
 <meta name="description" content="Bikalpa Gautam, civil engineer at ETH Zürich.">
-<meta name="theme-color" content="#e8ecea">
+<meta name="theme-color" content="#2a2353">
 <meta property="og:title" content="Bikalpa Gautam">
-<meta property="og:description" content="Walk, drive, sail and fly around Zürich and Pokhara.">
+<meta property="og:description" content="Walk, drive, sail and fly around Naya Bay, Zürich and Pokhara.">
 <meta property="og:url" content="https://www.bikalpagautam.com.np/">
 <meta property="og:image" content="https://www.bikalpagautam.com.np/assets/og.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -16,19 +16,20 @@
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/world.css?v=11">
+<link rel="stylesheet" href="css/world.css?v=12">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
-<script type="module" src="js/world/app.js?v=11"></script>
+<script type="module" src="js/world/app.js?v=12"></script>
 </head>
 <body>
-<canvas id="world" aria-label="Zürich and Pokhara in 3D"></canvas>
+<canvas id="world" aria-label="Naya Bay, Zürich and Pokhara in 3D"></canvas>
 
 <section id="gate">
+  <i class="gate-sky"></i><i class="gate-shade"></i>
   <canvas id="gate-canvas" aria-label="Bikalpa Gautam"></canvas>
   <h1 class="sr">Bikalpa Gautam</h1>
   <div class="gate-actions">
-    <button id="enter-sound" class="solid">Explore with sound</button>
-    <button id="enter-quiet" class="ghost">Explore quietly</button>
+    <button id="enter-sound"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6L7 10zM15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.4a8 8 0 0 1 0 11.2"/></svg><span>Explore with sound</span></button>
+    <button id="enter-quiet"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6L7 10zM16 9.5l5 5M21 9.500l-5 5"/></svg><span>Explore quietly</span></button>
   </div>
   <i class="gate-bar"></i>
 </section>
@@ -78,12 +79,21 @@
 
 <nav id="menu" aria-label="Menu">
   <div class="menu-inner">
-    <div class="m-left">
-      <div class="m-places"><a href="#" data-go="naya">Naya Bay</a><a href="#" data-go="zurich">Zürich</a><a href="#" data-go="pokhara">Pokhara</a></div>
-      <div class="m-read"><a href="work.html">Work</a><a href="#" data-go="passport">Passport</a><a href="cv.html">CV</a><a href="lab.html">Lab</a><a href="#" data-go="contact">Contact</a><a href="#" data-go="ask">Ask</a></div>
-    </div>
-    <div class="m-right">
+    <div class="m-worlds">
+      <div class="world" data-w="naya"><i data-pic="naya"></i><a href="#" data-go="naya"><b>Naya Bay</b></a></div>
+      <div class="world" data-w="zurich"><i data-pic="zurich"></i><a href="#" data-go="zurich"><b>Zürich</b></a></div>
+      <div class="world" data-w="pokhara"><i data-pic="pokhara"></i><a href="#" data-go="pokhara"><b>Pokhara</b></a></div>
       <div id="m-goto"></div>
+    </div>
+    <div class="m-read">
+      <a href="work.html"><i data-pic="work"></i><b>Work</b></a>
+      <a href="lab.html"><i data-pic="lab"></i><b>Lab</b></a>
+      <a href="cv.html"><i data-pic="cv"></i><b>CV</b></a>
+      <a href="#" data-go="passport" class="t-pass"><svg viewBox="0 0 24 24"><path d="M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6zM12 7.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7M8.500 11h7M12 7.500c1.400 1 1.400 6 0 7M12 7.500c-1.400 1-1.400 6 0 7M9.500 17.500h5"/></svg><b>Passport</b></a>
+      <a href="#" data-go="contact" class="t-mail"><svg viewBox="0 0 24 24"><path d="M3.500 6h17v12h-17zM3.500 6.500l8.500 6.500 8.500-6.500"/></svg><b>Contact</b></a>
+      <a href="#" data-go="ask" class="t-ask"><span class="orb"></span><b>Ask</b></a>
+    </div>
+    <div class="m-foot">
       <div class="m-time"><button data-now="zurich">Zürich <b id="t-zrh">--:--</b></button><button data-now="pokhara">Pokhara <b id="t-pkr">--:--</b></button></div>
       <div class="m-gfx" role="radiogroup" aria-label="Advanced graphics"><span>Advanced graphics</span><button role="radio" data-gfx="auto" aria-checked="true">Auto</button><button role="radio" data-gfx="light" aria-checked="false">Light</button><button role="radio" data-gfx="high" aria-checked="false">High</button><button role="radio" data-gfx="ultra" aria-checked="false">Ultra</button></div>
     </div>
@@ -93,7 +103,7 @@
 <section id="passport" aria-label="Passport"><div class="pp-in"><header><h1>Passport</h1><b id="pp-n"></b></header><div id="pp-body"></div></div><button id="pp-close" class="x" aria-label="Close">✕</button></section>
 
 <aside id="panel"><button id="panel-close" class="x" aria-label="Close">✕</button><div id="panel-body"></div></aside>
-<div id="travel" aria-hidden="true"><canvas id="travel-map"></canvas><div><span id="travel-from"></span><i><b></b></i><span id="travel-to"></span></div><em id="travel-km"></em></div>
+<div id="travel" aria-hidden="true"><u id="travel-pic"></u><canvas id="travel-map"></canvas><div><span id="travel-from"></span><i><b></b></i><span id="travel-to"></span></div><em id="travel-km"></em></div>
 <div id="fade" aria-hidden="true"></div>
 
 <section id="bot" role="dialog" aria-labelledby="bot-title" hidden>

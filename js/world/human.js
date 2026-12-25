@@ -1,10 +1,10 @@
 import * as THREE from 'three';
-import {GFX,SEASON} from './common.js?v=11';
+import {GFX,SEASON} from './common.js?v=12';
 // Everybody in this world: one body, moved by a small skeleton, drawn for all people in two calls (near ones finer).
 // The movements are mixed here on the processor and handed to the graphics card as a small picture of bones.
 // Body and walk are based on a CC0 model by Quaternius, refined and extended with clothes, hair and more movements.
 let D=null,wait=null;
-export function loadPeople(){return wait??=fetch('models/people.bin?v=11').then(r=>{if(!r.ok)throw Error('people');return r.arrayBuffer();}).then(b=>{const n=new DataView(b).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),o=4+n,NB=H.bones.length*12,fr=new Int16Array(b,o+H.frames,H.nf*NB),F=new Float32Array(fr.length);for(let i=0;i<fr.length;i++)F[i]=fr[i]/10900;
+export function loadPeople(){return wait??=fetch('models/people.bin?v=12').then(r=>{if(!r.ok)throw Error('people');return r.arrayBuffer();}).then(b=>{const n=new DataView(b).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),o=4+n,NB=H.bones.length*12,fr=new Int16Array(b,o+H.frames,H.nf*NB),F=new Float32Array(fr.length);for(let i=0;i<fr.length;i++)F[i]=fr[i]/10900;
   const geo=q=>{const g=new THREE.InstancedBufferGeometry(),at=(k,T,off,s,nm)=>g.setAttribute(k,new THREE.BufferAttribute(new T(b,o+off,q.n*s),s,nm));const p=new Int16Array(b,o+q.pos,q.n*3),f=new Float32Array(p.length);for(let i=0;i<f.length;i++)f[i]=p[i]/16000;g.setAttribute('position',new THREE.BufferAttribute(f,3));at('normal',Int8Array,q.nor,3,true);at('aFem',Int8Array,q.fem,3,true);at('aSi',Uint8Array,q.si,3,false);at('aSw',Uint8Array,q.sw,3,true);at('aSlot',Uint8Array,q.slot,1,false);at('aBit',Uint16Array,q.bit,1,false);g.setIndex(new THREE.BufferAttribute(new Uint16Array(b,o+q.idx,q.t),1));return g;};
   return D={H,F,NB,W:H.bones.length*3,hi:geo(H.hi),lo:geo(H.lo),P:H.parts};});}
 export const ready=()=>!!D;

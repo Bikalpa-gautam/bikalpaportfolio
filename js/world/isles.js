@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import {GFX,setGFX,COARSE,SKY,WIND,SEASON,ss,mix,fbm,C,rnd,terrainMesh,waterMesh,clouds,stars,birds,ranges,paint,paint2,shade} from './common.js?v=11';
-import {skyMaterial,envMaterial,skyAt} from './sky.js?v=11';
-import {post} from './post.js?v=11';
+import {GFX,setGFX,COARSE,SKY,WIND,SEASON,ss,mix,fbm,C,rnd,terrainMesh,waterMesh,clouds,stars,birds,ranges,paint,paint2,shade} from './common.js?v=12';
+import {skyMaterial,envMaterial,skyAt} from './sky.js?v=12';
+import {post} from './post.js?v=12';
 // A sea with islands under the sky of the open world: its ground, water, clouds, light and effects, for the pages about work and the lab.
 // o: {map, low} – the map says how high the land is; light(el,az) sets the time of day.
 export function sea(canvas,o){

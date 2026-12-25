@@ -10,7 +10,7 @@ The front page is a three.js world (three 0.170 from jsDelivr) with three places
 
 | File | What it does |
 |---|---|
-| `index.html`, `css/world.css` | Entry gate, HUD, minimap and the full map, menu, side panel, travel screen, assistant |
+| `index.html`, `css/world.css` | Title screen, HUD, minimap with the speed as an arc round it, the full map, menu with picture cards, side panel, travel screen, assistant. Everything over the world is made of one glass (`--glass`, `--dusk`) |
 | `js/world/app.js` | Renderer, sky, sun and sun rays, day and night, minimap (nearest place written around the rim, click for the whole map with every place), menu and panels, travel route map, sound (wind, motor, birds, cowbells, water), controls, adaptive resolution |
 | `js/world/maps.js` | Zürich (old town, Hauptbahnhof, Lindenhof, St. Peter, Polybahn, ETH terrace, lake promenades, Chinagarten, swans, steamers, vineyards, lake to Rapperswil, Uetliberg, Rhine Falls, alpine pastures with chalets and cows, Glärnisch) and Pokhara (Phewa with doonga boats, Lakeside, Bindhyabasini, Seti gorge with suspension bridges, airport, buses, Begnas, Sarangkot, Peace Pagoda, terraces and paddies, tea houses and stupas on the trails, Annapurna Base Camp) |
 | `js/world/naya.js` | Naya Bay, an island city: Ocean Avenue with its hotels and beach, downtown, park with stage, marina, cable-stayed Setu Bridge, airstrip, harbour, Parrot Hill, and in the south the street with six plots (`PLOTS`) for friends |
@@ -33,7 +33,8 @@ The front page is a three.js world (three 0.170 from jsDelivr) with three places
 | `js/world/audio.js`, `radio.js` | Sounds are synthesised in the browser: engines, horns, sirens, weather and quiet footsteps. `radio.js` plays the eight original songs in `music/`, or the visitor's own files without uploading them |
 | `js/world/fx.js`, `icons.js` | Dust, spray, fireworks, tyre and ski marks; line icons and passport stamps |
 | `js/world/people.js` | Passers-by: walk up to someone and they stop, turn to you and say hello (Grüezi, Hoi, Sali zäme… in Zürich; Namaste, K cha?… in Pokhara); walk into them and they say sorry (Äxgüsi, Entschuldigung; Maaf paun, Bato herera hidnus). Spoken with the browser's own voices when sound is on, a Nepali or Hindi voice for Pokhara where the device has one |
-| `js/world/gate.js` | The entry screen: the name as a spring lattice |
+| `js/world/gate.js` | The title screen: the name as a spring lattice of small lights. Behind it the place itself runs live under a slow camera (`SHOTS`, `title()` in `app.js`); on start the lights fly off and the camera dives down to the player (`dive()`, `descend()`), as it does after every journey |
+| `assets/ui/` | Pictures of the places and pages for the menu cards and travel screens, taken in the game |
 | `js/world/player.js` | Walker and paramotor wing (banked turns, sink polar, thermals and ridge lift from `app.js`, wind drift) |
 | `js/world/content.js` | Work list (used by `work.html`, the hall at ETH and the passport) and the covers for projects without a picture |
 | `work.html`, `js/world/voyage.js` | Work as a voyage: scrolling sails a small boat past nine islands from the golden hour into the night of Naya Bay, one working model per project. `work.html#4` goes straight to the fourth. Without motion or WebGL it is a plain page |

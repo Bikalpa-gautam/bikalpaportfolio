@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {GFX,std as std0,rbox,mergeSoft} from './common.js?v=11';
+import {GFX,std as std0,rbox,mergeSoft} from './common.js?v=12';
 // Car bodies pulled over cross-sections, the way a clay model is swept: one table per car gives width, sill, shoulder and roof along
 // its length; wheel arches are cut by raising the lower edge. The same shapes serve the cars to drive and the traffic.
 // All designs are our own.

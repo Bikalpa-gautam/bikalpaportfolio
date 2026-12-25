@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {noise,ss} from './common.js?v=11';
+import {noise,ss} from './common.js?v=12';
 // The sky of this world: the same sun, moon, high clouds and colours of the day for the open world, the voyage and the lagoon.
 export const skyMaterial=touch=>new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,
   uniforms:{top:{value:new THREE.Color()},hor:{value:new THREE.Color()},sunDir:{value:new THREE.Vector3()},sunCol:{value:new THREE.Color()},moon:{value:0},uBow:{value:0},uGrey:{value:0},uT:{value:0},uNz:{value:noise()}},

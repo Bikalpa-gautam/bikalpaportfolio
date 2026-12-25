@@ -6,7 +6,7 @@
 *{box-sizing:border-box}
 html{scroll-snap-type:y proximity;scrollbar-width:none;touch-action:pan-y}html::-webkit-scrollbar{display:none}
 body{margin:0;color:var(--txt);font:400 18px/1.5 var(--serif);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
-body.dusk{--txt:var(--cream);--txt2:#e6d9d6;--hot:#ffb08a;--line:rgba(244,239,230,.24);background:linear-gradient(#4b5a9c 0,#b98aa6 46%,#f0b48c 62%,#5d5f86 64%,#33406b 100%) fixed}
+body.dusk{--txt:var(--cream);--txt2:#e6d9d6;--hot:#ffb08a;--line:rgba(244,239,230,.24);--pill:rgba(43,33,84,.56);--pill-line:rgba(244,239,230,.2);--on-pill:var(--cream);background:linear-gradient(#4b5a9c 0,#b98aa6 46%,#f0b48c 62%,#5d5f86 64%,#33406b 100%) fixed}
 body.noon{background:linear-gradient(#79a6dc 0,#e9ece6 48%,#8fd3cf 50%,#4fa8b4 100%) fixed}
 a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 ::selection{background:var(--acc);color:var(--cream)}
@@ -18,7 +18,7 @@ a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;paddi
 .noon .veil{background:linear-gradient(90deg,rgba(var(--bg-rgb),.9) 0%,rgba(var(--bg-rgb),.7) 30%,rgba(var(--bg-rgb),0) 56%)}
 /* the same pills on every page */
 .top{position:fixed;inset:0 0 auto;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:18px clamp(16px,3vw,32px);pointer-events:none}
-.top a{pointer-events:auto;font:400 24px/1 var(--serif);text-decoration:none;color:var(--ink);background:var(--pill);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--pill-line);border-radius:99px;padding:11px 20px 12px;transition:background .25s,color .25s,transform .3s var(--ease)}
+.top a{pointer-events:auto;font:400 24px/1 var(--serif);text-decoration:none;color:var(--on-pill,var(--ink));background:var(--pill);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--pill-line);border-radius:99px;padding:11px 20px 12px;transition:background .25s,color .25s,transform .3s var(--ease)}
 .top a:hover{background:var(--ink);color:var(--cream);transform:translateY(-2px)}
 .top nav{display:flex;gap:6px}.top a[aria-current]{background:var(--acc);border-color:var(--acc);color:var(--cream)}
 
@@ -74,3 +74,5 @@ body.static #static{display:block;position:relative;z-index:3;padding:6vh clamp(
   #intro h1{font-size:clamp(104px,34vw,170px)}
 }
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition-duration:.001s!important}}
+
+.dusk .top a:not([aria-current]):hover{background:var(--cream);color:var(--ink)}

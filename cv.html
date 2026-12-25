@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Bikalpa Gautam — CV</title>
 <meta name="description" content="Curriculum vitae of Bikalpa Gautam, civil engineer at ETH Zürich.">
-<meta name="theme-color" content="#e8ecea">
+<meta name="theme-color" content="#a9b9dc">
 <meta property="og:title" content="Bikalpa Gautam — CV">
 <meta property="og:description" content="Civil engineer, MSc at ETH Zürich.">
 <meta property="og:url" content="https://www.bikalpagautam.com.np/cv.html">
@@ -217,7 +217,7 @@ function showEntry(i){if(i===cur)return;const stage=$('#stage');
 function waypointAt(s){if(s<D0-SEG*.5)return -1;if(s>sOf(WP.length-1)+SEG*.55)return WP.length;return Math.max(0,Math.min(WP.length-1,Math.round((s-D0)/SEG)));}
 
 if(reduced)goStatic();else showEntry(-1);
-import('./js/world/cvflight.js?v=11').then(m=>{
+import('./js/world/cvflight.js?v=12').then(m=>{
   const ok=m.startFlight($('#sky'),{D,SEG,D0,n:WP.length,chapters:WP.map(e=>e.ch),still:reduced,progress:()=>scrollY/maxScroll()*D,onWaypoint:s=>{if(!reduced)showEntry(waypointAt(s));}});
   if(!ok&&!reduced)goStatic();
 }).catch(err=>{console.error(err);if(!reduced)goStatic();});
