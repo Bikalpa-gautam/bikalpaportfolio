@@ -9,7 +9,7 @@ export function loadLeaves(aniso=4){return wait??=new Promise((ok,no)=>new THREE
 export const CELL={twig:[0,.5,.25,1],twig2:[.25,.5,.5,1],spruce:[.5,.5,.75,1],tuft:[.75,.5,1,1],frond:[0,.0625,.5,.4375],bloom:[.5,0,.75,.5],autumn:[.75,0,1,.5]};
 // a colour from the maps becomes a light tint of the picture
 export function leafTint(h,k=1){const c=new THREE.Color(h),L=.2126*c.r+.7152*c.g+.0722*c.b+.02,m=.42,b=(1.05+.55*Math.min(1,L*2.2))*k;return c.setRGB(b*(1+(c.r/L-1)*m),b*(1+(c.g/L-1)*m*.6),b*(1+(c.b/L-1)*m*.5));}
-export function leafMaterial(amount=.2,o={}){const m=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.62,side:THREE.DoubleSide,...o});m.userData.std=0;
+export function leafMaterial(amount=.2,o={}){const m=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.62,side:THREE.DoubleSide});m.userData.std=0;
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,{uLf:LEAF.map,uT:WIND.t,uW:WIND.w,uSnow:SEASON.snow,uSnowY:SEASON.snowY,uSun:SKY.sun,uSC2:SKY.sunCol});
     s.vertexShader='attribute vec2 aUv;varying vec2 vU;varying vec3 vWl;uniform float uT;uniform vec2 uW;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
       vU=aUv;{vec3 ip=vec3(0.);
@@ -51,7 +51,7 @@ export function crown(kind,n,seed=5){const R=rng(seed*7919+13),C=new Cards(),o=V
     C.card('spruce',new THREE.Vector3(0,1.35,0),new THREE.Vector3(0,1,.02),.75,1.25,0,lit,.8,1.1);C.card('spruce',new THREE.Vector3(0,1.35,0),new THREE.Vector3(0,1,.02),.75,1.25,1.57,lit,.8,1.1);}
   return C.geo();}
 // a tuft for lawns
-export function tuftGeo(){const C=new Cards(),up=()=>new THREE.Vector3(0,1,0);for(let i=0;i<3;i++)C.card('tuft',V(),new THREE.Vector3(.02*i,1,.01),.62,.42,i*1.05,up,.62,1.25);return C.geo();}
+export function tuftGeo(){const C=new Cards(),up=()=>new THREE.Vector3(0,1,0);for(let i=0;i<3;i++)C.card('tuft',V(),new THREE.Vector3(.02*i,1,.01),1.05,.36,i*1.05,up,.8,1.35);return C.geo();}
 // the crown of a palm: fronds that rise, arch over and hang
 export function palmCrown(n,seg){const R=rng(4711),P=[],N=[],K=[],U=[],[u0,v0,u1,v1]=CELL.frond;
   for(let i=0;i<n;i++){const a=i*2.39996,age=i/n,L=(2.75+.55*R())*(1-.12*age),up=1.05-1.45*age+R()*.16,w=.62+.12*R(),ca=Math.cos(a),sa=Math.sin(a),pt=[];let x=0,y=0,q=up;for(let j=0;j<=seg;j++){pt.push([x,y,q]);x+=Math.cos(q)*L/seg;y+=Math.sin(q)*L/seg;q-=(1.35+.5*age)/seg*(.5+j/seg);}

@@ -8,7 +8,7 @@ export const C=h=>h&&h.isColor?h.clone():natural(new THREE.Color(h));
 // Season and weather: snow settles on whatever faces up, rain darkens and shines. std() materials take part unless {dry:true}.
 export const SEASON={snow:{value:0},snowY:{value:-100},wet:{value:0}};
 export function weathered(m,k=1){
-  const prev=m.onBeforeCompile,key=m.customProgramCacheKey(),L=m.userData.surf??2,on=L>=0,sc=m.userData.span||(L===LAYER.brick?1.9:L===LAYER.planks?1.5:L===LAYER.bark?1.4:2.4),am=m.userData.grain??.8;
+  const prev=m.onBeforeCompile,key=m.customProgramCacheKey(),L=m.userData.surf??2,on=L>=0,J=m.userData.joint||0,sc=m.userData.span||(L===LAYER.brick?1.9:L===LAYER.planks?1.5:L===LAYER.bark?1.4:2.4),am=m.userData.grain??.8;
   m.onBeforeCompile=(sh,r)=>{prev.call(m,sh,r);Object.assign(sh.uniforms,{uSnow:SEASON.snow,uSnowY:SEASON.snowY,uWet:SEASON.wet},on?SURF:{});
     sh.vertexShader='varying vec3 vWQ;\n'+sh.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
       vec4 wq=vec4(transformed,1.);
@@ -18,16 +18,17 @@ export function weathered(m,k=1){
       vWQ=(modelMatrix*wq).xyz;`);
     sh.fragmentShader='uniform float uSnow,uSnowY,uWet;varying vec3 vWQ;\n'+(on?SURF_GLSL:'')+sh.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
       {vec3 wn=normalize((vec4(normal,0.)*viewMatrix).xyz);
-      ${on?`float dS=distance(cameraPosition,vWQ);if(dS<${GFX.lite?'70.':'240.'}){vec3 T,B;vec2 q=sfP(vWQ,wn,T,B)/${sc.toFixed(2)};float nf=1.-smoothstep(${GFX.lite?'20.,70.':'60.,240.'},dS);vec3 dc=sfC(q,${L}),dn=sfN(q,${L});
+      ${on?`float dS=distance(cameraPosition,vWQ);if(dS<${GFX.lite?'70.':'240.'}){vec3 T,B;vec2 q=sfP(vWQ,wn,T,B)/${sc.toFixed(2)};float nf=1.-smoothstep(${GFX.lite?'20.,70.':'60.,240.'},dS);vec3 dc=${L===7?`mix(sfC(q,7),sfC(q.yx*.31+.4,7),.55)*(.72+.56*texture(uSC,vec3(q*.047,1.)).g/uSM[1].g)`:`sfC(q,${L})`},dn=sfN(q,${L});
         ${m.userData.whole?`diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*dc,nf);`:`dc=mix(vec3(dot(dc,vec3(.3333))),dc,.35);dc*=.82+.36*texture(uSC,vec3(q*.13,1.)).r/uSM[1].r*.5;diffuseColor.rgb*=mix(vec3(1.),clamp(dc,.3,1.7),${am.toFixed(2)}*nf);`}
+        ${J?`if(wn.y>.7){vec2 g=vWQ.xz/${J.toFixed(2)},gi=floor(g),gf=abs(fract(g)-.5)*${J.toFixed(2)},gw=fwidth(vWQ.xz);float h=fract(sin(dot(gi,vec2(12.9898,78.233)))*43758.5453),ln=1.-smoothstep(.007,.007+max(gw.x,gw.y)*1.3,${(J/2).toFixed(3)}-max(gf.x,gf.y));ln*=1.-smoothstep(${GFX.lite?'14.,34.':'30.,80.'},dS);diffuseColor.rgb*=(.90+.16*h)*(1.-.38*ln);vec2 s=vWQ.xz*2.3,si=floor(s),sf=fract(s)-.5;float q2=fract(sin(dot(si,vec2(41.3,289.1)))*4375.85);diffuseColor.rgb*=1.-.3*step(.965,q2)*(1.-smoothstep(.05,.07,length(sf+vec2(fract(q2*91.)-.5,fract(q2*57.)-.5)*.7)))*nf;normal=normalize(normal-(viewMatrix*vec4(sign(fract(g.x)-.5)*step(gf.y,gf.x),0.,sign(fract(g.y)-.5)*step(gf.x,gf.y),0.)).xyz*ln*.35);}`:''}
         normal=normalize(normal+(viewMatrix*vec4(T*dn.x+B*dn.y,0.)).xyz*${(m.userData.bump??1).toFixed(2)}*nf);roughnessFactor=mix(roughnessFactor,clamp(roughnessFactor*(.6+dn.z*.5),.04,1.),nf);}`:''}
       float sk=min(1.,uSnow*1.15)*${k.toFixed(2)}*smoothstep(.42,.72,wn.y)*smoothstep(uSnowY-14.,uSnowY+14.,vWQ.y);
       diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.2*uWet),vec3(.66,.71,.8),sk);roughnessFactor=mix(roughnessFactor,.4,uWet*.65*(1.-sk));}`);};
-  m.customProgramCacheKey=()=>key+'|w'+k+'|'+L+(m.userData.whole?'a':'')+sc+am+(m.userData.bump??1)+(GFX.lite?'l':'');return m;
+  m.customProgramCacheKey=()=>key+'|w'+k+'|'+L+(m.userData.whole?'a':'')+sc+am+J+(m.userData.bump??1)+(GFX.lite?'l':'');return m;
 }
 // surf: which surface to lay on (see LAYER, -1 for none), span: metres per picture, whole: with its own colours, grain and bump: how strong
-export const std=(color,o={})=>{const {dry,surf,span,whole,grain,bump,...q}=o,m=new THREE.MeshStandardMaterial({color,roughness:.9,flatShading:true,...q});if(!q.emissive&&!q.keep)natural(m.color);m.userData.std=dry?'d':'w';
-  Object.assign(m.userData,{surf:surf??(q.metalness>.25||q.roughness<.4||q.transparent?-1:2),span,whole,grain,bump});return dry?m:weathered(m);};
+export const std=(color,o={})=>{const {dry,surf,span,whole,grain,bump,joint,...q}=o,m=new THREE.MeshStandardMaterial({color,roughness:.9,flatShading:true,...q});if(!q.emissive&&!q.keep)natural(m.color);m.userData.std=dry?'d':'w';
+  Object.assign(m.userData,{surf:surf??(q.metalness>.25||q.roughness<.4||q.transparent?-1:2),span,whole,grain,bump,joint});return dry?m:weathered(m);};
 // How much to draw. Chosen in the menu, or left to the device. What stands where must never depend on this: only COARSE (a phone or not) may
 // change the course of rnd(), or somebody's own house would suddenly stand in a street.
 export const COARSE=typeof matchMedia!=='undefined'&&matchMedia('(pointer:coarse)').matches;
@@ -229,27 +230,32 @@ export const SKY={top:{value:new THREE.Color('#6f9fd8')},hor:{value:new THREE.Co
 /* ---------- water: waves, depth colour and shore foam in the shader ---------- */
 export function waterMesh(scene,map,upd,o={}){
   const y=o.y||0,wg=o.geo||new THREE.PlaneGeometry(map.size,map.size,COARSE?110:170,COARSE?110:170);if(!o.geo)wg.rotateX(-Math.PI/2);
-  const mat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.16,metalness:.1,transparent:true,opacity:.9,flatShading:true,blending:THREE.CustomBlending,blendSrc:THREE.SrcAlphaFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor,envMapIntensity:.35});(map.waters??=[]).push(mat);
-  const U={uT:WIND.t,uW:WIND.w,uDepth:{value:map.depthTex},uSize:{value:map.size},uN:{value:map.N},uY:{value:y},
-    uShallow:{value:C(o.shallow||'#7fc4c4')},uDeep:{value:C(o.deep||'#2f6f93')},uFoam:{value:C('#f6f3ea')},uAmp:{value:o.amp||1},uSkyTop:SKY.top,uSkyHor:SKY.hor,uSun:SKY.sun,uSunCol:SKY.sunCol};
+  const mat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.13,metalness:0,transparent:true,opacity:1,blending:THREE.CustomBlending,blendSrc:THREE.SrcAlphaFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor,envMapIntensity:0});(map.waters??=[]).push(mat);
+  const U={uT:WIND.t,uW:WIND.w,uNz:{value:noise()},uDepth:{value:map.depthTex},uSize:{value:map.size},uN:{value:map.N},uY:{value:y},
+    uShallow:{value:C(o.shallow||'#7fc4c4')},uDeep:{value:C(o.deep||'#2f6f93').multiplyScalar(.42)},uAmp:{value:o.amp||1},uSkyTop:SKY.top,uSkyHor:SKY.hor,uSun:SKY.sun,uSunCol:SKY.sunCol};
   mat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);
     sh.vertexShader='uniform float uT,uAmp;uniform vec2 uW;varying vec2 vWP;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
       vec4 wp4=modelMatrix*vec4(transformed,1.);vWP=wp4.xz;
       float A=(.07+length(uW)*.6)*uAmp;vec2 wd=length(uW)>0.?normalize(uW):vec2(1.,0.);
       float p=dot(wp4.xz,wd)*.09;
       transformed.y+=sin(p-uT*1.7)*A+cos(wp4.x*.11-wp4.z*.07+uT*.9)*A*.55+sin(wp4.x*.031+wp4.z*.043-uT*.6)*A*.8;`);
-    sh.fragmentShader='uniform float uT,uSize,uY,uN;uniform sampler2D uDepth;uniform vec3 uShallow,uDeep,uFoam,uSkyTop,uSkyHor,uSun,uSunCol;varying vec2 vWP;\nfloat gFoam=0.;\n'+sh.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
-      vec3 vd=normalize(vViewPosition),rv=reflect(-vd,normal),rw=normalize((vec4(rv,0.)*viewMatrix).xyz);
-      float fr=pow(1.-clamp(dot(normal,vd),0.,1.),3.5)*.8+.04;
-      vec3 skyc=mix(uSkyHor,uSkyTop,pow(clamp(rw.y,0.,1.),.5))*.52+uSunCol*pow(max(dot(rw,normalize(uSun)),0.),180.)*2.5;
-      totalEmissiveRadiance+=skyc*fr*(1.-gFoam);`).replace('#include <color_fragment>',`#include <color_fragment>
-      float gh=texture2D(uDepth,(vWP/uSize+.5)*(uN/(uN+1.))+.5/(uN+1.)).r*48.-8.;float dep=uY-gh;
-      vec3 wc=mix(uShallow,uDeep,smoothstep(.2,4.6,dep));
-      float ripple=.5+.5*sin(dep*7.-uT*1.9+sin(vWP.x*.21)*1.4+cos(vWP.y*.17)*1.4);
-      float foam=(1.-smoothstep(.05,.9,dep))*(.55+.45*ripple)+(1.-smoothstep(.9,1.5,dep))*smoothstep(.82,.98,ripple)*.6;
-      gFoam=clamp(foam,0.,1.);diffuseColor.rgb=mix(wc,uFoam,gFoam*.9);
-      diffuseColor.a*=mix(.78,1.,smoothstep(.1,2.5,dep));`);};
-  mat.customProgramCacheKey=()=>'water';
+    // a few layers of moving ripples give the slope; the bed shows through where it is shallow, and foam runs up the shore
+    sh.fragmentShader='uniform float uT,uSize,uY,uN,uAmp;uniform vec2 uW;uniform sampler2D uDepth;uniform vec3 uShallow,uDeep,uSkyTop,uSkyHor,uSun,uSunCol;varying vec2 vWP;\nfloat gFoam=0.;\n'+GLSL_NOISE+`
+      float wv(vec2 p){vec2 w=uW*2.5+vec2(.6,.25);float a=n2(p*.16-w*uT*.10)*1.6+n2(vec2(p.x*.8+p.y*.6,p.y*.8-p.x*.6)*.43-w*uT*.24+7.)*.62;${GFX.lite?'':'a+=n2(vec2(p.x*.6-p.y*.8,p.y*.6+p.x*.8)*1.15-w*uT*.55+19.)*.24+n2(p*2.9-w*uT*.95+31.)*.085;'}return a;}
+      `+sh.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+      {float d=length(vViewPosition),e=.10+d*.0016,k=(.34+length(uW)*1.6)*mix(.55,1.,uAmp)/(1.+d*.010);float a=wv(vWP),b=wv(vWP+vec2(e,0.)),c=wv(vWP+vec2(0.,e));normal=normalize((viewMatrix*vec4(-(b-a)/e*k,1.,-(c-a)/e*k,0.)).xyz);roughnessFactor=mix(.10,.32,smoothstep(20.,900.,d))+gFoam*.5;}`)
+      .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+      vec3 vd=normalize(vViewPosition),rv=reflect(-vd,normal),rw=normalize((vec4(rv,0.)*viewMatrix).xyz);rw.y=abs(rw.y);
+      float fr=.022+.978*pow(1.-clamp(dot(normal,vd),0.,1.),5.);fr=min(fr,.82);
+      vec3 skyc=mix(uSkyHor,uSkyTop,1.-pow(1.-rw.y,3.4));
+      totalEmissiveRadiance+=skyc*fr*(1.-gFoam);diffuseColor.rgb*=1.-fr*.8;`).replace('#include <color_fragment>',`#include <color_fragment>
+      float gh=texture2D(uDepth,(vWP/uSize+.5)*(uN/(uN+1.))+.5/(uN+1.)).r*48.-8.;float dep=max(uY-gh,0.);
+      vec3 wc=mix(uShallow,uDeep,1.-exp(-dep*.36));wc*=.86+.28*fb(vWP*.011+uT*.004);
+      float sw=n2(vWP*.13+vec2(uT*.05,0.)),lace=fb(vWP*.9+vec2(sin(uT*.35),cos(uT*.3))*.5),run=sin(dep*5.2-uT*1.05+sw*6.);
+      float foam=(1.-smoothstep(.04,.62+.3*sw,dep))*smoothstep(.34,.62,lace+.18)+(1.-smoothstep(.5,2.1,dep))*smoothstep(.72,1.,run)*smoothstep(.42,.66,lace)*.8;
+      gFoam=clamp(foam,0.,1.)*step(gh,uY+.6);diffuseColor.rgb=mix(wc,vec3(.74,.77,.77),gFoam*.88);
+      diffuseColor.a=mix(max(mix(.30,1.,1.-exp(-dep*.85)),.12),1.,gFoam*.8);`);};
+  mat.customProgramCacheKey=()=>'water3'+(GFX.lite?'l':'');
   const water=new THREE.Mesh(wg,mat);water.position.y=y;water.receiveShadow=true;scene.add(water);
   return water;
 }
@@ -403,12 +409,12 @@ export function clouds(scene,upd,size,thermals=[],bands=[]){
     g.position.set((rnd()-.5)*size*1.3,230+rnd()*150,(rnd()-.5)*size*1.3);scene.add(g);list.push(g);}
   // cumulus that sit on top of the thermals, downwind like the rising air, and grow with the sun
   const cu=thermals.map(th=>{const g=new THREE.Group(),s=1.2+rnd()*.7;puff(g,mat,s*1.25,5+rnd()*3|0,.7,COARSE?2:4);scene.add(g);return {g,th,top:250+rnd()*70};});
-  const L=size*.7;
-  upd.push((t,dt,pl,env)=>{
+  let upCu=false;const L=size*.7;for(const g of [...list,...bank.map(b=>b.g)])g.visible=GFX.name==='light';
+  upd.push((t,dt,pl,env)=>{const up=GFX.name==='light'||!!pl&&pl.mode==='fly';upCu=up;
     list.forEach((g,i)=>{const k=.6+(i%3)*.25;g.position.x+=WIND.x*WIND.speed*dt*k;g.position.z+=WIND.z*WIND.speed*dt*k;
       if(g.position.x>L)g.position.x=-L;if(g.position.x<-L)g.position.x=L;if(g.position.z>L)g.position.z=-L;if(g.position.z<-L)g.position.z=L;});
     const sun=env?env.sun:1;
-    cu.forEach(c=>{const up=c.top,s=.15+sun*.95;c.g.position.set(c.th.x+WIND.x*WIND.speed*up*.12,c.th.y+up,c.th.z+WIND.z*WIND.speed*up*.12);c.g.scale.setScalar(s);c.g.visible=s>.2;});
+    cu.forEach(c=>{const up=c.top,s=.15+sun*.95;c.g.position.set(c.th.x+WIND.x*WIND.speed*up*.12,c.th.y+up,c.th.z+WIND.z*WIND.speed*up*.12);c.g.scale.setScalar(s);c.g.visible=upCu&&s>.2;});
     bank.forEach(b=>{b.g.position.x=b.x+Math.sin(t*.01+b.p)*30;});
     if(env){const U=mat.uniforms;U.uSun.value.copy(env.dir||U.uSun.value);U.uLit.value.copy(env.light).multiply(LIT.set('#fffdf8')).lerp(LIT.set('#66739a'),env.night*.92);U.uShade.value.copy(env.light).multiply(LIT.set('#c0ccdd')).lerp(env.hor,.3).lerp(LIT.set('#35406a'),env.night*.92);U.uHor.value.copy(env.hor);U.uA.value=.97-env.night*.42;}
   });
