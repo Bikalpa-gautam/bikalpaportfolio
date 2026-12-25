@@ -71,16 +71,18 @@ export function details(scene,ctx,map,H){
   put('rail',merge([[box(1,.07,1),0,.96,0,0,0,0],[box(1,.045,.7),0,.5,0,0,0,0],...Array.from({length:9},(_,i)=>[box(.018,1,.7),-.5+i/8,.5,0,0,0,0])]),paint('#ffffff',{flatShading:true}),false);
 
   /* ---------- paint on the road ---------- */
-  {const P=[],C=[],A=new THREE.Color(),quad=(cx,cz,tx2,tz,w,l,c)=>{const nx=-tz,nz=tx2,pt=(s,q)=>{const x=cx+nx*w/2*s+tx2*l/2*q,z=cz+nz*w/2*s+tz*l/2*q;return [x,h(x,z)+.205,z];},a=pt(-1,-1),b=pt(1,-1),d=pt(-1,1),e=pt(1,1);P.push(...a,...b,...d,...b,...e,...d);A.set(c);for(let i=0;i<6;i++)C.push(A.r,A.g,A.b);};
-    roads.curves.forEach((r,ri)=>{if(r.w<3.9||ri===0&&Z)return;const n=Math.floor(r.L/5.2),zeb=Math.round((Z?72:110)/5.2);for(let i=1;i<n;i++){const u=(i+.5)/n;r.curve.getPointAt(u,V);r.curve.getTangentAt(u,T);if(h(V.x,V.z)<.4)continue;const x=nearRoad(V.x,V.z,3.9,ri);if(x&&x[1]<(r.w+x[0][2])/2+.6)continue;
+  {let R=null;const P=[],C=[],A=new THREE.Color(),rh=(x,z)=>R&&R.yf?Math.max(h(x,z),R.yf(x,z)-.14):h(x,z),quad=(cx,cz,tx2,tz,w,l,c)=>{const nx=-tz,nz=tx2,pt=(s,q)=>{const x=cx+nx*w/2*s+tx2*l/2*q,z=cz+nz*w/2*s+tz*l/2*q;return [x,rh(x,z)+.205,z];},a=pt(-1,-1),b=pt(1,-1),d=pt(-1,1),e=pt(1,1);P.push(...a,...b,...d,...b,...e,...d);A.set(c);for(let i=0;i<6;i++)C.push(A.r,A.g,A.b);};
+    roads.curves.forEach((r,ri)=>{if(r.w<3.9||ri===0&&Z)return;R=r;const n=Math.floor(r.L/5.2),zeb=Math.round((Z?72:110)/5.2);for(let i=1;i<n;i++){const u=(i+.5)/n;r.curve.getPointAt(u,V);r.curve.getTangentAt(u,T);if(rh(V.x,V.z)<.4)continue;const x=nearRoad(V.x,V.z,3.9,ri);if(x&&x[1]<(r.w+x[0][2])/2+.6)continue;
       const city=r.w>=4.5||Math.hypot(V.x,V.z)<260;if(city&&i%zeb===Math.round(zeb/2)&&nearHouse(V.x,V.z)<16){const m=Math.floor(r.w/.95);for(let k=0;k<m;k++){const o=(-(m-1)/2+k)*.95;quad(V.x-T.z*o,V.z+T.x*o,T.x,T.z,.5,2.6,Z?'#f2c22e':'#f4f1e8');}}
       else quad(V.x,V.z,T.x,T.z,.14,2.1,Z?'#f4f1e8':'#e6dfcd');}
-      if(r.w>=4.8&&Z)for(let i=0,m=Math.floor(r.L/2.6);i<m;i++){const u=(i+.5)/m;r.curve.getPointAt(u,V);r.curve.getTangentAt(u,T);if(h(V.x,V.z)<.4)continue;const x=nearRoad(V.x,V.z,3.9,ri);if(x&&x[1]<(r.w+x[0][2])/2+1)continue;for(const s of [-1,1])quad(V.x-T.z*(r.w/2-.22)*s,V.z+T.x*(r.w/2-.22)*s,T.x,T.z,.1,2.62,'#efeade');}});
+      if(r.w>=4.8&&Z)for(let i=0,m=Math.floor(r.L/2.6);i<m;i++){const u=(i+.5)/m;r.curve.getPointAt(u,V);r.curve.getTangentAt(u,T);if(rh(V.x,V.z)<.4)continue;const x=nearRoad(V.x,V.z,3.9,ri);if(x&&x[1]<(r.w+x[0][2])/2+1)continue;for(const s of [-1,1])quad(V.x-T.z*(r.w/2-.22)*s,V.z+T.x*(r.w/2-.22)*s,T.x,T.z,.1,2.62,'#efeade');}});
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.computeVertexNormals();
     const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-8,transparent:true,opacity:.86,depthWrite:false}));m.receiveShadow=true;m.renderOrder=1;scene.add(m);}
 
   /* ---------- along the streets ---------- */
   const along=(r,every,side,off,ok=()=>true)=>{const out=[],n=Math.floor(r.L/every);for(let i=0;i<=n;i++){const u=Math.min(1,(i+.35)/n);r.curve.getPointAt(u,V);r.curve.getTangentAt(u,T);const s=side===0?(i%2?1:-1):side,x=V.x-T.z*(r.w/2+off)*s,z=V.z+T.x*(r.w/2+off)*s;if(!open(x,z,.6)||!ok(x,z))continue;const q=nearRoad(x,z,1);if(q&&q[1]<q[0][2]/2+.25)continue;out.push([x,h(x,z),z,Math.atan2(T.z*s,-T.x*s),1]);}return out;};
+  // nobody parks on a bridge or on the bank beside it
+  const flat=([x,y,z])=>!roads.curves.some(r=>r.yf&&r.yf(x,z)-y>.03)&&[[2.4,0],[-2.4,0],[0,2.4],[0,-2.4]].every(([a,b])=>Math.abs(h(x+a,z+b)-y)<1.2);
   const bench=g=>{for(let i=0;i<3;i++)add(g,box(1.9,.05,.12),boards('#96704c',{span:.7}),0,.46,-.16+i*.16);for(let i=0;i<2;i++)add(g,box(1.9,.12,.04),boards('#96704c',{span:.7}),0,.68+i*.18,-.27).rotation.x=-.16;for(const s of [-1,1]){add(g,box(.06,.05,.46),iron(),s*.78,.42,0);for(const q of [-.18,.18])add(g,box(.06,.42,.05),iron(),s*.78,.21,q);add(g,box(.06,.5,.05),iron(),s*.78,.68,-.25).rotation.x=-.16;}};
   const bin=g=>{add(g,cyl(.24,.21,.72,16),paint(Z?'#4d5257':'#3a6b50',{roughness:.5}),0,.48,0);add(g,cyl(.26,.26,.06,16),iron('#8b9097'),0,.86,0);add(g,cyl(.05,.05,.3,6),iron(),0,.1,0);};
   if(Z){
@@ -112,7 +114,7 @@ export function details(scene,ctx,map,H){
     const J=[[0,.24,-1],[0,.42,1],[0,.7,1],[1,.2,-1],[1,.62,1],[2,.4,1],[2,.8,-1]].map(([i,t,s])=>{const [x,z]=shore(i,t,s,1.5),[X,Q]=shore(i,t,s,-9);return [(x+X)/2,0,(z+Q)/2,Math.atan2(X-x,Q-z)];});
     stamp(scene,jetty,J);J.forEach(([x,,z,a])=>ctx.plat.push({seg:[x-Math.sin(a)*6,z-Math.cos(a)*6,x+Math.sin(a)*6,z+Math.cos(a)*6],w:1.1,y:.98}));
     // cars parked along the ring and the lake
-    parked(scene,ctx,map,H,[roads.curves[4],...roads.curves.filter(r=>r.w===5&&r.L>900)].filter(Boolean).flatMap(r=>along(r,r.L>900?64:23,1,1.15,(x,z)=>nearHouse(x,z)>1.6)).slice(0,34),['#f4f2ec','#c7cbd1','#2f3b52','#b8352c','#3a6ea5','#7d8590','#3f6a4c']);
+    parked(scene,ctx,map,H,[roads.curves[4],...roads.curves.filter(r=>r.w===5&&r.L>900)].filter(Boolean).flatMap(r=>along(r,r.L>900?64:23,1,1.15,(x,z)=>nearHouse(x,z)>1.6)).filter(flat).slice(0,34),['#f4f2ec','#c7cbd1','#2f3b52','#b8352c','#3a6ea5','#7d8590','#3f6a4c']);
     birdsOnGround(scene,ctx,map,H,[[LIND[0]+2,LIND[1]+3,14],[HB[0]+26,HB[1]+22,16],[33,-14,12],[52,-46,12],[20,40,10]],'pigeon');
   }else{
     // poles with far too many wires
@@ -147,7 +149,7 @@ export function details(scene,ctx,map,H){
     const wm=inst(merge([[cyl(.27,.27,.72,12),0,0,0,0,0,0],[cyl(.31,.31,.07,12),0,.36,0,0,0,0],[cyl(.31,.31,.07,12),0,-.36,0,0,0,0],...[0,1,2,3,4,5].map(i=>[box(.1,.42,.03),Math.sin(i*1.047)*.27,0,Math.cos(i*1.047)*.27,0,i*1.047,0])]),std('#b98338',{metalness:.75,roughness:.36,dry:true,flatShading:false}),PW);scene.add(wm);scene.add(inst(merge([[box(.12,2,.12),-.48,0,0,0,0,0],[box(1.05,.12,.7),0,1,0,0,0,0],[box(1.05,.5,.4),0,-1,0,0,0,0]]),boards('#7d3b2c',{span:.7}),PW.map(p=>({x:p.x,y:p.y-.0,z:p.z,ry:0}))));
     upd.push((t,dt,pl)=>{let any=0;PW.forEach((p,i)=>{if(pl&&Math.hypot(p.x-pl.pos.x,p.z-pl.pos.z)<1.9&&pl.speed>.6)p.v=Math.min(9,p.v+dt*26);p.v=Math.max(.15,p.v*Math.exp(-dt*.35));p.ry+=p.v*dt;any=1;setInst(wm,i,p);});if(any)wm.instanceMatrix.needsUpdate=true;});
     const D=[[128,60,-1.35],[126,10,-1.7],[112,84,-2.3]].map(([x,z,a])=>[x,0,z,a]);stamp(scene,jetty,D);D.forEach(([x,,z,a])=>ctx.plat.push({seg:[x-Math.sin(a)*6,z-Math.cos(a)*6,x+Math.sin(a)*6,z+Math.cos(a)*6],w:1.1,y:.98}));
-    parked(scene,ctx,map,H,[0,1,2].flatMap(i=>along(roads.curves[i],46,1,1.2,(x,z)=>nearHouse(x,z)>1.5)).slice(0,18),['#f4f2ec','#d9453a','#c7cbd1','#2f6fb3','#e9c346']);
+    parked(scene,ctx,map,H,[0,1,2].flatMap(i=>along(roads.curves[i],46,1,1.2,(x,z)=>nearHouse(x,z)>1.5)).filter(flat).slice(0,18),['#f4f2ec','#d9453a','#c7cbd1','#2f6fb3','#e9c346']);
     birdsOnGround(scene,ctx,map,H,[[182,58,9],[166,20,8],[410,20,9],[-232,-408,8],[-34,-160,9]],'hen');birdsOnGround(scene,ctx,map,H,[[BINDHYA[0]+4,BINDHYA[1]+11,14],[-40,122,10]],'pigeon');
   }
   /* ---------- reeds where the lake is shallow ---------- */

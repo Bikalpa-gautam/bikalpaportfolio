@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {trafficParts,TRAFFIC,COLOURS} from './cars.js?v=14';
 import {mergeSoft,rbox,hipRoof,tiled,std,rnd,reseed,pick,ss,mix,hash,fbm,ridge,ellipse,polyDist,lineDist,nearAny,inst,setInst,add,merge,plant,terrainMesh,meshH,waterMesh,Roads,traffic,trees,clouds,stars,houses,bunting,smoke,birds,sway,hullGeo,SEASON,weathered,ranges,mist,lamps,walkers,paint,paint2,shade,field,WIND} from './common.js?v=14';
+import {bridges} from './bridges.js?v=14';
 import {fuse as bake,herd,boulders,bananas,cards,bushGeo,rockGeo,crags,draped,alpine} from './nature.js?v=14';
 import {ashlar,lime,concrete,boards,brick,rubble,copper,gold,iron,paint as coat,pane,flags,arches,stoneBridge,coach,steamer,dinghy,cascade,foam,sprayMat} from './landmarks.js?v=14';
 import {leafMaterial,leafTint} from './foliage.js?v=14';
@@ -144,7 +145,7 @@ export const ZURICH={
     roads.add([[92,700],[120,740],[110,790],[150,820],[150,860],[176,876]],2.2,'#c9b48f');
     const ETHR=[[54,-22],[57,-34],[57.5,-62],[55,-80],[59,-88]];roads.add(ETHR,3.8,'#8c8780');
     roads.add([[-206,-38],[-230,40],[-226,140],[-240,240],[-230,330]],2,'#c9b48f');
-    roads.build(scene);
+    roads.build(scene);bridges(scene,ctx,this,roads);
     ctx.surf=roads.grid();ctx.roads=roads;
     ctx.cars.push({k:'car',list:traffic(scene,upd,this,[lw,le,ring,...country].map(cv=>roads.curves.find(c=>c.curve===cv)),40,carParts(COLOURS),{speed:11,night,honk:ctx.honk}),colors:COLOURS});
     lamps(scene,night,roads.curves.slice(0,7),this,20);
@@ -517,7 +518,7 @@ export const POKHARA={
     for(const t of [sar,pag,abct,ridgeT])roads.add(t,2,TRAIL,{step:2});
     const V=[[-40,-170],[-250,-420],[680,30],[-300,330],[-150,-300],[520,-380],[100,260],[880,-200]];
     const country=roadNet(this,roads,[[440,0],...V.filter(([x,z])=>z>-350),[640,-14],[-60,-125]],3.6,ROAD,.15);
-    roads.build(scene);
+    roads.build(scene);bridges(scene,ctx,this,roads);
     const rc=cv=>roads.curves.find(c=>c.curve===cv);
     ctx.surf=roads.grid();ctx.roads=roads;
     ctx.cars.push({k:'bus',list:traffic(scene,upd,this,roads.curves.slice(0,9),16,[{geo:wheels(1.1,[2.6,-2.5],.5,.5),y:.5,colors:['#1d2027']},{geo:rbox(2.4,2.5,8,.22,GFX.lite?1:2),y:1.75,o:{flatShading:false,roughness:.42,surf:-1},colors:['#e94b3c','#2f6fb3','#f2c84b','#3a9a6a','#f08a3c','#9b59b6','#e8a0a0','#3fb0c9']},{geo:mergeSoft([new THREE.BoxGeometry(2.45,.75,7.2),new THREE.BoxGeometry(1.9,.9,8.04).translate(0,.02,0)]),y:2.25,colors:['#1a2027'],o:{roughness:.1,surf:-1}},{geo:mergeSoft([-2.9,-1.75,-.6,.55,1.7,2.85].map(z=>new THREE.BoxGeometry(2.5,.78,.12).translate(0,0,z))),y:2.25,flat:1,colors:['#d9d2c2']},{geo:new THREE.BoxGeometry(2.48,.35,8.05),y:1.3,colors:['#f4efe6','#f2c84b','#f4efe6']},{geo:new THREE.BoxGeometry(2,.4,5),y:3.2,colors:['#6b5440','#3b3330']}],{speed:8,night,lights:[8,2.1,1.1],honk:ctx.honk,stop:14}),colors:['#e94b3c','#2f6fb3','#f2c84b','#3a9a6a','#f08a3c','#9b59b6','#e8a0a0','#3fb0c9']});
@@ -595,7 +596,7 @@ export const POKHARA={
     bunting(scene,upd,pole(-46,128,6),pole(-34,140,6),.8,FLAGS);bunting(scene,upd,pole(-46,128,6),pole(-52,142,5),.6,FLAGS);
     bunting(scene,upd,pole(-52,-872,6),pole(-28,-890,6),1,FLAGS);bunting(scene,upd,pole(-52,-872,6),pole(-30,-866,5),.8,FLAGS);bunting(scene,upd,pole(-246,-414,6),pole(-232,-428,6),.8,FLAGS);
     /* ---------- suspension bridges over the Seti ---------- */
-    for(const z of [0,140,-160]){const x=seti(z);suspension(scene,upd,this,x-19,z,x+19,z,plat);}
+    for(const z of [50,235,-100]){const x=seti(z);suspension(scene,upd,this,x-19,z,x+19,z,plat);}
     /* ---------- airport ---------- */
     add(scene,new THREE.BoxGeometry(190,.2,12),std('#4a4a49',{surf:LAYER.asphalt,span:2.3,grain:1,bump:.8}),465,7.25,-70).castShadow=false;
     for(let i=0;i<12;i++)add(scene,new THREE.BoxGeometry(8,.02,.6),std('#d8d3c6',{surf:LAYER.asphalt,span:2,grain:.9}),380+i*16,7.36,-70).castShadow=false;

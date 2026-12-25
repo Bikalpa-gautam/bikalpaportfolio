@@ -338,10 +338,12 @@ export function traffic(scene,upd,map,curves,n,parts,o={}){
       if(!o.people&&pl&&v.x!==undefined){ // drivers brake for whoever stands in the road, and lose patience after a while
         const dx=pl.pos.x-v.x,dz=pl.pos.z-v.z,fx=Math.sin(v.ry),fz=Math.cos(v.ry),a=dx*fx+dz*fz,l=Math.abs(dx*fz-dz*fx),stop=a>0&&a<(o.stop||10)&&l<2.6&&Math.abs(pl.pos.y-v.y)<4;
         v.k=(v.k??1)+((stop?0:1)-(v.k??1))*Math.min(1,dt*(stop?6:1.5));if(stop){v.wait=(v.wait||0)+dt;if(v.wait>1.6){v.wait=-2.5;o.honk&&o.honk(v);}}else v.wait=0;}
-      if(v.hold>0)v.hold-=dt;else{v.u+=v.dir*v.sp*(v.k??1)*(v.q??1)*dt/v.cv.L;if(v.u>1||v.u<0){if(v.cv.closed)v.u=(v.u+1)%1;else{v.dir*=-1;v.u=Math.min(1,Math.max(0,v.u));}}}
+      if(v.hold>0)v.hold-=dt;else{v.u+=v.dir*v.sp*(v.k??1)*(v.q??1)*dt/v.cv.L;const ua=v.cv.sp?v.cv.sp.ua:0,ub=v.cv.sp?v.cv.sp.ub:1;if(v.u>ub||v.u<ua){if(v.cv.closed)v.u=(v.u+1)%1;else{v.dir*=-1;v.u=Math.min(ub,Math.max(ua,v.u));}}}
       const u2=Math.min(1,v.u+.002),u1=u2-.002;v.cv.curve.getPointAt(u2,T);v.cv.curve.getPointAt(u1,P);T.sub(P).normalize();const side=o.lat!=null?v.sd:(o.side??1)*v.dir,lat=(o.lat!=null?v.cv.w/2+o.lat:v.cv.w*.22)*side;
       if(v.ox||v.oz){const e=Math.exp(-dt*(o.people?.55:.8));v.ox*=e;v.oz*=e;if(Math.abs(v.ox)+Math.abs(v.oz)<.02)v.ox=v.oz=0;}
-      const x=P.x-T.z*lat+(v.ox||0),z=P.z+T.x*lat+(v.oz||0),gy=v.cv.yf?v.cv.yf(x,z):meshH(map,x,z);let ry=Math.atan2(T.x*v.dir,T.z*v.dir),hop=0;
+      // people keep their feet dry: where the edge of the path dips into the water they walk in the middle of it
+      if(o.people&&!(v.y>1.4)){const g=v.cv.yf?1:meshH(map,P.x-T.z*lat,P.z+T.x*lat);v.lk=v.lk===undefined?+(g>=.5):v.lk+((g<.5?0:1)-v.lk)*Math.min(1,dt*1.6);}
+      const lt=o.people?lat*(v.lk??1):lat,x=P.x-T.z*lt+(v.ox||0),z=P.z+T.x*lt+(v.oz||0),gy=v.cv.yf?v.cv.yf(x,z):meshH(map,x,z);let ry=Math.atan2(T.x*v.dir,T.z*v.dir),hop=0;
       if(o.people){v.x=x;v.z=z;v.y=gy;const want=v.hold>0?v.face:ry;if(v.ry===undefined)v.ry=want;let d=want-v.ry;d-=Math.round(d/6.2832)*6.2832;v.ry+=d*Math.min(1,dt*9);ry=v.ry;
         if(v.hop>0){v.hop=Math.max(0,v.hop-dt);hop=Math.sin(v.hop/.45*Math.PI)*.32;}}else{v.x=x;v.z=z;v.y=gy;v.ry=ry;}
       if(o.people){const go=v.hold>0?0:1;v.mv=(v.mv??1)+(go-(v.mv??1))*Math.min(1,dt*7);v.ph=(v.ph??i*1.7)+dt*v.sp*4.4*go;}
@@ -555,7 +557,7 @@ export function lamps(scene,night,curves,map,every=22){
   glow();
   const pts=[],poles=[],P=new THREE.Vector3(),Q=new THREE.Vector3();
   for(const cv of curves){const n=Math.floor(cv.L/every);for(let i=0;i<=n;i++){const u=i/Math.max(1,n);cv.curve.getPointAt(u,P);cv.curve.getPointAt(Math.min(1,u+.001),Q);Q.sub(P).normalize();
-    const side=i%2?1:-1,x=P.x-Q.z*(cv.w/2+.9)*side,z=P.z+Q.x*(cv.w/2+.9)*side,h=meshH(map,x,z);if(h<.4||map.streets&&!map.streets.clear(x,z,.4))continue;pts.push(x,h+5.2,z);poles.push({x,y:h+2.6,z,sx:1,sy:1,sz:1});}}
+    const side=i%2?1:-1,x=P.x-Q.z*(cv.w/2+.9)*side,z=P.z+Q.x*(cv.w/2+.9)*side,h=cv.yf?cv.yf(x,z):meshH(map,x,z);if(h<.4||map.streets&&!map.streets.clear(x,z,.4))continue;pts.push(x,h+5.2,z);poles.push({x,y:h+2.6,z,sx:1,sy:1,sz:1});}}
   map.lampPos=poles;if(!pts.length)return;lampMap(poles,night,-2.6);
   scene.add(inst(new THREE.CylinderGeometry(.07,.1,5.2,5),std('#3a3f48'),poles,false));
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
