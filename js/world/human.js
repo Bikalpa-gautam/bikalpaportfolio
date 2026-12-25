@@ -1,3 +1,4 @@
+import {lamplit} from './lamp.js?v=13';
 import * as THREE from 'three';
 import {GFX,SEASON} from './common.js?v=13';
 import {natural} from './surface.js?v=13';
@@ -38,7 +39,7 @@ const FRAG=`varying vec3 vC1,vC2;varying vec4 vX;varying float vRy;uniform float
   else{float k=tx.a;if(vX.x>.5&&vX.x<1.5)k=1.-(1.-k)*(1.-.5*vX.w);if(vX.x<.5&&vX.w>1.5){float y=vRy*26.,w=fwidth(y)+.02,f=abs(fract(y)-.5);k=1.-(1.-smoothstep(.2-w,.2+w,f))*(1.-clamp(w-.3,0.,1.));}c=tx.rgb*2.*mix(vC2,vC1,k);}
   diffuseColor.rgb*=c*(1.-.2*uWet*step(.5,abs(vX.x-1.)));}`;
 function mats(tex,fine){const U={uB:{value:tex}},DEF=`#define BONES ${D.H.bones.length}\n#define HELMET ${D.P.helmet}\n${fine?'#define FINE\n':''}`,off='vec3 transformed=on?(sk*vec4(rp,1.)).xyz:vec3(0.);';
-  const m=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.88,metalness:0,side:THREE.DoubleSide,map:D.map,normalMap:fine?D.nrm:null});m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,{uWet:SEASON.wet});s.vertexShader=DEF+VERT+s.vertexShader.replace('#include <beginnormal_vertex>',SKINV+LOOK+'vec3 objectNormal=on?mat3(sk)*(aN.xyz+aG.xyz*(2.*e2.x)):vec3(0.,1.,0.);').replace('#include <begin_vertex>',off);
+  const m=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.88,metalness:0,side:THREE.DoubleSide,map:D.map,normalMap:fine?D.nrm:null});m.onBeforeCompile=s=>{lamplit(s);Object.assign(s.uniforms,U,{uWet:SEASON.wet});s.vertexShader=DEF+VERT+s.vertexShader.replace('#include <beginnormal_vertex>',SKINV+LOOK+'vec3 objectNormal=on?mat3(sk)*(aN.xyz+aG.xyz*(2.*e2.x)):vec3(0.,1.,0.);').replace('#include <begin_vertex>',off);
     // light goes a little way into skin, so its shadow side starts soft and warm; cloth catches light along the edge
     s.fragmentShader=FRAG+s.fragmentShader.replace('#include <map_fragment>',PAINT).replace('#include <normal_fragment_maps>','#ifdef USE_NORMALMAP_TANGENTSPACE\nvec3 skinN=normal;\n#endif\n#include <normal_fragment_maps>\n#ifdef USE_NORMALMAP_TANGENTSPACE\nif(vX.x>.5&&vX.x<1.5||vX.x>4.5&&vX.x<5.5)normal=skinN;\n#endif\n{vec3 vd=normalize(vViewPosition);float g=dot(normal,vd);if(g<.08)normal=normalize(normal+vd*(.08-g));}').replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(vX.y,min(vX.y,.4),.6*uWet);')
       .replace('#include <lights_physical_pars_fragment>',THREE.ShaderChunk.lights_physical_pars_fragment.replace('vec3 irradiance = dotNL * directLight.color;','vec3 wrap=vX.x>.5&&vX.x<1.5?vec3(.24,.12,.08):vec3(.04);vec3 irradiance=clamp((dot(geometryNormal,directLight.direction)+wrap)/(1.+wrap),0.,1.)*directLight.color;'))

@@ -3,6 +3,7 @@ import {MAPS as OLD,LOCAL} from './maps.js?v=13';
 import {NAYA,PLOTS,plotAt} from './naya.js?v=13';
 import {Player} from './player.js?v=13';
 import {WORK} from './content.js?v=13';
+import {lampsOff} from './lamp.js?v=13';
 import {GFX,setGFX,EYE,noise,WIND,SKY,SEASON,ss,mix,field} from './common.js?v=13';
 import {post,LOOKS} from './post.js?v=13';
 import {skyMaterial,envMaterial,cloudscape,skyAt as skyOf} from './sky.js?v=13';
@@ -136,7 +137,7 @@ const outfit=()=>({skin:'#c08a62',hair:'#1d1713',shirt:'#d9633b',pants:'#2b3346'
 let brewing=false;async function brew(){if(!renderer.extensions.has('KHR_parallel_shader_compile'))return;brewing=true;try{renderer.debug.checkShaderErrors=/[?&]debug/.test(location.search);await Promise.race([renderer.compileAsync(scene,camera),new Promise(q=>setTimeout(q,8000))]);}catch(e){}brewing=false;}
 function load(id){
   if(scene){scene.remove(player.group,fleet.beam,fleet.beam.target);dispose(scene);map&&map.depthTex&&map.depthTex.dispose();folk.stop();}
-  map=MAPS[id];scene=new THREE.Scene();scene.fog=fog;scene.add(sky,rays,hemi,sun,sun.target,player.group,player.light);
+  lampsOff();map=MAPS[id];scene=new THREE.Scene();scene.fog=fog;scene.add(sky,rays,hemi,sun,sun.target,player.group,player.light);
   calm(5);ctx={cut:[],upd:[],night:[],col:[],plat:[],cars:[],rides:[],herds:[],honk:v=>{const d=Math.hypot(v.x-player.pos.x,v.z-player.pos.z);if(d<60)sfx.honk('car',.6*(1-d/60));},thermals:map.thermals.map(([x,z])=>({x,z,y:map.height(x,z)}))};
   map.houses=[];map.waters=[];const crew=ctx.crew=staff(scene);map.build(scene,ctx);player.setMap(map,ctx);if(crew&&!player.fig)player.embody(crew,lookOf(outfit()));else player.restyle(lookOf(outfit()));puffs=new Puffs(scene);fleet.map=map;fleet.ctx=ctx;wx.attach(scene,map);
   if(!map.own)furnish(scene,ctx,map,{gh:(x,z)=>fleet.gh(x,z,1e9),model,wing:canopy});if(id==='zurich'){hall=ctx.hall=eth(scene,ctx,map,{img:w=>`assets/${w.img}.webp`,work:i=>openWork(i),cv:()=>visitPage('cv.html'),sfx,puffs:()=>puffs,sun:()=>sunDir});}else hall=null;player.walls=hall?p=>hall.walls(p):null;player.room=null;

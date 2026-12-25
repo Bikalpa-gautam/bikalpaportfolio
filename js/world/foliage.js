@@ -1,3 +1,4 @@
+import {lamplit} from './lamp.js?v=13';
 import * as THREE from 'three';
 import {GFX,SEASON,SKY,WIND} from './common.js?v=13';
 // Trees, palms and grass from pictures of real leaves on light cards (assets/surf/leaves.webp). The cards point outwards from the
@@ -10,7 +11,7 @@ export const CELL={twig:[0,.5,.25,1],twig2:[.25,.5,.5,1],spruce:[.5,.5,.75,1],tu
 // a colour from the maps becomes a light tint of the picture
 export function leafTint(h,k=1){const c=new THREE.Color(h),L=.2126*c.r+.7152*c.g+.0722*c.b+.02,m=.42,b=(1.05+.55*Math.min(1,L*2.2))*k;return c.setRGB(b*(1+(c.r/L-1)*m),b*(1+(c.g/L-1)*m*.6),b*(1+(c.b/L-1)*m*.5));}
 export function leafMaterial(amount=.2,o={}){const m=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.62,side:THREE.DoubleSide});m.userData.std=0;
-  m.onBeforeCompile=s=>{Object.assign(s.uniforms,{uLf:LEAF.map,uT:WIND.t,uW:WIND.w,uSnow:SEASON.snow,uSnowY:SEASON.snowY,uSun:SKY.sun,uSC2:SKY.sunCol});
+  m.onBeforeCompile=s=>{lamplit(s);Object.assign(s.uniforms,{uLf:LEAF.map,uT:WIND.t,uW:WIND.w,uSnow:SEASON.snow,uSnowY:SEASON.snowY,uSun:SKY.sun,uSC2:SKY.sunCol});
     s.vertexShader='attribute vec2 aUv;varying vec2 vU;varying vec3 vWl;uniform float uT;uniform vec2 uW;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
       vU=aUv;{vec3 ip=vec3(0.);
       #ifdef USE_INSTANCING

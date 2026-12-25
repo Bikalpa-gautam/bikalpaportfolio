@@ -1,3 +1,4 @@
+import {lamplit} from './lamp.js?v=13';
 import * as THREE from 'three';
 import {C,GFX,SEASON,SKY,rbox,mergeSoft,WIND,std,LAYER} from './common.js?v=13';
 import {SURF,SURF_GLSL} from './surface.js?v=13';
@@ -29,7 +30,7 @@ vec3 room(vec2 cell,vec2 p0,vec3 rd,vec2 sz,float seed,float lit,float shop,out 
 vec3 across(vec3 r,vec3 lo,vec3 hi,float n){float az=atan(r.x,r.z)*9.,c=floor(az),h=.10+.34*hh(vec2(c,3.+n)),el=r.y/max(.05,length(r.xz));vec3 sk=mix(lo,hi,smoothstep(0.,.8,r.y));float b=smoothstep(h+.02,h-.02,el);vec2 g=fract(vec2(az*7.,el*34.));vec3 w=mix(vec3(.17,.16,.15),vec3(.1,.11,.13),hh(vec2(c,9.)))*(.6+.7*step(.3,g.x)*step(.35,g.y));return mix(sk,w*(.35+dot(hi,vec3(.7))),b);}
 `;
 export function cityMat(round=0){const m=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.85,metalness:0,envMapIntensity:1});
-  m.onBeforeCompile=s=>{Object.assign(s.uniforms,SURF,{uK:U.k,uT:U.t,uWet:SEASON.wet,uSkT:SKY.top,uSkH:SKY.hor,uSun:SKY.sun});
+  m.onBeforeCompile=s=>{lamplit(s);Object.assign(s.uniforms,SURF,{uK:U.k,uT:U.t,uWet:SEASON.wet,uSkT:SKY.top,uSkH:SKY.hor,uSun:SKY.sun});
     s.vertexShader=`attribute vec4 aS;uniform vec3 uSun;flat varying vec4 vS;varying vec2 vM;varying vec3 vRd,vSn,vTv,vWp;varying float vTop;flat varying vec2 vSz;\n`+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
       {vec3 sc=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));vS=aS;vTop=step(.5,abs(normal.y));vec3 n=normal;vec3 tU;float w;
       ${round?`w=${round===2?'2.*(sc.x+sc.z)*.93':'1.5708*(sc.x+sc.z)'};vM=vec2(uv.x*w,uv.y*sc.y);tU=normalize(vec3(n.z,0.,-n.x));`:`float ax=step(.5,abs(n.x));w=ax>.5?sc.z:sc.x;tU=ax>.5?vec3(0.,0.,-sign(n.x)):vec3(sign(n.z),0.,0.);vM=vec2((dot(position,tU)+.5)*w,(position.y+.5)*sc.y);`}

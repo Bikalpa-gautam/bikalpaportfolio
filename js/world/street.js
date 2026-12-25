@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {GFX,LAYER,std,inst,glow,setInst} from './common.js?v=13';
+import {lampMap} from './lamp.js?v=13';
 import {crown,leafMaterial,leafTint} from './foliage.js?v=13';
 import {put,block,lathe,tube,rod,bicycle,onePiece,mini,mixO,carKit,kitMats,GLASS,wheelGeo,Heap,CARS,COLOURS} from './cars.js?v=13';
 // What stands in a street: bins, benches, hydrants, bollards, bicycles, meters, letter boxes, cabinets, traffic lights, lamps, planters,
@@ -87,9 +88,8 @@ export function railing(scene,list){const P=[],R=[];for(const {a,b,y,c='#2b2f33'
 export function cafe(scene,list,seed=3){const r=rng(seed*97+5),C=[],T=[];for(const o of list){T.push(o);const n=o.n||(r()<.4?3:2),a0=r()*TAU;for(let i=0;i<n;i++){const a=a0+i*TAU/n+(r()-.5)*.5,d=.62+r()*.18;C.push({x:o.x+Math.sin(a)*d,y:o.y,z:o.z+Math.cos(a)*d,ry:a+Math.PI+(r()-.5)*.5,c:'#2f3336'});}}spread(scene,G('table'),PM(),T,95,true);spread(scene,G('chair'),PM(),C,95,true);const p=list.filter(o=>o.c!==null).map((o,i)=>({x:o.x,y:o.y,z:o.z,ry:i*1.3,c:o.c||['#cfc6b2','#7c2f2a','#33524a','#c9b98f'][i%4]}));spread(scene,G('parasol'),PM(),p,190,true);}
 // {x,y,z,ry}: the arm reaches towards ry (0: +z). Comes on at night, with a pool of light below
 export function lampPosts(scene,list,night){if(!list.length)return;spread(scene,G('lamp'),PM(),list,340,true);const m=std('#e9e6dc',{dry:true,flatShading:false,roughness:.2,emissive:new THREE.Color('#ffdca8'),emissiveIntensity:0});spread(scene,G('lampglass'),m,list,260);
-  const p=[],pool=[];for(const o of at(list,0,1.62)){p.push(o.x,o.y+6.36,o.z);pool.push({x:o.x,y:o.y+.02,z:o.z,s:1});}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));const pm2=new THREE.PointsMaterial({map:glow(),size:4.6,color:0xffffff,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}),pt=new THREE.Points(g,pm2);pt.visible=false;scene.add(pt);
-  const lm=new THREE.MeshBasicMaterial({map:glow(),color:'#ffcf94',transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-12}),L=spread(scene,new THREE.PlaneGeometry(16,16).rotateX(-Math.PI/2),lm,pool,170);for(const q of L){q.receiveShadow=false;q.renderOrder=1;}
-  night.push(k=>{m.emissiveIntensity=k*3.2;pm2.opacity=k*.55;pt.visible=k>.03;lm.opacity=k*.5;});}
+  const p=[],light=[];for(const o of at(list,0,1.62)){p.push(o.x,o.y+6.36,o.z);light.push({x:o.x,y:o.y,z:o.z});}lampMap(light,night);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));const pm2=new THREE.PointsMaterial({map:glow(),size:2.4,color:0xffcf98,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}),pt=new THREE.Points(g,pm2);pt.visible=false;scene.add(pt);
+  night.push(k=>{m.emissiveIntensity=k*3.2;pm2.opacity=k*.6;pt.visible=k>.03;});}
 // Seconds of a full turn, of green and of amber; the rest is red, with a second of red for everybody in between. Phase 0 is the traffic along
 // z, phase 1 the traffic along x. All crossings change together; t is the clock that the functions in `upd` are called with
 export const LIGHT={cycle:24,green:9,amber:2,start:[0,12]};

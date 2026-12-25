@@ -1,3 +1,4 @@
+import {lamplit} from './lamp.js?v=13';
 import * as THREE from 'three';
 import {C,GFX,SEASON,SKY,std,inst,rbox,mergeSoft,LAYER} from './common.js?v=13';
 import {SURF,SURF_GLSL} from './surface.js?v=13';
@@ -22,7 +23,7 @@ vec3 across(vec3 r,vec3 lo,vec3 hi){float az=atan(r.x,r.z)*9.,c=floor(az),h=.12+
 /* aS: kind + 10 × floors, height of a floor, height of the middle of this piece above the ground, a number of its own
    aF: side of the front (0…3, -1: none), middle of the door along it, half its width, 1 door or 2 shop (both are models), 3 door drawn here */
 function wallMat(nep){const lite=GFX.lite,m=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.9,metalness:0,envMapIntensity:1});m.userData.std=0;
-  m.onBeforeCompile=s=>{Object.assign(s.uniforms,SURF,{uK:NIGHT,uWet:SEASON.wet,uSnow:SEASON.snow,uSkT:SKY.top,uSkH:SKY.hor,uSun:SKY.sun});
+  m.onBeforeCompile=s=>{lamplit(s);Object.assign(s.uniforms,SURF,{uK:NIGHT,uWet:SEASON.wet,uSnow:SEASON.snow,uSkT:SKY.top,uSkH:SKY.hor,uSun:SKY.sun});
     s.vertexShader=`attribute vec4 aS,aF;uniform vec3 uSun;flat varying vec4 vS,vF;varying vec2 vM;varying vec3 vRd,vSn,vTv,vWp;varying float vTop;flat varying float vW,vFc;\n`+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
       {vec3 sc=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz)),n=normal;vS=aS;vF=aF;vTop=step(.5,abs(n.y));float ax=step(.5,abs(n.x));vW=ax>.5?sc.z:sc.x;vFc=ax>.5?(n.x>0.?2.:3.):(n.z>0.?0.:1.);
       vec3 tU=ax>.5?vec3(0.,0.,-sign(n.x)):vec3(sign(n.z),0.,0.);vM=vec2((dot(position,tU)+.5)*vW,position.y*sc.y+aS.z);mat3 rm=mat3(instanceMatrix[0].xyz/sc.x,instanceMatrix[1].xyz/sc.y,instanceMatrix[2].xyz/sc.z);vec4 w=modelMatrix*instanceMatrix*vec4(position,1.);vWp=w.xyz;

@@ -1,3 +1,4 @@
+import {lamplit} from './lamp.js?v=13';
 import * as THREE from 'three';
 import {GFX,SKY,std as std0,rbox,noise} from './common.js?v=13';
 // Car bodies are pulled over smooth outlines like the clay model of a studio: an outline seen from above, a profile for the sides, the
@@ -299,7 +300,7 @@ const look=(kind,lite)=>function(s){s.uniforms.uNz={value:noise()};if(kind==='la
     #endif
     }
     #endif`);};
-const tag=(m,kind,lite=GFX.lite)=>{m.onBeforeCompile=look(kind,lite);m.customProgramCacheKey=()=>'car'+kind+(lite?'l':'');return m;};
+const tag=(m,kind,lite=GFX.lite)=>{const f=look(kind,lite);m.onBeforeCompile=function(s,r){lamplit(s);f.call(this,s,r);};m.customProgramCacheKey=()=>'car'+kind+(lite?'l':'');return m;};
 // solid colours and dark ones have little metal in them, greys have more
 const flake=c=>{const q=new THREE.Color(c),a=Math.max(q.r,q.g,q.b),b=Math.min(q.r,q.g,q.b),s=(a-b)/Math.max(a,.01);return a>.7&&s<.2?.05:s<.35?.42:.22;};
 export const PAINT=(c,o={})=>tag(GFX.lite?S(c,{roughness:.36,metalness:.12,emissive:new THREE.Color(0),...o}):new THREE.MeshPhysicalMaterial({color:c,roughness:.46,metalness:flake(c),clearcoat:1,clearcoatRoughness:.045,envMapIntensity:1.1,...o}),'paint');
@@ -307,7 +308,7 @@ const GLASS=(o={})=>{const m=tag(new THREE.MeshStandardMaterial({color:'#0b1013'
   // what is mirrored stays fully visible, however clear the pane is
   m.onBeforeCompile=function(s){f(s);s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','{float r=max(totalSpecular.r,max(totalSpecular.g,totalSpecular.b));diffuseColor.a=clamp(diffuseColor.a+r,0.,1.);}\n#include <opaque_fragment>');};m.userData.std=0;return m;};
 // bright parts of the wheel take the rim colour, the tyre stays black
-function rimMat(c){const m=S('#ffffff',{roughness:.36,metalness:.62,vertexColors:true,emissive:new THREE.Color(0),envMapIntensity:1.2});m.userData.rim={value:new THREE.Color(c||'#c9ced5')};m.onBeforeCompile=s=>{s.uniforms.uRim=m.userData.rim;s.fragmentShader='uniform vec3 uRim;\n'+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat rim=step(.9,vColor.r);diffuseColor.rgb=mix(diffuseColor.rgb,uRim*.82,rim);').replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nif(rim<.5&&vColor.r<.02)roughnessFactor=.82;').replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nif(rim<.5&&vColor.r<.02)metalnessFactor=0.;');};m.customProgramCacheKey=()=>'rim2';return m;}
+function rimMat(c){const m=S('#ffffff',{roughness:.36,metalness:.62,vertexColors:true,emissive:new THREE.Color(0),envMapIntensity:1.2});m.userData.rim={value:new THREE.Color(c||'#c9ced5')};m.onBeforeCompile=s=>{lamplit(s);s.uniforms.uRim=m.userData.rim;s.fragmentShader='uniform vec3 uRim;\n'+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat rim=step(.9,vColor.r);diffuseColor.rgb=mix(diffuseColor.rgb,uRim*.82,rim);').replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nif(rim<.5&&vColor.r<.02)roughnessFactor=.82;').replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nif(rim<.5&&vColor.r<.02)metalnessFactor=0.;');};m.customProgramCacheKey=()=>'rim2';return m;}
 export {rimMat,GLASS};
 const heapMat=(k,o={})=>({matte:()=>S('#ffffff',{roughness:.86,vertexColors:true,emissive:new THREE.Color(0),...o}),gloss:()=>S('#ffffff',{roughness:.22,vertexColors:true,emissive:new THREE.Color(0),...o}),metal:()=>S('#ffffff',{roughness:.2,metalness:.85,vertexColors:true,emissive:new THREE.Color(0),envMapIntensity:1.2,...o})})[k]();
 export {heapMat};
