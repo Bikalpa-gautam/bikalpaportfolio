@@ -19,12 +19,12 @@ function melt(m){const prev=m.onBeforeCompile,key=m.customProgramCacheKey();m.on
 export class Wood{
   // dens(x,z): 0 … 1, how thick the forest is; open(x,z): 0 where nothing low grows
   constructor(scene,map,dens,extra=[]){this.map=map;this.dens=dens;this.gone=new Set();this.extra=new Map();for(const t of extra){const k=Math.floor(t.x/CS)*8192+Math.floor(t.z/CS);t.ex=1;if(!this.extra.has(k))this.extra.set(k,[]);this.extra.get(k).push(t);}this.C=new Map();this.U=new Map();const L=GFX.lite,T=tints(),bark=o=>melt(std('#ffffff',{flatShading:false,surf:LAYER.bark,span:1.4,grain:1,bump:1.8,...o}));
-    this.R=L?[52,165]:GFX.ultra?[110,330]:[78,240];this.RU=L?20:GFX.ultra?46:34;
-    const leaf=melt(leafMaterial(.12)),far=melt(leafMaterial(.05)),n1=L?800:2000,n2=L?3000:8000,mk=(g,m,n,sh)=>{const q=new THREE.InstancedMesh(g,m,n);q.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(n*3),3);q.instanceMatrix.setUsage(THREE.DynamicDrawUsage);q.count=0;q.frustumCulled=false;q.castShadow=sh;q.receiveShadow=true;scene.add(q);return {q,n:0,max:n};};
+    this.R=L?[56,175]:GFX.ultra?[125,380]:[92,280];this.RU=L?22:GFX.ultra?54:42;
+    const leaf=melt(leafMaterial(.12)),far=melt(leafMaterial(.05)),n1=L?900:GFX.ultra?4200:2600,n2=L?3400:GFX.ultra?15000:9500,mk=(g,m,n,sh)=>{const q=new THREE.InstancedMesh(g,m,n);q.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(n*3),3);q.instanceMatrix.setUsage(THREE.DynamicDrawUsage);q.count=0;q.frustumCulled=false;q.castShadow=sh;q.receiveShadow=true;scene.add(q);return {q,n:0,max:n};};
     this.M={tr:mk(trunkG(L?9:16,L?6:11,.55),bark(),n1,true),ka:mk(trunkG(L?20:40,L?8:14,2.4,.5),bark({span:2.2}),L?40:90,true),pa:mk(trunkG(L?6:10,L?3:6,0,.7),bark({span:.7,grain:.8,bump:1}),n1,true),
       cr:mk(crown('round',L?46:GFX.ultra?150:92,11),leaf,n1*2,true),pc:mk(palmCrown(L?13:20,L?4:6),leaf,n1,true),li:mk(lianaG(),melt(std('#a08c62',{flatShading:false})),n1,false),
       tf:mk(trunkG(5,2,0),melt(std('#ffffff',{flatShading:false})),n2,false),cf:mk(crown('round',L?12:20,12),far,n2,false),pf:mk(palmCrown(L?8:10,2),far,n2,false)};
-    const un=L?900:GFX.ultra?6200:3200;this.V=[mk(bushGeo('frond',L?6:10),leafMaterial(.10),un,false),mk(bushGeo('twig',L?6:11),leafMaterial(.10),un,!L),mk(bushGeo('bloom',L?4:7),leafMaterial(.10),un>>2,false),mk(bushGeo('tuft',L?4:7),leafMaterial(.10),un,false)];
+    const un=L?1000:GFX.ultra?8000:4600;this.V=[mk(bushGeo('frond',L?6:10),leafMaterial(.10),un,false),mk(bushGeo('twig',L?6:11),leafMaterial(.10),un,!L),mk(bushGeo('bloom',L?4:7),leafMaterial(.10),un>>2,false),mk(bushGeo('tuft',L?4:7),leafMaterial(.10),un,false)];
     this.roof(scene);this.key='';this.ukey='';}
   /* one place in the pattern: a tree, or nothing */
   tree(i,j){if(this.gone.size&&this.gone.has(i*65536+j))return null;const x=(i+.5+(H1(i,j,1)-.5)*.82)*G,z=(j+.5+(H1(i,j,2)-.5)*.82)*G,d=this.dens(x,z);if(H1(i,j,3)>d)return null;const y=meshH(this.map,x,z);if(y<.45)return null;const rv=this.map.river&&this.map.river(x,z),ed=rv&&rv.e<20?1:0,k0=H1(i,j,4),k=ed?.30+.72*k0:k0,s=H1(i,j,5);if(ed&&k>.62)return {k:3,x,z,y,H:5+s*6,r:.14+s*.1,cl:0,ed};
@@ -37,10 +37,12 @@ export class Wood{
       if(big){const e=W*.85,a1=ry*2.1;put(c.n,'cr',x+Math.cos(a1)*e,y+H-hy*.55,z+Math.sin(a1)*e,ry+1,W*.72,hy*.72,W*.72,q,l*.94);if(t.k===1||r>.5)put(c.n,'cr',x-Math.cos(a1+.6)*e,y+H-hy*.3,z-Math.sin(a1+.6)*e,ry+2,W*.66,hy*.7,W*.66,q,l*1.05);if(t.k===1)put(c.f,'cf',x+Math.cos(a1)*e,y+H-hy*.5,z+Math.sin(a1)*e,ry+1,W*.8,hy*.8,W*.8,q,l*.94);
         if(r2>.35&&!t.ex)put(c.n,'li',x+Math.cos(a1)*(t.r+.7),y-.1,z+Math.sin(a1)*(t.r+.7),ry,1.5+r*1.6,H-hy*.7,1.5+r*1.6,w,.7);}};
     for(let i=a*CH;i<a*CH+CH;i++)for(let j=b*CH;j<b*CH+CH;j++){const t=this.tree(i,j);if(t)one(t,i,j);}for(const t of this.extra.get(key)||[])one({...t},Math.round(t.x),Math.round(t.z));
-    for(const o of [c.n,c.f])for(const k in o){o[k].m=new Float32Array(o[k].m);o[k].c=new Float32Array(o[k].c);}if(this.C.size>900)this.C.clear();this.C.set(key,c);return c;}
+    for(const o of [c.n,c.f])for(const k in o){o[k].m=new Float32Array(o[k].m);o[k].c=new Float32Array(o[k].c);}if(this.C.size>900)this.prune(this.C,8192,CS,420);this.C.set(key,c);return c;}
+  // forget what lies far behind, a part at a time
+  prune(M,k,S,R){const p=VIEW.a.value;for(const [q,c] of M)if(Math.hypot((c.a+.5)*S-p.x,(c.b+.5)*S-p.z)>R)M.delete(q);if(M.size>1500)M.clear();void k;}
   // undergrowth in squares of 12 m
   under(a,b){const key=a*16384+b;let c=this.U.get(key);if(c)return c;const col=tints(),B=[0,1,2,3].map(()=>({m:[],c:[]})),S=1.5,n=8;for(let i=a*n;i<a*n+n;i++)for(let j=b*n;j<b*n+n;j++){const p=this.plant(i,j);if(!p)continue;const {x,z,k,s}=p,y=meshH(this.map,x,z),ry=H1(i,j,13)*6.28,cs=Math.cos(ry)*s,sn=Math.sin(ry)*s,q=col.fern[H1(i,j,14)*5|0],l=.62+.5*H1(i,j,15);B[k].m.push(cs,0,-sn,0,0,s*(k===0?1.05:.95),0,0,sn,0,cs,0,x,y-.08,z,1);if(k===2){const u=H1(i,j,16);B[k].c.push(u<.4?.95:.9,u<.4?.22:u<.7?.55:.36,u<.4?.16:u<.7?.14:.8);}else B[k].c.push(q.r*l,q.g*l,q.b*l);}
-    void S;c={a,b,B:B.map(q=>({m:new Float32Array(q.m),c:new Float32Array(q.c)}))};if(this.U.size>700)this.U.clear();this.U.set(key,c);return c;}
+    void S;c={a,b,B:B.map(q=>({m:new Float32Array(q.m),c:new Float32Array(q.c)}))};if(this.U.size>700)this.prune(this.U,16384,12,90);this.U.set(key,c);return c;}
   plant(i,j){const S=1.5,x=(i+.5+(H1(i,j,9)-.5)*.9)*S,z=(j+.5+(H1(i,j,10)-.5)*.9)*S,d=this.dens(x,z,1);if(d<=0)return null;const f=fbm(x*.07+3,z*.07),r=H1(i,j,11);if(r>d*(.42+.56*ss(.34,.58,f)))return null;if(meshH(this.map,x,z)<.35)return null;const u=H1(i,j,12),k=u<.42?0:u<.80?1:u<.812?2:3;return {x,z,k,s:k===0?.8+r*1.5:k===1?.65+r*1.1:k===2?.4+r*.4:.6+r*.8};}
   // how well the plants round a point hide somebody who crouches: 0 … 1
   cover(x,z){let s=0;const a=Math.floor(x/1.5),b=Math.floor(z/1.5);for(let i=a-1;i<=a+1;i++)for(let j=b-1;j<=b+1;j++){const p=this.plant(i,j);if(p){const d=Math.hypot(p.x-x,p.z-z);s+=Math.max(0,1-d/(1.1+p.s*.55))*(p.k===3?.4:p.k===2?.5:1);}}return Math.min(1,s*.85);}
@@ -51,7 +53,7 @@ export class Wood{
   push(p,r){let hit=false;this.near(p.x,p.z,r,t=>{if(p.y>t.y+t.H-1.5)return;const dx=p.x-t.x,dz=p.z-t.z,d=Math.hypot(dx,dz)||1e-3,m=t.r*(t.k===1?1.7:1)+r;if(d<m){p.x=t.x+dx/d*m;p.z=t.z+dz/d*m;hit=t;}});return hit;}
   // is there a clear line, or how many trunks and how much green lie between?
   veil(ax,az,bx,bz){const L=Math.hypot(bx-ax,bz-az),n=Math.ceil(L/3.2);let v=0;for(let i=1;i<n;i++){const t=i/n,x=ax+(bx-ax)*t,z=az+(bz-az)*t;v+=this.dens(x,z,1)>0?.045:0;}return Math.min(1,v);}
-  update(cam,who){VIEW.a.value.copy(cam.position);if(who)VIEW.b.value.copy(who);else VIEW.b.value.set(0,-9e3,0);const e=cam.matrixWorld.elements,fx=-e[8],fz=-e[10],fl=Math.hypot(fx,fz)||1,down=-e[9]<-.75,ang=Math.round(Math.atan2(fx,fz)/.22),cx=cam.position.x,cz=cam.position.z,key=Math.round(cx/9)+','+Math.round(cz/9)+','+ang+down;
+  update(cam,who){VIEW.a.value.copy(cam.position);if(who)VIEW.b.value.copy(who);else VIEW.b.value.copy(cam.position);const e=cam.matrixWorld.elements,fx=-e[8],fz=-e[10],fl=Math.hypot(fx,fz)||1,down=-e[9]<-.75,ang=Math.round(Math.atan2(fx,fz)/.22),cx=cam.position.x,cz=cam.position.z,key=Math.round(cx/9)+','+Math.round(cz/9)+','+ang+down;
     if(key!==this.key){this.key=key;const [r1,r2]=this.R,M=this.M;for(const k in M)M[k].n=0;const a=Math.floor(cx/CS),b=Math.floor(cz/CS),n=Math.ceil(r2/CS)+1,copy=(o,c)=>{for(const k in c){const q=o[k],B=c[k],m=B.c.length/3;if(q.n+m>q.max)continue;q.q.instanceMatrix.array.set(B.m,q.n*16);q.q.instanceColor.array.set(B.c,q.n*3);q.n+=m;}},L=[];
       for(let i=a-n;i<=a+n;i++)for(let j=b-n;j<=b+n;j++){const X=(i+.5)*CS-cx,Z=(j+.5)*CS-cz,d=Math.hypot(X,Z);if(d>r2+CS*.5)continue;if(d>CS*1.25&&!down&&(X*fx+Z*fz)/(d*fl)<.30-CS/d*.9)continue;L.push([d,i,j]);}
       L.sort((p,q)=>p[0]-q[0]);for(const [d,i,j] of L){const c=this.chunk(i,j);copy(M,d<r1?c.n:c.f);}

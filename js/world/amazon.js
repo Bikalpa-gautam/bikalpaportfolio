@@ -23,6 +23,7 @@ const RIV=new Lines([
   {id:'south',v:-.8,wf:wob(15,4,.01),p:[[380,1720],[300,1250],[520,900],[380,640],[430,380],[460,190]]},
   {id:'west',v:-.7,wf:wob(13,4,.01),p:[[-900,1720],[-760,1200],[-980,900],[-760,640],[-640,430]]},
   {id:'oxbow',v:0,wf:wob(24,5,.01),p:[[-760,40],[-790,-90],[-660,-190],[-520,-150],[-480,-10]]},
+  {id:'gut',v:.3,w:13,p:[[232,802],[340,818],[455,790]]},
   {id:'lake',v:0,wf:wob(72,14,.012),p:[[150,780],[215,805]]},
   {id:'pool',v:0,w:32,p:[[POOL[0]-1,POOL[1]],[POOL[0]+1,POOL[1]]]}
 ],14,64);
@@ -40,10 +41,12 @@ const pads=(x,z)=>{for(const p of PADS)if(Math.hypot(x-p.x,z-p.z)<p.r)return p;r
 const CITY=PADS[4],CS=Math.sin(.6),CC=Math.cos(.6),toC=(x,z)=>{const dx=x-CITY.x,dz=z-CITY.z;return [dx*CC-dz*CS,dx*CS+dz*CC];},fromC=(u,v)=>[CITY.x+u*CC+v*CS,CITY.z-u*CS+v*CC];
 const bank=e=>e>=0?Math.min(2.6,.10*e+.03):Math.max(-5.4,.28*e);
 
+// points along a river, swinging from side to side
+export const riverLine=(id,x0,x1,step,side)=>{const l=RIV.L.find(q=>q.id===id).P.filter(p=>Math.min(x0,x1)<p[0]&&p[0]<Math.max(x0,x1));if(x1<x0)l.reverse();const o=[],k=Math.max(1,Math.round(step/14));for(let i=0;i<l.length;i+=k){const a=l[Math.max(0,i-1)],b=l[Math.min(l.length-1,i+1)],m=Math.hypot(b[0]-a[0],b[1]-a[1])||1,q=(o.length%2?1:-1)*side*(o.length?1:0);o.push([l[i][0]-(b[1]-a[1])/m*q,l[i][1]+(b[0]-a[0])/m*q]);}return o;};
 export const AMAZON={
   id:'amazon',name:'Amazon',size:3200,res:520,bound:1500,own:true,wild:true,hedge:'#3f5a2a',lat:3,windDir:2.2,windBase:1.1,cloud:.55,
   spawn:[196,-60],yaw:.15,rivers:RIV.L.map(r=>({P:r.P,id:r.id})),trails:PATH.L.map(r=>r.P),fallAt:POOL,
-  goto:[['River station',[196,-60]],['Village',[58,732]],['Treetop walk',[-60,-494]],['Waterfall',[664,-650]],['Stone city',[-752,-722]]],
+  goto:[['River station',[196,-60]],['Village',[58,732]],['Treetop walk',[-60,-494]],['Waterfall',[664,-650]],['Table mountain',[800,-850]],['Stone city',[-752,-722]]],
   river:(x,z)=>RIV.near(x,z),open:(x,z)=>!!pads(x,z)||(PATH.near(x,z)||{e:9}).e<3,
   water(x,z){return this.height(x,z)<-.1;},
   current(x,z,o){const r=RIV.near(x,z);if(r&&r.e<0){const v=RIV.L[r.k].v*ss(0,-8,r.e);o[0]=r.tx*v;o[1]=r.tz*v;}else o[0]=o[1]=0;},
@@ -182,7 +185,7 @@ function city(scene,ctx,map){const g=new THREE.Group(),y=CITY.y,ry=.6,S=ctx.soli
   const m=new THREE.Group(),[mx,mz]=fromC(0,-8.5);m.position.set(mx,y+ct+1.72,mz);m.rotation.y=ry;add(m,new THREE.SphereGeometry(.42,20,14).scale(1,1.12,.55),au,0,0,0);for(const e of [-1,1]){add(m,new THREE.SphereGeometry(.1,10,8),coat('#1f8f7a',{roughness:.15}),e*.17,.1,.18);add(m,new THREE.ConeGeometry(.13,.26,8),au,e*.3,.46,0).rotation.z=-e*.3;add(m,new THREE.ConeGeometry(.03,.16,6).rotateX(Math.PI),coat('#efe6d2'),e*.1,-.32,.2);add(m,new THREE.TorusGeometry(.13,.025,6,16),au,e*.17,.1,.17);}add(m,new THREE.SphereGeometry(.09,10,8),au,0,-.05,.24);for(let i=0;i<13;i++){const a=mix(-.35,3.49,i/12);add(m,new THREE.ConeGeometry(.05,.24,5),au,Math.cos(a)*.52,Math.sin(a)*.56,-.05).rotation.z=a-1.571;}scene.add(m);ctx.mask={g:m,x:mx,y:y+ct+1.7,z:mz,top:y+ct};
   ctx.upd.push((t,dt,pl,env)=>{m.position.y=y+ct+1.72+Math.sin(t*1.2)*.03;au.emissive&&au.emissive.setRGB(.10*env.night,.07*env.night,.02*env.night);});
   // the square: slabs, standing stones, broken columns, side buildings, a gate
-  {const p=add(g,new THREE.BoxGeometry(50,.24,48),flags('#7f8269',2.2,{snow:0}),...(()=>{const [x,z]=fromC(0,58);return [x,y-.02,z];})(),ry);p.receiveShadow=true;}
+  {const p=add(g,new THREE.BoxGeometry(50,.24,48),ashlar('#8a8d74',{span:3.2}),...(()=>{const [x,z]=fromC(0,58);return [x,y-.02,z];})(),ry);p.receiveShadow=true;}
   for(let i=0;i<8;i++){const e=i%2?1:-1,v=42+(i>>1)*11,h=[3.4,2.6,3.9,1.6,3.2,3.7,2.2,3][i];const o=B(e*17,v,1.5,h,.6,0,i%3?st:s2);o.rotation.z=(rnd()-.5)*.16;for(let k=0;k<h/.7-1;k++)B(e*17,v+.0,1.2,.34,.7,.35+k*.7,dk,0,0);}
   for(const e of [-1,1]){B(e*46,32,20,3.6,26,0,st);B(e*46,32,20.8,.5,26.8,3.6,dk);B(e*46,32,12,3.4,18,4.1,s2);B(e*46,32,12.8,.5,18.8,7.5,dk);for(let k=0;k<5;k++)B(e*35.4,21+k*5.4,.5,2.3,2,.6,s2,0,0);}
   for(const e of [-1,1]){B(e*5.4,86,3,6.4,3,0,st);B(e*5.4,86,3.7,.6,3.7,6.4,dk);}B(0,86,14.6,1.5,2.6,7,s2,0,0);B(0,86,9,1,2.2,8.5,dk,0,0);for(let i=0;i<10;i++){const u=(i%2?1:-1)*(23+rnd()*3),v=38+i*4.4,h=1+rnd()*3.4,[x,z]=fromC(u,v),c=add(g,new THREE.CylinderGeometry(.55,.62,h,12),i%2?st:s2,x,y+h/2,z);c.rotation.z=(rnd()-.5)*.08;S.add(x,z,.5,.5,0,y-1,y+h);}

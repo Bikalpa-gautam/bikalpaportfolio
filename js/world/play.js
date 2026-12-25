@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import {meshH,mix,ss,add,bake,std as std0,rnd} from './common.js?v=16';
 import {runLine} from './zermatt.js?v=16';
 import {zRiver,tx,shore,HB,LIND,CHINA,seti,LAKE,PISTE} from './maps.js?v=16';
+import {riverLine} from './amazon.js?v=16';
 import {person,spot} from './extras.js?v=16';
 import {WORK} from './content.js?v=16';
 // Things to do. Progress lives in this browser only (localStorage), nothing is sent anywhere.
@@ -12,6 +13,8 @@ export const RACES=[
   {id:'slalom',map:'alps',kind:'ski',name:'Slalom',r:4.6,medals:[54,64,80],pts:()=>runLine('race',36,6.5,.03,.96)},
   {id:'wall',map:'alps',kind:'ski',name:'The Wall',r:8,medals:[72,86,108],pts:()=>runLine('wall',84,0,.015,.96)},
   {id:'glacier',map:'alps',kind:'board',name:'Glacier by snowboard',r:6,medals:[42,50,62],pts:()=>runLine('glacier',58,7,.02,.95)},
+  {id:'rio',map:'amazon',kind:'jetski',name:'Up the river',r:11,at:[200,-37],medals:[62,72,90],pts:()=>riverLine('main',150,-880,72,20)},
+  {id:'table',map:'amazon',kind:'fly',name:'Down from the table mountain',r:13,at:[806,-842],medals:[47,56,74],pts:()=>[[776,-770,236],[735,-682,206],[690,-590,176],[640,-480,146],[560,-366,116],[470,-262,90],[380,-182,66],[300,-120,46],[240,-84,28]]},
   {id:'lake',map:'zurich',kind:'roadster',name:'Bahnhofstrasse to the Seedamm',r:7,medals:[34,41,55],pts:()=>[[tx(-96),-96],[tx(-60),-60],[tx(-24),-24],[tx(6),6],[-26,28],...[[0,.16],[0,.42],[0,.72],[1,.05],[1,.3],[1,.55],[1,.8],[2,.05],[2,.3],[2,.55],[2,.8]].map(([i,t])=>shore(i,t,1,27))]},
   {id:'steam',map:'zurich',kind:'boat',name:'Down the lake',r:9,medals:[57,65,82],pts:()=>[[0,.36,.2],[0,.6,-.5],[0,.85,.5],[1,.12,-.5],[1,.35,.5],[1,.58,-.5],[1,.8,.5],[2,.05,-.4],[2,.3,.4],[2,.55,-.3],[2,.8,0]].map(([i,t,s])=>{const w=mix([8,55,62,48][i],[55,62,48,12][i],t);return shore(i,t,Math.sign(s)||1,-w+Math.abs(s)*w*.9);})},
   {id:'downhill',map:'zurich',kind:'ski',name:'Glärnisch downhill',r:7,medals:[33,40,54],pts:()=>PISTE.map(([x,z])=>[x,z])},
@@ -39,7 +42,7 @@ export class Play{
   attach(scene,ctx,map){this.scene=scene;this.ctx=ctx;this.map=map;this.race=null;this.fare=null;this.pin=null;this.route=null;this.graph=null;this.marks=[];this.shots.length=0;
     const beam=(c,r,h)=>{const g=new THREE.CylinderGeometry(r,r,h,18,1,true);g.translate(0,h/2,0);const m=new THREE.Mesh(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{c:{value:new THREE.Color(c).convertLinearToSRGB()},k:{value:1}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform vec3 c;uniform float k;varying vec2 v;void main(){gl_FragColor=vec4(c*pow(1.-v.y,2.2)*.2*k,1.);}'}));m.renderOrder=3;m.frustumCulled=false;return m;};this.beamOf=beam;
     // starts
-    this.starts=RACES.filter(r=>r.map===map.id).map(r=>{const pts=r.pts(map),[x,z,y]=pts[0],air=y!==undefined,[X,Z]=air||r.kind==='boat'?(r.kind==='boat'?this.shoreOf(x,z):[x,z]):[x,z];const at=r.id==='towers'?[-622,170]:null,sx=at?at[0]:air?(r.id==='himal'?412:r.id==='phewa'?-58:-198):X,sz=at?at[1]:air?(r.id==='himal'?-60:r.id==='phewa'?-120:-30):Z,g=new THREE.Group();g.position.set(sx,this.h.gh(sx,sz)+.12,sz);
+    this.starts=RACES.filter(r=>r.map===map.id).map(r=>{const pts=r.pts(map),[x,z,y]=pts[0],air=y!==undefined,[X,Z]=air||r.kind==='boat'?(r.kind==='boat'?this.shoreOf(x,z):[x,z]):[x,z];const at=r.at||(r.id==='towers'?[-622,170]:null),sx=at?at[0]:air?(r.id==='himal'?412:r.id==='phewa'?-58:-198):X,sz=at?at[1]:air?(r.id==='himal'?-60:r.id==='phewa'?-120:-30):Z,g=new THREE.Group();g.position.set(sx,this.h.gh(sx,sz)+.12,sz);
       const ring=add(g,new THREE.TorusGeometry(1.9,.13,6,30),std(ACC,{emissive:0xd9633b,emissiveIntensity:.7}),0,.1,0);ring.rotation.x=Math.PI/2;g.add(beam(ACC,1.8,16));const fl=new THREE.Group();fl.position.y=2.5;add(fl,new THREE.CylinderGeometry(.05,.05,2.2,5),std('#1d2230'),-.6,0,0);for(let i=0;i<4;i++)for(let j=0;j<3;j++)add(fl,new THREE.BoxGeometry(.32,.32,.05),std((i+j)%2?'#1d2230':'#f4efe6'),-.4+i*.32,.94-j*.32,0);bake(fl);g.add(fl);scene.add(g);return {r,pts,x:sx,z:sz,y:g.position.y,g,fl};});
     // blueprints
     this.sheets=(SHEETS[map.id]||[]).map(([i,x,z,k])=>{if(k===1&&map.id==='zurich'&&x===0)x=zRiver(z);if(k===2)x=seti(z);const y=k===2?10:this.h.gh(x,z,k?6:1e9),g=new THREE.Group();g.position.set(x,y+1.15,z);const p=add(g,new THREE.CylinderGeometry(.17,.17,1.15,12),std('#3568a8',{emissive:0x2a5fae,emissiveIntensity:.5}),0,0,0);p.rotation.z=1.15;for(const s of [-1,1]){const e=add(g,new THREE.CylinderGeometry(.19,.19,.09,12),std('#f4efe6'),s*.52*Math.sin(1.15),-s*.52*Math.cos(1.15)*-1,0);e.rotation.z=1.15;e.position.set(-s*.55*Math.sin(1.15),s*.55*Math.cos(1.15),0);}g.add(beam('#5f9be8',.55,9));g.children[g.children.length-1].position.y=-1;scene.add(g);g.visible=!S.b[i];return {i,g,x,y,z};});
@@ -72,10 +75,10 @@ export class Play{
   festival(x,y,z,n=26){for(let i=0;i<n;i++)this.shots.push([i*.42+Math.random()*.3,x+(Math.random()-.5)*150,y+Math.random()*50,z+(Math.random()-.5)*150]);}
 
   /* ---------- the way there ---------- */
-  net(){if(this.graph)return this.graph;const N=[],P=new THREE.Vector3(),H=new Map();for(const {curve,L,w} of this.ctx.roads.curves){if(w<3.4)continue;const n=Math.ceil(L/9);let prev=-1;for(let i=0;i<=n;i++){curve.getPointAt(i/n,P);const id=N.length;N.push({x:P.x,z:P.z,e:[]});if(prev>=0&&!(meshH(this.map,P.x,P.z)<-.6&&!this.bridged(P.x,P.z))){N[id].e.push(prev);N[prev].e.push(id);}prev=id;}}
+  net(){if(this.graph)return this.graph;const N=[],P=new THREE.Vector3(),H=new Map();for(const {curve,L,w} of this.ctx.roads.curves){if(w<(this.map.wild?0:3.4))continue;const n=Math.ceil(L/9);let prev=-1;for(let i=0;i<=n;i++){curve.getPointAt(i/n,P);const id=N.length;N.push({x:P.x,z:P.z,e:[]});if(prev>=0&&!(meshH(this.map,P.x,P.z)<-.6&&!this.bridged(P.x,P.z))){N[id].e.push(prev);N[prev].e.push(id);}prev=id;}}
     N.forEach((q,i)=>{const k=(q.x>>4)*4096+(q.z>>4);(H.get(k)||H.set(k,[]).get(k)).push(i);});N.forEach((q,i)=>{for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const j of H.get(((q.x>>4)+a)*4096+(q.z>>4)+b)||[])if(j>i&&Math.hypot(N[j].x-q.x,N[j].z-q.z)<12&&!q.e.includes(j)){q.e.push(j);N[j].e.push(i);}});return this.graph=N;}
   bridged(x,z){return this.ctx.plat.some(p=>this.h.player.platY(p,x,z)!==null);}
-  path(x,z,X,Z){const N=this.net(),near=(a,b)=>{let k=0,d=1e9;N.forEach((q,i)=>{const e=Math.hypot(q.x-a,q.z-b);if(e<d&&q.e.length){d=e;k=i;}});return k;},s=near(x,z),t=near(X,Z),D=new Float64Array(N.length).fill(1e9),B=new Int32Array(N.length).fill(-1),done=new Uint8Array(N.length),q=[[0,s]];D[s]=0;
+  path(x,z,X,Z){const N=this.net();if(!N.length)return [[x,z],[X,Z]];const near=(a,b)=>{let k=0,d=1e9;N.forEach((q,i)=>{const e=Math.hypot(q.x-a,q.z-b);if(e<d&&q.e.length){d=e;k=i;}});return k;},s=near(x,z),t=near(X,Z),D=new Float64Array(N.length).fill(1e9),B=new Int32Array(N.length).fill(-1),done=new Uint8Array(N.length),q=[[0,s]];D[s]=0;
     const up=e=>{let i=q.length;q.push(e);while(i){const p=i-1>>1;if(q[p][0]<=e[0])break;q[i]=q[p];i=p;}q[i]=e;},pop=()=>{const r=q[0],e=q.pop();if(q.length){let i=0;for(;;){let c=i*2+1;if(c>=q.length)break;if(c+1<q.length&&q[c+1][0]<q[c][0])c++;if(q[c][0]>=e[0])break;q[i]=q[c];i=c;}q[i]=e;}return r;},hx=N[t].x,hz=N[t].z;
     while(q.length){const u=pop()[1];if(done[u])continue;done[u]=1;if(u===t)break;for(const v of N[u].e){const d=D[u]+Math.hypot(N[v].x-N[u].x,N[v].z-N[u].z);if(d<D[v]){D[v]=d;B[v]=u;up([d+Math.hypot(N[v].x-hx,N[v].z-hz),v]);}}}
     if(D[t]>1e8)return [[x,z],[X,Z]];const out=[];for(let k=t;k>=0;k=B[k])out.push([N[k].x,N[k].z]);out.reverse();out.push([X,Z]);return out;}
