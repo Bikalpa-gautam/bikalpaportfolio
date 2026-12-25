@@ -35,15 +35,19 @@ The front page is a three.js world (three 0.170 from jsDelivr) with three places
 | `js/world/people.js` | Passers-by: walk up to someone and they stop, turn to you and say hello (Grüezi, Hoi, Sali zäme… in Zürich; Namaste, K cha?… in Pokhara); walk into them and they say sorry (Äxgüsi, Entschuldigung; Maaf paun, Bato herera hidnus). Spoken with the browser's own voices when sound is on, a Nepali or Hindi voice for Pokhara where the device has one |
 | `js/world/gate.js` | The entry screen: the name as a spring lattice |
 | `js/world/player.js` | Walker and paramotor wing (banked turns, sink polar, thermals and ridge lift from `app.js`, wind drift) |
-| `js/world/content.js` | Work list and generative covers |
+| `js/world/content.js` | Work list (used by `work.html`, the hall at ETH and the passport) and the covers for projects without a picture |
+| `work.html`, `js/world/voyage.js` | Work as a voyage: scrolling sails a small boat past nine islands from the golden hour into the night of Naya Bay, one working model per project. `work.html#4` goes straight to the fourth. Without motion or WebGL it is a plain page |
+| `js/world/isles.js`, `js/world/sky.js`, `css/voyage.css` | What Work and Lab share with the open world: its sky, sea, clouds, light and effects, and one look for words, pills and dots |
 | `cv.html`, `js/world/cvflight.js` | The CV as a flight: scrolling glides the same wing down a valley, one turnpoint per entry, from a morning launch to a sunset landing. Without motion (or without WebGL) it is a plain page; printing gives an A4 CV from the same data |
-| `lab.html`, `css/lab.css`, `js/lab-*.js`, `js/lab/` | Four low-poly dioramas in the world's light: a three-storey frame on a plinth, a footbridge over a stream cut out of the ground, El Uvito as a terrain model that fills with water, and a balcony load test. `js/lab/stage.js` is the shared renderer and light, `js/lab/block.js` builds the cut-out ground with its soil layers |
+| `lab.html`, `css/lab.css`, `js/lab-*.js`, `js/lab/` | A lagoon by day with four islands, one experiment on each: a three-storey frame, a footbridge over a channel, El Uvito as a terrain model that fills with water, and a balcony load test. `js/lab/stage.js` holds the lagoon and the camera that travels between them |
 
 Controls: WASD or arrows to walk, drive or steer, drag to look, Shift to run (or go down), Space to jump, brake or climb, **E** to use what is next to you or get out, **F** for the wing, **G** to dig and build, H horn, R next song, J phone, Shift in a car nitro, C camera distance, P photo, T time, N weather, X the whole map, B passport, M menu. Click the minimap for the whole map, a name to go there, anywhere else to drop a pin. While building: click to dig, right click or E to place, 1 to 9 or the wheel to choose, Q for all blocks and the house plans, G or Esc to stop. A bed is a home: it appears in the menu, and E at the bed sleeps until morning. A gamepad works too, and touch devices get a joystick and buttons.
 
 Progress (stamps, medals, ghosts, blueprints, everything dug and built) is kept in the visitor's own browser with `localStorage`. For visitors nothing is sent anywhere; the only outside call the world makes is to Open-Meteo for the current weather, after a click on one of the clocks. Friends who sign in also store their look, home, messages and progress on the street server (see `server/README.md`).
 
 After changing any module, raise the `?v=` number in **every** import and in the HTML files together. Two different numbers would load `common.js` twice and split the shared wind, snow and sky.
+
+Work, Lab and CV are pages of their own. The world keeps the place, hour, weather and sound in the session when one leaves, and `./#back` returns to that spot without the entry screen.
 
 The sun follows a day cycle (one hour every 50 s by day, 24 s by night) from each place's latitude. Thermals only work while the sun is up, and wind direction and gusts change slowly; trees, flags, smoke, boats, clouds and the wing all respond to it. Cumulus clouds sit on top of the thermals, drifted downwind like the rising air.
 

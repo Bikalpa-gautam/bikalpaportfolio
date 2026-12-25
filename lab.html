@@ -5,31 +5,29 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Lab — Bikalpa Gautam</title>
 <meta name="description" content="Small engineering models you can play with: a three-storey frame, a footbridge, the El Uvito valley and a balcony you can overload.">
-<meta name="theme-color" content="#e8ecea">
+<meta name="theme-color" content="#a9c9e4">
 <meta property="og:title" content="Lab — Bikalpa Gautam">
 <meta property="og:image" content="https://www.bikalpagautam.com.np/assets/og.jpg">
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/lab.css?v=10">
+<link rel="stylesheet" href="css/voyage.css?v=11">
+<link rel="stylesheet" href="css/lab.css?v=11">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
 </head>
-<body>
-<header class="top"><a href="./">← World</a><a href="cv.html">CV</a></header>
+<body class="noon">
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="veil" aria-hidden="true"></div>
+<header class="top"><a href="./#back">← World</a><nav><a href="work.html">Work</a><a href="lab.html" aria-current="page">Lab</a><a href="cv.html">CV</a></nav></header>
 
-<section class="hero">
+<section class="hero lab-hero">
   <h1>Lab</h1>
-  <nav class="index" aria-label="Models">
-    <a href="#frame-lab"><i>01</i>Three floors</a>
-    <a href="#bridge-lab"><i>02</i>Footbridge</a>
-    <a href="#terrain-lab"><i>03</i>El Uvito</a>
-    <a href="#balcony-lab"><i>04</i>Load test</a>
-  </nav>
+  <nav class="index" aria-label="Experiments"><a href="#frame-lab">Three floors</a><a href="#bridge-lab">Footbridge</a><a href="#terrain-lab">El Uvito</a><a href="#balcony-lab">Load test</a></nav>
 </section>
 
 <section class="lab" id="frame-lab">
-  <canvas class="scene" id="frame-canvas" role="img" aria-label="A three-storey frame on a plinth. Drag a floor sideways and let go."></canvas>
-  <div class="panel">
+  <div class="scene" role="img" aria-label="A three-storey frame on a plinth. Drag a floor sideways and let go."></div>
+  <div class="desk">
     <h2>Three floors</h2>
     <p class="lede">Pull a floor and let go.</p>
     <div class="freqs">
@@ -46,8 +44,8 @@
 </section>
 
 <section class="lab" id="bridge-lab">
-  <canvas class="scene" id="bridge-canvas" role="img" aria-label="A footbridge over a stream with a walker crossing it."></canvas>
-  <div class="panel">
+  <div class="scene" role="img" aria-label="A footbridge over a stream with a walker crossing it."></div>
+  <div class="desk">
     <h2>Footbridge</h2>
     <p class="lede">Set the walker’s pace.</p>
     <div class="big"><b id="bridge-d">×1.0</b><span>amplification</span></div>
@@ -66,8 +64,8 @@
 </section>
 
 <section class="lab" id="terrain-lab">
-  <canvas class="scene" id="terrain-canvas" role="img" aria-label="A model of the El Uvito valley with a water level and buildings."></canvas>
-  <div class="panel">
+  <div class="scene" role="img" aria-label="A model of the El Uvito valley with a water level and buildings."></div>
+  <div class="desk">
     <h2>El Uvito</h2>
     <p class="lede">Raise the water. Change the year.</p>
     <div class="big"><b id="wl-big">0</b><span id="uv-under"></span></div>
@@ -79,8 +77,8 @@
 </section>
 
 <section class="lab" id="balcony-lab">
-  <canvas class="scene" id="balcony-canvas" role="img" aria-label="A house with a concrete balcony. Things you add land on it and it sags."></canvas>
-  <div class="panel">
+  <div class="scene" role="img" aria-label="A house with a concrete balcony. Things you add land on it and it sags."></div>
+  <div class="desk">
     <h2>Load test</h2>
     <p class="lede">Put things on the balcony.</p>
     <div class="big"><b id="bal-u">0%</b><span id="bal-kg">of what it can take</span></div>
@@ -90,13 +88,18 @@
   </div>
 </section>
 
-<footer><a href="./">← World</a><a href="cv.html">CV</a></footer>
+<noscript><p style="position:relative;padding:40px">This page needs JavaScript. Here is the <a href="cv.html">CV</a>.</p></noscript>
 <script type="module">
-const r=matchMedia('(prefers-reduced-motion: reduce)').matches;
-for(const [id,f] of [['frame-lab','lab-frame'],['bridge-lab','lab-bridge'],['terrain-lab','lab-terrain'],['balcony-lab','lab-balcony']]){
-  const el=document.getElementById(id);
-  const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();import(`./js/${f}.js?v=10`).then(m=>m.mount(r)).then(ok=>{if(ok===false)el.classList.add('nogl');}).catch(err=>{console.error(err);el.classList.add('nogl');});}},{rootMargin:'600px 0px'});io.observe(el);
-}
+import {lagoon} from './js/lab/stage.js?v=11';
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches,secs=[...document.querySelectorAll('.hero,.lab')];
+// where the page is, counted in islands: 0 the overview, 1 the first experiment …
+const progress=()=>{const y=scrollY;let i=0;while(i<secs.length-1&&secs[i+1].offsetTop<=y+1)i++;const a=secs[i].offsetTop,b=i<secs.length-1?secs[i+1].offsetTop:a+innerHeight;return Math.min(secs.length-1,i+(y-a)/(b-a));};
+const see=()=>{const f=progress();document.body.classList.toggle('far',f<.5);secs.forEach((s,i)=>s.classList.toggle('here',Math.abs(f-i)<.5));};addEventListener('scroll',see,{passive:true});see();
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||e.target.matches('input'))return;const k=e.key;if(k==='Escape'){location.href='./#back';return;}const d=k==='ArrowRight'||k==='j'?1:k==='ArrowLeft'||k==='k'?-1:0;if(!d)return;e.preventDefault();secs[Math.max(0,Math.min(secs.length-1,Math.round(progress())+d))].scrollIntoView({behavior:'smooth'});});
+const S=lagoon(document.querySelector('#sky'),{progress,still});
+if(S){const M=await Promise.all(['frame','bridge','terrain','balcony'].map(f=>import(`./js/lab-${f}.js?v=11`)));
+  for(const m of M){try{const r=m.mount(still);if(r&&r.catch)r.catch(console.error);}catch(e){console.error(e);}}S.go();document.body.classList.add('on-air');}
+else document.body.classList.add('nogl');
 </script>
 </body>
 </html>

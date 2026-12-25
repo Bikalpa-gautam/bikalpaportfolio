@@ -1,10 +1,10 @@
 import * as THREE from 'three';
-import {SERVER} from '../server.js?v=10';
-import {crew,Person,SKIN,HAIR} from './human.js?v=10';
-import {model,KIND} from './vehicles.js?v=10';
-import {PLANS,ID} from './build.js?v=10';
-import {PLOTS,plotAt} from './naya.js?v=10';
-import {ss} from './common.js?v=10';
+import {SERVER} from '../server.js?v=11';
+import {crew,Person,SKIN,HAIR} from './human.js?v=11';
+import {model,KIND} from './vehicles.js?v=11';
+import {PLANS,ID} from './build.js?v=11';
+import {PLOTS,plotAt} from './naya.js?v=11';
+import {ss} from './common.js?v=11';
 // The friends' side of the world: signing in, seeing each other move, homes that everybody on the street sees, talking.
 // Without a server address none of this is shown and the world works as before.
 const LOCAL_=/^http:\/\/localhost:\d+$/,KEY='bg-friends',SIN=[0,1,0,-1],COS=[1,0,-1,0];

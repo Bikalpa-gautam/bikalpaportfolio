@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Work — Bikalpa Gautam</title>
+<meta name="description" content="Projects by Bikalpa Gautam, civil engineer at ETH Zürich, as a voyage from island to island.">
+<meta name="theme-color" content="#5b5aa0">
+<meta property="og:title" content="Work — Bikalpa Gautam">
+<meta property="og:description" content="Nine projects, nine islands.">
+<meta property="og:url" content="https://www.bikalpagautam.com.np/work.html">
+<meta property="og:image" content="https://www.bikalpagautam.com.np/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/voyage.css?v=11">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+</head>
+<body class="dusk">
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="veil" aria-hidden="true"></div>
+<header class="top"><a href="./#back">← World</a><nav><a href="work.html" aria-current="page">Work</a><a href="lab.html">Lab</a><a href="cv.html">CV</a></nav></header>
+<section id="intro" class="panel"><h1>Work</h1><div class="cue" aria-hidden="true"></div></section>
+<div id="stage" class="panel" aria-live="polite"></div>
+<section id="outro" class="panel" aria-hidden="true">
+  <h2>Naya Bay</h2>
+  <div class="btns"><a href="./#back">Go ashore</a><button type="button" id="again">Sail again</button></div>
+</section>
+<nav id="track" aria-label="Projects"></nav>
+<div id="runway"></div>
+<div id="static"></div>
+<noscript><p style="position:relative;padding:40px">This page needs JavaScript. Here is the <a href="cv.html">CV</a>.</p></noscript>
+<script type="module">
+import {WORK} from './js/world/content.js?v=11';
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const html=w=>`<p class="when">${esc(w.y||'ETH Zürich')}</p><h2${w.t.length>24?' class="long"':''}>${esc(w.t)}</h2><p class="d">${esc(w.d)}</p>${w.l.length?`<div class="gos">${w.l.map(([t,h])=>`<a class="go" href="${h}"${h.startsWith('http')?' target="_blank" rel="noopener"':''}>${esc(t)}</a>`).join('')}</div>`:''}`;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,n=WORK.length;
+const goStatic=()=>{document.body.classList.add('static');$('#static').innerHTML=WORK.map(w=>`<section><div class="entry">${html(w)}</div></section>`).join('');};
+
+/* ---------- scroll as distance sailed ---------- */
+const {SEG,D0,startVoyage}=await import('./js/world/voyage.js?v=11').catch(e=>{console.error(e);return {SEG:138,D0:118};});
+const D=D0+(n-1)*SEG+158,sOf=i=>D0+i*SEG,runway=$('#runway'),track=$('#track'),maxScroll=()=>Math.max(1,document.documentElement.scrollHeight-innerHeight);
+runway.style.height=(n+2.4)*86+'vh';runway.innerHTML='<b style="top:0"></b>'+WORK.map((_,i)=>{const f=sOf(i)/D*100;return `<b style="top:calc(${f}% - ${f}vh)"></b>`;}).join('');
+track.innerHTML=WORK.map((w,i)=>`<button type="button" data-i="${i}" data-t="${esc(w.t)}" aria-label="${esc(w.t)}"></button>`).join('');
+const to=(s,b='smooth')=>scrollTo({top:s/D*maxScroll(),behavior:b}),dots=[...track.children];
+track.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)to(sOf(+b.dataset.i));});$('#again').onclick=()=>to(0);
+addEventListener('keydown',e=>{if(reduced||e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key;if(k==='Escape'){location.href='./#back';return;}const f=k==='ArrowRight'||k==='j'||k==='d',b=k==='ArrowLeft'||k==='k'||k==='a';if(!f&&!b)return;e.preventDefault();
+  const i=Math.round((scrollY/maxScroll()*D-D0)/SEG),q=f?Math.min(n,i+1):Math.max(-1,i-1);to(q<0?0:q>=n?D:sOf(q));});
+let cur=-2;
+function show(i){if(i===cur)return;const stage=$('#stage');stage.querySelectorAll('.entry').forEach(el=>{el.classList.remove('in');el.classList.add('out');setTimeout(()=>el.remove(),500);});
+  if(i>=0&&i<n){const el=document.createElement('div');el.className='entry';el.innerHTML=html(WORK[i]);stage.append(el);requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('in')));}
+  dots.forEach((d,k)=>{d.classList.toggle('on',k===i);d.classList.toggle('done',k<i);});$('#intro').classList.toggle('off',i!==-1);$('#outro').classList.toggle('on',i===n);$('#outro').setAttribute('aria-hidden',i!==n);cur=i;}
+const at=s=>s<D0-SEG*.5?-1:s>sOf(n-1)+SEG*.6?n:Math.max(0,Math.min(n-1,Math.round((s-D0)/SEG)));
+// a link such as work.html#4 goes straight to that island
+const first=/^#[1-9]$/.test(location.hash)?+location.hash.slice(1)-1:-1;if(first>=0&&first<n&&!reduced)to(sOf(first),'instant');
+if(reduced)goStatic();else show(first>=0?first:-1);
+setTimeout(()=>{let ok=false;try{ok=startVoyage($('#sky'),{D,n,still:reduced,progress:()=>reduced?sOf(4)-40:scrollY/maxScroll()*D,onWaypoint:s=>{if(!reduced)show(at(s));}});}catch(e){console.error(e);}
+  if(ok)document.body.classList.add('on-air');else if(!reduced)goStatic();},60);
+</script>
+</body>
+</html>

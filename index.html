@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Bikalpa Gautam</title>
 <meta name="description" content="Bikalpa Gautam, civil engineer at ETH Zürich.">
 <meta name="theme-color" content="#e8ecea">
@@ -16,9 +16,9 @@
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/world.css?v=10">
+<link rel="stylesheet" href="css/world.css?v=11">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
-<script type="module" src="js/world/app.js?v=10"></script>
+<script type="module" src="js/world/app.js?v=11"></script>
 </head>
 <body>
 <canvas id="world" aria-label="Zürich and Pokhara in 3D"></canvas>
@@ -80,7 +80,7 @@
   <div class="menu-inner">
     <div class="m-left">
       <div class="m-places"><a href="#" data-go="naya">Naya Bay</a><a href="#" data-go="zurich">Zürich</a><a href="#" data-go="pokhara">Pokhara</a></div>
-      <div class="m-read"><a href="#" data-go="work">Work</a><a href="#" data-go="passport">Passport</a><a href="cv.html">CV</a><a href="lab.html">Lab</a><a href="#" data-go="contact">Contact</a><a href="#" data-go="ask">Ask</a></div>
+      <div class="m-read"><a href="work.html">Work</a><a href="#" data-go="passport">Passport</a><a href="cv.html">CV</a><a href="lab.html">Lab</a><a href="#" data-go="contact">Contact</a><a href="#" data-go="ask">Ask</a></div>
     </div>
     <div class="m-right">
       <div id="m-goto"></div>
@@ -89,13 +89,6 @@
     </div>
   </div>
 </nav>
-
-<section id="work" aria-label="Work">
-  <button id="w-close" class="x" aria-label="Close">✕</button>
-  <button id="w-back" class="x back" aria-label="Back">←</button>
-  <ol id="w-list"></ol>
-  <div id="w-view"></div>
-</section>
 
 <section id="passport" aria-label="Passport"><div class="pp-in"><header><h1>Passport</h1><b id="pp-n"></b></header><div id="pp-body"></div></div><button id="pp-close" class="x" aria-label="Close">✕</button></section>
 

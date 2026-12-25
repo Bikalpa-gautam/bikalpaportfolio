@@ -1,12 +1,12 @@
 // El Uvito, Medellín: the 2024 terrain (160 × 89, 8-bit between 1883.69 and 2810.54 m) as a model, with a bathtub water level
 // and the building detections for 2010, 2019 and 2021.
 import * as THREE from 'three';
-import {stage,mesh,mat,ACC,bindRange} from './lab/stage.js';
-import {block} from './lab/block.js';
+import {stage,mesh,mat,ACC,bindRange} from './lab/stage.js?v=11';
+import {block} from './lab/block.js?v=11';
 const COLS=160,ROWS=89,ZMIN=1883.69,ZMAX=2810.54,SC=.125,HS=.17*SC*1.15;
 export async function mount(reduced){
   const $=s=>document.querySelector(s);
-  const st=stage($('#terrain-canvas'),{target:[0,1.3,0],dist:39,az:-.5,el:.6,fov:30,shadow:13,sun:[-12,20,8],floorY:-.7,shiftX:.2,narrowFov:1.5});if(!st)return false;
+  const st=stage('terrain',$('#terrain-lab .scene'),{target:[0,1.6,0],dist:37,az:-.5,el:.42,shiftX:.17,narrow:1.5,shiftN:.2});if(!st)return false;
   const [bytes,ov]=await Promise.all([fetch('assets/terrain.bin').then(r=>r.arrayBuffer()),fetch('assets/uvito.json').then(r=>r.json()).catch(()=>null)]);
   const g=new Uint8Array(bytes);if(g.length!==COLS*ROWS)throw Error('terrain size');
   const z=(x,y)=>g[Math.min(ROWS-1,Math.max(0,y|0))*COLS+Math.min(COLS-1,Math.max(0,x|0))];
@@ -41,7 +41,7 @@ export async function mount(reduced){
   bindRange(wl,$('#wl-out'),x=>Math.round(x).toLocaleString('en').replace(',',' ')+' m',()=>{read();st.wake();});
   document.querySelectorAll('#terrain-lab [data-year]').forEach(b=>b.addEventListener('click',()=>setYear(b.dataset.year)));
   // turn it by hand; it turns slowly by itself until touched
-  let auto=!reduced,drag=null;const cv=st.renderer.domElement;
+  let auto=!reduced,drag=null;const cv=st.dom;
   cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,az:st.view.az,el:st.view.el};auto=false;cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing';});
   cv.addEventListener('pointermove',e=>{if(!drag){cv.style.cursor='grab';return;}st.view.az=drag.az-(e.clientX-drag.x)*.008;st.view.el=Math.max(.22,Math.min(1.25,drag.el+(e.clientY-drag.y)*.004));st.wake();});
   const up=()=>{drag=null;cv.style.cursor='grab';};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
