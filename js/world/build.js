@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import {Voxels,BL,ID,PALETTE} from './voxel.js?v=14';
-import {rbox,meshH} from './common.js?v=14';
+import {Voxels,BL,ID,PALETTE} from './voxel.js?v=15';
+import {rbox,meshH} from './common.js?v=15';
 // The hands: looking through one's own eyes, digging, placing, choosing blocks, and house plans that put themselves together.
 const S=[0,1,0,-1],COS=[1,0,-1,0];
 /* ---------- plans: b(x,y,z,block,turn); the front door faces z = 0, the person ---------- */
@@ -78,5 +78,5 @@ export class Builder{
     this.swing=Math.max(0,this.swing-dt*4.6);const g=this.hand,k=Math.sin(this.swing*Math.PI),w=Math.min(1,p.speed/6)*(p.onGround?1:0),b=p.phase;g.position.copy(cam.position);g.quaternion.copy(cam.quaternion);const as=Math.min(1,cam.aspect/1.5);if(this.held.geometry)this.held.visible=as>.6&&!!BL[ID[it]];g.scale.setScalar(as<.6?.62:1);g.translateX((as<.6?.5:.3)*as-k*.12*as+Math.sin(b)*.014*w);g.translateY(-.21-k*.07+Math.abs(Math.cos(b))*.016*w);g.translateZ(-.52-k*.1);g.rotateX(-k*.75);g.rotateY(k*.3);}
 }
 Voxels.prototype.mats=function(){return materials_();};
-import {materials as materials_} from './voxel.js?v=14';
+import {materials as materials_} from './voxel.js?v=15';
 export {BL,ID,PALETTE};

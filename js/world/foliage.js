@@ -1,6 +1,6 @@
-import {lamplit} from './lamp.js?v=14';
+import {lamplit} from './lamp.js?v=15';
 import * as THREE from 'three';
-import {GFX,SEASON,SKY,WIND} from './common.js?v=14';
+import {GFX,SEASON,SKY,WIND} from './common.js?v=15';
 // Trees, palms and grass from pictures of real leaves on light cards (assets/surf/leaves.webp). The cards point outwards from the
 // middle of the crown and are lit as if the crown were round, so that they read as one body with depth.
 const S=8,px=new Uint8Array(S*S*4);for(let i=0;i<S*S;i++)px.set([70,92,42,255],i*4);

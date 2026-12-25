@@ -14,7 +14,7 @@
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/voyage.css?v=14">
+<link rel="stylesheet" href="css/voyage.css?v=15">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
 </head>
 <body class="dusk">
@@ -32,14 +32,14 @@
 <div id="static"></div>
 <noscript><p style="position:relative;padding:40px">This page needs JavaScript. Here is the <a href="cv.html">CV</a>.</p></noscript>
 <script type="module">
-import {WORK} from './js/world/content.js?v=14';
+import {WORK} from './js/world/content.js?v=15';
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const html=w=>`<p class="when">${esc(w.y||'ETH Zürich')}</p><h2${w.t.length>24?' class="long"':''}>${esc(w.t)}</h2><p class="d">${esc(w.d)}</p>${w.l.length?`<div class="gos">${w.l.map(([t,h])=>`<a class="go" href="${h}"${h.startsWith('http')?' target="_blank" rel="noopener"':''}>${esc(t)}</a>`).join('')}</div>`:''}`;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,n=WORK.length;
 const goStatic=()=>{document.body.classList.add('static');$('#static').innerHTML=WORK.map(w=>`<section><div class="entry">${html(w)}</div></section>`).join('');};
 
 /* ---------- scroll as distance sailed ---------- */
-const {SEG,D0,startVoyage}=await import('./js/world/voyage.js?v=14').catch(e=>{console.error(e);return {SEG:138,D0:118};});
+const {SEG,D0,startVoyage}=await import('./js/world/voyage.js?v=15').catch(e=>{console.error(e);return {SEG:138,D0:118};});
 const D=D0+(n-1)*SEG+158,sOf=i=>D0+i*SEG,runway=$('#runway'),track=$('#track'),maxScroll=()=>Math.max(1,document.documentElement.scrollHeight-innerHeight);
 runway.style.height=(n+2.4)*86+'vh';runway.innerHTML='<b style="top:0"></b>'+WORK.map((_,i)=>{const f=sOf(i)/D*100;return `<b style="top:calc(${f}% - ${f}vh)"></b>`;}).join('');
 track.innerHTML=WORK.map((w,i)=>`<button type="button" data-i="${i}" data-t="${esc(w.t)}" aria-label="${esc(w.t)}"></button>`).join('');

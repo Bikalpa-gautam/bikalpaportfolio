@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {meshH,std,rbox,mergeSoft,bake} from './common.js?v=14';
+import {meshH,std,rbox,mergeSoft,bake} from './common.js?v=15';
 // Third-person walker and swimmer with a paramotor wing; in vehicles (mode 'seat') vehicles.js moves the figure. The wing: glide, turn by banking, ride thermals and ridge lift, drift with the wind.
 const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.8,flatShading:true});
 const FS=new THREE.Matrix4().makeScale(1.05,1.05,1.05);
@@ -51,7 +51,7 @@ export class Player{
     if(p==='sit'){L.x=R.x=-1.42;A.x=B.x=-1.05;}else if(p==='astride'){L.x=R.x=-.95;L.z=-.42;R.z=.42;A.x=B.x=-1.1;this.body.rotation.x=.16;}else if(p==='stand'){A.x=B.x=-.75;}else if(p==='ski'){L.x=R.x=-.38;A.x=B.x=-.6;A.z=-.35;B.z=.35;this.body.rotation.x=.34;}else if(p==='hang'){A.x=B.x=-2.95;L.x=.25;R.x=.1;}}
   setMap(map,ctx){this.map=map;this.solids=ctx.solids||null;this.col=ctx.col;this.plat=ctx.plat;this.teleport(map.spawn[0],map.spawn[1],map.yaw);this.camPitch=.2;}
   teleport(x,z,yaw){this.pos.set(x,0,z);this.pos.y=this.ground(x,z,1e9)+.1;this.vel.set(0,0,0);if(yaw!==undefined)this.yaw=this.camYaw=yaw;this.mode='walk';this.wing.visible=false;}
-  platY(p,x,z){
+  platY(p,x,z){if(p.at)return p.at(x,z);
     if(p.seg){const [ax,az,bx,bz]=p.seg,dx=bx-ax,dz=bz-az,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz)));return Math.hypot(x-ax-dx*t,z-az-dz*t)<p.w/2?(p.yf?p.yf(x,z):p.y):null;}
     return x>=p.x0&&x<=p.x1&&z>=p.z0&&z<=p.z1?p.yf?p.yf(x,z):p.y+(p.dy?p.dy(z):0):null;
   }
@@ -98,7 +98,7 @@ export class Player{
     if(this.pos.y>520)this.pos.y=520;
     if(this.mode==='walk'){
             for(const [cx,cz,cr] of this.col){const dx=this.pos.x-cx,dz=this.pos.z-cz;if(Math.abs(dx)>cr+1||Math.abs(dz)>cr+1)continue;const d=Math.hypot(dx,dz),m=cr+.45;if(d<m&&d>1e-4){this.pos.x=cx+dx/d*m;this.pos.z=cz+dz/d*m;}}
-            if(this.solids)this.solids.push(this.pos,.42);
+            if(this.solids)this.solids.push(this.pos,.42,1.7,this.plat.some(p=>p.stair&&this.platY(p,this.pos.x,this.pos.z)!==null)?1.2:.45);
             if(this.walls)this.hitWall=this.walls(this.pos,prev);if(this.vox){this.vox.walls(this.pos,this.vel);const c=this.vox.ceiling(this.pos.x,this.pos.y,this.pos.z);if(c!==null&&this.vel.y>0){this.pos.y=Math.min(this.pos.y,c);this.vel.y=0;}
               if(this.vox.ladderAt(this.pos.x,this.pos.y,this.pos.z)){this.vel.y=inp.jump||inp.y>0?3.4:inp.run||inp.y<0?-3.2:0;this.pos.y=prev.y+this.vel.y*dt;this.climb=true;}else{if(this.climb&&this.vel.y>0&&inp.y>0)this.vel.y=4.6;this.climb=false;}}
     }

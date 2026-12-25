@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import {meshH,mix,ss,add,bake,std as std0,rnd} from './common.js?v=14';
-import {zRiver,tx,shore,HB,LIND,CHINA,seti,LAKE,PISTE} from './maps.js?v=14';
-import {person,spot} from './extras.js?v=14';
-import {WORK} from './content.js?v=14';
+import {meshH,mix,ss,add,bake,std as std0,rnd} from './common.js?v=15';
+import {zRiver,tx,shore,HB,LIND,CHINA,seti,LAKE,PISTE} from './maps.js?v=15';
+import {person,spot} from './extras.js?v=15';
+import {WORK} from './content.js?v=15';
 // Things to do. Progress lives in this browser only (localStorage), nothing is sent anywhere.
 const std=(c,o={})=>std0(c,{dry:true,...o}),ACC='#d9633b';
 export const time=s=>{const m=s/60|0,r=(s-m*60).toFixed(1).padStart(4,'0');return m+':'+r;};
@@ -44,7 +44,7 @@ export class Play{
     {const s=new THREE.Shape();s.moveTo(0,1.15);s.lineTo(.92,-.75);s.lineTo(0,-.32);s.lineTo(-.92,-.75);const g=new THREE.ExtrudeGeometry(s,{depth:.26,bevelEnabled:true,bevelSize:.06,bevelThickness:.06,bevelSegments:1});g.translate(0,0,-.13);g.rotateX(Math.PI/2);g.rotateX(-.75);this.arrow=new THREE.Mesh(g,std(ACC,{emissive:0xd9633b,emissiveIntensity:.55,fog:false}));}this.arrow.visible=false;scene.add(this.arrow);
     this.goal=new THREE.Group();const gr=add(this.goal,new THREE.TorusGeometry(3.4,.16,6,34),std('#f2c84b',{emissive:0xf2c84b,emissiveIntensity:.8}),0,.2,0);gr.rotation.x=Math.PI/2;this.goal.add(beam('#f2c84b',3.2,60));this.goal.visible=false;scene.add(this.goal);
     this.guest=null;this.cool=6;this.count=0;}
-  shoreOf(x,z){for(let k=0;k<900;k++){const a=k*2.4,q=Math.sqrt(k)*2.2,X=x+Math.cos(a)*q,Z=z+Math.sin(a)*q;if(meshH(this.map,X,Z)>.7&&!this.ctx.col.some(([c,d,e])=>Math.hypot(X-c,Z-d)<e+2))return [X,Z];}return [x,z];}
+  shoreOf(x,z){for(let k=0;k<900;k++){const a=k*2.4,q=Math.sqrt(k)*2.2,X=x+Math.cos(a)*q,Z=z+Math.sin(a)*q;if(meshH(this.map,X,Z)>.7&&!(this.ctx.plan||this.ctx.col).some(([c,d,e])=>Math.hypot(X-c,Z-d)<e+2))return [X,Z];}return [x,z];}
 
   // something here to press E on?
   near(p){if(this.race)return null;let b=null,bd=1e9;const t=(d,o)=>{if(d<bd){bd=d;b=o;}};
@@ -79,7 +79,7 @@ export class Play{
   clear(){this.pin=null;this.route=null;this.goal.visible=false;this.arrow.visible=false;}
 
   /* ---------- fares: someone at the kerb with an arm up ---------- */
-  hail(p){const P=new THREE.Vector3(),T=new THREE.Vector3(),cs=this.ctx.roads.curves.filter(c=>c.w>3.9);for(let k=0;k<60;k++){const c=cs[Math.random()*cs.length|0],u=Math.random();c.curve.getPointAt(u,P);const d=Math.hypot(P.x-p.pos.x,P.z-p.pos.z);if(d<45||d>190||meshH(this.map,P.x,P.z)<.8)continue;c.curve.getTangentAt(u,T);const s=Math.random()<.5?-1:1,x=P.x-T.z*(c.w/2+1)*s,z=P.z+T.x*(c.w/2+1)*s,y=meshH(this.map,x,z);if(y<.8||this.ctx.col.some(([a,b,r])=>Math.hypot(x-a,z-b)<r+.6))continue;
+  hail(p){const P=new THREE.Vector3(),T=new THREE.Vector3(),cs=this.ctx.roads.curves.filter(c=>c.w>3.9);for(let k=0;k<60;k++){const c=cs[Math.random()*cs.length|0],u=Math.random();c.curve.getPointAt(u,P);const d=Math.hypot(P.x-p.pos.x,P.z-p.pos.z);if(d<45||d>190||meshH(this.map,P.x,P.z)<.8)continue;c.curve.getTangentAt(u,T);const s=Math.random()<.5?-1:1,x=P.x-T.z*(c.w/2+1)*s,z=P.z+T.x*(c.w/2+1)*s,y=meshH(this.map,x,z);if(y<.8||(this.ctx.plan||this.ctx.col).some(([a,b,r])=>Math.hypot(x-a,z-b)<r+.6))continue;
       const shirts=['#d9633b','#2f6fb3','#f2c84b','#3a9a6a','#9b59b6'],g=person(shirts[Math.random()*5|0],'#2b3340',['#c99a74','#e0b48f','#8a5a3c'][Math.random()*3|0]);add(g,new THREE.BoxGeometry(.3,.44,.2),std('#6b4a35'),.52,.42,0);bake(g,false);g.add(this.beamOf('#f2c84b',.8,12));g.position.set(x,y,z);g.rotation.y=Math.atan2(P.x-x,P.z-z);this.scene.add(g);this.guest={g,x,y,z,t:0};return;}}
   board(){const G=this.guest;this.scene.remove(G.g);this.guest=null;const near=this.map.places.filter(q=>!q.far&&Math.hypot(q.pos[0]-G.x,q.pos[1]-G.z)>120&&Math.hypot(q.pos[0]-G.x,q.pos[1]-G.z)<760&&this.reach(q.pos)),q=near[Math.random()*near.length|0];if(!q)return;const N=this.net();let b=null,bd=1e9;for(const n of N){const d=Math.hypot(n.x-q.pos[0],n.z-q.pos[1]);if(d<bd&&n.e.length){bd=d;b=n;}}
     this.aim(b.x,b.z);const pa=this.path(G.x,G.z,b.x,b.z);let L=0;for(let i=1;i<pa.length;i++)L+=Math.hypot(pa[i][0]-pa[i-1][0],pa[i][1]-pa[i-1][1]);this.fare={q,left:18+L/11,shirt:1};this.h.sfx.chime(0);this.h.toast(q.name);this.h.say('greet');this.h.task(true);}
