@@ -25,7 +25,7 @@ export function weathered(m,k=1){
       vWQ=(modelMatrix*wq).xyz;`);
     sh.fragmentShader='uniform float uSnow,uSnowY,uWet;varying vec3 vWQ;\n'+(on?SURF_GLSL:'')+sh.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
       {vec3 wn=normalize((vec4(normal,0.)*viewMatrix).xyz);
-      ${FE?steel(FE):on?`float dS=distance(cameraPosition,vWQ);if(dS<${GFX.lite?'70.':'240.'}){vec3 T,B;vec2 q=sfP(vWQ,wn,T,B)/${sc.toFixed(2)};float nf=1.-smoothstep(${GFX.lite?'20.,70.':'60.,240.'},dS);vec3 dc=${L===7?`mix(sfC(q,7),sfC(q.yx*.31+.4,7),.55)*(.72+.56*texture(uSC,vec3(q*.047,1.)).g/uSM[1].g)`:`sfC(q,${L})`},dn=sfN(q,${L});
+      ${FE?steel(FE):on?`float dS=distance(cameraPosition,vWQ);if(dS<${GFX.lite?'70.':'240.'}){vec3 T,B;vec2 q=sfP(vWQ,wn,T,B)/${sc.toFixed(2)};float nf=1.-smoothstep(${GFX.lite?'20.,70.':'60.,240.'},dS);vec3 dc=${L===7?`mix(sfH(q,7),sfH(q.yx*.31+.4,7),.5)*(.72+.56*texture(uSC,vec3(q*.047,1.)).g/uSM[1].g)`:`sfC(q,${L})`},dn=sfN(q,${L});
         ${m.userData.whole?`diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*dc,nf);`:`dc=mix(vec3(dot(dc,vec3(.3333))),dc,.35);dc*=.82+.36*texture(uSC,vec3(q*.13,1.)).r/uSM[1].r*.5;diffuseColor.rgb*=mix(vec3(1.),clamp(dc,.3,1.7),${am.toFixed(2)}*nf);`}
         ${J?`if(wn.y>.7){vec2 g=vWQ.xz/${J.toFixed(2)},gi=floor(g),gf=abs(fract(g)-.5)*${J.toFixed(2)},gw=fwidth(vWQ.xz);float h=fract(sin(dot(gi,vec2(12.9898,78.233)))*43758.5453),ln=1.-smoothstep(.007,.007+max(gw.x,gw.y)*1.3,${(J/2).toFixed(3)}-max(gf.x,gf.y));ln*=1.-smoothstep(${GFX.lite?'14.,34.':'30.,80.'},dS);diffuseColor.rgb*=(.90+.16*h)*(1.-.38*ln);vec2 s=vWQ.xz*2.3,si=floor(s),sf=fract(s)-.5;float q2=fract(sin(dot(si,vec2(41.3,289.1)))*4375.85);diffuseColor.rgb*=1.-.3*step(.965,q2)*(1.-smoothstep(.05,.07,length(sf+vec2(fract(q2*91.)-.5,fract(q2*57.)-.5)*.7)))*nf;normal=normalize(normal-(viewMatrix*vec4(sign(fract(g.x)-.5)*step(gf.y,gf.x),0.,sign(fract(g.y)-.5)*step(gf.x,gf.y),0.)).xyz*ln*.35);}`:''}
         normal=normalize(normal+(viewMatrix*vec4(T*dn.x+B*dn.y,0.)).xyz*${(m.userData.bump??1).toFixed(2)}*nf);roughnessFactor=mix(roughnessFactor,clamp(roughnessFactor*(.6+dn.z*.5),.04,1.),nf);}`:''}
@@ -192,7 +192,7 @@ export function groundMaterial(map){
         float rk=smoothstep(.8,.6,gN.y),sd=bl*lt*(1.-rk),so=bl*(1.-lt)*(1.-rk),pv=(1.-gr)*(1.-bl)*(1.-rk);float gs=gr*(1.-rk);float big=fb(vW.xz*.021),mid=fb(vW.xz*.11+7.);
         v*=mix(1.,.78+.44*big,.8)*mix(1.,.86+.28*mid,.8);v=mix(v,v*vec3(1.16,1.0,.72),gs*smoothstep(.45,.72,fb(vW.xz*.034+31.))*.7);
         if(nk>.003){vec3 T,B;vec2 q=sfP(vW,gN,T,B);vec3 c=vec3(0.),n=vec3(0.);float w=0.;
-          #define LAY(l,s,k) if(k>.02){vec2 a=q/s,b=q.yx/(s*3.7)+.37;vec3 ca=sfC(a,l),cb=sfC(b,l),na=sfN(a,l);c+=mix(ca,cb,.4)*k;n+=na*k;w+=k;}
+          #define LAY(l,s,k) if(k>.02){vec2 a=q/s,b=q.yx/(s*3.7)+.37;vec3 ca=sfH(a,l),cb=sfH(b,l),na=sfN(a,l);c+=mix(ca,cb,.4)*k;n+=na*k;w+=k;}
           LAY(7,2.6,gs) LAY(9,6.,rk) LAY(10,3.,sd) LAY(8,2.4,so) LAY(1,3.4,pv)
           c/=max(w,.01);n/=max(w,.01);c=mix(vec3(dot(c,vec3(.3333))),c,.45);v*=mix(vec3(1.),clamp(c,.25,1.9),nk);gN=normalize(gN+(T*n.x+B*n.y)*nk*1.25);gRg=mix(.95,.55+.5*n.z,nk);}
         else v*=.97;diffuseColor.rgb=v;}

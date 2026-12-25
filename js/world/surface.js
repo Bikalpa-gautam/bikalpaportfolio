@@ -19,6 +19,8 @@ export const SURF_GLSL=`#ifndef SURF_IN
 uniform highp sampler2DArray uSC,uSN;uniform vec3 uSM[14];
 vec3 sfA(vec2 p,int l){return texture(uSC,vec3(p,float(l))).rgb;}
 vec3 sfC(vec2 p,int l){return texture(uSC,vec3(p,float(l))).rgb/uSM[l];}
+// the same with its own large spots taken out, so that a meadow does not show the size of the picture
+vec3 sfH(vec2 p,int l){return texture(uSC,vec3(p,float(l))).rgb/max(mix(uSM[l],textureLod(uSC,vec3(p,float(l)),6.).rgb,.85),vec3(.02));}
 vec3 sfN(vec2 p,int l){vec3 n=texture(uSN,vec3(p,float(l))).rgb;return vec3(n.xy*2.-1.,n.b);}
 // the plane a point lies in: x,y in metres, and the two directions that go with them
 vec2 sfP(vec3 w,vec3 n,out vec3 T,out vec3 B){vec3 a=abs(n);if(a.y>.62){T=vec3(1.,0.,0.);B=vec3(0.,0.,-1.);return vec2(w.x,-w.z);}B=vec3(0.,1.,0.);if(a.x>a.z){float s=n.x<0.?1.:-1.;T=vec3(0.,0.,s);return vec2(w.z*s,w.y);}float s=n.z<0.?-1.:1.;T=vec3(s,0.,0.);return vec2(w.x*s,w.y);}

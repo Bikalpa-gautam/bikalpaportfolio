@@ -21,11 +21,13 @@ export function post(renderer,touch=false){
   const ao=mk(LIN+`uniform vec2 p,ta;uniform float R;
     vec3 vp(vec2 u){float z=lz(u);return vec3((u*2.-1.)*ta*z,-z);}
     void main(){float z=lz(v);if(z>260.){gl_FragColor=vec4(1.);return;}vec3 P=vp(v),px1=vp(v+vec2(p.x,0.)),px2=vp(v-vec2(p.x,0.)),py1=vp(v+vec2(0.,p.y)),py2=vp(v-vec2(0.,p.y));
+      // wires and birds, thinner than a pixel, touch nothing
+      float th=.6+.02*z;if(P.z-px1.z>th&&P.z-px2.z>th||P.z-py1.z>th&&P.z-py2.z>th){gl_FragColor=vec4(1.);return;}
       vec3 dx=abs(px1.z-P.z)<abs(P.z-px2.z)?px1-P:P-px2,dy=abs(py1.z-P.z)<abs(P.z-py2.z)?py1-P:P-py2,N=normalize(cross(dx,dy));
       float r=R*(1.+z*.022),a=fract((mod(floor(gl_FragCoord.x),4.)*4.+mod(floor(gl_FragCoord.y),4.))*.4375+mod(floor(gl_FragCoord.x),4.)*.0625)*6.2832,o=0.;vec2 sr=min(r/(z*ta)*.5,vec2(.12));
       for(int i=0;i<NA;i++){float k=(float(i)+.5)/float(NA);a+=2.39996;vec2 u=v+vec2(cos(a),sin(a))*sr*sqrt(k);vec3 d=vp(u)-P;float l=dot(d,d);o+=max(0.,dot(d,N)-.004*z-.035)/(l+.09)*smoothstep(r*r*2.2,r*r*.3,l);}
       float s=clamp(1.-o*r*1.5/float(NA),0.,1.);gl_FragColor=vec4(mix(s,1.,smoothstep(140.,260.,z)),0.,0.,1.);}`,{dp:scn.depthTexture,nf,p:new THREE.Vector2(),ta:new THREE.Vector2(),R:.95});
-  const aob=mk(LIN+`uniform sampler2D t;uniform vec2 p;void main(){float z=lz(v),s=0.,w=0.;for(int i=-2;i<2;i++)for(int j=-2;j<2;j++){vec2 u=v+(vec2(float(i),float(j))+.5)*p;float q=exp(-abs(lz(u)-z)/(z*.02+.05));s+=texture2D(t,u).r*q;w+=q;}gl_FragColor=vec4(s/w,0.,0.,1.);}`,{t:O.texture,dp:scn.depthTexture,nf,p:new THREE.Vector2()});
+  const aob=mk(LIN+`uniform sampler2D t;uniform vec2 p;void main(){float z=lz(v),s=1e-3,w=1e-3;for(int i=-2;i<2;i++)for(int j=-2;j<2;j++){vec2 u=v+(vec2(float(i),float(j))+.5)*p;float q=exp(-abs(lz(u)-z)/(z*.02+.05));s+=texture2D(t,u).r*q;w+=q;}gl_FragColor=vec4(s/w,0.,0.,1.);}`,{t:O.texture,dp:scn.depthTexture,nf,p:new THREE.Vector2()});
   // water writes no alpha and a wet road only some, so the pass knows where to look; from there march along the mirrored view through the depth picture
   const mirror=mk(LIN+`uniform sampler2D t;uniform mat4 vp,ivp;uniform vec3 eye;uniform float T;
     vec3 prj(vec3 q){vec4 c=vp*vec4(q,1.);return vec3(c.xy/c.w*.5+.5,c.w);}
