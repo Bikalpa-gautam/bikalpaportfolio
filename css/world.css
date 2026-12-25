@@ -11,6 +11,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 /* a game screen: dragging and long presses steer, they never select text or pop up the iOS callout; reading panels and inputs stay selectable */
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 button{touch-action:manipulation}
+/* fingers play, they never zoom the page; if it does arrive zoomed (a reload keeps it), a pinch anywhere brings it back */
+html{touch-action:pan-x pan-y}html.zoomed{touch-action:manipulation}html.zoomed :is(#world,#gate-canvas,#stick,.pad){touch-action:pinch-zoom}
 #work,#panel,#bot-log,#passport,input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
 a{color:inherit}

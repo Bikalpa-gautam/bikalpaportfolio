@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import {meshH,mix,ss,add,bake,std as std0,rnd} from './common.js?v=10';
-import {zRiver,tx,shore,HB,LIND,CHINA,seti,LAKE,PISTE} from './maps.js?v=10';
-import {person,spot} from './extras.js?v=10';
-import {WORK} from './content.js?v=10';
+import {meshH,mix,ss,add,bake,std as std0,rnd} from './common.js?v=11';
+import {zRiver,tx,shore,HB,LIND,CHINA,seti,LAKE,PISTE} from './maps.js?v=11';
+import {person,spot} from './extras.js?v=11';
+import {WORK} from './content.js?v=11';
 // Things to do. Progress lives in this browser only (localStorage), nothing is sent anywhere.
 const std=(c,o={})=>std0(c,{dry:true,...o}),ACC='#d9633b';
 export const time=s=>{const m=s/60|0,r=(s-m*60).toFixed(1).padStart(4,'0');return m+':'+r;};
