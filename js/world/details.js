@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {GFX,COARSE,LAYER,tiles,std,add,inst,setInst,merge,mergeSoft,rbox,meshH,rnd,reseed,pick,mix,ss,WIND,SEASON,sway,hullGeo} from './common.js?v=13';
+import {GFX,COARSE,EYE,carSet,LAYER,tiles,std,add,inst,setInst,merge,mergeSoft,rbox,meshH,rnd,reseed,pick,mix,ss,WIND,SEASON,sway,hullGeo} from './common.js?v=13';
 import {floors,bays,frontage,gableRoof,tiled,shopGlass} from './house.js?v=13';
 import {fuse as bake,bushGeo,cards} from './nature.js?v=13';
 import {ashlar,lime,concrete,boards,copper,gold,iron,rubble,paint,pane} from './landmarks.js?v=13';
@@ -159,8 +159,8 @@ export function details(scene,ctx,map,H){
 function rbale(){return new THREE.LatheGeometry([[0,-.67],[.6,-.67],[.72,-.62],[.75,-.5],[.75,.5],[.72,.62],[.6,.67],[0,.67]].map(q=>new THREE.Vector2(...q)),GFX.lite?10:18);}
 function jetty(g){for(let i=0;i<16;i++){for(let k=0;k<3;k++)add(g,box(1.9,.07,.225),boards((i+k)%3?'#94795a':'#846a4d',{span:.7}),0,.9,-5.85+i*.75+k*.25);}for(const s of [-1,1])add(g,box(.12,.16,11.9),boards('#6b5440'),s*.72,.78,-.1);for(const z of [-5,-1.6,1.8,5.3])for(const s of [-1,1]){add(g,cyl(.1,.12,3.7,8),boards('#6b5440',{flatShading:false}),s*.98,-.45,z);}add(g,box(.08,.5,.08),boards('#6b5440'),.98,1.3,5.3);add(g,new THREE.TorusGeometry(.28,.07,8,20),paint('#b5472f'),-.98,1.35,5.42);}
 // cars at the kerb; anybody may borrow one
-function parked(scene,ctx,map,H,spots,colors){if(!spots.length)return;const list=spots.map(([x,y,z,a],i)=>({x,y,z,ry:a+Math.PI/2,c:i,sp:0,k:0})),ms=carParts(colors).map(p=>{const m=inst(p.geo,std('#ffffff',p.o||{}),list.map((o,i)=>({x:o.x,y:p.on&&!p.on(i)?-90:o.y+p.y,z:o.z,ry:o.ry,c:p.colors[i%p.colors.length]})));m.frustumCulled=false;scene.add(m);return [m,p];}),t={x:0,y:0,z:0,ry:0};ctx.cars.push({k:'car',list,colors});
-  ctx.upd.push(()=>list.forEach((o,i)=>{const mv=o.ox||o.oz;if(!mv&&!!o.off===!!o.was)return;if(mv){o.x+=o.ox*.25;o.z+=o.oz*.25;o.ox=o.oz=0;o.y=meshH(map,o.x,o.z);}o.was=!!o.off;for(const [m,p] of ms){t.x=o.x;t.z=o.z;t.y=o.off||p.on&&!p.on(i)?-90:o.y+p.y;t.ry=o.ry;setInst(m,i,t);m.instanceMatrix.needsUpdate=true;}}));}
+function parked(scene,ctx,map,H,spots,colors){if(!spots.length)return;const list=spots.map(([x,y,z,a],i)=>({x,y,z,ry:a+Math.PI/2,c:i,sp:0,k:0})),show=carSet(scene,list,carParts(colors));ctx.cars.push({k:'car',list,colors});let lx=1e9,lz=1e9;
+  ctx.upd.push(()=>{let any=Math.abs(EYE.x-lx)+Math.abs(EYE.z-lz)>3;for(const o of list){const mv=o.ox||o.oz;if(!mv&&!!o.off===!!o.was)continue;if(mv){o.x+=o.ox*.25;o.z+=o.oz*.25;o.ox=o.oz=0;o.y=meshH(map,o.x,o.z);}o.was=!!o.off;any=true;}if(any){lx=EYE.x;lz=EYE.z;show();}});}
 // pigeons peck and burst into the air when somebody comes close; hens run
 function birdsOnGround(scene,ctx,map,H,flocks,kind){const hen=kind==='hen',B=[];for(const [cx,cz,n] of flocks){const f={cx,cz,up:0};for(let i=0;i<n;i++){const a=rnd()*6.28,r=Math.sqrt(rnd())*3.6;B.push({f,x:cx+Math.cos(a)*r,z:cz+Math.sin(a)*r,hx:0,ry:rnd()*6,p:rnd()*9,u:0,s:hen?1.1:.68+rnd()*.14,c:pick(hen?['#b0573b','#f4efe6','#8a5a3c','#3b3330']:['#8b939e','#6f7785','#b9b2aa','#5a616e'])});}}
   for(const b of B){b.ox=b.x-b.f.cx;b.oz=b.z-b.f.cz;b.y=0;}

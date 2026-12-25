@@ -309,6 +309,14 @@ export class Roads{
       const m=new THREE.Mesh(g,asphalt(new THREE.MeshStandardMaterial({color:c,roughness:.95,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}),s.path));m.receiveShadow=true;scene.add(m);}
   }
 }
+// where the picture is taken from; set once per frame
+export const EYE=new THREE.Vector3();
+// a crowd of cars made of parts: close by in full, further off as a simple shape, and what is too far away or gone is not drawn at all
+export function carSet(scene,list,parts){const two=parts.some(p=>p.far),A=GFX.lite?55:GFX.ultra?190:95,B=GFX.lite?330:GFX.ultra?1000:560,tmp={x:0,y:0,z:0,ry:0};
+  const ms=parts.map(p=>{const m=inst(p.geo,p.mat||std('#ffffff',{...(p.o||{})}),list.map(()=>({x:0,y:-50,z:0})),!p.mat&&!p.flat);m.frustumCulled=false;for(let i=0;i<list.length;i++)m.setColorAt(i,C(p.colors[i%p.colors.length]));m.count=0;m.visible=false;scene.add(m);return {m,p,who:list.map((_,i)=>i),cs:p.colors.map(c=>C(c).clone())};});
+  return ()=>{for(const q of ms){const {m,p,who,cs}=q;let n=0,cl=false;for(let i=0;i<list.length;i++){const v=list[i];if(v.off||v.x===undefined||p.on&&!p.on(i))continue;const d=Math.abs(v.x-EYE.x)+Math.abs(v.z-EYE.z)+Math.abs(v.y-EYE.y)*.6;if(d>B||two&&(p.far?d<A:d>=A))continue;
+      tmp.x=v.x;tmp.y=v.y+p.y;tmp.z=v.z;tmp.ry=v.ry;setInst(m,n,tmp);if(who[n]!==i){who[n]=i;m.setColorAt(n,cs[i%cs.length]);cl=true;}n++;}
+    m.count=n;m.visible=n>0;if(n)m.instanceMatrix.needsUpdate=true;if(cl)m.instanceColor.needsUpdate=true;}};}
 // things that drive along curves (cars, buses, trams); one instanced mesh per part
 export function traffic(scene,upd,map,curves,n,parts,o={}){
   const n0=o.people&&COARSE?Math.round(n*.66):n,X=own(41);n=o.people?Math.round(n*(GFX.lite?.66:GFX.ultra?1.8:1)):Math.round(n*(GFX.ultra?1.5:1));
@@ -317,7 +325,7 @@ export function traffic(scene,upd,map,curves,n,parts,o={}){
   if(o.night&&o.lights){const [len,w,y]=o.lights,hg=new THREE.BoxGeometry(w,.28,.12);hg.translate(0,0,len/2+.02);const tg=new THREE.BoxGeometry(w,.24,.12);tg.translate(0,0,-len/2-.02);
     const hm=std('#fff4d6',{emissive:0xfff0c8,emissiveIntensity:0}),tm=std('#a8261d',{emissive:0xff2a1a,emissiveIntensity:0});
     parts=[...parts,{geo:hg,y,colors:['#ffffff'],mat:hm},{geo:tg,y,colors:['#ffffff'],mat:tm}];o.night.push(k=>{hm.emissiveIntensity=k*2.2;tm.emissiveIntensity=k*1.6;});}
-  const meshes=parts.map(p=>{const m=inst(p.geo,p.mat||std('#ffffff',{dry:!!o.people,...(p.o||{})}),list.map(()=>({x:0,y:-50,z:0})),!p.mat&&!p.flat);m.frustumCulled=false;list.forEach((v,i)=>m.setColorAt(i,C(p.colors[i%p.colors.length])));scene.add(m);return {m,p};});
+  const show=o.people?null:carSet(scene,list,parts),meshes=(o.people?parts:[]).map(p=>{const m=inst(p.geo,p.mat||std('#ffffff',{dry:!!o.people,...(p.o||{})}),list.map(()=>({x:0,y:-50,z:0})),!p.mat&&!p.flat);m.frustumCulled=false;list.forEach((v,i)=>m.setColorAt(i,C(p.colors[i%p.colors.length])));scene.add(m);return {m,p};});
   const P=new THREE.Vector3(),T=new THREE.Vector3(),tmp={x:0,y:0,z:0,ry:0,rx:0,order:'YXZ'};list.meshes=meshes;
   // people (o.people) remember where they are, can stop and turn to face someone (hold, face) and hop when bumped (hop)
   let fr=0;upd.push((t,dt0,pl)=>{fr++;list.forEach((v,i)=>{let dt=dt0;
@@ -340,7 +348,7 @@ export function traffic(scene,upd,map,curves,n,parts,o={}){
       for(const {m,p} of meshes){tmp.x=x;tmp.z=z;tmp.y=gy+p.y+hop;tmp.ry=ry;tmp.rx=0;
         if(p.on&&!p.on(i)||p.rain&&!rain)tmp.y=-90;else if(p.sw){const w=Math.sin(v.ph+(p.sw<0?Math.PI:0))*v.mv;tmp.rx=w*Math.abs(p.sw);if(p.up&&rain&&p.up(i))tmp.rx=-1.9;else if(p.wave&&v.hold>0&&!(v.jt>0))tmp.rx=-2.7+Math.sin(t*11)*.25;tmp.y+=Math.abs(Math.cos(v.ph))*.03*v.mv;}else if(o.people)tmp.y+=Math.abs(Math.cos(v.ph))*.03*v.mv;
         setInst(m,i,tmp);}});
-    for(const {m} of meshes)m.instanceMatrix.needsUpdate=true;});
+    for(const {m} of meshes)m.instanceMatrix.needsUpdate=true;if(show)show();});
   return list;
 }
 

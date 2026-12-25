@@ -3,8 +3,8 @@ import {std,rnd,reseed,pick,ss,mix,fbm,ridge,ellipse,inst,add,bake,rbox,mergeSof
 import {Kit,palms} from './city.js?v=13';
 import {SURF,SURF_GLSL} from './surface.js?v=13';
 import {tuftGeo,leafMaterial,leafTint,trunk} from './foliage.js?v=13';
-import {streetLife,trafficLights,lampPosts,cafe,spread} from './street.js?v=13';
-import {trafficParts,TRAFFIC} from './cars.js?v=13';
+import {streetLife,trafficLights,lightState,lampPosts,cafe,spread} from './street.js?v=13';
+import {trafficParts,TRAFFIC,COLOURS} from './cars.js?v=13';
 import {crew,stranger} from './human.js?v=13';
 // Naya Bay: an island city of our own. Beach boulevard, glass towers, a harbour, an airstrip across the bridge, green cliffs in the
 // north, and in the south a quiet street where six friends live next door to each other.
@@ -175,7 +175,7 @@ export const NAYA={
     /* ---------- people and traffic ---------- */
     const loops=[[0,5,0,8],[0,2,0,4],[2,5,3,8],[1,4,1,6],[3,5,0,4],[0,3,4,8]].map(([a,b,c,d])=>{const x0=XS[a],x1=XS[b],z0=ZS[c],z1=ZS[d],r=9,p=[];const seg=(ax,az,bx,bz)=>{const n=Math.max(2,Math.round(Math.hypot(bx-ax,bz-az)/35));for(let i=0;i<=n;i++)p.push(new THREE.Vector3(mix(ax,bx,i/n),0,mix(az,bz,i/n)));};seg(x0+r,z0,x1-r,z0);seg(x1,z0+r,x1,z1-r);seg(x1-r,z1,x0+r,z1);seg(x0,z1-r,x0,z0+r);const curve=new THREE.CatmullRomCurve3(p,true,'centripetal');curve.arcLengthDivisions=600;return {curve,L:curve.getLength(),w:8.4,closed:true};});
     const span=new THREE.CatmullRomCurve3([[-110,-40],[-222,-40],[-300,-40],[-354,-40],[-410,-40],[-482,-40],[-505,-40],[-540,-28],[-556,10],[-556,110]].map(([x,z])=>new THREE.Vector3(x,0,z)),false,'centripetal'),SP={curve:span,L:span.getLength(),w:12,yf:(x,z)=>Math.abs(z+40)<8&&x<BR.x0&&x>BR.x1?deck(x):meshH(map,x,z)};
-    const CC=['#f4f2ec','#1d2230','#c7cbd1','#d9433a','#2f6fb3','#e2b13c','#3fb6a8','#e88fb0','#f4f2ec','#5b4a7a'];ctx.cars.push({k:'car',list:traffic(scene,upd,this,[...loops,SP],COARSE?30:46,trafficParts(TRAFFIC,CC),{speed:12,night,lights:[4.46,1.45,.66],honk:ctx.honk,red:redLight}),colors:CC});
+    const CC=COLOURS;ctx.cars.push({k:'car',list:traffic(scene,upd,this,[...loops,SP],COARSE?30:46,trafficParts(TRAFFIC,CC),{speed:12,night,honk:ctx.honk,red:redLight}),colors:CC});
     const wk=[...[0,1,2,3,4,5].map(i=>rc(roads.curves[i].curve)),...roads.curves.slice(6,15)].map(c=>({curve:c.curve,L:c.L,w:c.w,yf:()=>SIDE})),bw=new THREE.CatmullRomCurve3([[183,-310],[183,-100],[183,60],[183,236]].map(([x,z])=>new THREE.Vector3(x,0,z)),false,'centripetal'),BW={curve:bw,L:bw.getLength(),w:4,yf:()=>SIDE};
     ctx.people=walkers(scene,upd,this,[BW,...wk.slice(0,3),BW,...wk.slice(3,9),BW,...wk.slice(9)],COARSE?90:140,['#ff7a5c','#3fb6a8','#f2c84b','#f4efe6','#e88fb0','#4f7fc9','#ffffff','#8fd18a','#ff9a3c','#c9a8f0'],1.6);
     party(scene,ctx,map,night);
@@ -254,8 +254,8 @@ function strings(scene,night,upd,RED,STR,FIRE,SCREEN,STAGE,ctx){const pts=(L,siz
   const [x,y,z]=ctx.stage,beams=[];for(let i=0;i<5;i++){const g=new THREE.CylinderGeometry(.08,1.7,26,14,1,true);g.translate(0,-13,0);g.rotateX(Math.PI);const m=new THREE.Mesh(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{c:{value:C(NEON[i])},k:{value:0}},vertexShader:'varying float v;void main(){v=uv.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform vec3 c;uniform float k;varying float v;void main(){gl_FragColor=vec4(c*k*.34*pow(1.-v,1.5),1.);}'}));m.position.set(x-6+i*3,y+.4,z+3.6);m.frustumCulled=false;scene.add(m);beams.push(m);}upd.push(t=>{const b=ctx.beat.value;beams.forEach((m,i)=>{m.visible=N>.08;m.rotation.set(-.35+Math.sin(t*.9+i)*.35,0,Math.sin(t*.7+i*1.3)*.6);m.material.uniforms.k.value=N*(.5+b*1.2);});for(const g of STAGE_)g.children.forEach(o=>{if(o.material.emissive)o.material.emissiveIntensity=.2+N*(.6+b*1.6);});});const STAGE_=STAGE.slice();}
 /* ---------- what stands in the streets: lamps, trees, lights at the crossings, furniture, cars at the kerb ---------- */
 const WIDE=x=>x===170?7:x===-40?5.5:4.75,LIT=XS.slice(1,5).flatMap(x=>ZS.slice(1,8).map(z=>({x,z,y:SIDE,hw:WIDE(x),hd:z===-40?7:4.75})));
-// the two roads of a crossing take turns, 24 s for both. How far is it to the line in front of a red light?
-function redLight(t,x,z,fx,fz){const ph=Math.abs(fz)>Math.abs(fx)?0:1,u=(t+(ph?12:0))%24;if(u<9.6)return 1e9;let best=1e9;for(const c of LIT){const a=(c.x-x)*fx+(c.z-z)*fz,l=Math.abs((c.x-x)*fz-(c.z-z)*fx);if(l>6.5||a<0)continue;const d=a-(ph?c.hw:c.hd)-4.6;if(d>-1.2&&d<best)best=d;}return best;}
+// how far is it to the line in front of a red light?
+function redLight(t,x,z,fx,fz){const ph=Math.abs(fz)>Math.abs(fx)?0:1;if(lightState(ph,t)==='g')return 1e9;let best=1e9;for(const c of LIT){const a=(c.x-x)*fx+(c.z-z)*fz,l=Math.abs((c.x-x)*fz-(c.z-z)*fx);if(l>6.5||a<0)continue;const d=a-(ph?c.hw:c.hd)-4.6;if(d>-1.2&&d<best)best=d;}return best;}
 function dress(scene,ctx,map,{umb,PALM,out}){const {upd,night,solids:S,roads,col}=ctx,Y=SIDE,lite=GFX.lite,hs=(a,b)=>{const q=Math.sin(a*127.1+b*311.7)*43758.5453;return q-Math.floor(q);};
   const segs=[];for(let i=0;i<6;i++)for(let j=0;j<8;j++)segs.push({a:[XS[i],ZS[j]],b:[XS[i],ZS[j+1]],w:WIDE(XS[i])*2});for(let j=0;j<9;j++)for(let i=0;i<5;i++)if(!(i===2&&j===5))segs.push({a:[XS[i],ZS[j]],b:[XS[i+1],ZS[j]],w:ZS[j]===-40?14:9.5});
   const town=(x,z)=>x>-180&&x<170&&z>-320&&z<240,gar=ctx.garage||[1e6,1e6],poles=[],trees=[];

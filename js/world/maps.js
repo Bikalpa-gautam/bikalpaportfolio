@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {trafficParts,TRAFFIC} from './cars.js?v=13';
+import {trafficParts,TRAFFIC,COLOURS} from './cars.js?v=13';
 import {mergeSoft,rbox,hipRoof,tiled,std,rnd,reseed,pick,ss,mix,hash,fbm,ridge,ellipse,polyDist,lineDist,nearAny,inst,setInst,add,merge,plant,terrainMesh,meshH,waterMesh,Roads,traffic,trees,clouds,stars,houses,bunting,smoke,birds,sway,hullGeo,SEASON,weathered,ranges,mist,lamps,walkers,paint,paint2,shade,field,WIND} from './common.js?v=13';
 import {fuse as bake,herd,boulders,bananas,cards,bushGeo,rockGeo,crags,draped} from './nature.js?v=13';
 import {ashlar,lime,concrete,boards,brick,rubble,copper,gold,iron,paint as coat,pane,flags,arches,stoneBridge,coach,steamer,dinghy,cascade,foam,sprayMat} from './landmarks.js?v=13';
@@ -152,7 +152,7 @@ export const ZURICH={
     roads.add([[-206,-38],[-230,40],[-226,140],[-240,240],[-230,330]],2,'#c9b48f');
     roads.build(scene);
     ctx.surf=roads.grid();ctx.roads=roads;
-    ctx.cars.push({k:'car',list:traffic(scene,upd,this,[lw,le,ring,...country].map(cv=>roads.curves.find(c=>c.curve===cv)),40,carParts(['#f4f2ec','#c7cbd1','#2f3b52','#b8352c','#1d2230','#3a6ea5','#e2b13c','#7d8590']),{speed:11,night,lights:[4.46,1.45,.66],honk:ctx.honk}),colors:['#f4f2ec','#c7cbd1','#2f3b52','#b8352c','#1d2230','#3a6ea5','#e2b13c','#7d8590']});
+    ctx.cars.push({k:'car',list:traffic(scene,upd,this,[lw,le,ring,...country].map(cv=>roads.curves.find(c=>c.curve===cv)),40,carParts(COLOURS),{speed:11,night,honk:ctx.honk}),colors:COLOURS});
     lamps(scene,night,roads.curves.slice(0,7),this,20);
     ctx.people=walkers(scene,upd,this,roads.curves.slice(0,7),96,['#d9633b','#2f6fb3','#f4efe6','#3a9a6a','#e2b13c','#1d2230','#b8352c','#8fb3d9']);
     /* ---------- trees ---------- */
@@ -527,7 +527,7 @@ export const POKHARA={
     const rc=cv=>roads.curves.find(c=>c.curve===cv);
     ctx.surf=roads.grid();ctx.roads=roads;
     ctx.cars.push({k:'bus',list:traffic(scene,upd,this,roads.curves.slice(0,9),16,[{geo:wheels(1.1,[2.6,-2.5],.5,.5),y:.5,colors:['#1d2027']},{geo:rbox(2.4,2.5,8,.22,GFX.lite?1:2),y:1.75,o:{flatShading:false,roughness:.42,surf:-1},colors:['#e94b3c','#2f6fb3','#f2c84b','#3a9a6a','#f08a3c','#9b59b6','#e8a0a0','#3fb0c9']},{geo:mergeSoft([new THREE.BoxGeometry(2.45,.75,7.2),new THREE.BoxGeometry(1.9,.9,8.04).translate(0,.02,0)]),y:2.25,colors:['#1a2027'],o:{roughness:.1,surf:-1}},{geo:mergeSoft([-2.9,-1.75,-.6,.55,1.7,2.85].map(z=>new THREE.BoxGeometry(2.5,.78,.12).translate(0,0,z))),y:2.25,flat:1,colors:['#d9d2c2']},{geo:new THREE.BoxGeometry(2.48,.35,8.05),y:1.3,colors:['#f4efe6','#f2c84b','#f4efe6']},{geo:new THREE.BoxGeometry(2,.4,5),y:3.2,colors:['#6b5440','#3b3330']}],{speed:8,night,lights:[8,2.1,1.1],honk:ctx.honk,stop:14}),colors:['#e94b3c','#2f6fb3','#f2c84b','#3a9a6a','#f08a3c','#9b59b6','#e8a0a0','#3fb0c9']});
-    ctx.cars.push({k:'car',list:traffic(scene,upd,this,[...roads.curves.slice(0,9),...country.map(rc)],22,carParts(['#f4f2ec','#f4f2ec','#d9453a','#c7cbd1','#2f6fb3']),{speed:10,night,lights:[4.46,1.45,.66],honk:ctx.honk}),colors:['#f4f2ec','#f4f2ec','#d9453a','#c7cbd1','#2f6fb3']});
+    ctx.cars.push({k:'car',list:traffic(scene,upd,this,[...roads.curves.slice(0,9),...country.map(rc)],22,carParts(COLOURS),{speed:10,night,honk:ctx.honk}),colors:COLOURS});
     lamps(scene,night,roads.curves.slice(0,9),this,24);
     ctx.people=walkers(scene,upd,this,roads.curves.slice(0,13),90,['#d9453a','#f2c84b','#2f6fb3','#e98b8b','#3a9a6a','#f4efe6','#9b59b6','#f08a3c']);
     /* ---------- trees ---------- */

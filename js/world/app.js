@@ -3,7 +3,7 @@ import {MAPS as OLD,LOCAL} from './maps.js?v=13';
 import {NAYA,PLOTS,plotAt} from './naya.js?v=13';
 import {Player} from './player.js?v=13';
 import {WORK} from './content.js?v=13';
-import {GFX,setGFX,noise,WIND,SKY,SEASON,ss,mix,field} from './common.js?v=13';
+import {GFX,setGFX,EYE,noise,WIND,SKY,SEASON,ss,mix,field} from './common.js?v=13';
 import {post,LOOKS} from './post.js?v=13';
 import {skyMaterial,envMaterial,cloudscape,skyAt as skyOf} from './sky.js?v=13';
 import {loadSurfaces} from './surface.js?v=13';
@@ -440,7 +440,7 @@ function descend(dt){const s=swoop;s.t=Math.min(1,s.t+dt/3.3);player.camera(camB
 /* ---------- loop ---------- */
 const lookAt=new THREE.Vector3(),chip=$('#act'),v3=new THREE.Vector3(),shown=new Map();let target=null,tT=0,simT=0,spd=0,lastH=0;
 function step(dt){ // everything that moves
-  simT+=dt;const t=env.t=simT;
+  simT+=dt;const t=env.t=simT;EYE.copy(camera.position);
   if(hourTarget!==null){hour+=Math.min(hourTarget-hour,dt*7);if(hourTarget-hour<.01){hour=hourTarget%24;hourTarget=null;}}else if(started&&!swoop)hour=(hour+dt*(env.night>.5?1/24:1/50))%24;
   wx.update(dt,t,camera,env,map);lightAt(hour%24);windAt(t);
   if(started&&xmas()&&lastH>23&&hour<1)play.festival(...(map.id==='zurich'?[70,46,150]:map.id==='naya'?[260,40,-40]:[20,46,40]));lastH=hour;

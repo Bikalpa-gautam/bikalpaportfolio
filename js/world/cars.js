@@ -346,7 +346,7 @@ const ones=new Map(),pour=(H,M,q,ro,me,ti,c)=>{if(!q)return;const p=q.attributes
 export function onePiece(t,lamps=true){const k=t+lamps;let g=ones.get(k);if(g)return g;const A=slimKit(t),H=new Heap(),M=[];pour(H,M,A.paint,.38,.16,1,'#ffffff');pour(H,M,A.glass,.05,.1,0,'#0c1114');pour(H,M,A.matte,.88,0,0);pour(H,M,A.gloss,.26,.3,0);if(lamps){pour(H,M,A.lf,.14,.1,0,'#7d868b');pour(H,M,A.lr,.2,0,0,'#5a0b0e');}ones.set(k,g=mixGeo(H,M));return g;}
 export const mixO=()=>P('mix',{vertexColors:true,roughness:1,metalness:1,envMapIntensity:1.15});
 export function trafficParts(types,C){const out=[],m=kitMats();[...new Set(types)].forEach(t=>{const A=slimKit(t),on=i=>types[i%types.length]===t;
-    out.push({geo:onePiece(t,false),y:0,colors:C,on,o:mixO()},{geo:A.lf,y:0,colors:['#aab2b6'],on,flat:1,o:m.lf},{geo:A.lr,y:0,colors:['#8f1216'],on,flat:1,o:m.lr});});return out;}
+    out.push({geo:onePiece(t,false),y:0,colors:C,on,o:mixO()},{geo:A.lf,y:0,colors:['#aab2b6'],on,flat:1,o:m.lf},{geo:A.lr,y:0,colors:['#8f1216'],on,flat:1,o:m.lr},{geo:mini(t),y:0,colors:C,on,flat:1,far:1,o:mixO()});});return out;}
 // a car more than a block away: body, a dark band of glass, four dark wheels
 export function mini(t){const k='mini'+t;let g=ones.get(k);if(g)return g;const K=CARS[t],B=hull(K,-1),C=dome(K.cab,-1),H=new Heap(),M=[],mark=(ro,me,ti)=>{while(M.length<H.p.length)M.push(ro,me,ti);},W=[],R=[],Q=[];
   for(let i=0;i<B.T.length;i+=3){const q=[B.T[i],B.T[i+1],B.T[i+2]];if(!q.every(v=>v[8]>1&&v[2]<K.cab.b.z[1]&&v[2]>K.cab.b.z[0]))Q.push(...q);}for(let i=0;i<C.T.length;i+=3){const q=[C.T[i],C.T[i+1],C.T[i+2]];(q.every(v=>v[8]<1)?W:R).push(...q);}

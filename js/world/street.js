@@ -34,7 +34,7 @@ const watch=(scene,f)=>{const prev=scene.onBeforeRender;scene.onBeforeRender=fun
 function field(scene){let F=fields.get(scene);if(F)return F;F={list:[],x:1e9,z:1e9};fields.set(scene,F);watch(scene,c=>{const p=c.matrixWorld.elements,x=p[12],z=p[14];if(F.n===F.list.length&&Math.abs(x-F.x)+Math.abs(z-F.z)<2)return;F.x=x;F.z=z;F.n=F.list.length;for(const m of F.list){const s=m.boundingSphere,d=Math.hypot(s.center.x-x,s.center.z-z)-s.radius;m.visible=d<m.userData.far&&d>=(m.userData.from??-1e9);if(m.userData.sh)m.castShadow=d<45;}});return F;}
 // copies of one shape; far: from how many metres on they are left out (from: nearer than this as well); shadow: only close by, on good graphics
 export function spread(scene,geo,mat,list,far=130,shadow=false,cell=far>150?150:90,from){if(!list.length)return [];const F=field(scene),T=new Map(),out=[];for(const o of list){const k=Math.floor(o.x/cell)+','+Math.floor(o.z/cell);let l=T.get(k);if(!l)T.set(k,l=[]);l.push(o);}
-  for(const l of T.values()){const m=inst(geo,mat,l,shadow&&!GFX.lite);m.computeBoundingSphere();m.userData.far=far*(GFX.lite?.5:GFX.ultra?1.6:1);if(from!==undefined)m.userData.from=from;m.userData.sh=m.castShadow;m.userData.cars=l;scene.add(m);F.list.push(m);out.push(m);}return out;}
+  for(const l of T.values()){const m=inst(geo,mat,l,shadow&&!GFX.lite);m.computeBoundingSphere();m.userData.far=far*(GFX.lite?.42:GFX.ultra?1.5:.66);if(from!==undefined)m.userData.from=from;m.userData.sh=m.castShadow;m.userData.cars=l;scene.add(m);F.list.push(m);out.push(m);}return out;}
 /* ---------- shapes ---------- */
 const memo=new Map(),shape=(k,f)=>{const q=k+(GFX.lite?'l':'');let g=memo.get(q);if(!g){const P=new Prop();f(P,!GFX.lite);memo.set(q,g=P.done());}return g;};
 const SHAPES={
