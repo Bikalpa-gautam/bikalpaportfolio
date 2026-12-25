@@ -40,7 +40,7 @@ export class Net{
   friend(s){let f=this.F.get(s);if(!f)this.F.set(s,f={seat:s,q:[],on:false,look:{},map:'',veh:'',tag:null});return f;}
   setSeats(L){this.seats=L;for(const s of L){if(s.seat===this.me.seat)continue;const f=this.friend(s.seat);f.name=s.name;f.look=s.look;f.on=s.on;if(f.p)f.p.dress(lookOf(s.look));}for(const [k,f] of this.F)if(!L.some(s=>s.seat===k)){this.drop(f);this.F.delete(k);}}
   got(m){const h=this.h;switch(m[0]){
-    case 'hi':{const d=m[1];this.on=true;this.no=0;this.me.name=d.name;this.me.seat=d.seat;this.me.owner=d.owner;this.keep();this.look=d.look;this.setSeats(d.seats);this.homes=new Map(d.homes.map(([s,b])=>[s,b]));this.chat=d.chat;this.board=d.board;this.best=d.best;this.it=d.it;h.hello(d);
+    case 'hi':{const d=m[1];this.on=true;this.no=0;this.me.name=d.name;this.me.seat=d.seat;this.me.owner=d.owner;this.keep();this.look=d.look;this.setSeats(d.seats);this.homes=new Map(d.homes.map(([s,b])=>[s,b]));this.chat=d.chat;this.board=d.board;this.best=d.best;this.it=d.it;h.hello(d);h.hunt(d.hunt);
       if(!(this.homes.get(d.seat)||[]).length)this.giveStarter();h.homes();h.change();if(this.voice)this.greet();break;}
     case 'seats':this.setSeats(m[1]);h.homes();h.change();break;
     case 'in':{const f=this.friend(m[1]);f.on=true;const s=this.seats.find(x=>x.seat===m[1]);if(s)s.on=true;h.toast(this.name(m[1])+' is here');h.sfx.chime(2);h.change();this.last='';if(this.voice)setTimeout(()=>this.greet(m[1]),900);break;}
@@ -58,6 +58,10 @@ export class Net{
     case 'r':{const [,r,s,ms]=m,b=this.best.find(x=>x[0]===r&&x[1]===s);b?b[2]=ms:this.best.push([r,s,ms]);if(s!==this.me.seat)h.toast(`${this.name(s)}: ${(ms/1000).toFixed(1)} s`);h.change();break;}
     case 't':this.it=m[1];h.tagged(m[1],m[2]);h.change();break;
     case 'k':h.poke(m[1],m[2],m.slice(3));break;
+    case 'z':h.zoo(m[1],m[2]);break;
+    case 'y':h.saw(this.F.get(m[1]),m.slice(2));break;
+    case 'f':h.fight(m[1],m[2],m.slice(3));break;
+    case 'n':h.hunt(m[1]);h.change();break;
     case 'v':this.signal(m[1],m[2]);break;
     case 'a':if(m[1]==='reset')h.reset(this.name(m[2]),m[3]);break;
     case 'bye':this.gone=m[1]==='elsewhere';if(m[1]==='out')this.end();h.toast(m[1]==='elsewhere'?'Playing on another screen':'Signed out');h.change();break;}}
@@ -79,7 +83,7 @@ export class Net{
   update(dt,t){const h=this.h,P=h.player,mapId=h.map().id,ride=h.fleet.ride,mine=ride&&ride.f?ride:null;
     if(this.on){// where I am, about nine times a second, and only when something changed; a little more often with friends on board, seldom when a friend drives
       if((this.tP-=dt)<0){const v=P.veh,crowd=v?this.riders().length:0;this.tP=mine?.4:crowd?.075:.11;const x=v?v.x:P.pos.x,y=v?v.y:P.pos.y,z=v?v.z:P.pos.z,a=v?'':P.fig?P.fig.a:'idle',[rs,r0]=v?h.radio():[-1,0],
-          m=['p',mapId,+x.toFixed(2),+y.toFixed(2),+z.toFixed(2),+P.yaw.toFixed(3),ANIM.indexOf(a)+(v||!h.tool?0:64*Math.max(0,TOOL.indexOf(h.tool()||''))),v?v.name:P.mode==='fly'?'wing':'',v?v.color||'#d9633b':'',+P.speed.toFixed(1),v?+(-v.pitch).toFixed(2):0,v?+(v.roll+v.lean).toFixed(2):+(P.bank||0).toFixed(2),0,mine?mine.f.seat:-1,mine?mine.i:0,rs,r0],s=JSON.stringify(m);if(s!==this.last||(this.quiet=(this.quiet||0)+1)>30){this.last=s;this.quiet=0;m[12]=Math.round(performance.now());this.send(m);}}
+          m=['p',mapId,+x.toFixed(2),+y.toFixed(2),+z.toFixed(2),+P.yaw.toFixed(3),ANIM.indexOf(a)+(v||!h.tool?0:64*Math.max(0,TOOL.indexOf(h.tool()||''))+(h.gone()?512:0)),v?v.name:P.mode==='fly'?'wing':'',v?v.color||'#d9633b':'',+P.speed.toFixed(1),v?+(-v.pitch).toFixed(2):0,v?+(v.roll+v.lean).toFixed(2):+(P.bank||0).toFixed(2),0,mine?mine.f.seat:-1,mine?mine.i:0,rs,r0],s=JSON.stringify(m);if(s!==this.last||(this.quiet=(this.quiet||0)+1)>30){this.last=s;this.quiet=0;m[12]=Math.round(performance.now());this.send(m);}}
       if(this.out.length&&(this.tO=(this.tO||0)-dt)<0){this.tO=.15;for(let i=0;i<this.out.length;i+=3600)this.send(['b',this.out.slice(i,i+3600)]);this.out=[];}
       if((this.tK=(this.tK||25)-dt)<0){this.tK=25;if(this.ws.readyState===1)this.ws.send('ping');}}
     const now=performance.now()-165;
@@ -103,7 +107,7 @@ export class Net{
     for(const f of this.F.values()){if(!f.here||!f.last)continue;if(!f.p&&crew)f.p=crew.add(lookOf(f.look),{hero:true,s:1.05});const b=f.last,p=f.p;let v=f.v,st=v?v.k.seat:null;
       if(f.with>=0){v=this.me&&f.with===this.me.seat?F.cur:(this.F.get(f.with)||{}).v||null;st=v&&v.k.pax?v.k.pax[f.wi]||null:null;if(v){f.x=v.x;f.y=v.y;f.z=v.z;f.yaw=v.yaw;f.sp=Math.abs(v.sp);}}
       if(p){if(v||f.with>=0||f.g){f.tool='';p.up=null;p.upk=0;}if(v||f.with>=0){p.on=!!st;if(st){p.M=f.m4??=new THREE.Matrix4();F.seat(v,st,p.M).multiply(F.scaled(1.05*(v.k.small||1)));p.x=f.x;p.y=f.y;p.z=f.z;p.play(f.with>=0&&v.k.lap||v.k.pose||'sit',.2);}}
-        else{p.M=null;p.on=true;p.x=f.x;p.y=f.y;p.z=f.z;p.ry=f.yaw;if(f.g)p.play('hang',.2);else{const n=f.emote&&b.sp<.5?f.emote:ANIM[b.a%64]||'idle';if(b.sp>.5)f.emote=null;f.tool=TOOL[Math.floor(b.a/64)]||'';p.up=f.tool?UP[f.tool]:null;p.upk=f.tool?1:0;p.play(n,.22,n==='walk'?Math.max(.5,b.sp/1.5):n==='run'?.52+b.sp*.085:n==='climb'?(b.sp>.4?1:0):1);}}}
+        else{p.M=null;p.on=true;p.x=f.x;p.y=f.y;p.z=f.z;p.ry=f.yaw;if(f.g)p.play('hang',.2);else{const n=f.emote&&b.sp<.5?f.emote:ANIM[b.a%64]||'idle';if(b.sp>.5)f.emote=null;f.tool=TOOL[Math.floor(b.a/64)%8]||'';if(!(f.slash>performance.now())){p.up=f.tool?UP[f.tool]:null;p.upk=f.tool?1:0;}p.play(n,.22,n==='walk'?Math.max(.5,b.sp/1.5):n==='run'?.52+b.sp*.085:n==='climb'?(b.sp>.4?1:0):1);}}}
       // a name over the head, only when somebody is near and does not sit next to me
       const d=Math.hypot(f.x-cam.position.x,f.y-cam.position.y,f.z-cam.position.z),same=f.seat===own||f.with===own;V.set(f.x,f.y+(v?2.6+Math.max(0,f.with>=0?f.wi+1:0)*.55:2.25),f.z).project(cam);const show=!same&&d<70&&V.z<1&&Math.abs(V.x)<1&&Math.abs(V.y)<1;if(show){if(!f.tag){f.tag=document.createElement('span');this.tag.append(f.tag);}if(f.tag.textContent!==f.name)f.tag.textContent=f.name;f.tag.className=this.it===f.seat?'on it':'on';f.tag.style.transform=`translate(-50%,-100%) translate(${(V.x*.5+.5)*innerWidth}px,${(-V.y*.5+.5)*innerHeight}px)`;}else if(f.tag)f.tag.className='';
       const pr=this.voice&&this.voice.peers.get(f.seat);if(pr&&pr.el)pr.el.volume=same?1:Math.max(.12,ss(70,8,Math.hypot(f.x-P.pos.x,f.z-P.pos.z)));}
@@ -118,5 +122,7 @@ export class Net{
   async signal(s,d){if(!this.voice){return;}try{if(d.bye){this.unpeer(s);this.h.change();return;}if(d.hello){if(!d.back)this.send(['v',s,{hello:1,back:1}]);if(this.me.seat<s&&!this.voice.peers.has(s)){const p=this.peer(s);await p.c.setLocalDescription(await p.c.createOffer());this.send(['v',s,{sdp:p.c.localDescription}]);}return;}
       const p=this.peer(s);if(d.sdp){await p.c.setRemoteDescription(d.sdp);for(const i of p.ice.splice(0))await p.c.addIceCandidate(i);if(d.sdp.type==='offer'){await p.c.setLocalDescription(await p.c.createAnswer());this.send(['v',s,{sdp:p.c.localDescription}]);}}else if(d.ice){if(p.c.remoteDescription)await p.c.addIceCandidate(d.ice);else p.ice.push(d.ice);}}catch(e){console.warn('voice',e.message);}}
 }
+// what a pose number from a friend means
+export const poseOf=a=>({n:ANIM[a%64]||'idle',gone:a>=512});
 const ANIM=['idle','walk','run','jump','fall','swim','float','hang','sit','wave','dance','dance2','clap','cheer','point','talk','phone','bench','ground','lean','surf','crouch','sneak','climb'],TOOL=['','blade','bow','dart','torch'],UP={blade:'carry',bow:'ready',dart:'ready',torch:'torch'};
 void Person;

@@ -16,7 +16,7 @@ const ready=env=>typeof env.INVITE_CODE==='string'&&env.INVITE_CODE.length>=8&&!
 const num=(v,a,b)=>typeof v==='number'&&Number.isFinite(v)?Math.max(a,Math.min(b,v)):null;
 const text=(v,n)=>typeof v==='string'?v.normalize('NFC').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g,' ').trim().slice(0,n):'';
 const colour=v=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)?v.toLowerCase():null;
-const MAPS_=new Set(['naya','zurich','pokhara','alps','amazon']),EMOTES=new Set(['','wave','dance','dance2','clap','cheer','point','talk','phone','bench','ground','lean','pop']),POKES=new Set(['wave','race','come','ring','gift','ride','cash']);
+const MAPS_=new Set(['naya','zurich','pokhara','alps','amazon']),EMOTES=new Set(['','wave','dance','dance2','clap','cheer','point','talk','phone','bench','ground','lean','pop']),POKES=new Set(['wave','race','come','ring','gift','ride','cash']),FIGHT=new Set(['hit','hurt','venom','grab','free','help','hunt','won']);
 
 export default{
   async fetch(req,env){
@@ -106,7 +106,7 @@ export class World extends DurableObject{
     const p=(req.headers.get('Sec-WebSocket-Protocol')||'').split(',').map(s=>s.trim()),t=(p.find(s=>s.startsWith('t.'))||'').slice(2),u=await this.who(t);if(!u||!p.includes('street'))return this.json({error:'sign in'},401);
     this.end(u.seat,'elsewhere');
     this.saveHomes();const pair=new WebSocketPair(),[a,b]=Object.values(pair);this.ctx.acceptWebSocket(b,['s'+u.seat]);b.serializeAttachment({id:u.id,seat:u.seat,name:u.name,owner:!!u.owner,h:u.session});
-    b.send(JSON.stringify(['hi',{seat:u.seat,name:u.name,owner:!!u.owner,look:JSON.parse(u.look),save:JSON.parse(u.save),seats:this.seats(u.seat),homes:this.all('SELECT seat,open FROM homes').map(r=>[r.seat,this.home(r.seat).list(),r.open]),chat:this.all('SELECT seat,name,body,at FROM chat ORDER BY n DESC LIMIT 40').reverse().map(r=>[r.seat,r.name,r.body,r.at]),board:this.all('SELECT n,seat,to_seat,name,body,at FROM board ORDER BY n DESC LIMIT 60').reverse().map(r=>[r.n,r.seat,r.to_seat,r.name,r.body,r.at]),best:this.all('SELECT race,seat,ms FROM best').map(r=>[r.race,r.seat,r.ms]),it:this.fact('it',-1)}]));
+    b.send(JSON.stringify(['hi',{seat:u.seat,name:u.name,owner:!!u.owner,look:JSON.parse(u.look),save:JSON.parse(u.save),seats:this.seats(u.seat),homes:this.all('SELECT seat,open FROM homes').map(r=>[r.seat,this.home(r.seat).list(),r.open]),chat:this.all('SELECT seat,name,body,at FROM chat ORDER BY n DESC LIMIT 40').reverse().map(r=>[r.seat,r.name,r.body,r.at]),board:this.all('SELECT n,seat,to_seat,name,body,at FROM board ORDER BY n DESC LIMIT 60').reverse().map(r=>[r.n,r.seat,r.to_seat,r.name,r.body,r.at]),best:this.all('SELECT race,seat,ms FROM best').map(r=>[r.race,r.seat,r.ms]),it:this.fact('it',-1),hunt:this.hunt()}]));
     this.cast(['in',u.seat],u.seat);return new Response(null,{status:101,webSocket:a,headers:{'Sec-WebSocket-Protocol':'street'}});
   }
   seats(extra=-1){const on=new Set(this.ctx.getWebSockets().filter(w=>w.readyState===1).map(w=>(w.deserializeAttachment()||{}).seat));on.add(extra);return this.all('SELECT seat,name,look,owner FROM users ORDER BY seat').map(r=>({seat:r.seat,name:r.name,look:JSON.parse(r.look),owner:!!r.owner,on:on.has(r.seat)}));}
@@ -119,6 +119,8 @@ export class World extends DurableObject{
   home(seat){let h=this.homes.get(seat);if(!h){const r=this.one('SELECT blocks FROM homes WHERE seat=?',seat),m=new Map();if(r){const a=JSON.parse(r.blocks);for(let i=0;i+3<a.length;i+=4)m.set(a[i]+','+a[i+1]+','+a[i+2],a[i+3]);}h={m,list(){const o=[];for(const [k,v] of m){const q=k.split(',');o.push(+q[0],+q[1],+q[2],v);}return o;}};this.homes.set(seat,h);}return h;}
   saveHomes(){for(const s of this.dirty)this.sql.exec('INSERT INTO homes(seat,blocks) VALUES(?,?) ON CONFLICT(seat) DO UPDATE SET blocks=excluded.blocks',s,JSON.stringify(this.home(s).list()));this.dirty.clear();}
   async alarm(){this.saveHomes();}
+  // the round of the hunt in the rainforest, as everybody may see it: how long it still runs and who has how many
+  hunt(last=null){const h=this.fact('hunt',null);if(!h)return null;return {id:h.at,by:h.by,all:h.until-h.at,left:h.until-Date.now(),k:h.k,last};}
 
   // at most 40 messages a second and 64 kB each from one person
   allow(ws,n){let r=this.rate.get(ws);const t=Date.now();if(!r)this.rate.set(ws,r={k:80,t});r.k=Math.min(80,r.k+(t-r.t)*.04);r.t=t;if(n>65536||r.k<1)return false;r.k--;return true;}
@@ -145,6 +147,15 @@ export class World extends DurableObject{
       case 'k':{const to=num(m[1],0,SEATS-1);if(to===null||!POKES.has(m[2]))return;const e=[];for(let i=3;i<8;i++){const v=m[i];e.push(typeof v==='number'?num(v,-4000,4000):typeof v==='string'?v.slice(0,24):0);}this.to(Math.round(to),['k',s,m[2],...e]);return;}
       case 't':{ // tag: only the one who is "it" can hand it on; anybody may start or end a round
         const it=this.fact('it',-1),to=num(m[1],-1,SEATS-1);if(to===null)return;if(it>=0&&to>=0&&it!==s)return;this.setFact('it',Math.round(to));this.cast(['t',Math.round(to),s]);return;}
+      case 'z':{const L=m[1];if(!Array.isArray(L)||L.length>540||!L.every(v=>typeof v==='number'&&v>-1e5&&v<1e5))return;this.cast(['z',s,L],s);return;} // the animals that live in my browser, for the others to see
+      case 'y':{const e=[];for(let i=1;i<8;i++){const v=num(m[i],-4000,4000);if(v===null)return;e.push(Math.round(v*100)/100);}this.cast(['y',s,...e],s);return;} // a blow, an arrow, a dart: seen by the others
+      case 'f':{const to=num(m[1],0,SEATS-1);if(to===null||!FIGHT.has(m[2]))return;const e=[];for(let i=3;i<8&&i<m.length;i++)e.push(num(m[i],-1e5,1e5)??0);this.to(Math.round(to),['f',s,m[2],...e]);return;} // between the one who has the animal and the one it meets
+      case 'n':{ // the hunt: anybody may start a round, whoever started it (or the first friend) may end it; the score is kept here
+        const now=Date.now(),h=this.fact('hunt',null);
+        if(m[1]==='go'){const min=num(m[2],1,60);if(min===null||h&&h.until>now)return;this.setFact('hunt',{at:now,until:now+Math.round(min*6e4),by:s,k:Array(SEATS).fill(0)});this.cast(['n',this.hunt()]);}
+        else if(m[1]==='stop'){if(!h||h.until<=now||h.by!==s&&!a.owner)return;this.setFact('hunt',{...h,until:now});this.cast(['n',this.hunt()]);}
+        else if(m[1]==='kill'){const t=ws.lastKill||0,k=num(m[2],0,63);if(k===null||!h||h.until+1500<now||now-t<150)return;ws.lastKill=now;h.k[s]=(h.k[s]||0)+1;this.setFact('hunt',h);this.cast(['n',this.hunt([s,Math.round(k)])]);}
+        return;}
       case 'v':{const to=num(m[1],0,SEATS-1);if(to===null||!m[2]||typeof m[2]!=='object'||data.length>16000)return;this.to(Math.round(to),['v',s,m[2]]);return;} // introductions for a voice call between two browsers
       case 'a':{ // the first friend looks after the seats: a new password for somebody, or a free seat
         if(!a.owner)return;const to=num(m[2],0,SEATS-1);if(to===null||Math.round(to)===s)return;const u=this.one('SELECT id,seat,name FROM users WHERE seat=?',Math.round(to));if(!u)return;

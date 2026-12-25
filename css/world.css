@@ -421,3 +421,16 @@ body:before,body:after{content:"";position:fixed;left:0;right:0;height:0;z-index
 @media(min-width:801px) and (max-width:1100px) and (orientation:portrait){.world{height:190px}.world.on{min-height:360px}.m-read a{height:120px}}
 #menu.on .world:nth-child(4){transition-delay:0s,.18s,.18s,0s,0s}#menu.on .world:nth-child(5){transition-delay:0s,.24s,.24s,0s,0s}
 .touch.wild[data-seat=ride] :is(#hide-btn,#cam-btn){display:none!important}
+/* ---------- the hunt: time and ranking ---------- */
+#hunt{position:fixed;right:26px;top:98px;z-index:22;width:236px;padding:12px 16px 12px;border-radius:22px;color:var(--cream);background:var(--glass);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:1px solid var(--line);opacity:0;visibility:hidden;transform:translateY(-8px);transition:.4s var(--ease);pointer-events:none}
+.started #hunt.on{opacity:1;visibility:visible;transform:none}.landing #hunt,.photo #hunt,.film #hunt{opacity:0!important}
+#hunt header{display:flex;align-items:center;gap:10px;margin-bottom:6px}#hunt header svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
+#hunt b{font:400 36px/1 var(--serif);font-variant-numeric:lining-nums tabular-nums}#hunt.last b{color:#ff9a72;animation:beatT 1s infinite}@keyframes beatT{50%{opacity:.55}}
+#hunt ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:2px}body:has(#hunt.on:not(.over)) #stamp{right:300px}#hunt li{display:flex;align-items:center;gap:10px;padding:3px 8px 4px;margin:0 -8px;border-radius:12px;font:400 23px/1.15 var(--serif);transition:background .3s}
+#hunt li i{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none;box-shadow:0 0 0 2px rgba(244,239,230,.35)}#hunt li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#hunt li em{font-style:normal;font-size:27px;font-variant-numeric:lining-nums tabular-nums}
+#hunt li.me{background:rgba(244,239,230,.13)}#hunt li.top em{color:#ffd08a}#hunt li.hot em{animation:pop .5s var(--ease)}@keyframes pop{30%{transform:scale(1.7)}}
+#hunt.over{right:50%;top:20vh;width:min(420px,calc(100vw - 40px));transform:translateX(50%);padding:24px 28px 22px;background:var(--dusk,rgba(43,33,84,.9));pointer-events:auto;cursor:pointer}.started #hunt.over.on{transform:translateX(50%)}#hunt.over header svg{display:none}#hunt.over b{font-size:58px}#hunt.over header{margin-bottom:12px}#hunt.over li{font-size:31px;padding:6px 12px 8px;margin:0 -12px}#hunt.over li em{font-size:37px}
+@media(max-width:760px){#hunt:not(.over){right:auto;left:12px;top:172px;width:172px;padding:9px 12px 9px;border-radius:18px}#hunt:not(.over) b{font-size:30px}#hunt:not(.over) li{font-size:20px}#hunt:not(.over) li em{font-size:23px}}
+@media(max-width:760px),(max-height:520px){body:has(#hunt.on:not(.over)) #toast{top:auto;bottom:32vh}body:has(#hunt.on:not(.over)) #stamp{top:auto;bottom:46vh;left:auto;right:64px;margin:0}}
+@media(max-height:520px){body:has(#hunt.on:not(.over)) #toast{left:64%;bottom:24vh}body:has(#hunt.on:not(.over)) #stamp{bottom:auto;top:90px;right:150px}}
+@media(max-height:520px){#hunt:not(.over){top:14px;right:auto;left:200px;width:180px;padding:8px 12px}#hunt.over{top:8vh}}

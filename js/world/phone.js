@@ -2,10 +2,11 @@ import {icon} from './icons.js?v=16';
 import {SONGS} from './radio.js?v=16';
 import {progress as S,save} from './play.js?v=16';
 import {JOBS} from './action.js?v=16';
+import {ROUNDS} from './hunt.js?v=16';
 import {SKIN,HAIR,bit,hairType} from './net.js?v=16';
 // The phone: everything that is not steering lives in here.
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const APPS=[['friends','Friends','friends','#5b7fe0'],['music','Music','note','#e85d9a'],['jobs','Jobs','job','#e2a93c'],['car','Garage','wrench','#d9633b'],['map','Map','pin','#3a9a6a'],['places','Taxi','car','#e0b02c'],['moves','Moves','dance','#9a6bff'],['style','Style','brush','#3fb6a8'],['camera','Camera','shutter','#3b4252'],['sky','Sky','sun','#4f9fd8'],['passport','Passport','stamp','#8a5a3c']];
+const APPS=[['friends','Friends','friends','#5b7fe0'],['music','Music','note','#e85d9a'],['hunt','Hunt','blade','#7d9a3a'],['jobs','Jobs','job','#e2a93c'],['car','Garage','wrench','#d9633b'],['map','Map','pin','#3a9a6a'],['places','Taxi','car','#e0b02c'],['moves','Moves','dance','#9a6bff'],['style','Style','brush','#3fb6a8'],['camera','Camera','shutter','#3b4252'],['sky','Sky','sun','#4f9fd8'],['passport','Passport','stamp','#8a5a3c']];
 const CL=['#d9633b','#e85d9a','#c21f3a','#f2b84b','#ffe14a','#3a9a6a','#3fb6a8','#2ee6ff','#2f6fb3','#5b4a7a','#f7f2e8','#8d8780','#26303f','#1d1d1f'],NEON=['','#ff3fa4','#2ee6ff','#9a6bff','#3dffa2','#ff8a2a','#ffe14a'],RIM=['#c9ced5','#1d1f25','#e2b13c','#d9633b','#e85d9a','#f7f2e8'],MOVES=[['wave','Wave'],['dance','Dance'],['dance2','Groove'],['cheer','Cheer'],['clap','Clap'],['point','Point'],['ground','Sit'],['lean','Lean'],['talk','Talk'],['phone','Phone']];
 const ERR={wrong:'That does not match.',code:'Wrong invite code.',full:'All six homes are taken.',taken:'That name is taken.',name:'2 to 16 letters or numbers.',password:'At least 8 characters.',wait:'Too many tries. Wait a little.',setup:'The server needs its invite code first.',origin:'This page may not use the server.'};
 const dot=(c,on,a)=>`<button class="dot${on?' on':''}" style="--c:${c||'transparent'}" ${a} aria-label="${c||'none'}"></button>`,row=(t,h)=>`<div class="row"><span>${t}</span><div>${h}</div></div>`,flip=(t,on,a)=>`<button class="flip${on?' on':''}" ${a} aria-pressed="${!!on}"><span>${t}</span><i></i></button>`;
@@ -19,6 +20,9 @@ export class Phone{
   home(){const N=this.h.net;return `<div class="wall"><b id="ph-clock">${this.h.clock()}</b><em>${this.h.money()}</em></div><div class="apps">${APPS.filter(a=>a[0]!=='friends'||N.ready).map(([k,n,i,c])=>`<button data-app="${k}"><i style="--c:${c}">${icon(i)}</i><span>${n}</span></button>`).join('')}</div>`;}
   /* ---------- music ---------- */
   music(){const X=this.h.sfx,i=X.on&&X.radio?X.radio.i:-1;return this.head('Music')+`<ul class="songs">${SONGS.map(([,n,c],k)=>`<li><button data-song="${k}" class="${i===k?'on':''}"><i style="--c:${c}"><u></u><u></u><u></u></i><span>${n}</span></button></li>`).join('')}<li><label class="${i>=SONGS.length?'on':''}"><i style="--c:#3b4252">${icon('note')}</i><span>${i>=SONGS.length?esc(X.station):'My own songs'}</span><input type="file" id="ph-files" accept="audio/*" multiple hidden></label></li></ul>${i>=0?'<button class="wide" data-stop>Stop</button>':''}`;}
+  /* ---------- the hunt in the rainforest ---------- */
+  hunt(){const H=this.h.hunt,N=this.h.net,B=S.n.hunt||{};if(H.on)return this.head('Hunt')+`<ul class="list">${H.table().map(q=>`<li><button disabled>${icon('blade')}<span>${esc(q.name)}</span><em>${q.k}</em></button></li>`).join('')}</ul>${this.h.map().id!=='amazon'?'<button class="wide solid" data-travel="amazon">Go to the Amazon</button>':''}${H.may()?'<button class="wide" data-hunt-stop>End this round</button>':''}`;
+    return this.head('Hunt')+`<p class="note">${N.on?'Most dangerous animals brought down wins. Starts for everybody who is signed in.':'Most dangerous animals brought down wins. Alone for now: sign in under Friends to play together.'}</p><ul class="list">${ROUNDS.map(m=>`<li><button data-hunt="${m}">${icon('blade')}<span>${m} minutes</span><em>${B[m]?'★ '+B[m]:''}</em></button></li>`).join('')}</ul>`;}
   /* ---------- jobs ---------- */
   jobs(){const J=this.h.action.job,D=S.n.jobs||{};return this.head('Jobs')+`<ul class="list">${JOBS.map(j=>`<li><button data-job="${j.id}" class="${J&&J.j===j?'on':''}">${icon(j.icon)}<span>${j.name}</span><em>${D[j.id]?'★ ':''}$${j.pay}</em></button></li>`).join('')}</ul>${J?'<button class="wide" data-quit>Stop this job</button>':''}`;}
   /* ---------- my car ---------- */
@@ -46,6 +50,7 @@ export class Phone{
     if(q=t('[data-app]')){const k=q.dataset.app;if(k==='map'){this.toggle(false);h.atlas();}else if(k==='camera'){this.toggle(false);h.photo();}else if(k==='passport'){this.toggle(false);h.passport();}else this.go(k);return;}
     if(q=t('[data-go]')){this.note='';this.sure='';this.go(q.dataset.go);return;}
     if(q=t('[data-song]')){if(!h.sfx.on)h.sfx.toggle(true);A.venue=false;h.sfx.tune(+q.dataset.song);h.sfx.radio.loud(1);h.toast(h.sfx.station);this.draw();return;}if(t('[data-stop]')){A.venue=false;h.sfx.radioOff();this.draw();return;}
+    if(q=t('[data-hunt]')){this.toggle(false);h.hunt.start(+q.dataset.hunt);return;}if(t('[data-hunt-stop]')){h.hunt.stop();this.draw();return;}
     if(q=t('[data-job]')){const j=JOBS.find(x=>x.id===q.dataset.job);this.toggle(false);h.job(j);return;}if(t('[data-quit]')){A.quit();this.draw();return;}
     if(t('[data-call]')){h.toast(A.call()?'On its way':'Not from here');this.toggle(false);return;}if(t('[data-garage]')){h.guide();this.toggle(false);return;}
     const v=h.garage(),buy=(k,n)=>{if(A.cash<n){h.toast('Not enough');h.sfx.block('no');return;}k();A.pay(-n);h.sfx.block('stone');h.sfx.chime(2);if(A.mine===v||S.n.car&&S.n.car.own===v.id)A.keepCar(v);this.draw();};
