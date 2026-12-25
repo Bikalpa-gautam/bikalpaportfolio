@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {trafficParts,TRAFFIC} from './cars.js?v=13';
 import {mergeSoft,rbox,hipRoof,tiled,std,rnd,reseed,pick,ss,mix,hash,fbm,ridge,ellipse,polyDist,lineDist,nearAny,inst,setInst,add,merge,plant,terrainMesh,meshH,waterMesh,Roads,traffic,trees,clouds,stars,houses,bunting,smoke,birds,sway,hullGeo,SEASON,weathered,ranges,mist,lamps,walkers,paint,paint2,shade,field,WIND} from './common.js?v=13';
-import {fuse as bake,herd,boulders,bananas,cards,rockGeo,crags} from './nature.js?v=13';
+import {fuse as bake,herd,boulders,bananas,cards,rockGeo,crags,draped} from './nature.js?v=13';
 import {ashlar,lime,concrete,boards,brick,rubble,copper,gold,iron,paint as coat,pane,flags,arches,stoneBridge,coach,steamer,dinghy,cascade,sprayMat} from './landmarks.js?v=13';
 import {leafMaterial,leafTint} from './foliage.js?v=13';
 import {LAYER,GFX} from './common.js?v=13';
@@ -130,7 +130,7 @@ export const ZURICH={
   build(scene,ctx){
     reseed(21);const {upd,night,col,plat}=ctx;
     scene.add(terrainMesh(this));crags(this,60);waterMesh(scene,this,upd,{shallow:'#86c7c4',deep:'#2c6a8e'});
-    const roads=new Roads(this);
+    const roads=draped(this);
     /* ---------- streets ---------- */
     const bhf=[];for(let z=22;z>=-104;z-=8)bhf.push([tx(z),z]);roads.add(bhf,6,'#b5ab9c');const BURK=[[tx(22),22],[-28.5,34],[-32.5,46]];roads.add(BURK,5,'#8c8780');
     const lq=[];for(let z=24;z>=-104;z-=8)lq.push([zRiver(z)+12.5,z]);roads.add(lq,4.6,'#8c8780');
@@ -138,7 +138,7 @@ export const ZURICH={
     const RINGP=[[tx(-104),-104],[-20,-110],[20,-100],[60,-86],[92,-81],[105,-57],[106,-20],[91,10],[67,28],[55.6,45.5]],ring=roads.add(RINGP,5,'#8c8780');
     // promenades along both shores near the city
     const promW=[],promE=[];for(let t=0;t<=1.001;t+=.1){promW.push(shore(0,t,1,5));promE.push(shore(0,t,-1,5));}for(let t=.1;t<=.5;t+=.1)promE.push(shore(1,t,-1,5));
-    roads.add(promW,3.2,'#b3a68e');roads.add(promE,3.2,'#b3a68e');
+    roads.add(promW,3.2,'#9b8f79');roads.add(promE,3.2,'#9b8f79');
     // lake roads on both shores
     const lakeRoad=s=>{const p=[];for(let i=0;i<LAKE.length-1;i++)for(let t=0;t<1;t+=.25){if(s<0&&i===0&&t<.2)continue;if(s<0&&i===3){if(t===0)p.push(shore(3,0,s,17),[474,604],[478,624]);continue;}p.push(shore(i,t,s,s>0?27:i===0&&t>.3&&t<.7?35:17));}return roads.add(p,5,'#8c8780',{minH:.6});};
     const lw=lakeRoad(1),le=lakeRoad(-1);
@@ -412,6 +412,13 @@ const seti=z=>330+Math.sin(z*.006)*40;
 const pk=(x,z,px,pz,H,R)=>H*Math.exp(-((x-px)**2+(z-pz)**2)/R);
 const BINDHYA=[262,-152];
 const PTERR=(x,z)=>Math.max(ss(230,290,z)*ss(-520,-450,x)*ss(-80,-150,x),ss(95,45,Math.hypot((x+250)*.9,z+420))*.95,ss(1,.6,ellipse(x,z,-60,-60,130,34,0))*.9);
+// The great peaks, wherever the land is above the last trees. Machhapuchhre is one broad, steep pyramid with two summits side by side;
+// its neighbours are lower and massive. Each is a four-sided mountain that grows steeper towards the top, with spurs on its faces.
+const smax=(a,b,k)=>{const t=Math.max(0,k-Math.abs(a-b))/k;return Math.max(a,b)+t*t*k*.25;};
+const pyramid=(x,z,cx,cz,H,R,rot,p,foot)=>{const c=Math.cos(rot),s=Math.sin(rot),u=(x-cx)*c+(z-cz)*s,v=(z-cz)*c-(x-cx)*s,d=(.6*Math.max(Math.abs(u),Math.abs(v))*1.12+.4*Math.hypot(u,v))/R,t=1-d*(1+(fbm(x*.011+cx,z*.011,3)-.5)*.34*Math.min(1,d*3));if(t<=0)return foot;return foot+(H-foot)*Math.pow(t,p)+(ridge(x*.016+cx,z*.016,4)-.72)*74*Math.min(1,t*4)*Math.min(1,d*4.5);};
+const himal=(x,z)=>{const foot=212+ss(-700,-1010,z)*(18+Math.pow(ridge(x*.006+3,z*.006),1.6)*96);let h=foot;
+  h=smax(h,pyramid(x,z,-318,-1050,505,345,.35,1.15,foot),40);h=smax(h,pyramid(x,z,-150,-1130,450,300,.9,1.1,foot),40);h=smax(h,pyramid(x,z,-20,-1200,520,340,.2,1.1,foot),40);h=smax(h,pyramid(x,z,450,-1065,455,345,.6,1.12,foot),40);h=smax(h,pyramid(x,z,680,-1050,400,320,.1,1.1,foot),40);h=smax(h,pyramid(x,z,-630,-1060,420,330,.5,1.1,foot),40);
+  return smax(h,Math.max(pyramid(x,z,126,-1040,712,400,.72,1.62,foot),pyramid(x,z,176,-1052,692,400,.88,1.62,foot)),12);};
 const NEPALI=['#cf8f7f','#d9b3aa','#86a5ba','#b7c9cd','#dcc283','#d3a06c','#a5b98a','#b3a3b8','#e8e1d2','#8fb8a9','#b8654e','#e4dccb','#e2cba0','#cdd1a0','#cd9797','#96b3bd'];
 const TIN=['#5d7796','#94503f','#5c8370','#83878a','#4a7299','#a2573f'];
 const nepali=(x,z,w)=>{const flat=rnd()<.8;return {x,z,w,d:w*(1+rnd()*.3),h:3.6+rnd()*5.5,ry:rnd()*.6,type:flat?'flat':(rnd()<.5?'hip':'gable'),body:pick(NEPALI),roof:pick(TIN),tank:flat&&rnd()<.65?pick(['#2a2d33','#2a2d33','#3d6fb6','#e9c346']):null,top:flat&&rnd()<.35,trim:pick(['#aaa398','#c4bcac','#989084'])};};
@@ -430,6 +437,7 @@ export const POKHARA={
     if(z<-250)h+=ss(-250,-650,z)*(40+ridge(x*.006,z*.006)*130);
     if(z<-640){h+=ss(-640,-960,z)*(90+Math.pow(ridge(x*.005+3,z*.005),1.4)*270);
       h+=pk(x,z,150,-866,150,9000)+pk(x,z,143,-862,95,1500)+pk(x,z,166,-872,88,1100)+pk(x,z,-280,-960,240,6000)+pk(x,z,-60,-1110,300,9000)+pk(x,z,-380,-880,170,3500)+pk(x,z,330,-1000,200,8000);}
+    if(z<-640&&h>200)h=mix(h,himal(x,z),ss(200,290,h));
     h=mix(h,182+fbm(x*.05,z*.05)*5,ss(150,42,Math.hypot(x+40,z+880)));
     h=mix(h,96,ss(42,20,Math.hypot(x+250,z+420)));
     h+=46*Math.exp(-((z-140+Math.sin(x*.012)*14)**2)/1300)*ss(170,40,x)*ss(-560,-420,x)*(.8+fbm(x*.03+2,z*.03)*.4);
@@ -479,16 +487,16 @@ export const POKHARA={
     {id:'begnas',name:'Begnas Tal',pos:[760,-60]},
     {id:'dhampus',name:'Dhampus',pos:[-250,-420]},
     {id:'abc',name:'Annapurna Base Camp',pos:[-40,-880]},
-    {id:'fishtail',name:'Machhapuchhre',pos:[150,-860],far:true},
-    {id:'south',name:'Annapurna South',pos:[-280,-960],far:true},
-    {id:'anna',name:'Annapurna I',pos:[-60,-1110],far:true}
+    {id:'fishtail',name:'Machhapuchhre',pos:[150,-1045],far:true},
+    {id:'south',name:'Annapurna South',pos:[-318,-1050],far:true},
+    {id:'anna',name:'Annapurna I',pos:[-20,-1200],far:true}
   ],
   thermals:[[-60,-90],[-150,-200],[-250,-360],[100,-300],[250,-450],[-40,-700],[450,200],[-300,300],[600,-200],[150,-600],[-420,-120],[40,-480]],
   build(scene,ctx){
     reseed(7);const {upd,night,col,plat}=ctx;
     scene.add(terrainMesh(this));crags(this,95);waterMesh(scene,this,upd,{shallow:'#8fcdb8',deep:'#2e6f86'});
     /* ---------- roads and trails ---------- */
-    const roads=new Roads(this),ROAD='#7f7a73',TRAIL='#c49a6c';
+    const roads=draped(this),ROAD='#7f7a73',TRAIL='#c49a6c';
     const lakeside=[[150,152],[176,112],[184,72],[180,32],[170,-6],[148,-36],[118,-56]];roads.add(lakeside,5,ROAD);
     const east1=[[182,74],[236,62],[290,40],[seti(30)-16,30],[seti(10),6],[seti(0)+18,0],[400,6],[470,10],[560,0],[640,-14],[680,-22]];
     const east2=[[176,112],[230,128],[290,140],[seti(140),140],[400,146],[470,130],[560,120]];
@@ -608,8 +616,8 @@ export const POKHARA={
     const north=a=>Math.max(0,-Math.sin(a));
     ranges(scene,upd,[
       {r:2100,f:2.6,seed:5,haze:.3,hazeY:90,rock:'#56693f',dark:'#3a4d30',amp:a=>70+60*Math.max(0,Math.sin(a))+120*north(a)},
-      {r:2550,f:4,seed:9,haze:.32,hazeY:240,rock:'#69635e',dark:'#4a5440',snow:'#eef0f2',snowY:360,amp:a=>120+820*Math.pow(north(a),1.2)},
-      {r:3000,f:6,seed:13,haze:.42,hazeY:320,rock:'#6b6663',dark:'#53584f',snow:'#eef0f2',snowY:420,amp:a=>100+1050*Math.pow(Math.max(0,-Math.sin(a-.2)),1.5)}]);
+      {r:2550,f:2.6,seed:9,haze:.32,hazeY:240,rock:'#69635e',dark:'#4a5440',snow:'#eef0f2',snowY:300,amp:a=>120+560*Math.pow(north(a),1.2)},
+      {r:3000,f:3.3,seed:13,haze:.42,hazeY:320,rock:'#6b6663',dark:'#53584f',snow:'#eef0f2',snowY:340,amp:a=>100+640*Math.pow(Math.max(0,-Math.sin(a-.2)),1.5)}]);
     mist(scene,upd,mistSpots(this,[[0,40,320],[330,0,700],[760,-60,260],[-300,250,500],[500,250,600]],80));
   }
 };
