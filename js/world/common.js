@@ -7,8 +7,15 @@ export {LAYER};
 export const C=h=>h&&h.isColor?h.clone():natural(new THREE.Color(h));
 // Season and weather: snow settles on whatever faces up, rain darkens and shines. std() materials take part unless {dry:true}.
 export const SEASON={snow:{value:0},snowY:{value:-100},wet:{value:0}};
+// painted steel: welded plates (1) or the ribs of a container (2), with dull patches and a little rust running down
+const steel=k=>`{vec3 T,B;vec2 q=sfP(vWQ,wn,T,B);float dS=distance(cameraPosition,vWQ),nf=1.-smoothstep(${GFX.lite?'30.,90.':'70.,260.'},dS),up=step(.62,abs(wn.y));
+        float n1=texture(uSC,vec3(q*.045,1.)).g/uSM[1].g,n2=texture(uSC,vec3(q.x*.21,q.y*.018,5.)).g/uSM[5].g,n3=texture(uSC,vec3(q*.37,5.)).r/uSM[5].r;
+        diffuseColor.rgb*=.86+.16*n1;
+        ${k>1?`{float w=6.2832/.29,a=q.x*w,f=1.-smoothstep(.05,.13,fwidth(q.x)),s=sin(a);s=clamp(s*1.9,-1.,1.);diffuseColor.rgb*=mix(1.,.84+.16*s,f*(1.-up*.6));normal=normalize(normal-(viewMatrix*vec4(T*clamp(cos(a)*1.4,-1.,1.)*step(abs(sin(a)),.74),0.)).xyz*.75*f*(1.-up*.6));}`
+        :`{vec2 p=vec2(q.x/5.2,q.y/2.3),g=abs(fract(p)-.5)*vec2(5.2,2.3),w=fwidth(q);float l=max(smoothstep(2.6-.03-w.x*1.5,2.6-.008,g.x),smoothstep(1.15-.03-w.y*1.5,1.15-.008,g.y));diffuseColor.rgb*=(1.-.2*l*nf)*(.95+.07*fract(sin(dot(floor(p+.5),vec2(12.99,78.23)))*4375.8));}`}
+        float ru=smoothstep(1.16,1.5,n2*.7+n1*.42)*(1.-up)*.6+smoothstep(1.32,1.5,n3*.6+n1*.55)*.7;ru=clamp(ru,0.,.8)*nf;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.17,.075,.035)*(.7+.5*n3),ru);roughnessFactor=mix(roughnessFactor*(.8+.3*n1),.92,ru);}`;
 export function weathered(m,k=1){
-  const prev=m.onBeforeCompile,key=m.customProgramCacheKey(),L=m.userData.surf??2,on=L>=0,J=m.userData.joint||0,sc=m.userData.span||(L===LAYER.brick?1.9:L===LAYER.planks?1.5:L===LAYER.bark?1.4:2.4),am=m.userData.grain??.8;
+  const prev=m.onBeforeCompile,key=m.customProgramCacheKey(),FE=m.userData.steel|0,L=m.userData.surf??2,on=L>=0,J=m.userData.joint||0,sc=m.userData.span||(L===LAYER.brick?1.9:L===LAYER.planks?1.5:L===LAYER.bark?1.4:2.4),am=m.userData.grain??.8;
   m.onBeforeCompile=(sh,r)=>{prev.call(m,sh,r);Object.assign(sh.uniforms,{uSnow:SEASON.snow,uSnowY:SEASON.snowY,uWet:SEASON.wet},on?SURF:{});
     sh.vertexShader='varying vec3 vWQ;\n'+sh.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
       vec4 wq=vec4(transformed,1.);
@@ -18,17 +25,17 @@ export function weathered(m,k=1){
       vWQ=(modelMatrix*wq).xyz;`);
     sh.fragmentShader='uniform float uSnow,uSnowY,uWet;varying vec3 vWQ;\n'+(on?SURF_GLSL:'')+sh.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
       {vec3 wn=normalize((vec4(normal,0.)*viewMatrix).xyz);
-      ${on?`float dS=distance(cameraPosition,vWQ);if(dS<${GFX.lite?'70.':'240.'}){vec3 T,B;vec2 q=sfP(vWQ,wn,T,B)/${sc.toFixed(2)};float nf=1.-smoothstep(${GFX.lite?'20.,70.':'60.,240.'},dS);vec3 dc=${L===7?`mix(sfC(q,7),sfC(q.yx*.31+.4,7),.55)*(.72+.56*texture(uSC,vec3(q*.047,1.)).g/uSM[1].g)`:`sfC(q,${L})`},dn=sfN(q,${L});
+      ${FE?steel(FE):on?`float dS=distance(cameraPosition,vWQ);if(dS<${GFX.lite?'70.':'240.'}){vec3 T,B;vec2 q=sfP(vWQ,wn,T,B)/${sc.toFixed(2)};float nf=1.-smoothstep(${GFX.lite?'20.,70.':'60.,240.'},dS);vec3 dc=${L===7?`mix(sfC(q,7),sfC(q.yx*.31+.4,7),.55)*(.72+.56*texture(uSC,vec3(q*.047,1.)).g/uSM[1].g)`:`sfC(q,${L})`},dn=sfN(q,${L});
         ${m.userData.whole?`diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*dc,nf);`:`dc=mix(vec3(dot(dc,vec3(.3333))),dc,.35);dc*=.82+.36*texture(uSC,vec3(q*.13,1.)).r/uSM[1].r*.5;diffuseColor.rgb*=mix(vec3(1.),clamp(dc,.3,1.7),${am.toFixed(2)}*nf);`}
         ${J?`if(wn.y>.7){vec2 g=vWQ.xz/${J.toFixed(2)},gi=floor(g),gf=abs(fract(g)-.5)*${J.toFixed(2)},gw=fwidth(vWQ.xz);float h=fract(sin(dot(gi,vec2(12.9898,78.233)))*43758.5453),ln=1.-smoothstep(.007,.007+max(gw.x,gw.y)*1.3,${(J/2).toFixed(3)}-max(gf.x,gf.y));ln*=1.-smoothstep(${GFX.lite?'14.,34.':'30.,80.'},dS);diffuseColor.rgb*=(.90+.16*h)*(1.-.38*ln);vec2 s=vWQ.xz*2.3,si=floor(s),sf=fract(s)-.5;float q2=fract(sin(dot(si,vec2(41.3,289.1)))*4375.85);diffuseColor.rgb*=1.-.3*step(.965,q2)*(1.-smoothstep(.05,.07,length(sf+vec2(fract(q2*91.)-.5,fract(q2*57.)-.5)*.7)))*nf;normal=normalize(normal-(viewMatrix*vec4(sign(fract(g.x)-.5)*step(gf.y,gf.x),0.,sign(fract(g.y)-.5)*step(gf.x,gf.y),0.)).xyz*ln*.35);}`:''}
         normal=normalize(normal+(viewMatrix*vec4(T*dn.x+B*dn.y,0.)).xyz*${(m.userData.bump??1).toFixed(2)}*nf);roughnessFactor=mix(roughnessFactor,clamp(roughnessFactor*(.6+dn.z*.5),.04,1.),nf);}`:''}
       float sk=min(1.,uSnow*1.15)*${k.toFixed(2)}*smoothstep(.42,.72,wn.y)*smoothstep(uSnowY-14.,uSnowY+14.,vWQ.y);
       diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.2*uWet),vec3(.66,.71,.8),sk);roughnessFactor=mix(roughnessFactor,.4,uWet*.65*(1.-sk));}`);};
-  m.customProgramCacheKey=()=>key+'|w'+k+'|'+L+(m.userData.whole?'a':'')+sc+am+J+(m.userData.bump??1)+(GFX.lite?'l':'');return m;
+  m.customProgramCacheKey=()=>key+'|w'+k+'|'+L+'e'+FE+(m.userData.whole?'a':'')+sc+am+J+(m.userData.bump??1)+(GFX.lite?'l':'');return m;
 }
 // surf: which surface to lay on (see LAYER, -1 for none), span: metres per picture, whole: with its own colours, grain and bump: how strong
-export const std=(color,o={})=>{const {dry,surf,span,whole,grain,bump,joint,...q}=o,m=new THREE.MeshStandardMaterial({color,roughness:.9,flatShading:true,...q});if(!q.emissive&&!q.keep)natural(m.color);m.userData.std=dry?'d':'w';
-  Object.assign(m.userData,{surf:surf??(q.metalness>.25||q.roughness<.4||q.transparent?-1:2),span,whole,grain,bump,joint});return dry?m:weathered(m);};
+export const std=(color,o={})=>{const {dry,surf,span,whole,grain,bump,joint,steel,...q}=o,m=new THREE.MeshStandardMaterial({color,roughness:.9,flatShading:true,...q});if(!q.emissive&&!q.keep)natural(m.color);m.userData.std=dry?'d':'w';
+  Object.assign(m.userData,{surf:surf??(steel?5:q.metalness>.25||q.roughness<.4||q.transparent?-1:2),span,whole,grain,bump,joint,steel});return dry?m:weathered(m);};
 // How much to draw. Chosen in the menu, or left to the device. What stands where must never depend on this: only COARSE (a phone or not) may
 // change the course of rnd(), or somebody's own house would suddenly stand in a street.
 export const COARSE=typeof matchMedia!=='undefined'&&matchMedia('(pointer:coarse)').matches;
@@ -107,13 +114,13 @@ export function add(g,geo,mat,x,y,z,ry=0){const m=new THREE.Mesh(geo,mat);m.posi
 export function bake(root,flat=true){
   root.updateMatrixWorld(true);const jobs=new Map(),inv=new THREE.Matrix4(),X=new THREE.Matrix4();
   const visit=(o,node)=>{for(const c of o.children){if(c.isMesh&&!c.isInstancedMesh&&!c.children.length&&c.visible&&!c.userData.keep){const m=c.material;if(m.isMeshStandardMaterial&&m.userData.std&&!m.transparent&&!m.map&&!m.emissive.getHex()&&!m.vertexColors){
-        const r=m.roughness<.22?.12:m.roughness<.5?.32:.9,t=m.metalness<.2?0:m.metalness,k=m.userData.std+r+'|'+Math.round(t*3)+'|'+m.side+(m.flatShading?'':'s')+(c.castShadow?'':'n');let J=jobs.get(node);if(!J)jobs.set(node,J=new Map());let b=J.get(k);if(!b)J.set(k,b={m,r,t,list:[],cast:c.castShadow});b.list.push(c);}}
+        const r=m.roughness<.22?.12:m.roughness<.5?.32:.9,t=m.metalness<.2?0:m.metalness,k=m.userData.std+r+'|'+Math.round(t*3)+'|'+m.side+(m.flatShading?'':'s')+(c.castShadow?'':'n')+(m.userData.steel||'')+(m.userData.surf<0&&r>.3?'p':'');let J=jobs.get(node);if(!J)jobs.set(node,J=new Map());let b=J.get(k);if(!b)J.set(k,b={m,r,t,list:[],cast:c.castShadow});b.list.push(c);}}
       else if(c.children.length&&!c.isInstancedMesh)visit(c,flat?node:c);}};
   visit(root,root);
   for(const [node,J] of jobs){inv.copy(node.matrixWorld).invert();for(const {m,r,t,list,cast} of J.values()){if(list.length<2)continue;let n=0;const parts=list.map(o=>{const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry;n+=g.attributes.position.count;return g;}),p=new Float32Array(n*3),q=new Float32Array(n*3),c=new Float32Array(n*3),v=new THREE.Vector3(),N=new THREE.Matrix3();let i=0;
       list.forEach((o,k)=>{const g=parts[k],P=g.attributes.position,Q=g.attributes.normal,col=o.material.color,flip=o.matrixWorld.determinant()<0;X.multiplyMatrices(inv,o.matrixWorld);N.getNormalMatrix(X);for(let a=0;a<P.count;a++){const e=flip?a-a%3+[0,2,1][a%3]:a;v.fromBufferAttribute(P,e).applyMatrix4(X).toArray(p,i);v.fromBufferAttribute(Q,e).applyMatrix3(N).normalize().toArray(q,i);c[i]=col.r;c[i+1]=col.g;c[i+2]=col.b;i+=3;}o.removeFromParent();});
       const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(q,3));g.setAttribute('color',new THREE.BufferAttribute(c,3));
-      const z=new THREE.Mesh(g,std('#ffffff',{dry:m.userData.std==='d',vertexColors:true,roughness:r,metalness:t,side:m.side,flatShading:m.flatShading}));z.castShadow=cast;z.receiveShadow=true;node.add(z);}}
+      const z=new THREE.Mesh(g,std('#ffffff',{dry:m.userData.std==='d',vertexColors:true,steel:m.userData.steel,surf:m.userData.steel||m.userData.surf<0?m.userData.surf:undefined,roughness:r,metalness:t,side:m.side,flatShading:m.flatShading}));z.castShadow=cast;z.receiveShadow=true;node.add(z);}}
   return root;}
 
 // a box with round edges and soft normals
