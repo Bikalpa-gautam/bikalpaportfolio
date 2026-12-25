@@ -18,22 +18,22 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/world.css?v=14">
+<script>/* the place that opens first: its picture stands there until the world does */(function(d,m){try{if(location.hash==='#back')m=JSON.parse(sessionStorage.getItem('bg-back')).m;}catch(e){}var f=m==='zurich'||m==='pokhara'?m:'';if(f)d.dataset.first=f;var l=document.createElement('link');l.rel='preload';l.as='image';l.href='assets/ui/'+(f||(innerWidth<=innerHeight*.9?'title-tall':'title'))+'.webp?v=15';document.head.appendChild(l);})(document.documentElement,location.hash.slice(1));</script>
+<link rel="stylesheet" href="css/world.css?v=15">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
-<script type="module" src="js/world/app.js?v=14"></script>
+<script type="module" src="js/world/app.js?v=15"></script>
 </head>
 <body>
 <canvas id="world" aria-label="Naya Bay, Zürich and Pokhara in 3D"></canvas>
 
 <section id="gate">
   <i class="gate-sky"></i><i class="gate-shade"></i>
-  <canvas id="gate-canvas" aria-label="Bikalpa Gautam"></canvas>
+  <canvas id="gate-canvas" aria-label="Bikalpa Gautam"></canvas><i id="gate-lit"><canvas aria-hidden="true"></canvas></i>
   <h1 class="sr">Bikalpa Gautam</h1>
   <div class="gate-actions">
     <button id="enter-sound"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6L7 10zM15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.4a8 8 0 0 1 0 11.2"/></svg><span>Explore with sound</span></button>
     <button id="enter-quiet"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6L7 10zM16 9.5l5 5M21 9.500l-5 5"/></svg><span>Explore quietly</span></button>
   </div>
-  <i class="gate-bar"></i>
 </section>
 
 <header class="hud-top">

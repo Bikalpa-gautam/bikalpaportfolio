@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import {embody,crew} from './human.js?v=14';
-import {SURF,SURF_GLSL,LAYER,natural} from './surface.js?v=14';
-import {crown,trunk,leafMaterial,leafTint} from './foliage.js?v=14';
-import {lamplit,lampMap} from './lamp.js?v=14';
+import {embody,crew} from './human.js?v=15';
+import {SURF,SURF_GLSL,LAYER,natural} from './surface.js?v=15';
+import {crown,trunk,leafMaterial,leafTint} from './foliage.js?v=15';
+import {lamplit,lampMap} from './lamp.js?v=15';
 export {LAYER};
 // Shared building blocks for both places.
 export const C=h=>h&&h.isColor?h.clone():natural(new THREE.Color(h));
@@ -457,7 +457,7 @@ export function stars(scene,night){
 }
 
 /* ---------- houses ---------- */
-export {houses,tiled,hipGeo,hipRoof} from './house.js?v=14';
+export {houses,tiled,hipGeo,hipRoof} from './house.js?v=15';
 
 /* ---------- small things ---------- */
 // a line of little flags that flutter in the wind
@@ -528,7 +528,7 @@ export function hullGeo(L=4.4,W=1.1,H=.55){
 }
 
 /* ---------- atmosphere ---------- */
-export {ranges,mist} from './nature.js?v=14';
+export {ranges,mist} from './nature.js?v=15';
 
 // boulders and scree
 export function boulders(scene,map,spots,color='#8d8780'){
