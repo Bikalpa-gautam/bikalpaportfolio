@@ -421,82 +421,7 @@ export function stars(scene,night){
 }
 
 /* ---------- houses ---------- */
-// One window per cell; the shader repeats it to fit each house and lights a random half of them at night.
-let facadeTex=null;
-function facadeTextures(){
-  if(facadeTex)return facadeTex;
-  const S=256,mk=(f)=>{const c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');g.scale(S/64,S/64);f(g);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t;};
-  const map=mk(g=>{g.fillStyle='#ffffff';g.fillRect(0,0,64,64);let q=5;const R=()=>(q=(q*16807)%2147483647)/2147483647;for(let i=0;i<900;i++){const k=R();g.fillStyle=k<.5?'rgba(120,105,85,.05)':'rgba(255,255,255,.35)';g.fillRect(R()*64,R()*64,.4+R()*2.2,.3+R()*.5);}
-    let l=g.createLinearGradient(0,54,0,64);l.addColorStop(0,'rgba(214,204,188,0)');l.addColorStop(.18,'#efe8dc');l.addColorStop(.3,'#dcd3c4');l.addColorStop(.75,'#e9e2d6');l.addColorStop(1,'#cfc5b4');g.fillStyle=l;g.fillRect(0,55,64,9);
-    g.fillStyle='rgba(60,48,36,.22)';g.fillRect(16,15,33,35);g.fillStyle='#f3efe6';g.fillRect(17,15,30,35);g.fillStyle='#d9d1c1';g.fillRect(15.5,13,33,2.6);g.fillStyle='#f8f5ee';g.fillRect(15,12.2,34,1.4);
-    l=g.createLinearGradient(20,20,44,48);l.addColorStop(0,'#56657c');l.addColorStop(.5,'#2f3a4a');l.addColorStop(1,'#3f4c60');g.fillStyle=l;g.fillRect(20,19,24,29);g.fillStyle='rgba(235,228,212,.34)';g.beginPath();g.moveTo(20,19);g.lineTo(26,19);g.quadraticCurveTo(25,34,21,48);g.lineTo(20,48);g.fill();g.beginPath();g.moveTo(44,19);g.lineTo(38,19);g.quadraticCurveTo(39,34,43,48);g.lineTo(44,48);g.fill();
-    g.fillStyle='rgba(0,0,0,.35)';g.fillRect(20,19,24,1.2);g.fillRect(20,19,.9,29);g.fillStyle='#f6f2e9';g.fillRect(31.2,19,1.6,29);g.fillRect(20,28.4,24,1.3);g.fillRect(20,38.6,24,.8);g.fillStyle='#e4dccd';g.fillRect(16,48,32,2.4);g.fillStyle='rgba(70,56,42,.35)';g.fillRect(16,50.4,32,1);});
-  map.colorSpace=THREE.SRGBColorSpace;
-  const em=mk(g=>{g.fillStyle='#000';g.fillRect(0,0,64,64);g.fillStyle='#00f';g.fillRect(9,17,7.5,33);g.fillRect(47.5,17,7.5,33);g.fillStyle='#0f0';g.fillRect(16,47.5,32,6);g.fillStyle='#fff';g.fillRect(20,19,11.2,28.5);g.fillRect(32.800,19,11.2,28.5);});
-  return facadeTex={map,em};
-}
-function facadeMat(pal){
-  const {map,em}=facadeTextures();
-  const m=new THREE.MeshStandardMaterial({color:0xffffff,map,emissiveMap:em,emissive:0x000000,roughness:.88,flatShading:true});
-  const U=Array.from({length:4},(_,i)=>C(pal.sh[i]));
-  m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,{uSh:{value:U},uShK:{value:pal.k},uBoxK:{value:pal.box},uSnow:pal.box>.3?SEASON.snow:{value:0}});
-    sh.vertexShader='flat varying float vSeed;\n'+sh.vertexShader.replace('#include <uv_vertex>',`#include <uv_vertex>
-      vSeed=0.;
-      #ifdef USE_INSTANCING
-      vec3 sc=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
-      float span=abs(normal.x)>.5?sc.z:sc.x;
-      vec2 rep=vec2(max(1.,floor(span/2.5+.35)),max(1.,floor(sc.y/2.9+.25)));
-      if(abs(normal.y)>.5)rep=vec2(0.);
-      vMapUv*=rep;vEmissiveMapUv*=rep;vSeed=floor(fract(instanceMatrix[3][0]*.137+instanceMatrix[3][2]*.291)*97.);
-      #endif`);
-    sh.fragmentShader='flat varying float vSeed;uniform vec3 uSh[4];uniform float uShK,uBoxK,uSnow;\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
-      {vec3 mk=texture2D(emissiveMap,vEmissiveMapUv).rgb;float r1=fract(sin(vSeed*12.7)*517.3),r2=fract(sin(vSeed*5.31+2.)*911.7);float sw=clamp(mk.b-mk.r,0.,1.)*step(r1,uShK)*(1.-clamp(mk.g,0.,1.));
-      vec3 sc=uSh[int(min(3.,floor(r2*4.)))];float lv=.84+.16*step(.35,fract(vEmissiveMapUv.y*26.));diffuseColor.rgb=mix(diffuseColor.rgb,sc*lv,sw);
-      float bx=clamp(mk.g-mk.r,0.,1.)*(1.-clamp(mk.b,0.,1.))*step(fract(r1*7.),uBoxK);vec2 q=floor(vEmissiveMapUv*vec2(34.,30.));float fl=fract(sin(dot(q,vec2(12.9,78.2)))*43758.5);
-      vec3 fc=mix(vec3(.05,.16,.04),fract(r2*5.)>.5?vec3(.75,.05,.06):vec3(.85,.22,.38),step(.45,fl));diffuseColor.rgb=mix(diffuseColor.rgb,mix(fc,vec3(.6,.64,.72),smoothstep(.3,.6,uSnow)*step(.3,fl)),bx);}`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nfloat glz=texture2D(emissiveMap,vEmissiveMapUv).r;roughnessFactor=mix(roughnessFactor,.07,step(.6,glz));').replace('#include <emissivemap_fragment>',`
-      vec4 emc=texture2D(emissiveMap,vEmissiveMapUv);
-      vec2 cid=floor(vEmissiveMapUv+.001);float lit=step(.45,fract(sin(cid.x*12.9898+cid.y*78.233+vSeed*3.7)*437.5453));
-      float wm=fract(sin(cid.x*4.1+cid.y*9.7+vSeed*1.9)*917.3);totalEmissiveRadiance*=min(emc.r,min(emc.g,emc.b))*lit*mix(vec3(1.15,1.05,.95),vec3(.85,.62,.42),wm)*(.7+.45*fract(wm*7.3));`);};
-  m.customProgramCacheKey=()=>'facade3';return m;
-}
-// rows of tiles on a roof, worked out from the size of the house
-export function tiled(m,row=.34,col=.3){const prev=m.onBeforeCompile,key=m.customProgramCacheKey();m.userData.std=0;m.onBeforeCompile=(sh,r)=>{prev.call(m,sh,r);
-    sh.vertexShader='varying vec3 vTL;flat varying float vTS;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
-      vTL=position;vTS=0.;
-      #ifdef USE_INSTANCING
-      vec3 ts=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));vTL*=ts;vTS=fract(instanceMatrix[3][0]*.37+instanceMatrix[3][2]*.71);
-      #endif`);
-    sh.fragmentShader='varying vec3 vTL;flat varying float vTS;\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
-      {vec3 tn=normalize(cross(dFdx(vTL),dFdy(vTL)));if(abs(tn.y)>.12){float sl=max(.35,length(tn.xz)),rw=vTL.y/sl/${row.toFixed(2)},cc=(abs(tn.x)>abs(tn.z)?vTL.z:vTL.x)/${col.toFixed(2)}+mod(floor(rw),2.)*.5;float fw=fwidth(rw)+fwidth(cc),am=1.-smoothstep(.35,1.1,fw);
-      float th=fract(sin(dot(vec2(floor(rw),floor(cc)),vec2(12.9,78.2))+vTS*40.)*43758.5);vec2 f=vec2(fract(cc),fract(rw));float e=smoothstep(0.,.16,f.y)*smoothstep(0.,.07,min(f.x,1.-f.x));diffuseColor.rgb*=mix(1.,(.62+.38*e)*(.82+.36*th)*(.92+.16*f.y),am);diffuseColor.rgb*=.93+.14*vTS;}}`);};m.customProgramCacheKey=()=>key+'|tile';return m;}
-// hip roof: a four-sided pyramid with a 2×2 base and height 1, so scale gives half-width, height, half-depth
-export const hipGeo=()=>{const g=new THREE.ConeGeometry(1,1,4);g.rotateY(Math.PI/4);g.scale(1.4142,1,1.4142);return g;};
-export function hipRoof(w,h,d){const g=hipGeo();g.scale(w/2,h,d/2);return g;}
-// unit gable prism: footprint 1×1, ridge along z, height 1
-const gableGeo=()=>{const g=new THREE.CylinderGeometry(1,1,1,3);g.rotateX(-Math.PI/2);g.scale(.5774,2/3,1);g.translate(0,1/3,0);return g;};
-// list items: {x,z,w,d,h,ry,body,roof,type:'hip'|'gable'|'flat'|'chalet',tank,top,trim}
-export function houses(scene,map,list,night,col){
-  const bodies=[],hips=[],gables=[],slabs=[],tanks=[],plinths=[],balc=[];
-  for(const o of list){const y=map.height(o.x,o.z),t=o.type||'hip',cs=Math.cos(o.ry),sn=Math.sin(o.ry);
-    bodies.push({x:o.x,y:y+o.h/2-.6,z:o.z,sx:o.w,sy:o.h+1.2,sz:o.d,ry:o.ry,c:o.body});
-    if(t==='flat'){slabs.push({x:o.x,y:y+o.h-.2,z:o.z,sx:o.w*1.06,sy:.4,sz:o.d*1.06,ry:o.ry,c:o.trim||'#bdb6aa'});
-      if(o.top){const tw=o.w*.5,td=o.d*.5,ox=o.w*.2;bodies.push({x:o.x+cs*ox,y:y+o.h+1.1,z:o.z-sn*ox,sx:tw,sy:2.6,sz:td,ry:o.ry,c:o.body});slabs.push({x:o.x+cs*ox,y:y+o.h+2.45,z:o.z-sn*ox,sx:tw*1.1,sy:.3,sz:td*1.1,ry:o.ry,c:o.trim||'#bdb6aa'});}
-      if(o.tank){const ox=-o.w*.22,oz=o.d*.18;tanks.push({x:o.x+cs*ox+sn*oz,y:y+o.h+.85,z:o.z-sn*ox+cs*oz,s:1,c:o.tank});}}
-    else if(t==='gable'||t==='chalet'){const ov=t==='chalet'?1.32:1.1,rh=t==='chalet'?o.w*.36:o.w*.62;
-      gables.push({x:o.x,y:y+o.h-.02,z:o.z,sx:o.w*ov,sy:rh,sz:o.d*(t==='chalet'?1.22:1.06),ry:o.ry,c:o.roof});
-      if(t==='chalet'){plinths.push({x:o.x,y:y+.4,z:o.z,sx:o.w*1.02,sy:2.4,sz:o.d*1.02,ry:o.ry,c:'#eee7dc'});balc.push({x:o.x+sn*o.d*.52,y:y+o.h*.62,z:o.z+cs*o.d*.52,sx:o.w*.9,sy:.5,sz:.7,ry:o.ry,c:'#6b4a35'});}}
-    else{const rh=o.w*.5;hips.push({x:o.x,y:y+o.h-.1+rh/2,z:o.z,sx:o.w*.56,sy:rh,sz:o.d*.56,ry:o.ry,c:o.roof});}
-    col&&col.push([o.x,o.z,Math.max(o.w,o.d)*.62]);}
-  (map.houses??=[]).push(...list);
-  const mat=facadeMat(map.id==='zurich'?{sh:['#3f6a4c','#8a3b2c','#4d6b86','#6b5440'],k:.62,box:.4}:{sh:['#2f6fa8','#7a3b2a','#2f7d5b','#e0a43a'],k:.5,box:.25});scene.add(inst(new THREE.BoxGeometry(1,1,1),mat,bodies));
-  if(hips.length)scene.add(inst(hipGeo(),tiled(std('#ffffff')),hips));
-  if(gables.length)scene.add(inst(gableGeo(),tiled(std('#ffffff')),gables));
-  if(slabs.length)scene.add(inst(new THREE.BoxGeometry(1,1,1),std('#ffffff'),slabs));
-  if(plinths.length)scene.add(inst(new THREE.BoxGeometry(1,1,1),std('#ffffff'),plinths));
-  if(balc.length)scene.add(inst(new THREE.BoxGeometry(1,1,1),std('#ffffff'),balc));
-  if(tanks.length)scene.add(inst(new THREE.CylinderGeometry(.62,.62,1.3,10),std('#ffffff',{roughness:.5}),tanks));
-  night.push(k=>{mat.emissive.setRGB(.7*k,.4*k,.15*k);});
-}
+export {houses,tiled,hipGeo,hipRoof} from './house.js?v=13';
 
 /* ---------- small things ---------- */
 // a line of little flags that flutter in the wind
@@ -567,41 +492,7 @@ export function hullGeo(L=4.4,W=1.1,H=.55){
 }
 
 /* ---------- atmosphere ---------- */
-// mountain ranges beyond the map, drawn as a few rings that follow the camera and fade into the haze
-export function ranges(scene,upd,layers){
-  const group=new THREE.Group();scene.add(group);const mats=[];
-  for(const L of layers){
-    const N=520,pos=[],col=[],rock=rgb(L.rock||'#7d8796'),snow=rgb(L.snow||'#f4f6fa'),dark=rgb(L.dark||L.rock||'#6c7686'),sy=L.snowY??1e9;
-    const top=a=>{const h=L.amp(a),r=1-Math.abs(fbm(Math.cos(a)*L.f+L.seed,Math.sin(a)*L.f-L.seed,5)*2-1),q=fbm(Math.cos(a)*L.f*4+9,Math.sin(a)*L.f*4,3);return Math.max(8,h*(.3+.8*r*r)*(.85+q*.3));};
-    const T=[];for(let i=0;i<=N;i++)T.push(top(i/N*Math.PI*2));
-    for(let i=0;i<N;i++){const a0=i/N*Math.PI*2,a1=(i+1)/N*Math.PI*2,t0=T[i],t1=T[i+1];
-      const P=(a,y)=>[Math.cos(a)*L.r,y,Math.sin(a)*L.r];
-      // facets that rise to the right catch the light, the others sit in shade
-      const sl=(T[Math.min(N,i+4)]-T[Math.max(0,i-3)]),k=.93+.07*Math.tanh(sl/30),lit=c=>c.map(v=>Math.min(1,v*k));
-      const quad=(a,b,c,d,ca,cb)=>{pos.push(...a,...b,...c,...b,...d,...c);col.push(...ca,...ca,...cb,...ca,...cb,...cb);};
-      const m0=Math.min(t0,sy),m1=Math.min(t1,sy);
-      quad(P(a0,-40),P(a1,-40),P(a0,m0),P(a1,m1),dark,lit(rock));
-      if(t0>sy||t1>sy){const sn=lit(snow);quad(P(a0,m0),P(a1,m1),P(a0,Math.max(t0,m0)),P(a1,Math.max(t1,m1)),sn,sn);}}
-    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col.map(lin),3));
-    const mat=new THREE.ShaderMaterial({fog:false,depthWrite:true,uniforms:{uHor:{value:new THREE.Color()},uLight:{value:new THREE.Color(1,1,1)},uHaze:{value:L.haze},uH:{value:L.hazeY||120}},
-      vertexShader:'attribute vec3 color;varying vec3 vC;varying float vY;void main(){vC=color;vY=position.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-      fragmentShader:'uniform vec3 uHor,uLight;uniform float uHaze,uH;varying vec3 vC;varying float vY;void main(){float hz=clamp(uHaze+(1.-uHaze)*(1.-smoothstep(-30.,uH,vY))*.85,0.,1.);gl_FragColor=vec4(mix(vC*uLight,uHor,hz),1.);\n#include <colorspace_fragment>\n}'});
-    const mesh=new THREE.Mesh(g,mat);mesh.frustumCulled=false;mesh.renderOrder=-2;group.add(mesh);mats.push(mat);}
-  upd.push((t,dt,pl,env,cam)=>{if(cam)group.position.set(cam.position.x,0,cam.position.z);if(!env||!env.hor)return;
-    for(const m of mats){m.uniforms.uHor.value.copy(env.hor);m.uniforms.uLight.value.copy(env.light);}});
-}
-// low mist over water and valley floors in the morning and evening
-let mistTex=null;
-export function mist(scene,upd,spots){
-  if(!mistTex){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');
-    for(let i=0;i<22;i++){const x=24+Math.random()*80,y=24+Math.random()*80,r=10+Math.random()*26,gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(255,255,255,.3)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);}
-    mistTex=new THREE.CanvasTexture(c);}
-  const mat=new THREE.MeshBasicMaterial({map:mistTex,transparent:true,depthWrite:false,opacity:0,color:0xffffff});mat.userData.mist=1;
-  const list=spots.map(([x,y,z,s])=>({x,y,z,rx:-Math.PI/2,rz:rnd()*6,s,sz:1}));
-  const m=inst(new THREE.PlaneGeometry(1,1),mat,list,false);m.receiveShadow=false;m.renderOrder=1;scene.add(m);
-  upd.push((t,dt,pl,env)=>{if(!env)return;const h=env.hour,morning=ss(4.2,6.2,h)*(1-ss(7.8,9.8,h)),evening=ss(18.5,20.5,h)*(1-ss(22,23.5,h))*.5;
-    mat.opacity=Math.max(morning,evening)*.27;m.visible=mat.opacity>.01;if(m.visible){mat.color.copy(env.light).lerp(env.hor,.5);}});
-}
+export {ranges,mist} from './nature.js?v=13';
 
 // boulders and scree
 export function boulders(scene,map,spots,color='#8d8780'){
