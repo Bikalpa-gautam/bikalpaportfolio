@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {GFX,SKY,WIND,LAYER,Roads,std,inst,setInst,rnd,pick,ss,fbm,rgb,lin,noise,sway,mergeSoft,meshH} from './common.js?v=13';
+import {GFX,SEASON,SKY,WIND,LAYER,Roads,std,inst,setInst,rnd,pick,ss,fbm,rgb,lin,noise,sway,mergeSoft,meshH} from './common.js?v=13';
 import {HAZE} from './haze.js?v=13';
 import {CELL} from './foliage.js?v=13';
 // What the land round the towns needs: far mountains, mist, rocks, banana plants, cattle, and small plants from pictures of leaves.
@@ -12,9 +12,9 @@ export function ranges(scene,upd,layers){
     for(let i=0;i<=N;i++){const a=(i%N)/N*Math.PI*2,c=Math.cos(a),s=Math.sin(a),h=L.amp(a),r=1-Math.abs(fbm(c*L.f+L.seed,s*L.f-L.seed,5)*2-1),q=fbm(c*L.f*4+9,s*L.f*4,3),e=1-Math.abs(fbm(c*L.f*11-3,s*L.f*11+L.seed,4)*2-1);T.push(Math.max(8,h*(.3+.8*r*r)*(.85+q*.3)*(.9+e*.16)));}
     for(let i=0;i<=N;i++){const a=i/N*Math.PI*2,c=Math.cos(a)*L.r,s=Math.sin(a)*L.r;pos.push(c,-40,s,c,T[i],s);if(i<N){const b=i*2;ix.push(b,b+2,b+1,b+2,b+3,b+1);}}
     const g=new THREE.BufferGeometry(),top=new Float32Array(T.length*2);T.forEach((t,i)=>{top[i*2]=top[i*2+1]=t;});g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('aT',new THREE.BufferAttribute(top,1));g.setIndex(ix);
-    const col=h=>new THREE.Vector3(...rgb(h).map(lin)),mat=new THREE.ShaderMaterial({side:THREE.DoubleSide,fog:false,depthWrite:true,uniforms:{uNz:{value:noise()},uHor:{value:new THREE.Color()},uTop:SKY.top,uSkH:SKY.hor,uSun:SKY.sun,uSC:SKY.sunCol,uHz:hz,uDay:{value:1},uHaze:{value:L.haze},uH:{value:L.hazeY||120},uR:{value:L.r},uSY:{value:L.snowY??1e6},uRock:{value:col(L.rock||'#7d8796')},uDark:{value:col(L.dark||L.rock||'#6c7686')},uSnow:{value:col(L.snow||'#f4f6fa')},uS:{value:L.seed}},
+    const col=h=>new THREE.Vector3(...rgb(h).map(lin)),mat=new THREE.ShaderMaterial({side:THREE.DoubleSide,fog:false,depthWrite:true,uniforms:{uNz:{value:noise()},uHor:{value:new THREE.Color()},uTop:SKY.top,uSkH:SKY.hor,uSun:SKY.sun,uSC:SKY.sunCol,uHz:hz,uDay:{value:1},uHaze:{value:L.haze},uH:{value:L.hazeY||120},uR:{value:L.r},uSY:{value:L.snowY??1e6},uRock:{value:col(L.rock||'#7d8796')},uDark:{value:col(L.dark||L.rock||'#6c7686')},uSnow:{value:col(L.snow||'#f4f6fa')},uS:{value:L.seed},uWi:SEASON.snow,uWy:SEASON.snowY},
       vertexShader:'attribute float aT;varying float vT;varying vec3 vP;void main(){vT=aT;vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-      fragmentShader:`uniform sampler2D uNz;uniform vec3 uHor,uTop,uSkH,uSun,uSC,uRock,uDark,uSnow;uniform vec4 uHz[3];uniform float uHaze,uH,uR,uSY,uS,uDay;varying float vT;varying vec3 vP;
+      fragmentShader:`uniform sampler2D uNz;uniform vec3 uHor,uTop,uSkH,uSun,uSC,uRock,uDark,uSnow;uniform vec4 uHz[3];uniform float uHaze,uH,uR,uSY,uS,uDay,uWi,uWy;varying float vT;varying vec3 vP;
       float vn(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return texture2D(uNz,(i+f+.5)/256.).r;}
       // ridges run down from the summits and split on the way
       float rg(vec2 p){float s=0.,a=.5;for(int i=0;i<${lite?2:4};i++){float n=1.-abs(vn(p)*2.-1.);s+=a*n*n;p=p*2.+vec2(0.,17.);a*=.5;}return s;}
@@ -22,7 +22,10 @@ export function ranges(scene,upd,layers){
         const float e=.045;float g=rg(p),gx=(rg(p+vec2(e,0.))-g)/e,gy=(rg(p+vec2(0.,e))-g)/e;
         vec3 T=vec3(-d2.y,0.,d2.x),I=vec3(-d2.x,0.,-d2.y),N=normalize(I+vec3(0.,.62,0.)-T*gx*.95-vec3(0.,1.,0.)*gy*.35);
         float rel=clamp(y/max(vT,1.),0.,1.),f=vn(p*3.1+5.)*.6+vn(p*7.7)*.4,sn=smoothstep(uSY-90.,uSY+110.,y+(g-.55)*190.+(f-.5)*90.)*smoothstep(.16,.42,N.y+(f-.5)*.25);
-        vec3 c=mix(uDark,uRock,smoothstep(.25,.75,rel+(f-.5)*.5))*(.62+.55*f)*(.55+.6*g);c=mix(c,uSnow,sn);
+        vec3 c=mix(uDark,uRock,smoothstep(.25,.75,rel+(f-.5)*.5))*(.62+.55*f)*(.55+.6*g);
+        // woods on the lower slopes; in winter the open land between them is white and the trees are dusted
+        float fo=smoothstep(.46,.6,vn(p*2.7+11.)*.62+vn(p*6.1)*.38+.1*(1.-rel))*smoothstep(uSY+20.,uSY-90.,y)*smoothstep(320.,190.,y)*smoothstep(.2,.4,N.y);c=mix(c,uDark*vec3(.62,.7,.6)*(.6+.7*f),fo*.75);c=mix(c,uSnow,sn);
+        float wi=clamp(uWi*1.25,0.,1.)*smoothstep(uWy-20.,uWy+30.,y)*smoothstep(.2,.46,N.y+(f-.5)*.3)*(1.-sn);c=mix(c,uSnow*vec3(.93,.96,1.),wi*mix(.94,.2+.25*f,fo));
         float nl=max(dot(N,uSun),0.);nl*=smoothstep(.2,.55,g+.35*nl);c*=uSC*1.75*nl+mix(uTop,uSkH,.45)*.75*(.6+.4*g)*mix(.5,1.,uDay);
         gl_FragColor=vec4(c,1.);
         #include <tonemapping_fragment>
@@ -122,13 +125,15 @@ export function fuse(root,flat=true){root.updateMatrixWorld(true);const jobs=new
 /* ---------- crags ---------- */
 // The mountains of a map are drawn with corners six metres apart. This adds what lies between them: ribs, gullies and broken faces,
 // as light and shade on the steep and high parts of the ground, at any distance.
+// zones: [x,z,radius] of rocky places further down
 export function crags(map,from=60,o={}){const m=map.groundMat,prev=m.onBeforeCompile,key=m.customProgramCacheKey(),lite=GFX.lite;m.onBeforeCompile=(s,r)=>{prev.call(m,s,r);const at='float wet=0.;';if(!s.fragmentShader.includes(at)||!s.fragmentShader.includes('float n2(vec2'))return;
     s.fragmentShader=s.fragmentShader.replace('void main() {',`float cr3(vec3 p){float z=floor(p.z),f=p.z-z;f=f*f*(3.-2.*f);vec2 q=vec2(37.,17.)*z;return mix(n2(p.xy+q),n2(p.xy+q+vec2(37.,17.)),f);}
       float crg(vec3 p,float fine){float a=1.-abs(cr3(p)*2.-1.),b=1.-abs(cr3(p*2.13+7.)*2.-1.),s=a*a*.55+b*b*.28;${lite?'':'if(fine>.02){float c=1.-abs(cr3(p*4.7+3.)*2.-1.);s+=c*c*.17*fine;}'}return s;}
       void main() {`).replace(at,at+`
-      {float st=smoothstep(.86,.62,gN.y),hi=smoothstep(${from.toFixed(1)},${(from+45).toFixed(1)},vW.y+st*30.)*max(st,smoothstep(${(o.high||150).toFixed(1)},${((o.high||150)+70).toFixed(1)},vW.y)*.6);
+      {float zo=0.,st=smoothstep(.86,.62,gN.y),hi=smoothstep(${from.toFixed(1)},${(from+45).toFixed(1)},vW.y+st*30.)*max(st,smoothstep(${(o.high||150).toFixed(1)},${((o.high||150)+70).toFixed(1)},vW.y)*.6);
+      ${(o.zones||[]).map(([x,z,r])=>`zo=max(zo,1.-smoothstep(${(r*.7).toFixed(1)},${r.toFixed(1)},distance(vW.xz,vec2(${x.toFixed(1)},${z.toFixed(1)}))));`).join('')}hi=max(hi,zo*smoothstep(.92,.75,gN.y)*smoothstep(.0,1.2,vW.y));zo*=.85;
       if(hi>.02){float px=length(fwidth(vW)),fine=1.-smoothstep(1.5,7.,px);vec3 p=vec3(vW.x,vW.y*.42,vW.z)/${(o.size||19).toFixed(1)}+vec3(0.,cr3(vW/70.)*1.6,0.);float e=.07,g=crg(p,fine);vec3 G=vec3(crg(p+vec3(e,0.,0.),fine)-g,(crg(p+vec3(0.,e,0.),fine)-g)*.42,crg(p+vec3(0.,0.,e),fine)-g)/e;
-        float sno=smoothstep(.42,.62,min(diffuseColor.r,diffuseColor.b));G-=gN*dot(G,gN);float am=hi*(1.-smoothstep(6.,26.,px))*mix(.26,1.,smoothstep(.12,1.6,px));gN=normalize(gN-G*am*mix(.6,.3,sno));diffuseColor.rgb*=mix(1.,mix(.5+1.05*g,.82+.32*g,sno),am);}}`);};m.customProgramCacheKey=()=>key+'|crag'+from+(lite?'l':'');}
+        float sno=smoothstep(.42,.62,min(diffuseColor.r,diffuseColor.b));G-=gN*dot(G,gN);float am=hi*(1.-smoothstep(6.,26.,px))*max(zo,mix(.26,1.,smoothstep(.12,1.6,px)));gN=normalize(gN-G*am*mix(.6,.3,sno));diffuseColor.rgb*=mix(1.,mix(.5+1.05*g,.82+.32*g,sno),am);}}`);};m.customProgramCacheKey=()=>key+'|crag'+from+(o.zones||[]).length+(lite?'l':'');}
 /* ---------- roads that follow the ground across their width ---------- */
 // The plain ribbon knows the ground only along its two edges; where a crest runs along the road the ground came up through the asphalt.
 // Pieces where that happens are laid in several strips.

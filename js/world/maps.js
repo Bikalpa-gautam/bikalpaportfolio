@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import {trafficParts,TRAFFIC} from './cars.js?v=13';
 import {mergeSoft,rbox,hipRoof,tiled,std,rnd,reseed,pick,ss,mix,hash,fbm,ridge,ellipse,polyDist,lineDist,nearAny,inst,setInst,add,merge,plant,terrainMesh,meshH,waterMesh,Roads,traffic,trees,clouds,stars,houses,bunting,smoke,birds,sway,hullGeo,SEASON,weathered,ranges,mist,lamps,walkers,paint,paint2,shade,field,WIND} from './common.js?v=13';
-import {fuse as bake,herd,boulders,bananas,cards,rockGeo,crags,draped} from './nature.js?v=13';
-import {ashlar,lime,concrete,boards,brick,rubble,copper,gold,iron,paint as coat,pane,flags,arches,stoneBridge,coach,steamer,dinghy,cascade,sprayMat} from './landmarks.js?v=13';
+import {fuse as bake,herd,boulders,bananas,cards,bushGeo,rockGeo,crags,draped} from './nature.js?v=13';
+import {ashlar,lime,concrete,boards,brick,rubble,copper,gold,iron,paint as coat,pane,flags,arches,stoneBridge,coach,steamer,dinghy,cascade,foam,sprayMat} from './landmarks.js?v=13';
 import {leafMaterial,leafTint} from './foliage.js?v=13';
 import {LAYER,GFX} from './common.js?v=13';
 
@@ -114,6 +114,8 @@ export const ZURICH={
     if(city>0)paint2(o,'#a39a8b','#8e8679',n,city*ss(1.2,2.4,h)*.95);
     if(h<1.5)paint(o,'#a59a82',ss(1.5,.4,h));
     if(z<-680&&z>-1040&&Math.abs(z-rhineZ(x))<30&&h>-1&&h<17&&x>FALLS-60)paint(o,'#8a8378',ss(30,16,Math.abs(z-rhineZ(x)))*.6);
+    // bare limestone on the steep banks below the falls
+    if(z<-760&&z>-1000){const d=Math.hypot(x-FALLS+22,(z-rhineZ(x)));if(d<82)paint2(o,'#8d8474','#665f54',fbm(x*.21,z*.21+h*.3,3),ss(.42,.85,sl+(n-.5)*.5)*ss(-1,.6,h)*ss(82,58,d)*.95);}
   },
   places:[
     {id:'eth',name:'ETH Zürich',pos:[72,-44]},
@@ -129,7 +131,7 @@ export const ZURICH={
   thermals:[[-180,-60],[-230,200],[140,-120],[320,40],[-420,-300],[200,700],[500,760],[-500,500],[700,-300],[0,-600],[-60,380],[380,-560]],
   build(scene,ctx){
     reseed(21);const {upd,night,col,plat}=ctx;
-    scene.add(terrainMesh(this));crags(this,60);waterMesh(scene,this,upd,{shallow:'#86c7c4',deep:'#2c6a8e'});
+    scene.add(terrainMesh(this));crags(this,60,{zones:[[FALLS-22,rhineZ(FALLS-22),78]]});waterMesh(scene,this,upd,{shallow:'#86c7c4',deep:'#2c6a8e'});
     const roads=draped(this);
     /* ---------- streets ---------- */
     const bhf=[];for(let z=22;z>=-104;z-=8)bhf.push([tx(z),z]);roads.add(bhf,6,'#b5ab9c');const BURK=[[tx(22),22],[-28.5,34],[-32.5,46]];roads.add(BURK,5,'#8c8780');
@@ -235,7 +237,7 @@ export const ZURICH={
     swans(scene,upd,this);
     const moor=[];for(const [i,t0,t1,sd] of [[0,.12,.42,1],[0,.15,.5,-1],[1,.05,.3,1]])for(let t=t0;t<t1;t+=.022){const [x,z]=shore(i,t,sd,-4.5),[ax,az]=LAKE[i],[bx,bz]=LAKE[i+1];if(this.height(x,z)>-.8)continue;
       moor.push({x,y:.1,z,ry:Math.atan2(bx-ax,bz-az)+Math.PI/2*sd+(rnd()-.5)*.15,c:pick(['#e6e1d5','#a5835c','#ddd6c6','#4a6d8f','#94473a'])});}
-    const mb=inst(mergeSoft([hullGeo(4.2,1.5,.6),hullGeo(3.7,1.2,.1).translate(0,.34,0),new THREE.BoxGeometry(1.15,.06,.3).translate(0,.5,.5),new THREE.BoxGeometry(1.1,.06,.3).translate(0,.5,-.8)]),boards('#ffffff',{span:.8,grain:.6}),moor);scene.add(mb);
+    const mb=inst(mergeSoft([hullGeo(4.2,1.5,.6),new THREE.BoxGeometry(1.24,.05,.28).translate(0,.47,.45),new THREE.BoxGeometry(1.12,.05,.28).translate(0,.47,-.75),new THREE.BoxGeometry(.62,.05,.4).translate(0,.52,1.6)]),boards('#ffffff',{span:.8,grain:.6}),moor);scene.add(mb);
     const op=[24,30],og=new THREE.Group();og.position.set(op[0],this.height(...op)-.3,op[1]);og.rotation.y=-.6;
     const os=ashlar('#ddd3bd'),ob=ashlar('#beb39b'),ol=lime('#e3dac6');add(og,new THREE.BoxGeometry(18,9,12),ol,0,4.5,0);add(og,new THREE.BoxGeometry(18.8,9,14.6),ob,0,-4.4,.8);add(og,hipRoof(18.6,3.4,12.6),copper('#6a9685',{flatShading:true}),0,10.6,0);for(const [y,o,h] of [[8.75,.7,.35],[6.1,.3,.25],[.55,.3,1.1]])add(og,new THREE.BoxGeometry(18+o,h,12+o),os,0,y,0);
     for(let i=-3;i<=3;i++){add(og,new THREE.CylinderGeometry(.32,.38,5.6,GFX.lite?8:16),ashlar('#e2d9c5',{flatShading:false}),i*2.2,3.6,6.6);for(const y of [.75,6.45])add(og,new THREE.BoxGeometry(.95,.24,.95),os,i*2.2,y,6.6);}
@@ -265,9 +267,9 @@ export const ZURICH={
     const zf=rhineZ(FALLS);for(let i=0;i<14;i++){rnd();rnd();}
     // three steps of white water between the two rocks
     for(const [dx,dz,w,h] of [[-1.6,0,31,18],[-4.4,-9,9,9.5],[-4.6,8.6,12,8],[-5.4,.4,5,6.5]]){const c=cascade(w,h);c.position.set(FALLS+dx,h/2-.6,zf+dz);c.rotation.y=-Math.PI/2;scene.add(c);}
-    {const R=[];for(const [x,z,q,y] of [[-4,-3,4.2,8],[-4,4,3.6,9],[-3.5,-3.4,5,2],[-3.5,4.4,4.6,2],[-7,-13,2.4,1],[-7.5,12.5,2.8,1],[-10,1,1.6,0]])R.push({x:FALLS+x,y,z:zf+z,s:q*.9,sy:q*1.25,ry:z*3+x,c:'#6f675d'});scene.add(inst(rockGeo(),rubble('#ffffff',{span:2.6}),R));}
+    {const R=[];for(const [x,z,q,y,t] of [[-4.6,-3.4,4.3,4.2,2.5],[-4.4,4.4,3.9,4.6,2.7],[-6.2,-5.6,2.6,1.4],[-6,6.6,2.4,1.2],[-7,-13,2.4,1],[-7.5,12.5,2.8,1],[-10,1,1.6,0]])R.push({x:FALLS+x,y,z:zf+z,s:q*.9,sy:q*(t||1.25),ry:z*3+x,c:'#a0968a'});scene.add(inst(rockGeo(),rubble('#ffffff',{span:2.6}),R));}
     const SP=260,spp=new Float32Array(SP*3),sa=new Float32Array(SP).map(()=>Math.random()*3);
-    const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(spp,3));const spr=new THREE.Points(sg,sprayMat(4.2,.34));spr.frustumCulled=false;scene.add(spr);
+    const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(spp,3));gorge(scene,this,zf,upd);const spr=new THREE.Points(sg,sprayMat(6.5,.3));spr.frustumCulled=false;scene.add(spr);
     upd.push((t,dt)=>{for(let i=0;i<SP;i++){sa[i]+=dt;if(sa[i]>3)sa[i]=0;const a=sa[i],r=(i*7.31)%1;spp[i*3]=FALLS-6-a*4+WIND.x*a*2;spp[i*3+1]=.5+a*5-a*a*.9;spp[i*3+2]=zf-14+r*28+WIND.z*a*2;}sg.attributes.position.needsUpdate=true;});
     const lx=FALLS-30,lz=zf+46,lc2=new THREE.Group();lc2.position.set(lx,this.height(lx,lz)-.3,lz);
     const ll=lime('#e2d8c3'),lt=()=>tiled(std('#8a4d3c'));add(lc2,new THREE.BoxGeometry(18,8,9),ll,0,4,0);add(lc2,new THREE.BoxGeometry(18.3,1.6,9.3),rubble('#a89e8c'),0,.4,0);add(lc2,hipRoof(19,5,10),lt(),0,10.5,0);for(let i=-3;i<=4;i++)for(const e of [-1,1])for(const y of [2.9,5.9]){add(lc2,new THREE.BoxGeometry(1,1.5,.12),ashlar('#c9bea6',{span:1.4}),i*2.1,y,e*4.52);add(lc2,new THREE.BoxGeometry(.72,1.2,.18),pane(),i*2.1,y,e*4.52);}
@@ -296,6 +298,15 @@ export const ZURICH={
     mist(scene,upd,mistSpots(this,[[60,120,900],[300,480,900],[-150,-860,500],[-400,0,1100],[200,-400,1000]],70));
   }
 };
+// boulders at the water's edge, ledges and shrubs on the banks below the falls, foam and drifting spray
+function gorge(scene,map,zf,upd){let q=6151;const R=()=>(q=(q*16807)%2147483647)/2147483647,st=[],bu=[],lite=GFX.lite;for(let i=0;i<5200&&(st.length<(lite?46:110)||bu.length<(lite?50:170));i++){const x=FALLS-88+R()*112,z=zf-66+R()*132,h=map.height(x,z);if(h<-1||h>24||x>FALLS-1&&Math.abs(z-rhineZ(x))<19)continue;const sl=Math.hypot(map.height(x+1.5,z)-h,map.height(x,z+1.5)-h)/1.5;
+    if(h<1.1&&st.length<(lite?46:120)){const s=.5+R()*R()*2.3;st.push({x,y:h+s*.1,z,s,sy:s*.75,ry:R()*6,rx:R()*.6,c:['#a39988','#8f8676','#b0a694'][i%3]});}
+    else if(h>1.6&&bu.length<(lite?50:170)&&fbm(x*.09+3,z*.09)>.47){const s=(1.3+R()*2.4)*(sl>1.4?.8:1);bu.push({x,y:h-.15*s,z,s,sy:s*(.7+R()*.5),ry:R()*6,c:leafTint(['#5f8f45','#6f9a4c','#4f7f3c','#7d9a4a'][i%4],.55+R()*.3)});}}
+  scene.add(inst(rockGeo(),rubble('#ffffff',{span:2.2}),st),inst(bushGeo('twig',lite?6:14),leafMaterial(.08),bu));
+  for(const [dx,r] of [[-19,17],[-9,11]]){const f=foam(r);f.position.set(FALLS+dx,.32+r*.004,zf);scene.add(f);}
+  // a slow veil of spray over the pool
+  const n=lite?26:70,p=new Float32Array(n*3),a=Array.from({length:n},()=>[R()*9,R(),R()]),g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));const m=new THREE.Points(g,sprayMat(17,.1));m.frustumCulled=false;scene.add(m);
+  upd.push((t,dt)=>{for(let i=0;i<n;i++){const e=a[i];e[0]=(e[0]+dt)%9;const k=e[0]/9;p[i*3]=FALLS-5-k*(9+e[1]*8)+WIND.x*k*7;p[i*3+1]=.6+Math.sin(k*2.6)*(5+e[2]*6);p[i*3+2]=zf-13+e[1]*26+WIND.z*k*7;}g.attributes.position.needsUpdate=true;});}
 function mistSpots(map,areas,n){const out=[];for(const [cx,cz,R] of areas)for(let i=0,c=0;i<n*2&&c<n/areas.length;i++){const x=cx+(rnd()-.5)*R,z=cz+(rnd()-.5)*R,h=map.height(x,z);if(h>18)continue;c++;out.push([x,Math.max(0,h)+3+rnd()*6,z,90+rnd()*120]);}return out;}
 
 function hauptbahnhof(scene,map,{col,night}){
@@ -570,7 +581,7 @@ export const POKHARA={
     for(const [x,z,s] of [[-46,-110,.5],[-232,-412,.55],[-28,-866,.6],[600,-60,.7],[-120,-700,.4],[60,250,.45]])stupa(scene,this,x,z,s,col);
     /* ---------- the lake: doonga boats ---------- */
     const boats=[];for(let i=0;i<30;i++){const L=i<23?[0,40,145,58]:[760,-60,110,40],a=rnd()*Math.PI*2,r=.25+rnd()*.55;boats.push({L,x:L[0]+Math.cos(a)*L[2]*r,y:.1,z:L[1]+Math.sin(a)*L[3]*r,ry:rnd()*6,c:pick(['#a8402f','#34648f','#c99f3f','#3f7a58','#b2612f','#4d8b97','#b98476']),can:i%3===0});}
-    const doonga=()=>mergeSoft([hullGeo(4.6,1.25,.5),hullGeo(4.1,1.02,.08).translate(0,.2,0),...[-1.1,.2,1.3].map(z=>new THREE.BoxGeometry(1.05,.05,.26).translate(0,.42,z))]),bm=inst(doonga(),boards('#ffffff',{span:.9,grain:.8}),boats);scene.add(bm);
+    const doonga=()=>mergeSoft([hullGeo(4.6,1.25,.5),...[-1.1,.2,1.3].map(z=>new THREE.BoxGeometry(1.05,.05,.26).translate(0,.42,z))]),bm=inst(doonga(),boards('#ffffff',{span:.9,grain:.8}),boats);scene.add(bm);
     const stand=[];for(let a=-.32;a<.42;a+=.026){const c=Math.cos(.12),sn=Math.sin(.12),u=Math.cos(a)*145*.95,v=Math.sin(a)*58*.95,x=u*c-v*sn,z=40+u*sn+v*c;if(this.height(x,z)>-.6)continue;
       stand.push({x,y:.05,z,ry:Math.atan2(-x,40-z)+(rnd()-.5)*.12,c:pick(['#a8402f','#34648f','#c99f3f','#3f7a58','#b2612f','#4d8b97','#b98476','#d8d0be'])});}
     scene.add(inst(doonga(),boards('#ffffff',{span:.9,grain:.8}),stand));
