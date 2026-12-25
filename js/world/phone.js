@@ -1,8 +1,8 @@
-import {icon} from './icons.js?v=13';
-import {SONGS} from './radio.js?v=13';
-import {progress as S,save} from './play.js?v=13';
-import {JOBS} from './action.js?v=13';
-import {SKIN,HAIR,bit,hairType} from './net.js?v=13';
+import {icon} from './icons.js?v=14';
+import {SONGS} from './radio.js?v=14';
+import {progress as S,save} from './play.js?v=14';
+import {JOBS} from './action.js?v=14';
+import {SKIN,HAIR,bit,hairType} from './net.js?v=14';
 // The phone: everything that is not steering lives in here.
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const APPS=[['friends','Friends','friends','#5b7fe0'],['music','Music','note','#e85d9a'],['jobs','Jobs','job','#e2a93c'],['car','Garage','wrench','#d9633b'],['map','Map','pin','#3a9a6a'],['places','Taxi','car','#e0b02c'],['moves','Moves','dance','#9a6bff'],['style','Style','brush','#3fb6a8'],['camera','Camera','shutter','#3b4252'],['sky','Sky','sun','#4f9fd8'],['passport','Passport','stamp','#8a5a3c']];
