@@ -167,7 +167,7 @@ export function groundMaterial(map){
     sh.fragmentShader='uniform sampler2D uHole;uniform vec2 uHC;uniform vec4 uFP[12];uniform float uFN;uniform vec2 uFS;uniform vec3 uTP[4],uHedge,uBund;uniform float uSnow,uSnowY,uWet;varying vec2 vMask;varying vec3 vW,vWN;float gRg=.95;\n'+GLSL_NOISE+'\n'+SURF_GLSL+sh.fragmentShader
       .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize((viewMatrix*vec4(gN,0.)).xyz);')
       .replace('#include <color_fragment>',`#include <color_fragment>
-      vec3 gN=normalize(vWN);{vec3 fl=normalize(cross(dFdx(vW),dFdy(vW)));if(fl.y<0.)fl=-fl;gN=normalize(mix(gN,fl,smoothstep(.76,.5,gN.y)*.7));}
+      vec3 gN=normalize(vWN);{vec3 fl=normalize(cross(dFdx(vW),dFdy(vW)));if(fl.y<0.)fl=-fl;gN=normalize(mix(gN,fl,smoothstep(.70,.42,gN.y)*.55));}
       #ifdef HOLES
       {vec2 hq=floor(vW.xz),hd=abs(hq-uHC);if(max(hd.x,hd.y)<120.&&texture2D(uHole,(hq+.5)/256.).r>.5)discard;}
       #endif
@@ -197,8 +197,8 @@ export function groundMaterial(map){
           c/=max(w,.01);n/=max(w,.01);c=mix(vec3(dot(c,vec3(.3333))),c,.45);v*=mix(vec3(1.),clamp(c,.25,1.9),nk);gN=normalize(gN+(T*n.x+B*n.y)*nk*1.25);gRg=mix(.95,.55+.5*n.z,nk);}
         else v*=.97;diffuseColor.rgb=v;}
       float gsn=0.;
-      if(uSnow>.01){vec3 gn=gN;float pt=fb(vW.xz*.045)*.55+fb(vW.xz*.33)*.45;
-        gsn=clamp((uSnow*1.75-pt)*3.2,0.,1.)*smoothstep(.34,.84,abs(gn.y))*smoothstep(uSnowY-16.,uSnowY+16.,vW.y)*smoothstep(.2,1.1,vW.y);
+      if(uSnow>.01){vec3 gn=normalize(mix(normalize(vWN),gN,.22));float pt=fb(vW.xz*.045)*.55+fb(vW.xz*.33)*.45;
+        gsn=clamp((uSnow*1.75-pt)*3.2,0.,1.)*smoothstep(.36,.80,abs(gn.y)+(pt-.5)*.42)*smoothstep(uSnowY-16.,uSnowY+16.,vW.y)*smoothstep(.2,1.1,vW.y);
         vec3 sc=mix(vec3(.5,.58,.74),vec3(.71,.745,.8),smoothstep(.15,.8,fb(vW.xz*.02+vW.y*.05)));sc*=.95+.09*fb(vW.xz*vec2(.9,.35));sc+=step(.992,h2(floor(vW.xz*26.)))*.4*(1.-smoothstep(5.,17.,distance(cameraPosition,vW)));
         gsn*=.96;diffuseColor.rgb=mix(diffuseColor.rgb,sc,gsn);wet*=1.-gsn;}
       diffuseColor.rgb*=1.-.24*uWet*(1.-gsn);`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(gRg,.45,uWet*(1.-gsn)*.8),.12,wet);');};
@@ -239,7 +239,7 @@ export function waterMesh(scene,map,upd,o={}){
   const y=o.y||0,wg=o.geo||new THREE.PlaneGeometry(map.size,map.size,COARSE?110:170,COARSE?110:170);if(!o.geo)wg.rotateX(-Math.PI/2);
   const mat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.13,metalness:0,transparent:true,opacity:1,blending:THREE.CustomBlending,blendSrc:THREE.SrcAlphaFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor,envMapIntensity:0});(map.waters??=[]).push(mat);
   const U={uT:WIND.t,uW:WIND.w,uNz:{value:noise()},uDepth:{value:map.depthTex},uSize:{value:map.size},uN:{value:map.N},uY:{value:y},
-    uShallow:{value:C(o.shallow||'#7fc4c4')},uDeep:{value:C(o.deep||'#2f6f93').multiplyScalar(.42)},uAmp:{value:o.amp||1},uSkyTop:SKY.top,uSkyHor:SKY.hor,uSun:SKY.sun,uSunCol:SKY.sunCol};
+    uShallow:{value:C(o.shallow||'#7fc4c4')},uDeep:{value:C(o.deep||'#2f6f93').multiplyScalar(.42)},uAmp:{value:o.amp||(map.id==='naya'?1:.3)},uSkyTop:SKY.top,uSkyHor:SKY.hor,uSun:SKY.sun,uSunCol:SKY.sunCol};
   mat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);
     sh.vertexShader='uniform float uT,uAmp;uniform vec2 uW;varying vec2 vWP;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
       vec4 wp4=modelMatrix*vec4(transformed,1.);vWP=wp4.xz;
@@ -250,7 +250,7 @@ export function waterMesh(scene,map,upd,o={}){
     sh.fragmentShader='uniform float uT,uSize,uY,uN,uAmp;uniform vec2 uW;uniform sampler2D uDepth;uniform vec3 uShallow,uDeep,uSkyTop,uSkyHor,uSun,uSunCol;varying vec2 vWP;\nfloat gFoam=0.;\n'+GLSL_NOISE+`
       float wv(vec2 p){vec2 w=uW*2.5+vec2(.6,.25);float a=n2(p*.16-w*uT*.10)*1.6+n2(vec2(p.x*.8+p.y*.6,p.y*.8-p.x*.6)*.43-w*uT*.24+7.)*.62;a+=n2(vec2(p.x*.6-p.y*.8,p.y*.6+p.x*.8)*1.15-w*uT*.55+19.)*${GFX.lite?'.30':'.24+n2(p*2.9-w*uT*.95+31.)*.085'};return a;}
       `+sh.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-      {float d=length(vViewPosition),e=.10+d*.0016,k=(.34+length(uW)*1.6)*mix(.55,1.,uAmp)/(1.+d*.010);float a=wv(vWP),b=wv(vWP+vec2(e,0.)),c=wv(vWP+vec2(0.,e));normal=normalize((viewMatrix*vec4(-(b-a)/e*k,1.,-(c-a)/e*k,0.)).xyz);roughnessFactor=mix(.10,.32,smoothstep(20.,900.,d))+gFoam*.5;}`)
+      {float d=length(vViewPosition),e=.10+d*.0016,k=(.34+length(uW)*1.6)*mix(.28,1.,uAmp)/(1.+d*.010);float a=wv(vWP),b=wv(vWP+vec2(e,0.)),c=wv(vWP+vec2(0.,e));normal=normalize((viewMatrix*vec4(-(b-a)/e*k,1.,-(c-a)/e*k,0.)).xyz);roughnessFactor=mix(.10,.32,smoothstep(20.,900.,d))+gFoam*.5;}`)
       .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
       vec3 vd=normalize(vViewPosition),rv=reflect(-vd,normal),rw=normalize((vec4(rv,0.)*viewMatrix).xyz);rw.y=abs(rw.y);
       float fr=.022+.978*pow(1.-clamp(dot(normal,vd),0.,1.),5.);fr=min(fr,.82);
@@ -286,13 +286,14 @@ export class Roads{
   // pts: [[x,z],…]; w: width; c: colour; o.lift: height above ground; o.minH: skip where the ground is lower (water)
   add(pts,w,c,o={}){
     const curve=new THREE.CatmullRomCurve3(pts.map(([x,z])=>new THREE.Vector3(x,0,z)),!!o.closed,'centripetal');
-    const L=curve.getLength(),n=Math.max(2,Math.ceil(L/(o.step||2.4))),pos=[],idx=[],lift=o.lift??.16,minH=o.minH??-.3;
+    const L=curve.getLength(),n=Math.max(2,Math.ceil(L/(o.step||2.4))),pos=[],idx=[],lift=o.lift??.16,minH=o.minH??-.3,m=this.map.id==='naya'?1:Math.max(1,Math.round(w/(COARSE?2.6:1.5)));
     const kc=c+(w<3.5?'|p':'');let set=this.sets.get(kc);if(!set){set={pos:[],idx:[],ar:[],path:w<3.5};this.sets.set(kc,set);}
     const base=set.pos.length/3,P=new THREE.Vector3(),T=new THREE.Vector3();let prev=false;
     for(let i=0;i<=n;i++){const u=i/n;curve.getPointAt(u,P);curve.getTangentAt(u,T);const nx=-T.z,nz=T.x;
-      for(const s of [-1,1]){const x=P.x+nx*w/2*s,z=P.z+nz*w/2*s;set.pos.push(x,meshH(this.map,x,z)+lift,z);set.ar.push(s*w/2,w/2);}
+      // enough points across that the ground cannot show through on a slope
+      for(let k=0;k<=m;k++){const q=(k/m*2-1)*w/2,x=P.x+nx*q,z=P.z+nz*q;let y=meshH(this.map,x,z);if(m>1){const st=w/m,H=(a,b)=>meshH(this.map,x+nx*a+T.x*b,z+nz*a+T.z*b);let e=0;for(const [a,b] of [[st,0],[-st,0],[0,2.4],[0,-2.4],[st,2.4],[-st,2.4],[st,-2.4],[-st,-2.4]]){const f=H(a,b);for(const u of [.25,.5,.75])e=Math.max(e,H(a*u,b*u)-(y*(1-u)+f*u));}y+=Math.min(.5,e);}set.pos.push(x,y+lift,z);set.ar.push(q,w/2);}
       const ok=meshH(this.map,P.x,P.z)>minH;
-      if(i>0&&ok&&prev){const a=base+(i-1)*2;set.idx.push(a,a+1,a+2,a+1,a+3,a+2);}prev=ok;}
+      if(i>0&&ok&&prev)for(let k=0;k<m;k++){const a=base+(i-1)*(m+1)+k,b=a+m+1;set.idx.push(a,a+1,b,a+1,b+1,b);}prev=ok;}
     this.curves.push({curve,L,w});return curve;
   }
   // is there at least r metres between this point and the edge of every road wider than minW?
