@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {meshH,ss,mix} from './common.js?v=12';
+import {meshH,ss,mix} from './common.js?v=13';
 // Land that can be dug and built on, in cells of one metre. The ground stays the smooth drawn terrain until somebody opens it:
 // then that square is cut out of the terrain and the earth, rock and gems below are drawn as blocks. Only changes are stored.
 const X0=2048,CK=(x,z)=>(x+X0)*4096+(z+X0),K=(x,y,z)=>CK(x,z)*512+(y+128),UN=k=>{const y=k%512-128,c=Math.floor(k/512);return [Math.floor(c/4096)-X0,y,c%4096-X0];};

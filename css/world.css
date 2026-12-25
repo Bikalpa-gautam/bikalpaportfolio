@@ -356,6 +356,18 @@ body:has(#polaroid.on) #photo-bar{opacity:0!important;pointer-events:none!import
 #names{position:fixed;inset:0;z-index:12;pointer-events:none;overflow:hidden}#names span{position:absolute;left:0;top:0;font:400 26px/1 var(--serif);color:#fff;text-shadow:0 1px 8px rgba(20,20,40,.75),0 0 2px rgba(20,20,40,.6);opacity:0;transition:opacity .3s}#names .on{opacity:1}#names .it{color:#ffcf3f}
 #panel code{color:var(--cream);display:block;font:400 34px/1.2 ui-monospace,Menlo,monospace;padding:18px 20px;border-radius:16px;background:rgba(244,239,230,.14);user-select:all;-webkit-user-select:all}
 .touch.car #nos-btn{display:grid}#nos-btn{bottom:calc(var(--b) + 160px)}
+/* on wheels and on the water: gas and brake under the right thumb, everything else above them; the stick only steers */
+.pad .hb,.pad .cf{display:none}#gas-btn{width:84px;height:84px;right:calc(var(--e) - 8px);bottom:calc(var(--b) - 8px)}#gas-btn svg{width:36px;height:36px}#brk-btn,#cam-btn{right:calc(var(--e) + 86px)}#cam-btn{right:calc(var(--e) + 80px)}.pad.on{background:var(--cream);color:var(--ink)}
+.touch.started:is([data-seat=ground],[data-seat=boat]) :is(#gas-btn,#brk-btn){display:grid}
+.touch.started[data-seat=ground] #jump-btn{right:calc(var(--e) + 86px);bottom:calc(var(--b) + 82px)}.touch.started[data-seat=boat] #jump-btn{display:none}.car[data-seat=ground] #jump-btn .up{display:none}.car[data-seat=ground] #jump-btn .hb{display:block}
+.touch.started[data-seat=ground] #horn-btn{right:calc(var(--e) + 86px);bottom:calc(var(--b) + 160px)}.touch.started[data-seat=boat] #horn-btn{right:calc(var(--e) + 86px);bottom:calc(var(--b) + 82px)}
+.touch.started:is([data-seat=ground],[data-seat=boat]) #build-btn{display:none}
+.touch.started:is([data-seat=ground],[data-seat=boat]) #radio-btn{top:max(84px,calc(env(safe-area-inset-top) + 74px));bottom:auto;right:max(16px,env(safe-area-inset-right));width:46px;height:46px}.touch.started:is([data-seat=ground],[data-seat=boat]) #radio-btn svg{width:22px;height:22px}.touch.started:is([data-seat=ground],[data-seat=boat]) .tools{margin-top:53px}
+.touch.started:is([data-seat=ride],[data-seat=friend]) #cam-btn{display:grid}.touch.started[data-seat=ride] #jump-btn,.touch.started:is([data-seat=ride],[data-seat=friend]) #stick{display:none}[data-seat=friend] #jump-btn .up{display:none}[data-seat=friend] #jump-btn .cf{display:block}
+@media(max-height:520px){.touch.started:is([data-seat=ground],[data-seat=boat]) .tools{margin-top:0}.touch.started:is([data-seat=ground],[data-seat=boat]) #radio-btn{top:22px;right:384px}}
+/* the film camera: two dark bars, nothing else */
+body:before,body:after{content:"";position:fixed;left:0;right:0;height:0;z-index:20;background:#0b0912;transition:height .7s var(--ease);pointer-events:none}body:before{top:0}body:after{bottom:0}.film:before,.film:after{height:11.5vh}
+.film :is(#menu-btn,#minimap-btn,.tools,#dash,#cue,#cash,#drift,#names,#stick){opacity:0!important;pointer-events:none}.film .pad:not(#cam-btn){opacity:0}.film #act.dock{opacity:.35}.film #cam-btn{z-index:23}
 .build #phone,.photo #phone,.photo #stars,.photo #cash,.photo #drift,.photo #names,.photo #note{display:none}
 @media(max-width:760px){#phone{right:50%;translate:50% 0;bottom:10px;width:min(400px,calc(100vw - 16px));height:min(740px,calc(100dvh - 26px))}#cash{left:18px;top:186px;font-size:42px}#cash i{font-size:30px}#cash em{font-size:26px}#stars svg{width:34px;height:34px}#stars,#task.on~#stars.on{top:146px;left:16px;translate:none}#drift{font-size:80px;top:30vh}}
 @media(max-height:520px){#phone{height:calc(100dvh - 16px);bottom:8px}}

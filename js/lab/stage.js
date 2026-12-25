@@ -1,23 +1,24 @@
 import * as THREE from 'three';
-import {ss,mix,fbm,reseed,rnd,boulders,GFX,meshH} from '../world/common.js?v=12';
-import {sea,isleColor} from '../world/isles.js?v=12';
-import {palms} from '../world/city.js?v=12';
-import {loadPeople,staff} from '../world/human.js?v=12';
+import {ss,mix,fbm,reseed,rnd,GFX,LAYER,std,meshH} from '../world/common.js?v=13';
+import {boulders} from '../world/nature.js?v=13';
+import {sea,isleColor} from '../world/isles.js?v=13';
+import {palms} from '../world/city.js?v=13';
+import {loadPeople,staff} from '../world/human.js?v=13';
 // The lab lies in a lagoon by day: four islands under the same sky as the rest of the world, one experiment on each. One picture fills the
 // screen; scrolling carries the camera from island to island, and every experiment keeps its own view that can be turned by hand.
 export const INK='#1d2230',ACC='#d9633b',CREAM='#f4efe6';
-export const mat=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.85,flatShading:true,...o});
+export const mat=(c,o={})=>std(c,{roughness:.85,...o}),smooth=(c,o={})=>std(c,{roughness:.45,flatShading:false,surf:-1,...o}),concrete=(c='#bdb5a6',o={})=>std(c,{surf:LAYER.concrete,span:2.6,grain:1,...o}),boards=(c,o={})=>std(c,{surf:LAYER.planks,span:.9,grain:.9,...o}),pane=()=>std('#1d262f',{roughness:.07,surf:-1,envMapIntensity:1.3});export {LAYER};
 export function mesh(geo,m,x=0,y=0,z=0,parent){const o=new THREE.Mesh(geo,typeof m==='string'?mat(m):m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;parent&&parent.add(o);return o;}
 export const bank=x=>{const a=Math.abs(x);return a>7?3.2:a<3.4?.35:.35+(3.2-.35)*(1-Math.cos(Math.PI*(a-3.4)/3.6))/2;};
 
 // where the islands lie: centre, half axes, height of the ground, and where y=0 of the experiment sits
 const ISL={frame:{x:-44,z:50,a:17,b:15,y:1.35},bridge:{x:42,z:4,a:21,b:12.5,y:-1.15,top:u=>bank(u)-1.15},terrain:{x:-44,z:-44,a:17,b:13,y:1.15,h:.55},balcony:{x:44,z:-92,a:15,b:14,y:1.35}};
 const TOWERS=[[-128,-128,30,120],[96,-168,38,190],[140,20,24,80],[-140,54,32,130],[4,-160,20,70],[-86,-164,24,90],[150,-90,20,70]];
-const map={day:['#4d9be8','#dcecf3'],size:380,res:GFX.lite?300:400,fieldPal:['#8fbf5a'],hedge:'#5f8a45',amp:.42,shallow:'#7fe6d3',deep:'#1b8fae',rim:'#4bb4d6',thermals:[{x:0,z:-60,y:10},{x:-60,z:40,y:10}],
+const map={size:380,res:GFX.lite?300:400,fieldPal:['#8fbf5a'],hedge:'#5f8a45',amp:.42,shallow:'#7fe6d3',deep:'#1b8fae',thermals:[{x:0,z:-60,y:10},{x:-60,z:40,y:10}],
   height(x,z){let h=-6.4+fbm(x*.02+3,z*.02)*2.6;for(const k in ISL){const I=ISL[k],dx=x-I.x,dz=z-I.z;if(Math.abs(dx)>34||Math.abs(dz)>34)continue;const q=Math.hypot(dx/I.a,dz/I.b)+(fbm(x*.09+I.a,z*.09)-.5)*.3;if(q<1.7)h=Math.max(h,mix(-6,I.top?I.top(dx):I.h||I.y,ss(1.42,.94,q)));}
     for(const [a,b,H,R] of TOWERS){const d2=(x-a)**2+(z-b)**2;if(d2>R*9)continue;const q=Math.sqrt(d2/R)*(1+(fbm(x*.09+a,z*.09)-.5)*.5);h=Math.max(h,H*ss(1.16,.78,q)*(.72+.5*fbm(x*.08+a,z*.08+b))-4*ss(.95,1.35,q));}return h;},
   color(x,z,h,sl,c){isleColor(x,z,h*1.25,sl,c);},
-  ranges:[{r:2350,f:3,seed:21,haze:.5,hazeY:60,rock:'#8fb0a6',dark:'#7da39a',amp:a=>18+74*Math.max(0,Math.sin(a*1.5+2.4))},{r:2900,f:5,seed:8,haze:.68,hazeY:110,rock:'#a7bccb',dark:'#98aebf',amp:a=>14+190*Math.max(0,Math.sin(a*1.1+3.4))}]};
+  ranges:[{r:2350,f:3,seed:21,haze:.3,hazeY:60,rock:'#69705c',dark:'#45543c',amp:a=>18+74*Math.max(0,Math.sin(a*1.5+2.4))},{r:2900,f:5,seed:8,haze:.46,hazeY:110,rock:'#6f726a',dark:'#4c5a48',amp:a=>14+190*Math.max(0,Math.sin(a*1.1+3.4))}]};
 
 export const lab={S:null,crew:null,list:[]};
 let ready=()=>{};

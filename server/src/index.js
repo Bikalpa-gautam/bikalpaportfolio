@@ -16,7 +16,7 @@ const ready=env=>typeof env.INVITE_CODE==='string'&&env.INVITE_CODE.length>=8&&!
 const num=(v,a,b)=>typeof v==='number'&&Number.isFinite(v)?Math.max(a,Math.min(b,v)):null;
 const text=(v,n)=>typeof v==='string'?v.normalize('NFC').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g,' ').trim().slice(0,n):'';
 const colour=v=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)?v.toLowerCase():null;
-const MAPS_=new Set(['naya','zurich','pokhara']),EMOTES=new Set(['','wave','dance','dance2','clap','cheer','point','talk','phone','bench','ground','lean']),POKES=new Set(['wave','race','come','ring','gift']);
+const MAPS_=new Set(['naya','zurich','pokhara']),EMOTES=new Set(['','wave','dance','dance2','clap','cheer','point','talk','phone','bench','ground','lean','pop']),POKES=new Set(['wave','race','come','ring','gift','ride','cash']);
 
 export default{
   async fetch(req,env){
@@ -125,9 +125,10 @@ export class World extends DurableObject{
   async webSocketMessage(ws,data){
     const a=ws.deserializeAttachment();if(!a||typeof data!=='string'||!this.allow(ws,data.length))return;let m;try{m=JSON.parse(data);}catch(e){return;}if(!Array.isArray(m))return;const s=a.seat;
     switch(m[0]){
-      case 'p':{ // where I am: map, x y z, heading, pose, vehicle, colour, speed
-        if(!MAPS_.has(m[1]))return;const p=[];for(let i=2;i<=6;i++){const v=num(m[i],-4000,4000);if(v===null)return;p.push(Math.round(v*100)/100);}
-        const veh=typeof m[7]==='string'&&/^[a-z]{0,12}$/.test(m[7])?m[7]:'',c=colour(m[8])||'',x=[];for(let i=9;i<13;i++){const v=num(m[i],-1000,1000);x.push(v===null?0:Math.round(v*100)/100);}
+      case 'p':{ // where I am: map, x y z, heading, pose, vehicle, colour, speed, tilt; then my clock, whose car I sit in and on which seat, and what the radio plays
+        if(!MAPS_.has(m[1]))return;const p=[];for(let i=2;i<=6;i++){const v=num(m[i],-4000,4000);if(v===null)return;p.push(Math.round(v*1000)/1000);}
+        const veh=typeof m[7]==='string'&&/^[a-z]{0,12}$/.test(m[7])?m[7]:'',c=colour(m[8])||'',x=[];for(let i=9;i<12;i++){const v=num(m[i],-1000,1000);x.push(v===null?0:Math.round(v*1000)/1000);}
+        const int=(i,a,b,d)=>{const v=num(m[i],a,b);return v===null?d:Math.round(v);};x.push(0,int(12,0,1e10,0),int(13,-1,SEATS-1,-1),int(14,0,9,0),int(15,-1,99,-1),int(16,-1e10,1e10,0));
         this.cast(['p',s,m[1],...p,veh,c,...x],s);return;}
       case 'c':{const b=text(m[1],240);if(!b)return;const at=Date.now();this.sql.exec('INSERT INTO chat(seat,name,body,at) VALUES(?,?,?,?)',s,a.name,b,at);this.sql.exec('DELETE FROM chat WHERE n<=(SELECT MAX(n) FROM chat)-200');this.cast(['c',s,a.name,b,at]);return;}
       case 'w':{const to=num(m[1],0,SEATS-1),b=text(m[2],400);if(to===null||!b)return;const at=Date.now();this.sql.exec('INSERT INTO board(seat,to_seat,name,body,at) VALUES(?,?,?,?,?)',s,Math.round(to),a.name,b,at);this.sql.exec('DELETE FROM board WHERE n<=(SELECT MAX(n) FROM board)-300');const n=this.one('SELECT MAX(n) AS n FROM board').n;this.cast(['w',n,s,Math.round(to),a.name,b,at]);return;}

@@ -1,6 +1,6 @@
 // A light footbridge under a walker: steady-state single-mode response, D = 1/√((1−r²)² + (2ζr)²), r = f_step / f₁.
 import * as THREE from 'three';
-import {stage,mesh,mat,ACC,CREAM,bindRange} from './lab/stage.js?v=12';
+import {stage,mesh,smooth,concrete,boards,ACC,CREAM,bindRange} from './lab/stage.js?v=13';
 export function mount(reduced){
   const $=s=>document.querySelector(s);
   const st=stage('bridge',$('#bridge-lab .scene'),{target:[0,3.4,0],dist:29,az:.4,el:.15,shiftX:.18,narrow:1.55,shiftN:.2});if(!st)return false;
@@ -8,10 +8,10 @@ export function mount(reduced){
   const daf=(r,zeta)=>1/Math.sqrt((1-r*r)**2+(2*zeta*r)**2);
   /* ---------- the bank, the stream and the bridge ---------- */
   // the island, its two banks and the channel between them belong to the ground of the lagoon (stage.js)
-  for(const s of [-1,1]){mesh(new THREE.BoxGeometry(1.4,1.1,3),mat('#d3cab9'),s*6.75,2.75,0,st.scene);}
-  const seg=new THREE.InstancedMesh(new THREE.BoxGeometry(L/SEG+.02,.24,1.9),mat('#ffffff'),SEG);seg.castShadow=seg.receiveShadow=true;st.scene.add(seg);
-  const post=new THREE.InstancedMesh(new THREE.BoxGeometry(.07,1.05,.07),mat(CREAM),(SEG/2+1)*2);post.castShadow=true;st.scene.add(post);
-  const rail=new THREE.InstancedMesh(new THREE.BoxGeometry(L/SEG+.02,.07,.07),mat(CREAM),SEG*2);rail.castShadow=true;st.scene.add(rail);
+  for(const s of [-1,1]){mesh(new THREE.BoxGeometry(1.4,1.1,3),concrete('#c9c0af'),s*6.75,2.75,0,st.scene);}
+  const seg=new THREE.InstancedMesh(new THREE.BoxGeometry(L/SEG+.02,.24,1.9),boards('#ffffff',{span:1.2,grain:.7}),SEG);seg.castShadow=seg.receiveShadow=true;st.scene.add(seg);
+  const post=new THREE.InstancedMesh(new THREE.BoxGeometry(.07,1.05,.07),smooth(CREAM),(SEG/2+1)*2);post.castShadow=true;st.scene.add(post);
+  const rail=new THREE.InstancedMesh(new THREE.BoxGeometry(L/SEG+.02,.07,.07),smooth(CREAM),SEG*2);rail.castShadow=true;st.scene.add(rail);
   let walker=null;st.people(()=>{walker=st.crew.add({skin:'#c08a62',hair:'#1d1713',shirt:ACC,pants:'#2b3346',shoe:CREAM,extra:'#3f6a8a',wear:['hair','pack']},{s:.98});walker.play('walk',.1);});
   /* ---------- response ---------- */
   let t=0,s=.05,dir=1;const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),P=new THREE.Vector3(),Sc=new THREE.Vector3(1,1,1),E=new THREE.Euler(),cI=new THREE.Color('#2f4a6b'),cA=new THREE.Color(ACC),cc=new THREE.Color();

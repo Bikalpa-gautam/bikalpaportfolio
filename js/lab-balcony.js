@@ -1,12 +1,12 @@
 // Load test: a 2 m concrete balcony with a made-up capacity. The moment at the wall is Σ m·g·z, so where things land matters.
 import * as THREE from 'three';
-import {stage,mesh,mat,INK,lab} from './lab/stage.js?v=12';
-import {Player} from './world/player.js?v=12';
-import {plant} from './world/common.js?v=12';
+import {stage,mesh,mat,smooth,concrete,boards,pane,LAYER,INK,lab} from './lab/stage.js?v=13';
+import {Player} from './world/player.js?v=13';
+import {plant,tiled,std,hipRoof} from './world/common.js?v=13';
 const G=9.81,MU=30000,DEPTH=2,HALF=2.6,FLOOR=3;
 const box=(w,h,d,c,x,y,z,p)=>mesh(new THREE.BoxGeometry(w,h,d),mat(c),x,y,z,p);
-const cyl=(rt,rb,h,c,x,y,z,p,seg=14)=>mesh(new THREE.CylinderGeometry(rt,rb,h,seg),mat(c),x,y,z,p);
-const ball=(r,c,x,y,z,p)=>mesh(new THREE.IcosahedronGeometry(r,0),mat(c),x,y,z,p);
+const cyl=(rt,rb,h,c,x,y,z,p,seg=20)=>mesh(new THREE.CylinderGeometry(rt,rb,h,seg),smooth(c),x,y,z,p);
+const ball=(r,c,x,y,z,p)=>mesh(new THREE.SphereGeometry(r,14,10),smooth(c),x,y,z,p);
 // every thing: name, what the verdict calls it, mass, footprint radius, height, and a low-poly model standing on y=0
 const ITEMS=[
  {n:'Espresso',one:'espresso',kg:.2,r:.1,h:.1,make:g=>{cyl(.05,.04,.08,'#f4f2ec',0,.04,0,g);cyl(.042,.042,.01,'#4a2c1d',0,.082,0,g);cyl(.09,.09,.01,'#f4f2ec',0,.005,0,g);}},
@@ -32,16 +32,16 @@ export function mount(reduced){
   const $=s=>document.querySelector(s);
   const st=stage('balcony',$('#balcony-lab .scene'),{target:[0,3.9,.2],dist:25,az:.6,el:.1,shiftX:.2,narrow:1.36,shiftN:.21});if(!st)return false;
   /* ---------- the house, the lawn, the balcony ---------- */
-  box(.95,.06,6.4,'#d8ccb0',2.6,.03,2.7,st.scene);
+  mesh(new THREE.BoxGeometry(1.1,.06,6.4),mat('#b9ae98',{surf:LAYER.stone,span:1.5,grain:1}),2.6,.03,2.7,st.scene);
   const house=new THREE.Group();st.scene.add(house);
-  box(7,7,4.6,'#efe4cf',0,3.5,-2.7,house);
-  const rg=new THREE.ConeGeometry(1,1,4);rg.rotateY(Math.PI/4);rg.scale(5.4,2.6,3.7);mesh(rg,mat('#a8513b'),0,8.3,-2.7,house);
-  const win=(x,y,w,h)=>{box(w,h,.06,'#46505f',x,y,-.37,house);box(w+.16,.08,.16,'#f4f1ea',x,y-h/2-.04,-.33,house);for(const s of [-1,1])box(w*.5,h,.06,'#4e7d6e',x+s*(w*.75),y,-.34,house);};
-  win(-2,1.7,.9,1.2);win(2,1.7,.9,1.2);win(-2.3,4.5,.8,1.1);win(2.3,4.5,.8,1.1);box(1.1,2.2,.06,'#46505f',0,FLOOR+1.1,-.37,house);box(1.3,.1,.1,'#f4f1ea',0,FLOOR+2.25,-.35,house);
-  box(1,2.1,.06,'#7a5b43',2.6,1.05,-.37,house);
+  mesh(new THREE.BoxGeometry(7,7,4.6),mat('#e3d7bd',{span:2.8,grain:.85}),0,3.5,-2.7,house);mesh(new THREE.BoxGeometry(7.16,.75,4.76),mat('#a89d89',{surf:LAYER.stone,span:1.8,grain:1}),0,.37,-2.7,house);mesh(new THREE.BoxGeometry(7.2,.2,4.8),mat('#b9ae98',{surf:LAYER.stone,span:1.6}),0,6.9,-2.7,house);
+  mesh(hipRoof(8.2,2.5,5.8),tiled(std('#9a5640',{grain:.5,bump:.4,span:3.1})),0,8.2,-2.7,house);{const g=mesh(new THREE.CylinderGeometry(.08,.08,8.2,8),smooth('#6f5a4c'),0,6.98,.24,house);g.rotation.z=Math.PI/2;for(const s of [-1,1])mesh(new THREE.CylinderGeometry(.05,.05,6.9,8),smooth('#6f5a4c'),s*3.36,3.5,-.33,house);}
+  const stone=mat('#b7ac97',{surf:LAYER.stone,span:1.4,grain:.9}),glass=pane(),fr=smooth('#e9e3d4'),sh=boards('#3f5f4c',{span:.34}),part=(w,h,d,m,x,y,z)=>mesh(new THREE.BoxGeometry(w,h,d),m,x,y,z,house),win=(x,y,w,h)=>{part(w,h,.04,glass,x,y,-.39);for(const s of [-1,1]){part(.12,h+.24,.12,stone,x+s*(w/2+.06),y,-.36);part(.05,h,.06,fr,x+s*(w/2-.025),y,-.37);}part(w,.12,.12,stone,x,y+h/2+.06,-.36);part(w+.34,.1,.22,stone,x,y-h/2-.05,-.32);part(.05,h,.06,fr,x,y,-.37);for(const q of [-.17,.17])part(w,.03,.05,fr,x,y+q*h,-.37);for(const q of [-.49,.49])part(w,.05,.06,fr,x,y+q*h,-.37);for(const s of [-1,1])part(w*.5,h,.05,sh,x+s*(w*.75+.13),y,-.35);};
+  win(-2,1.7,.9,1.2);win(2,1.7,.9,1.2);win(-2.3,4.5,.8,1.1);win(2.3,4.5,.8,1.1);part(1.1,2.2,.04,glass,0,FLOOR+1.1,-.39);for(const s of [-1,1]){part(.12,2.3,.12,stone,s*.61,FLOOR+1.15,-.36);part(.06,2.2,.06,fr,s*.52,FLOOR+1.1,-.37);}part(1.34,.12,.12,stone,0,FLOOR+2.26,-.36);part(.06,2.2,.06,fr,0,FLOOR+1.1,-.37);for(const y of [.05,.75,1.45,2.17])part(1.1,.05,.05,fr,0,FLOOR+y,-.37);
+  part(1,2.1,.06,boards('#6e4f38',{span:.6}),2.6,1.05,-.37);for(const s of [-1,1])part(.14,2.2,.14,stone,2.6+s*.57,1.1,-.35);part(1.28,.14,.14,stone,2.6,2.2,-.35);
   plant(st.scene,[[-6.2,1.2,.95,'#56a044'],[8.6,-1.5,1.05,'#6a9a40'],[6.6,-7,1.2,'#3f8a3d']].map(([x,z,q,c])=>({x,y:q*2.5,z,s:q,c})));
   const pivot=new THREE.Group();pivot.position.set(0,FLOOR,-.4);st.scene.add(pivot);
-  const slab=box(HALF*2,.22,DEPTH,'#cfc6b6',0,-.11,DEPTH/2,pivot);
+  const slab=mesh(new THREE.BoxGeometry(HALF*2,.22,DEPTH),concrete('#c3bbab'),0,-.11,DEPTH/2,pivot);void slab;
   const crack=box(HALF*2,.03,.05,'#2a2d33',0,.005,.04,pivot);crack.visible=false;
   for(let i=0;i<=12;i++)box(.05,.95,.05,INK,-HALF+.05+i*(HALF*2-.1)/12,.475,DEPTH-.05,pivot);
   for(const s of [-1,1])for(let i=1;i<=4;i++)box(.05,.95,.05,INK,s*(HALF-.05),.475,DEPTH-.05-i*.47,pivot);

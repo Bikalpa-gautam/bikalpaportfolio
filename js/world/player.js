@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {meshH,std,rbox,mergeSoft,bake} from './common.js?v=12';
+import {meshH,std,rbox,mergeSoft,bake} from './common.js?v=13';
 // Third-person walker and swimmer with a paramotor wing; in vehicles (mode 'seat') vehicles.js moves the figure. The wing: glide, turn by banking, ride thermals and ridge lift, drift with the wind.
 const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.8,flatShading:true});
 const FS=new THREE.Matrix4().makeScale(1.05,1.05,1.05);
@@ -37,17 +37,17 @@ export class Player{
     wing.visible=false;g.add(wing);
     this.light=new THREE.PointLight(0xffc98a,0,28,1.6);this.light.position.set(0,2.6,0);
     this.pos=new THREE.Vector3();this.vel=new THREE.Vector3();this.yaw=0;this.camYaw=0;this.camPitch=.2;this.camDist=8.5;
-    this.mode='walk';this.phase=0;this.speed=0;this.onGround=true;this.onPlat=null;this.onStep=null;this.bank=0;this.air=11.5;this.boost=0;this.throttle=0;this.vario=0;this.swim=0;this.moon=false;this.veh=null;this.flow=[0,0];this.hatName='hair';
+    this.mode='walk';this.phase=0;this.speed=0;this.onGround=true;this.onPlat=null;this.onStep=null;this.bank=0;this.air=11.5;this.boost=0;this.throttle=0;this.vario=0;this.swim=0;this.moon=false;this.veh=null;this.host=null;this.walkin=false;this.flow=[0,0];this.hatName='hair';
   }
   // the finer body from human.js, once it has loaded; the simple figure above stays as a fallback
   embody(crew,look){if(!crew)return;this.body.visible=false;this.fig=crew.add(look,{hero:true,M:new THREE.Matrix4()});this.fig.on=false;this.wear(this.hatName);}
   restyle(look){this.looks=look;if(this.fig){this.fig.dress(look);this.wear(this.hatName);}}
   show(dt){const f=this.fig;if(!f)return;f.on=this.group.visible&&!!this.group.parent;if(!f.on)return;this.group.updateWorldMatrix(true,false);f.M.copy(this.group.matrixWorld).multiply(FS);const v=this.speed;
-    if(this.mode==='seat')f.play(this.posed||'sit',.25);else if(this.mode==='fly')f.play('hang',.3);else if(this.swim>.5)f.play(v>.7?'swim':'float',.35,v>.7?.7+v*.13:1);else if(this.climb)f.play('walk',.2,1);
+    if(this.mode==='seat')f.play(this.walkin?'run':this.posed||'sit',.2,1);else if(this.mode==='fly')f.play('hang',.3);else if(this.swim>.5)f.play(v>.7?'swim':'float',.35,v>.7?.7+v*.13:1);else if(this.climb)f.play('walk',.2,1);
     else if(!this.onGround){this.fell=(this.fell||0)+dt;if(this.fell>.12)f.play(this.vel.y<-9?'fall':'jump',.14);}else if(v>.5){this.emote=null;f.play(v<2.7?'walk':'run',.2,v<2.7?Math.max(.5,v/1.5):.52+v*.085);}else if(this.emote)f.play(this.emote,.25);else f.play('idle',.28);if(this.onGround)this.fell=0;}
   wear(n){this.hatName=n;if(this.fig){const f=this.fig,l=this.looks||f.look,w=l.wear||['hair'],own=w.find(q=>['hair','long','bun','cap','beanie','topi'].includes(q))||'hair',long=own==='long'||own==='bun';for(const q of ['hair','long','bun','cap','beanie','topi','helmet'])f.wear(q,false);f.wear(n==='hair'?own:n,true);if(long||n==='hair')f.wear(n==='helmet'&&own==='bun'?'long':own,true);f.wear('scarf',this.scarf.visible);}for(const k in this.hats)this.hats[k].visible=k===n||(k==='hair'&&n!=='helmet'&&n!=='beanie');}
   // sitting, astride, standing or on skis
-  pose(p){this.posed=p==='sit'||p==='astride'||p==='stand'||p==='ski'||p==='hang'?p:'sit';const L=this.legL.rotation,R=this.legR.rotation,A=this.armL.rotation,B=this.armR.rotation;L.set(0,0,0);R.set(0,0,0);A.set(0,0,0);B.set(0,0,0);this.body.position.y=0;this.body.rotation.set(0,0,0);
+  pose(p){this.posed=p==='bench'||p==='sit'||p==='astride'||p==='stand'||p==='ski'||p==='hang'?p:'sit';const L=this.legL.rotation,R=this.legR.rotation,A=this.armL.rotation,B=this.armR.rotation;L.set(0,0,0);R.set(0,0,0);A.set(0,0,0);B.set(0,0,0);this.body.position.y=0;this.body.rotation.set(0,0,0);
     if(p==='sit'){L.x=R.x=-1.42;A.x=B.x=-1.05;}else if(p==='astride'){L.x=R.x=-.95;L.z=-.42;R.z=.42;A.x=B.x=-1.1;this.body.rotation.x=.16;}else if(p==='stand'){A.x=B.x=-.75;}else if(p==='ski'){L.x=R.x=-.38;A.x=B.x=-.6;A.z=-.35;B.z=.35;this.body.rotation.x=.34;}else if(p==='hang'){A.x=B.x=-2.95;L.x=.25;R.x=.1;}}
   setMap(map,ctx){this.map=map;this.solids=ctx.solids||null;this.col=ctx.col;this.plat=ctx.plat;this.teleport(map.spawn[0],map.spawn[1],map.yaw);this.camPitch=.2;}
   teleport(x,z,yaw){this.pos.set(x,0,z);this.pos.y=this.ground(x,z,1e9)+.1;this.vel.set(0,0,0);if(yaw!==undefined)this.yaw=this.camYaw=yaw;this.mode='walk';this.wing.visible=false;}

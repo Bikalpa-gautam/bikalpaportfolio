@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import {meshH,mix,ss,add,bake,std as std0,rnd} from './common.js?v=12';
-import {zRiver,tx,shore,HB,LIND,CHINA,seti,LAKE,PISTE} from './maps.js?v=12';
-import {person,spot} from './extras.js?v=12';
-import {WORK} from './content.js?v=12';
+import {meshH,mix,ss,add,bake,std as std0,rnd} from './common.js?v=13';
+import {zRiver,tx,shore,HB,LIND,CHINA,seti,LAKE,PISTE} from './maps.js?v=13';
+import {person,spot} from './extras.js?v=13';
+import {WORK} from './content.js?v=13';
 // Things to do. Progress lives in this browser only (localStorage), nothing is sent anywhere.
 const std=(c,o={})=>std0(c,{dry:true,...o}),ACC='#d9633b';
 export const time=s=>{const m=s/60|0,r=(s-m*60).toFixed(1).padStart(4,'0');return m+':'+r;};
@@ -57,7 +57,8 @@ export class Play{
   begin(s){const {r,pts}=s,p=this.h.player,F=this.h.fleet;const [x,z,y]=pts[0],[x1,z1]=pts[1],yaw=Math.atan2(x1-x,z1-z);let mine=null;if(this.used){F.list.includes(this.used)&&this.used!==F.cur&&F.remove(this.used);this.used=null;}
     if(r.kind==='fly'){p.teleport(x,z,yaw);p.pos.y=y;p.toggleFly();p.boost=0;p.vel.y=0;}
     else{mine=F.spawn(r.kind,x-Math.sin(yaw)*5,z-Math.cos(yaw)*5,yaw,ACC,y!==undefined?{y}:{});this.used=mine;F.enter(mine);p.camYaw=yaw;}
-    this.race={s,r,pts,i:1,t:-3.2,yaw,mine,rec:[],rt:0,hold:[p.pos.x,p.pos.y,p.pos.z],n:0};this.h.fleet.fresh=.6;
+    if(this.h.fleet.camMode===3)this.h.fleet.camMode=0;
+    this.race={s,r,pts,i:1,t:-3.2,yaw,mine,rec:[],rt:0,hold:[p.pos.x,p.pos.y,p.pos.z],n:0};
     const g=S.g[r.id];if(g){this.race.old=g;this.ghost=this.h.ghost(r.kind);this.scene.add(this.ghost);}
     this.pin=null;this.h.task(true);this.show();}
   show(){const R=this.race;for(let k=0;k<2;k++){const a=this.arch[k],i=R.i+k,p=R.pts[i];if(!p){a.visible=false;continue;}const q=R.pts[i-1],n=R.pts[i+1]||p,air=p[2]!==undefined,boat=R.r.kind==='boat',yaw=Math.atan2(n[0]-q[0],n[1]-q[1]);a.visible=true;a.rotation.y=yaw;const rr=R.r.r;a.hoop.visible=air;a.half.visible=!air&&!boat;a.buoy.forEach(b=>{b.visible=boat;b.position.set(b.s*rr*.8,0,0);});a.hoop.scale.setScalar(rr);a.half.scale.set(rr*.9,rr*.9,rr*.9);a.position.set(p[0],air?p[2]:boat?0:this.h.gh(p[0],p[1],1e9)-.2,p[1]);}}

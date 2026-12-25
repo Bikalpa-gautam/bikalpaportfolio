@@ -16,9 +16,9 @@
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/world.css?v=12">
+<link rel="stylesheet" href="css/world.css?v=13">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
-<script type="module" src="js/world/app.js?v=12"></script>
+<script type="module" src="js/world/app.js?v=13"></script>
 </head>
 <body>
 <canvas id="world" aria-label="Naya Bay, Zürich and Pokhara in 3D"></canvas>
@@ -64,7 +64,10 @@
 <div id="flash" aria-hidden="true"></div>
 <section id="atlas" aria-label="Map"><div class="atlas-in"><div class="atlas-disc"><canvas id="atlas-map" width="920" height="920"></canvas><div id="atlas-names"></div></div></div><button id="atlas-close" class="x" aria-label="Close">✕</button></section>
 <div id="stick" aria-hidden="true"><i></i></div>
-<button id="jump-btn" class="pad" aria-label="Jump, brake or climb"><svg viewBox="0 0 24 24"><path d="M12 20V4M6 10l6-6 6 6"/></svg></button>
+<button id="jump-btn" class="pad" aria-label="Jump, brake or climb"><svg viewBox="0 0 24 24"><path class="up" d="M12 20V4M6 10l6-6 6 6"/><path class="hb" d="M12 5.500a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13M12 8.500v4.200M12 15.300v.1M3.800 6.500a10 10 0 0 0 0 11M20.200 6.500a10 10 0 0 1 0 11"/><path class="cf" d="M4 20l4.500-11 6.500 6.500zM13 8c.3-2 1.500-3.200 3.500-3.500M16.500 11.500c1.300-.8 2.600-.8 4 0M14 4v.1M19.500 7.500v.1"/></svg></button>
+<button id="gas-btn" class="pad" aria-label="Gas"><svg viewBox="0 0 24 24"><path d="M9 3.500h6.500l1.500 14.500a2 2 0 0 1-2 2.500H9a2 2 0 0 1-2-2.200zM9.500 8h5M9.200 12h5.800M8.800 16h6.600"/></svg></button>
+<button id="brk-btn" class="pad" aria-label="Brake and reverse"><svg viewBox="0 0 24 24"><path d="M5 7.500h14a1.500 1.500 0 0 1 1.500 1.500v6a1.500 1.500 0 0 1-1.500 1.500H5A1.500 1.500 0 0 1 3.500 15V9A1.500 1.500 0 0 1 5 7.500zM8 10.500v3M12 10.500v3M16 10.500v3"/></svg></button>
+<button id="cam-btn" class="pad" aria-label="Film camera"><svg viewBox="0 0 24 24"><path d="M4 7.500h11.500v9H4zM15.500 11l4.500-3v8l-4.500-3M7 7.500V5M12 7.500V5"/></svg></button>
 <button id="down-btn" class="pad" aria-label="Down"><svg viewBox="0 0 24 24"><path d="M12 4v16M6 14l6 6 6-6"/></svg></button>
 <button id="nos-btn" class="pad" aria-label="Nitro"><svg viewBox="0 0 24 24"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg></button>
 <button id="horn-btn" class="pad" aria-label="Horn"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l6 4V6L7 10H4M16.5 9.5a4 4 0 0 1 0 5M19 7a8 8 0 0 1 0 10"/></svg></button>

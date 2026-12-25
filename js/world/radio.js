@@ -26,13 +26,14 @@ export function radio(ac,out){
   const an=ac.createAnalyser();an.fftSize=64;an.smoothingTimeConstant=.7;mg.connect(an);const bins=new Uint8Array(32);
   let cur=-1,own=[],oi=0,url='',tm=0,cb=null;
   const vol=(v,k=.25)=>{mg.gain.cancelScheduledValues(ac.currentTime);mg.gain.setTargetAtTime(v,ac.currentTime,k);};
-  const go=()=>{clearTimeout(tm);if(url){URL.revokeObjectURL(url);url='';}el.src=cur<SONGS.length?`music/${SONGS[cur][0]}.m4a`:(url=URL.createObjectURL(own[oi]));el.currentTime=0;const p=el.play();p&&p.catch(()=>{});vol(.85,.12);};
+  const go=(at=0)=>{clearTimeout(tm);if(url){URL.revokeObjectURL(url);url='';}el.src=cur<SONGS.length?`music/${SONGS[cur][0]}.m4a`:(url=URL.createObjectURL(own[oi]));el.currentTime=0;if(at>.5)el.addEventListener('loadedmetadata',()=>{if(at<el.duration-1)el.currentTime=at;},{once:true});const p=el.play();p&&p.catch(()=>{});vol(.85,.12);};
   el.onended=()=>{if(cur<0)return;if(cur<SONGS.length)cur=(cur+1)%SONGS.length;else oi=(oi+1)%own.length;go();cb&&cb(api.name);};
   const api={
     get i(){return cur;},get n(){return SONGS.length+(own.length?1:0);},get name(){return cur<0?'':cur<SONGS.length?SONGS[cur][1]:own[oi].name.replace(/\.[^.]+$/,'').slice(0,40);},get color(){return cur<0?'':cur<SONGS.length?SONGS[cur][2]:'#f4efe6';},
     get pos(){return el.duration?el.currentTime/el.duration:0;},
     onNext(f){cb=f;},
-    play(i){cur=i;oi=0;go();},
+    play(i,at=0){cur=i;oi=0;go(at);},
+    get time(){return el.currentTime||0;},seek(t){if(el.duration&&t>=0&&t<el.duration-1)el.currentTime=t;},own(i){return i>=SONGS.length;},
     stop(){cur=-1;vol(0,.12);clearTimeout(tm);tm=setTimeout(()=>el.pause(),500);},
     loud(k){if(cur>=0)vol(.85*k,.2);},
     muffle(k){lp.frequency.setTargetAtTime(k?900:20000,ac.currentTime,.15);},
