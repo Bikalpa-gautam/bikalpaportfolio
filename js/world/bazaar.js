@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import {inst,meshH,mergeSoft,std,mix,rbox,tiled,GFX} from './common.js?v=19';
-import {concrete,ashlar,boards,iron,paint} from './landmarks.js?v=19';
-import {roofY} from './house.js?v=19';
-import {LAYER} from './surface.js?v=19';
+import {inst,meshH,mergeSoft,std,mix,rbox,tiled,GFX} from './common.js?v=20';
+import {concrete,ashlar,boards,iron,paint} from './landmarks.js?v=20';
+import {roofY} from './house.js?v=20';
+import {LAYER} from './surface.js?v=20';
 // The streets of Pokhara at eye level: shutters half of them open, sign boards with pictures, steps of slate along the shops, open galleries
 // with white rails, sheets of tin over the roofs, black kerbs with white, trees in round walls of stone.
 const SIGN=['#b5322c','#1f5fa8','#1f7a4c','#e07b1f','#e8b92c','#5a2f7a','#14202c','#c2185b','#0f8a8f','#f1ece0'],SHUT=['#3f6f9f','#8e979c','#c9ccc9','#2f7d86','#4a7d55','#7b8488','#b9a184','#5b6f86'];
@@ -71,7 +71,7 @@ export function bazaar(scene,map,night,R){const L={step:[],shut:[],board:[],flag
     if(o.sun)q('sun',-w*.22,-d*.26,top+.55,1.5,1,1.9,'#20262e',{rx:-.5,order:'YXZ',ry:-2.6});},
   streets(E,trees,roads){if(E)for(const {e,s} of E)for(let u=.3,i=0;u<e.L;u+=.6,i++){const [x,z,tx,tz]=e.at(u);if(!roads.clear(x,z,-.12,3.6))continue;L.kerb.push({x,y:meshH(map,x,z)+.13,z,sx:.17,sy:.3,sz:.59,ry:Math.atan2(tx,tz),c:i%2?'#e6e2d6':'#33322f'});void s;}
     for(const [x,z] of trees){const y=meshH(map,x,z);L.ring.push({x,y:y+.2,z,s:1});L.seat.push({x,y:y+.52,z,s:1});}},
-  build(){const cube=box(1,1,1),put=(k,geo,mat,sh=true)=>{if(L[k].length)scene.add(inst(geo,mat,L[k],sh));};
+  build(){for(const q of L.step)if(q.sy<1.2)(map.steps??=[]).push([q.x,q.z,q.sx/2,q.sz/2,q.ry||0,q.y-q.sy/2-.6,q.y+q.sy/2]);const cube=box(1,1,1),put=(k,geo,mat,sh=true)=>{if(L[k].length)scene.add(inst(geo,mat,L[k],sh));};
     put('step',cube,ashlar('#ffffff',{span:1.6}));put('shut',cube,slats(),false);put('board',cube,boardMat(night),false);put('flag',cube,boardMat(night));put('post',cube,std('#ffffff',{surf:LAYER.plaster,span:2.4,grain:.25,bump:.2}));put('edge',cube,concrete('#ffffff',{grain:.4}));
     put('pipe',mergeSoft([box(1,.06,1).translate(0,.95,0),...(lite?[.45]:[.24,.48,.72]).map(h=>box(1,.032,.7).translate(0,h,0)),...(lite?[]:[-.485,-.25,0,.25,.485]).map(x=>box(.012,.95,.9).translate(x,.475,0))]),paint('#ffffff',{roughness:.4}),!lite);
     put('tin',cube,tiled(std('#ffffff',{roughness:.5,metalness:.15,grain:.4,span:3}),.24,.21,true));put('leg',cube,iron('#ffffff',{metalness:.3}));put('lid',cube,paint('#ffffff'),false);

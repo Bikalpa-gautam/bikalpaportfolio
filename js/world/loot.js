@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import {std,rbox,mergeSoft,meshH,GFX} from './common.js?v=19';
-import {boards,iron,paint as coat,gold} from './landmarks.js?v=19';
-import {figure} from './extras.js?v=19';
-import {PADS,fromC} from './amazon.js?v=19';
+import {std,rbox,mergeSoft,meshH,GFX} from './common.js?v=20';
+import {boards,iron,paint as coat,gold} from './landmarks.js?v=20';
+import {figure} from './extras.js?v=20';
+import {PADS,fromC} from './amazon.js?v=20';
 // Things to find in the rainforest: boxes of supplies along the trails and rivers, bags somebody left behind, old chests in the stone city.
 // They lie in the same places for everybody, and everybody finds his own. In a round, supplies also come down on a parachute, for all at the
 // same time and place. And at the river station there is somebody who sells what one needs.

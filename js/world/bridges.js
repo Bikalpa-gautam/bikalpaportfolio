@@ -1,15 +1,15 @@
 import * as THREE from 'three';
-import {GFX,meshH,add,rbox} from './common.js?v=19';
-import {ashlar} from './landmarks.js?v=19';
+import {GFX,meshH,add,rbox} from './common.js?v=20';
+import {ashlar} from './landmarks.js?v=20';
 // Wherever a road meets a river it goes over it on a stone arch, from the top of one bank to the top of the other.
 const P=new THREE.Vector3(),T=new THREE.Vector3();
 // the stretches of a road that need a bridge: [{a,b,ya,yb,rise}] with a, b in metres along the curve; ua, ub: the dry part of a road that ends in the water
 export function spans(map,curve,L,w){
-  const n=Math.ceil(L),H=[];for(let i=0;i<=n;i++){curve.getPointAt(i/n,P);H.push(meshH(map,P.x,P.z));}
-  const out={list:[],ua:0,ub:1},bank=(i,d,shallow)=>{for(let k=0;k<11;k++){const j=i+d;if(j<1||j>n-1)break;if(H[i]>=2&&(shallow||H[Math.max(0,Math.min(n,i+2*d))]-H[i]<.35))break;i=j;}return i;};
+  const n=Math.ceil(L),H=[],E=[];for(let i=0;i<=n;i++){curve.getPointAt(i/n,P);curve.getTangentAt(i/n,T);const h=meshH(map,P.x,P.z),q=w/2+1.9;H.push(h);E.push(Math.min(h,meshH(map,P.x-T.z*q,P.z+T.x*q),meshH(map,P.x+T.z*q,P.z-T.x*q)));}
+  const out={list:[],ua:0,ub:1},edge=(i,d)=>{for(let k=0;k<9;k++){if(E[i]===undefined||E[i]>=H[i]-.45||i+d<1||i+d>n-1)break;i+=d;}return i;},bank=(i,d,shallow)=>{for(let k=0;k<11;k++){const j=i+d;if(j<1||j>n-1)break;if(H[i]>=2&&(shallow||H[Math.max(0,Math.min(n,i+2*d))]-H[i]<.35))break;i=j;}return i;};
   for(let i=0;i<=n;i++){if(H[i]>=.3)continue;let j=i,bed=9;while(j<=n&&H[j]<.3)bed=Math.min(bed,H[j++]);
     if(i===0)out.ua=bank(j,1,false)/n;else if(j>n)out.ub=bank(i,-1,false)/n;
-    else if(j-i<40&&bed<-1.2){const a=bank(i,-1,false),b=bank(j,1,false);out.list.push({a:a/n,b:b/n,ya:H[a],yb:H[b],len:(b-a)*L/n,rise:Math.min(1.1,.03*(b-a)),w});}
+    else if(j-i<40&&bed<-1.2){const a=edge(bank(i,-1,false),-1),b=edge(bank(j,1,false),1);out.list.push({a:a/n,b:b/n,ya:H[a],yb:H[b],len:(b-a)*L/n,rise:Math.min(1.1,.03*(b-a)),w});}
     i=j;}
   return out;}
 const deck=(s,t)=>s.ya+(s.yb-s.ya)*t+4*s.rise*t*(1-t);

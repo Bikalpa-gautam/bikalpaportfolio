@@ -1,13 +1,13 @@
 import * as THREE from 'three';
-import {std,rnd,reseed,pick,ss,mix,fbm,ridge,inst,add,rbox,mergeSoft,terrainMesh,waterMesh,meshH,clouds,stars,birds,paint,paint2,shade,WIND,GFX,LAYER,Solids,smoke,C} from './common.js?v=19';
-import {fuse as bake,ranges,crags,draped,mist,bushGeo} from './nature.js?v=19';
-import {ashlar,boards,iron,paint as coat,flags,cascade,foam,sprayMat,rubble,gold} from './landmarks.js?v=19';
-import {leafMaterial,leafTint,loadWild} from './foliage.js?v=19';
-import {plantGeo,curtainGeo,overgrown} from './jungle.js?v=19';
-import {stranger} from './human.js?v=19';
-import {hullGeo} from './common.js?v=19';
-import {Wood} from './wood.js?v=19';
-import {Fauna} from './fauna.js?v=19';
+import {std,rnd,reseed,pick,ss,mix,fbm,ridge,inst,add,rbox,mergeSoft,terrainMesh,waterMesh,meshH,clouds,stars,birds,paint,paint2,shade,WIND,GFX,LAYER,Solids,smoke,C} from './common.js?v=20';
+import {fuse as bake,ranges,crags,draped,mist,bushGeo} from './nature.js?v=20';
+import {ashlar,boards,iron,paint as coat,flags,cascade,foam,sprayMat,rubble,gold} from './landmarks.js?v=20';
+import {leafMaterial,leafTint,loadWild} from './foliage.js?v=20';
+import {plantGeo,curtainGeo,overgrown} from './jungle.js?v=20';
+import {stranger} from './human.js?v=20';
+import {hullGeo} from './common.js?v=20';
+import {Wood} from './wood.js?v=20';
+import {Fauna} from './fauna.js?v=20';
 // The rainforest: a wide brown river with side arms and lagoons, a table mountain with a waterfall, a research station,
 // a village on stilts, a walkway in the treetops and a stone city that the forest has taken back.
 
@@ -134,7 +134,7 @@ function station(scene,ctx,map,F){const g=new THREE.Group(),y=3.1;scene.add(g);c
   const cr=boards('#8f7046',{span:.7}),mt=coat('#4f6a52');for(const [x,z,s,q] of [[184,-79,.8,.2],[185.2,-79.4,.8,1.1],[184.5,-79.2,.7,.5],[211,-60,.9,.3]])add(g,new THREE.BoxGeometry(s,s*.8,s),cr,x,y+(q===.5?1.05:s*.4),z,q);for(let i=0;i<4;i++)add(g,new THREE.CylinderGeometry(.29,.29,.88,14),coat(['#2f6fb3','#c9462f','#2f6fb3','#d8a83c'][i]),180.4+i*.62,y+.44,-52-(i%2)*.4);
   add(g,new THREE.CylinderGeometry(.04,.06,11,6),iron('#8d9298'),212,y+5.5,-88);for(let i=0;i<4;i++)add(g,new THREE.BoxGeometry(1.4-.2*i,.04,.04),iron('#8d9298'),212,y+8+i*.7,-88);for(let i=0;i<3;i++){const p=add(g,new THREE.BoxGeometry(1.6,.05,1),coat('#16263f',{roughness:.2}),219,y+1.3,-60+i*1.9);p.rotation.z=.5;add(g,new THREE.BoxGeometry(.08,1.3,.08),iron(),219,y+.6,-60+i*1.9);}
   add(g,new THREE.BoxGeometry(.9,.55,.4),mt,199,y+.3,-52,.4);bake(g);
-  pier(scene,ctx,[190,-31],[190,4],2.2,.95);pier(scene,ctx,[190,3],[180,5],1.8,.95);ctx.plat.push({seg:[190,-36,190,-31],w:2.2,stair:1,yf:(x,z)=>mix(1,Math.max(1,meshH(map,190,-36)),Math.max(0,Math.min(1,(-31-z)/5)))});
+  pier(scene,ctx,[190,-43.6],[190,4],2.2,.95);pier(scene,ctx,[190,3],[180,5],1.8,.95);
   hammock(scene,[200,-68.5],[203.4,-66.4],y+2.1,'#c9633b');for(const [x,z] of [[200,-68.5],[203.4,-66.4]]){const p=add(scene,new THREE.CylinderGeometry(.1,.13,2.8,7),boards('#5d4530'),x,y+1.3,z);p.updateMatrix();}
   folk(ctx,811,192.4,y,-57.4,-2.3,'talk');folk(ctx,824,188.2,y,-57.2,2.5,'idle');folk(ctx,843,195.2,y+.62,-43.2,.2,'phone');folk(ctx,862,190.6,1,-20,.4,'idle');}
 /* ---------- the village at the lake ---------- */

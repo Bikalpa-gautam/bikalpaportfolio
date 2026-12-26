@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import {std as std0,meshH,WIND,ss,mix,add,bake,rbox,GFX} from './common.js?v=19';
-import {Trail} from './fx.js?v=19';
-import {buildCar,TRAFFIC,Heap,hull,dome,skin,curve,cut,band,refine,push,turned,walls,plumb,rims,trace,ribbon,poly,soft,block,put,lathe,tube,rod,wheelGeo,bikeWheel,bicycle,rimMat,heapMat,meshes} from './cars.js?v=19';
-import {Eye} from './cam.js?v=19';
+import {std as std0,meshH,WIND,ss,mix,add,bake,rbox,GFX} from './common.js?v=20';
+import {Trail} from './fx.js?v=20';
+import {buildCar,TRAFFIC,Heap,hull,dome,skin,curve,cut,band,refine,push,turned,walls,plumb,rims,trace,ribbon,poly,soft,block,put,lathe,tube,rod,wheelGeo,bikeWheel,bicycle,rimMat,heapMat,meshes} from './cars.js?v=20';
+import {Eye} from './cam.js?v=20';
 // Everything you can get into. Anything on wheels, hooves or skis shares one ground model (grip, slope, air time);
 // boats, the helicopter and the balloon have their own.
 const std=(c,o={})=>std0(c,{dry:true,...o}),paint=c=>std(c,{roughness:.32,metalness:.12}),chrome=()=>std('#cfd3d8',{roughness:.25,metalness:.7}),dark=()=>std('#22262e');
@@ -220,7 +220,7 @@ export class Fleet{
     v.y=o.y??(K.type==='boat'?0:this.gh(x,z,1e9));this.list.push(v);this.place(v);return v;}
   remove(v){this.scene.remove(v.g);v.g.traverse(o=>{o.geometry&&o.geometry.dispose();o.material&&o.material.dispose();});this.list.splice(this.list.indexOf(v),1);}
   // height of what a wheel would touch: drawn ground, bridges, terraces
-  gh(x,z,y){let g=meshH(this.map,x,z);const V=this.h.player.vox;if(V&&V.any){const q=V.floor1(x,z,Math.min(y,600),.9);if(q!==null)g=q;}if(this.ctx.solids){const t=this.ctx.solids.top(x,z,y+.6);if(t!==null&&t>g)g=t;}for(const p of this.ctx.plat){const q=this.h.player.platY(p,x,z);if(q!==null&&q<=y+1.4&&q>g)g=q;}return g;}
+  gh(x,z,y){let g=meshH(this.map,x,z);const V=this.h.player.vox;if(V&&V.any){const q=V.floor1(x,z,Math.min(y,600),.9);if(q!==null)g=q;}if(this.map.road){const r=this.map.road(x,z);if(r>g&&r<=y+1.4)g=r;}if(this.ctx.solids){const t=this.ctx.solids.top(x,z,y+.6);if(t!==null&&t>g)g=t;}for(const p of this.ctx.plat){const q=this.h.player.platY(p,x,z);if(q!==null&&q<=y+1.4&&q>g)g=q;}return g;}
   place(v){v.g.position.set(v.x,v.y,v.z);F.set(Math.sin(v.yaw),0,Math.cos(v.yaw));Q.setFromAxisAngle(UP.set(0,1,0),v.yaw+(v.sw||0));Q2.setFromAxisAngle(XA,-v.pitch);Q.multiply(Q2);Q2.setFromAxisAngle(ZA,v.roll+v.lean);Q.multiply(Q2);
     if(v.flip||v.tum){Q2.setFromAxisAngle(XA,v.flip||0);UP.set(0,1,0).applyQuaternion(Q);Q.multiply(Q2);if(v.tum){Q2.setFromAxisAngle(ZA,v.tum);Q.multiply(Q2);}v.g.position.add(UP);UP.set(0,1,0).applyQuaternion(Q);v.g.position.sub(UP);if(v.tum)v.g.position.y+=.25;UP.set(0,1,0);}if(v.k.ski)v.g.position.y+=.045;v.g.quaternion.copy(Q);}
   // a fall: tumble, slide to a stop, get up again
@@ -359,8 +359,8 @@ export class Fleet{
   hit(v,act){const K=v.k,sp=Math.hypot(v.vx,v.vz),bounce=(cx,cz,rr,e)=>{const dx=v.x-cx,dz=v.z-cz,d=Math.hypot(dx,dz);if(d>=rr||d<1e-4)return 0;const nx=dx/d,nz=dz/d,vn=v.vx*nx+v.vz*nz;v.x=cx+nx*rr;v.z=cz+nz*rr;if(vn<0){v.vx-=(1+e)*vn*nx;v.vz-=(1+e)*vn*nz;return -vn;}return 0;};
     const V=this.h.player.vox;if(V&&V.any&&sp>.2){const s=Math.sign(v.sp||1),fx=Math.sin(v.yaw)*s,fz=Math.cos(v.yaw)*s;for(const l of [-.6,0,.6]){const X=v.x+fx*(K.wb+.8)+fz*l,Z=v.z+fz*(K.wb+.8)-fx*l,a=Math.floor(X),b=Math.floor(Z);if(V.edited(a,b)&&V.blocks(X,v.y+1.05,Z)){const p=Math.abs(v.vx*fx+v.vz*fz);v.x-=fx*.35;v.z-=fz*.35;v.vx=-fx*p*.3;v.vz=-fz*p*.3;if(p>2&&act){this.h.sfx.thud(p);this.shake=Math.min(.6,p*.03);}break;}}}
     if(this.ctx.hall){const q=this.ctx.hall.push(v,K.r);if(q)bounce(q[0],q[1],K.r+.2,.3);}
-    if(this.ctx.solids){// long bodies are checked at the nose, the middle and the tail
-      const S=this.ctx.solids,q=this.qp??={x:0,y:0,z:0};for(const o of K.two||K.ski||K.animal?[0]:[K.wb*.95,-K.wb*.95,0]){const fx=Math.sin(v.yaw)*o,fz=Math.cos(v.yaw)*o;q.x=v.x+fx;q.z=v.z+fz;q.y=v.y;const c=S.push(q,K.two?.5:.98,1.4,.5,true);if(!c)continue;v.x=q.x-fx;v.z=q.z-fz;const vn=v.vx*c[0]+v.vz*c[1];if(vn<0){v.vx-=1.28*vn*c[0];v.vz-=1.28*vn*c[1];v.vx*=.97;v.vz*=.97;const p=-vn;if(o)v.yaw+=wrap(Math.atan2(v.vx,v.vz)+(v.sp<0?Math.PI:0)-v.yaw)*Math.min(.3,p*.02);if(p>2&&act){this.h.sfx.thud(p);this.shake=Math.min(.8,p*.04);this.h.crash&&this.h.crash(v,p);for(let i=0;i<Math.min(12,p);i++)this.h.puffs.add(q.x-c[0],v.y+.6,q.z-c[1],c[0]*3+(Math.random()-.5)*6,Math.random()*4,c[1]*3+(Math.random()-.5)*6,.4,.1,1,.8,.4,2,0,1,9);}}}}
+    for(const S of [this.ctx.solids,v===this.cur&&this.h.bodies&&this.h.bodies.rail])if(S){// long bodies are checked at the nose, the middle and the tail
+      const q=this.qp??={x:0,y:0,z:0};for(const o of K.two||K.ski||K.animal?[0]:[K.wb*.95,-K.wb*.95,0]){const fx=Math.sin(v.yaw)*o,fz=Math.cos(v.yaw)*o;q.x=v.x+fx;q.z=v.z+fz;q.y=v.y;const c=S.push(q,K.two?.5:.98,1.4,.5,true);if(!c)continue;v.x=q.x-fx;v.z=q.z-fz;const vn=v.vx*c[0]+v.vz*c[1];if(vn<0){v.vx-=1.28*vn*c[0];v.vz-=1.28*vn*c[1];v.vx*=.97;v.vz*=.97;const p=-vn;if(o)v.yaw+=wrap(Math.atan2(v.vx,v.vz)+(v.sp<0?Math.PI:0)-v.yaw)*Math.min(.3,p*.02);if(p>2&&act){this.h.sfx.thud(p);this.shake=Math.min(.8,p*.04);this.h.crash&&this.h.crash(v,p);for(let i=0;i<Math.min(12,p);i++)this.h.puffs.add(q.x-c[0],v.y+.6,q.z-c[1],c[0]*3+(Math.random()-.5)*6,Math.random()*4,c[1]*3+(Math.random()-.5)*6,.4,.1,1,.8,.4,2,0,1,9);}}}}
     const y=v.y;for(const [cx,cz,cr] of this.ctx.col){if(Math.abs(v.x-cx)>cr+3||Math.abs(v.z-cz)>cr+3)continue;const p=bounce(cx,cz,cr*.84+K.r*.8,.35);if(p>2&&act){if(K.ski&&p>7)this.tumble(v);this.h.crash&&this.h.crash(v,p);this.h.sfx.thud(p);this.shake=Math.min(.8,p*.04);for(let i=0;i<Math.min(9,p);i++)this.h.puffs.add(v.x+(cx-v.x)*.3,y+.7,v.z+(cz-v.z)*.3,(Math.random()-.5)*6,Math.random()*4,(Math.random()-.5)*6,.4,.12,1,.8,.4,2,0,1,9);}}
     if(this.ctx.trees&&sp>.5)this.ctx.trees.near(v.x,v.z,K.r+.35,r=>{if(r.h>v.y+2.5||r.h<v.y-3)return;if(sp>6.5&&!K.two&&!K.ski&&!K.animal||(K.max>30&&sp>16)){this.ctx.trees.fell(r,v.vx,v.vz);v.vx*=.8;v.vz*=.8;if(act){this.h.sfx.crack();this.shake=.35;for(let i=0;i<14;i++)this.h.puffs.add(r.x+(Math.random()-.5)*2,r.h+2+Math.random()*3,r.z+(Math.random()-.5)*2,(Math.random()-.5)*5+v.vx*.2,Math.random()*3,(Math.random()-.5)*5+v.vz*.2,1.2,.28,.45,.62,.3,.95,0,2,5);this.h.tree&&this.h.tree();}}
       else{const p=bounce(r.x,r.z,K.r*.7+.35,.3);if(p>2&&act){this.h.sfx.thud(p);this.shake=.3;if(K.ski&&p>6)this.tumble(v);}}});

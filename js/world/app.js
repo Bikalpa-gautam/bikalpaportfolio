@@ -1,41 +1,42 @@
-import {solidify,stones,dodge,low} from './walls.js?v=19';
+import {solidify,stones,dodge,low} from './walls.js?v=20';
 import * as THREE from 'three';
-import {MAPS as OLD,LOCAL} from './maps.js?v=19';
-import {NAYA,PLOTS,plotAt} from './naya.js?v=19';
-import {ZERMATT} from './zermatt.js?v=19';
-import {AMAZON} from './amazon.js?v=19';
-import {Loot} from './loot.js?v=19';
-import {Survive,ARMS} from './survive.js?v=19';
-import {Hunt} from './hunt.js?v=19';
-import {Skiing} from './ski.js?v=19';
-import {Player} from './player.js?v=19';
-import {WORK} from './content.js?v=19';
-import {lampsOff} from './lamp.js?v=19';
-import {GFX,setGFX,EYE,noise,WIND,SKY,SEASON,ss,mix,field} from './common.js?v=19';
-import {post,LOOKS} from './post.js?v=19';
-import {skyMaterial,envMaterial,cloudscape,skyAt as skyOf} from './sky.js?v=19';
-import {loadSurfaces} from './surface.js?v=19';
-import {haze,HAZE} from './haze.js?v=19';
-import {loadLeaves} from './foliage.js?v=19';
-import {weather,xmas,winter} from './weather.js?v=19';
-import {sound} from './audio.js?v=19';
-import {Fleet,model} from './vehicles.js?v=19';
-import {Puffs} from './fx.js?v=19';
-import {furnish} from './extras.js?v=19';
-import {details} from './details.js?v=19';
-import {Builder,PALETTE,PLANS,BL,ID} from './build.js?v=19';
-import {eth} from './eth.js?v=19';
-import {UG} from './voxel.js?v=19';
-import {Play,RACES,progress,save as keep,time} from './play.js?v=19';
-import {piste} from './maps.js?v=19';
-import {ICON,STAMP,icon} from './icons.js?v=19';
-import {mountGate} from './gate.js?v=19';
-import {people} from './people.js?v=19';
-import {loadPeople,staff,stranger} from './human.js?v=19';
-import {mountBot} from '../bot.js?v=19';
-import {Action,JOBS} from './action.js?v=19';
-import {Phone} from './phone.js?v=19';
-import {Net,lookOf,poseOf} from './net.js?v=19';
+import {MAPS as OLD,LOCAL} from './maps.js?v=20';
+import {NAYA,PLOTS,plotAt} from './naya.js?v=20';
+import {ZERMATT} from './zermatt.js?v=20';
+import {AMAZON} from './amazon.js?v=20';
+import {Loot} from './loot.js?v=20';
+import {Bodies} from './bodies.js?v=20';
+import {Survive,ARMS} from './survive.js?v=20';
+import {Hunt} from './hunt.js?v=20';
+import {Skiing} from './ski.js?v=20';
+import {Player} from './player.js?v=20';
+import {WORK} from './content.js?v=20';
+import {lampsOff} from './lamp.js?v=20';
+import {GFX,setGFX,EYE,noise,WIND,SKY,SEASON,ss,mix,field,meshH} from './common.js?v=20';
+import {post,LOOKS} from './post.js?v=20';
+import {skyMaterial,envMaterial,cloudscape,skyAt as skyOf} from './sky.js?v=20';
+import {loadSurfaces} from './surface.js?v=20';
+import {haze,HAZE} from './haze.js?v=20';
+import {loadLeaves,HERO} from './foliage.js?v=20';
+import {weather,xmas,winter} from './weather.js?v=20';
+import {sound} from './audio.js?v=20';
+import {Fleet,model} from './vehicles.js?v=20';
+import {Puffs} from './fx.js?v=20';
+import {furnish} from './extras.js?v=20';
+import {details} from './details.js?v=20';
+import {Builder,PALETTE,PLANS,BL,ID} from './build.js?v=20';
+import {eth} from './eth.js?v=20';
+import {UG} from './voxel.js?v=20';
+import {Play,RACES,progress,save as keep,time} from './play.js?v=20';
+import {piste} from './maps.js?v=20';
+import {ICON,STAMP,icon} from './icons.js?v=20';
+import {mountGate} from './gate.js?v=20';
+import {people} from './people.js?v=20';
+import {loadPeople,staff,stranger} from './human.js?v=20';
+import {mountBot} from '../bot.js?v=20';
+import {Action,JOBS} from './action.js?v=20';
+import {Phone} from './phone.js?v=20';
+import {Net,lookOf,poseOf} from './net.js?v=20';
 
 const MAPS={naya:NAYA,alps:ZERMATT,amazon:AMAZON,...OLD};
 const $=s=>document.querySelector(s);
@@ -150,7 +151,7 @@ function load(id){
   calm(5);ctx={cut:[],upd:[],night:[],col:[],plat:[],cars:[],rides:[],herds:[],honk:v=>{const d=Math.hypot(v.x-player.pos.x,v.z-player.pos.z);if(d<60)sfx.honk('car',.6*(1-d/60));},thermals:map.thermals.map(([x,z])=>({x,z,y:map.height(x,z)}))};
   map.houses=[];map.waters=[];map.rocks=[];ctx.h=HOOK;const crew=ctx.crew=staff(scene);map.build(scene,ctx);player.setMap(map,ctx);if(crew&&!player.fig)player.embody(crew,lookOf(outfit()));else player.restyle(lookOf(outfit()));puffs=new Puffs(scene);fleet.map=map;fleet.ctx=ctx;wx.attach(scene,map);
   if(!map.own)furnish(scene,ctx,map,{gh:(x,z)=>fleet.gh(x,z,1e9),model,wing:canopy});if(id==='zurich'){hall=ctx.hall=eth(scene,ctx,map,{img:w=>`assets/${w.img}.webp`,work:i=>openWork(i),cv:()=>visitPage('cv.html'),sfx,puffs:()=>puffs,sun:()=>sunDir});}else hall=null;player.walls=hall?p=>hall.walls(p):null;player.room=null;
-  if(!map.own)details(scene,ctx,map,{model,puffs:()=>puffs,flap:d=>sfx.flap(d)});if(!map.own||map.town){solidify(ctx,map);player.solids=ctx.solids;player.col=ctx.col;player.teleport(map.spawn[0],map.spawn[1],map.yaw);}else{low(ctx,map,ctx.boxes);ctx.col.push(...stones(ctx,map));}dodge(ctx,map,map.own?1.6:1.1);fleet.attach(scene,ctx,map);play.attach(scene,ctx,map);builder.attach(scene,ctx,map);action.attach(scene,ctx,map);net.attach();street();skiing.attach(ctx,map);survive.attach(scene,ctx,map);loot.attach(scene,ctx,map);if(hunt.on&&map.wild)loot.round(hunt.r);ctx.touched=(x,z)=>hall&&x>58&&x<90&&z>-73&&z<-15||!!builder.vox.edited(Math.floor(x),Math.floor(z));
+  if(!map.own)details(scene,ctx,map,{model,puffs:()=>puffs,flap:d=>sfx.flap(d)});if(!map.own||map.town){solidify(ctx,map);if(ctx.trees)for(const r of [...ctx.trees.rec])if(ctx.solids.inside(r.x,meshH(map,r.x,r.z)+1.4,r.z,.1))ctx.trees.remove(r);for(const o of ctx.cut.list||[])if(ctx.solids.inside(o.x,o.y+1,o.z,.3)||map.road&&map.road(o.x,o.z)>-1e8||(ctx.park||[]).some(p=>Math.hypot(p[1]-o.x,p[2]-o.z)<3.6))ctx.cut.forEach(f=>f(o.x,o.z));player.solids=ctx.solids;player.col=ctx.col;player.teleport(map.spawn[0],map.spawn[1],map.yaw);}else{low(ctx,map,ctx.boxes);ctx.col.push(...stones(ctx,map));}dodge(ctx,map,map.own?1.6:1.1);fleet.attach(scene,ctx,map);play.attach(scene,ctx,map);builder.attach(scene,ctx,map);action.attach(scene,ctx,map);net.attach();street();skiing.attach(ctx,map);survive.attach(scene,ctx,map);loot.attach(scene,ctx,map);if(hunt.on&&map.wild)loot.round(hunt.r);ctx.touched=(x,z)=>hall&&x>58&&x<90&&z>-73&&z<-15||!!builder.vox.edited(Math.floor(x),Math.floor(z));
   {const cold=map.cold||id==='zurich'&&winter();player.wear(id==='pokhara'?'topi':cold?'beanie':'hair');player.scarf.visible=cold;}player.group.visible=true;
   drawMinimap();buildGoto();lightAt(hour);nearName='';syncDash();
   document.body.dataset.place=id;camera.position.copy(player.pos).add(new THREE.Vector3(0,160,40));intro=1;
@@ -260,7 +261,7 @@ function goNear([x,z]){leave();let px=x,pz=z;for(let k=0;k<80;k++){const a=k*2.4
 const menu=$('#menu');
 function syncUi(){const free_=()=>{if(uiOpen&&!builder.on&&document.pointerLockElement)document.exitPointerLock();};setTimeout(free_,0);uiOpen=menu.classList.contains('on')||$('#panel').classList.contains('on')||atlas.classList.contains('on')||$('#passport').classList.contains('on')||$('#blocks').classList.contains('on')||photo.on;}
 // pictures of the places: fetched once somebody is in the world, or opens the menu
-let picsIn=false;function pics(){if(picsIn)return;picsIn=true;for(const e of document.querySelectorAll('[data-pic]')){const u=`assets/ui/${e.dataset.pic}.webp?v=19`,m=new Image();m.onload=()=>{e.style.backgroundImage=`url(${u})`;e.classList.add('in');};m.src=u;}}
+let picsIn=false;function pics(){if(picsIn)return;picsIn=true;for(const e of document.querySelectorAll('[data-pic]')){const u=`assets/ui/${e.dataset.pic}.webp?v=20`,m=new Image();m.onload=()=>{e.style.backgroundImage=`url(${u})`;e.classList.add('in');};m.src=u;}}
 function here(){for(const w of document.querySelectorAll('.world')){const on=map&&w.dataset.w===map.id;w.classList.toggle('on',on);if(on)w.append($('#m-goto'));}}
 let tickEl=null;menu.addEventListener('pointerover',e=>{const a=e.target.closest('a,button');if(a!==tickEl){tickEl=a;if(a&&e.pointerType==='mouse')sfx.tick();}});menu.addEventListener('click',e=>{if(e.target.closest('a,button'))sfx.beep(true);});
 function toggleMenu(on=!menu.classList.contains('on')){if(on){pics();here();if(!menu.classList.contains('on'))sfx.beep(false);}menu.classList.toggle('on',on);document.body.classList.toggle('menu-on',on);$('#menu-btn').setAttribute('aria-expanded',on);$('#menu-btn span').textContent=on?'Close':'Menu';syncUi();}
@@ -317,7 +318,7 @@ function routeMap(from,to,dur){
     if(u<1&&$('#travel').classList.contains('on'))requestAnimationFrame(draw);})();
 }
 function travel(id,after){
-  leave();{const e=$('#travel-pic'),m=new Image(),u=`assets/ui/${id}.webp?v=19`;e.classList.remove('in');m.onload=()=>{e.style.backgroundImage=`url(${u})`;e.classList.add('in');};m.src=u;}  const t=$('#travel');$('#travel-from').textContent=map.name;$('#travel-to').textContent=MAPS[id].name;$('#travel-km').textContent=Math.round(hav([...LL[map.id]].reverse(),[...LL[id]].reverse())).toLocaleString('en').replace(',',' ')+' km';
+  leave();{const e=$('#travel-pic'),m=new Image(),u=`assets/ui/${id}.webp?v=20`;e.classList.remove('in');m.onload=()=>{e.style.backgroundImage=`url(${u})`;e.classList.add('in');};m.src=u;}  const t=$('#travel');$('#travel-from').textContent=map.name;$('#travel-to').textContent=MAPS[id].name;$('#travel-km').textContent=Math.round(hav([...LL[map.id]].reverse(),[...LL[id]].reverse())).toLocaleString('en').replace(',',' ')+' km';
   t.classList.add('on');routeMap(map.id,id,1500);setTimeout(()=>{load(id);cloud();if(!after&&!still){titleT=0;title(0);if(id==='naya'){hour=SHOTS.naya.h;hourTarget=null;}dive(id==='naya'?17.1:undefined);}else if(id==='naya'&&!after){hour=17.1;hourTarget=null;}after&&after();brew().then(()=>setTimeout(()=>t.classList.remove('on'),400));},1750);
 }
 function fade(fn,stay){const f=$('#fade');f.classList.add('on');setTimeout(()=>{fn();setTimeout(()=>f.classList.remove('on'),stay?4000:250);},350);}
@@ -489,13 +490,14 @@ function step(dt){ // everything that moves
     wx.W.roof=inn||builder.vox.any&&player.mode==='walk'&&builder.vox.covered(player.pos.x,player.pos.y,player.pos.z);const c=inn||builder.on||wx.W.roof?1:GFX.lite?0:player.pos.y-map.height(player.pos.x,player.pos.z)>(sun.userData.close===2?22:30)?2:0;if(c!==sun.userData.close){sun.userData.close=c;const w=sun.userData.wide||95,r=c===1?34:c?w*2.6:w;sun.userData.far=c===2?w*4:300;sun.shadow.camera.far=sun.userData.far*2.4;const q=sun.shadow;Object.assign(q.camera,{left:-r,right:r,top:r,bottom:-r});q.camera.updateProjectionMatrix();q.normalBias=c===1?.1:c?1.3:.5;q.bias=c===1?-.0012:-.0006;}}
   if(started&&(player.mode!=='seat'))player.update(dt,input,env);
   for(const f of ctx.upd)f(t,dt,started?player:null,env,camera);
-  if(started){net.update(dt,t);fleet.update(dt,input,env,t);net.people();play.update(dt,player,env,t);skiing.update(dt,input,env);survive.update(dt,input,env);loot.update(dt);hunt.update(dt);action.update(dt,t);phone.frame(dt);if(player.host)tuneIn(dt);if(action.job)$('#task').classList.add('on');radars(dt);if(!uiOpen)folk.frame(dt,ctx.people,player,map.id,sfx.on);}
+  if(started){net.update(dt,t);fleet.update(dt,input,env,t);net.people();bodies.update(ctx);play.update(dt,player,env,t);skiing.update(dt,input,env);survive.update(dt,input,env);loot.update(dt);hunt.update(dt);action.update(dt,t);phone.frame(dt);if(player.host)tuneIn(dt);if(action.job)$('#task').classList.add('on');radars(dt);if(!uiOpen)folk.frame(dt,ctx.people,player,map.id,sfx.on);}
   puffs.update(dt,env,renderer.domElement.height*fx.scale);
   if(!started)title(dt);else if(swoop)descend(dt);
   if(started&&!swoop){if(fleet.cur||fleet.ride||fleet.zip)fleet.camera(camera,dt,env);else player.camera(camera,intro>0?dt*(1-intro*.92):dt);const zm=survive.on?survive.zoom:1;survive.look(camera);intro=Math.max(0,intro-dt*.45);
     const s=player.speed,hv=fleet.cur||player.host,F=zm>1?2*Math.atan(Math.tan(Math.PI/6)/zm)*57.2958:60+(builder.on?10:player.room?6:0)+(hv&&hv.k.type!=='balloon'?ss(8,42,s)*15+(hv.bst||0)*5:player.mode==='fly'?4:0)+(fleet.zip?14:0);if(!(fleet.camMode===3&&(fleet.cur||fleet.ride))&&Math.abs(F-camera.fov)>.05){camera.fov+=(F-camera.fov)*Math.min(1,dt*(zm>1?22:camera.fov<50?16:3));camera.updateProjectionMatrix();}spd+=((hv?ss(20,44,s)*(fleet.camMode===3?.45:1):fleet.zip?ss(10,30,s):0)-spd)*Math.min(1,dt*3);
     if((tT-=dt)<0){tT=.12;const p=player.mode;target=!uiOpen&&!phone.on&&action.atGarage()?{x:player.pos.x,y:player.pos.y+2.4,z:player.pos.z,go:()=>{phone.toggle(true);phone.go('car');}}:uiOpen||play.race||p==='fly'||builder.on?null:p==='seat'?(skiing.board?ctx.near&&ctx.near(player)||play.near(player,true):null):(player.room?hall.near(player.pos):bedNear()||ctx.near&&ctx.near(player)||play.near(player)||fleet.near(player.pos));}
     builder.update(dt,camera,env);}
+  {const v=fleet.cur,h=!started||swoop||player.room||survive.zoom>1?0:v?1.5:player.mode==='walk'?1:0;HERO.value.set(v?v.x:player.pos.x,(v?v.y:player.pos.y)+1.15,v?v.z:player.pos.z,h);}
   if(ctx.crew){player.show(dt);camera.updateMatrixWorld();ctx.crew.update(dt,camera);survive.late(camera);}
 }
 function hud(dt){
@@ -540,6 +542,7 @@ function tuneIn(dt){if((tuT-=dt)>0||!sfx.on||!fleet.ride||!fleet.ride.f)return;t
 // into the car of a friend, or next to them when there is no seat left
 function join(s){const f=net.F.get(s);if(!f||!f.map)return;const go=()=>{const sit=()=>f.v&&f.here&&fleet.along(f);player.teleport(f.x??map.spawn[0],(f.z??map.spawn[1])+2.5,Math.PI);if(sit())return;if(f.y!==undefined&&f.y>player.pos.y+6){player.pos.y=f.y+2;player.toggleFly();}camera.position.copy(player.pos).add(new THREE.Vector3(0,4,7));};leave();if(map.id!==f.map)travel(f.map,()=>setTimeout(go,700));else fade(go);}
 // a round with friends: who brings down the most animals
+const bodies=player.bodies=fleet.h.bodies=new Bodies({player,fleet,hosts:()=>net.hosts(),friends:()=>net.F.values()});
 const hunt=new Hunt({get net(){return net;},where:()=>map.id,mark:()=>{const c=$('#cross');c.classList.remove('kill');void c.offsetWidth;c.classList.add('kill');},go(r){if(map.id!=='amazon')return;survive.fresh();loot.round(r);sfx.beep(true);toast(Math.round(r.all/6e4)+' minutes');},sfx,changed:()=>phone&&phone.redraw(),
   begin(m){const go=()=>{if(map.id!=='amazon')travel('amazon',()=>{hour=8.5;hourTarget=null;});};sfx.chime(5);if(map.id==='amazon'){hour=8.5;hourTarget=null;survive.fresh();if(m.left<=m.all)toast(Math.round(m.all/6e4)+' minutes');}else note(m.solo?'Hunt':net.me&&m.by===net.me.seat?'You':net.name(m.by),'Hunt in the Amazon',go);if(m.solo||net.me&&m.by===net.me.seat)go();},
   done(won,t){sfx.chime(won?7:3);toast(t);if(map.id==='amazon'){const p=player.pos;for(let i=0;i<(won?9:4);i++){const a=player.camYaw+(Math.random()-.5)*1.2,d=40+Math.random()*40;play.shots.push([.25+i*.3,p.x+Math.sin(a)*d,p.y+26+Math.random()*18,p.z+Math.cos(a)*d]);}}}});
@@ -562,7 +565,7 @@ let _=aimShow(),lookT=0;const phone=new Phone({sfx,net,hunt,survive,aim:aimShow,
   join,
   job(j){const go=()=>action.start(j);leave();if(map.id!==j.map)travel(j.map,go);else fade(go);},opened(v){if(v){if(player.mode==='walk')player.emote='phone';keys.clear();}else{if(player.emote==='phone')player.emote=null;if(shop.arm){const k=shop.arm;shop.arm=null;if(survive.on&&!survive.arm)survive.pick(k);arm();}}}});
 action.h.patrol=v=>action.units.some(u=>Math.hypot(u.v.x-v.x,u.v.z-v.z)<90);
-if(/[?&]debug/.test(location.search))window.__w={survive,loot,hunt,net,phone,action,MAPS,JOBS,travel,visit,refit,street,plotAt,PLOTS,graphics,GFX,quality,perf,STEPS,adapt,builder,PLANS,ID,BL,buildMode,openBlocks,goHome,get hall(){return hall;},player,camera,load,folk,fleet,play,wx,fx,env,sfx,photo,puffs:()=>puffs,heap,heap,sky:()=>{heap.draw({t:simT,cover:Math.min(1,(map.cloud??.42)+wx.W.grey*.55),wx:blown.x,wz:blown.z},true);reflect(true);},step,draw,hud,openPassport,openAtlas,openWork,stampIn,toast,input,keys,setHour:h=>{hour=h;hourTarget=null;},get hour(){return hour;},get target(){return target;},SEASON,get map(){return map;},get scene(){return scene;},get ctx(){return ctx;},renderer};
+if(/[?&]debug/.test(location.search))window.__w={bodies,survive,loot,hunt,net,phone,action,MAPS,JOBS,travel,visit,refit,street,plotAt,PLOTS,graphics,GFX,quality,perf,STEPS,adapt,builder,PLANS,ID,BL,buildMode,openBlocks,goHome,get hall(){return hall;},player,camera,load,folk,fleet,play,wx,fx,env,sfx,photo,puffs:()=>puffs,heap,heap,sky:()=>{heap.draw({t:simT,cover:Math.min(1,(map.cloud??.42)+wx.W.grey*.55),wx:blown.x,wz:blown.z},true);reflect(true);},step,draw,hud,openPassport,openAtlas,openWork,stampIn,toast,input,keys,setHour:h=>{hour=h;hourTarget=null;},get hour(){return hour;},get target(){return target;},SEASON,get map(){return map;},get scene(){return scene;},get ctx(){return ctx;},renderer};
 function begin(sound,quick){
   if(started)return;started=true;watch();if(quick)gate.stop();else{gate.burst();if(!still)dive(17.1);else{intro=0;hour=17.1;}}document.body.classList.add('started');$('#gate').classList.add(quick?'off':'gone');setTimeout(()=>$('#gate').remove(),1700);
   if(sound){sfx.toggle(true);if(!quick){sfx.whoosh();sfx.chime(-5);}}if(touch)document.body.classList.add('touch');else if(!quick&&still)cue('walk');

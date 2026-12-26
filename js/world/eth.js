@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import {GFX,LAYER,std as std0,add,inst,rbox,mergeSoft,merge,rnd,reseed,pick,mix,ss} from './common.js?v=19';
-import {fuse as bake} from './nature.js?v=19';
-import {stranger} from './human.js?v=19';
-import {WORK,cover} from './content.js?v=19';
+import {GFX,LAYER,std as std0,add,inst,rbox,mergeSoft,merge,rnd,reseed,pick,mix,ss} from './common.js?v=20';
+import {fuse as bake} from './nature.js?v=20';
+import {stranger} from './human.js?v=20';
+import {WORK,cover} from './content.js?v=20';
 // The main building of ETH as a hollow house: hall with galleries under the dome, a lecture hall that shows the projects,
 // a test hall with a press and a shaking table, and a reading room upstairs. You walk in from the terrace.
 export const ETH={x0:64,x1:88,z0:-71,z1:-17,F:13.2,G:6,H:13};

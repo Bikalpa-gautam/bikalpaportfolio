@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {meshH,std,rbox,mergeSoft,bake} from './common.js?v=19';
+import {meshH,surfH,std,rbox,mergeSoft,bake} from './common.js?v=20';
 // Third-person walker and swimmer with a paramotor wing; in vehicles (mode 'seat') vehicles.js moves the figure. The wing: glide, turn by banking, ride thermals and ridge lift, drift with the wind.
 const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.8,flatShading:true});
 const FS=new THREE.Matrix4().makeScale(1.05,1.05,1.05);
@@ -56,8 +56,9 @@ export class Player{
     return x>=p.x0&&x<=p.x1&&z>=p.z0&&z<=p.z1?p.yf?p.yf(x,z):p.y+(p.dy?p.dy(z):0):null;
   }
   ground(x,z,maxY){
-    this.onPlat=null;let g=meshH(this.map,x,z);if(this.vox){const v=this.vox.floor(x,z,Math.min(maxY,600));if(v!==null)g=v;}
+    this.onPlat=null;let g=meshH(this.map,x,z);if(this.vox){const v=this.vox.floor(x,z,Math.min(maxY,600));if(v!==null)g=v;}if(this.map.road){const r=this.map.road(x,z);if(r>g&&r<=maxY+1.3)g=r;}
     if(this.solids){const t=this.solids.top(x,z,maxY+.75);if(t!==null&&t>g){g=t;this.onPlat=this.solids;}}
+    if(this.bodies){const t=this.bodies.top(x,z,maxY+.5);if(t!==null&&t>g){g=t;this.onPlat=this.bodies;}}
     for(const p of this.plat){const y=this.platY(p,x,z);if(y!==null&&y<=maxY+(this.room?.75:1.3)&&y>g){g=y;this.onPlat=p;}}
     return g;
   }
@@ -99,15 +100,15 @@ export class Player{
     if(this.mode==='walk'){
             for(const [cx,cz,cr] of this.col){const dx=this.pos.x-cx,dz=this.pos.z-cz;if(Math.abs(dx)>cr+1||Math.abs(dz)>cr+1)continue;const d=Math.hypot(dx,dz),m=cr+.45;if(d<m&&d>1e-4){this.pos.x=cx+dx/d*m;this.pos.z=cz+dz/d*m;}}
             if(this.solids)this.solids.push(this.pos,.42,1.7,this.plat.some(p=>p.stair&&this.platY(p,this.pos.x,this.pos.z)!==null)?1.2:.45);
-            if(this.wood)this.wood.push(this.pos,.36);
+            if(this.wood)this.wood.push(this.pos,.36);if(this.bodies)this.bodies.press(this);
             if(this.walls)this.hitWall=this.walls(this.pos,prev);if(this.vox){this.vox.walls(this.pos,this.vel);const c=this.vox.ceiling(this.pos.x,this.pos.y,this.pos.z);if(c!==null&&this.vel.y>0){this.pos.y=Math.min(this.pos.y,c);this.vel.y=0;}
               if(this.vox.ladderAt(this.pos.x,this.pos.y,this.pos.z)){this.vel.y=inp.jump||inp.y>0?3.4:inp.run||inp.y<0?-3.2:0;this.pos.y=prev.y+this.vel.y*dt;this.climb=true;}else{if(this.climb&&this.vel.y>0&&inp.y>0)this.vel.y=4.6;this.climb=false;}}
     }
     if(this.mode==='fly'&&this.solids){const q=this.solids.push(this.pos,1.6,2.4,.9);if(q){const vn=this.vel.x*q[0]+this.vel.z*q[1];if(vn<-3){this.onBump&&this.onBump(-vn);this.yaw=Math.atan2(this.vel.x-1.9*vn*q[0],this.vel.z-1.9*vn*q[1]);this.air=8.5;}}}
     let g=this.ground(this.pos.x,this.pos.z,prev.y);
     // deep water: float, lie flat when moving
-    const deep=this.mode==='walk'&&!this.onPlat&&g<-1.15&&this.pos.y<.4,was=this.swim>.5;this.swim+=((deep?1:0)-this.swim)*Math.min(1,dt*7);
-    if(deep){g=Math.max(g,-.18-1.15*(1-this.lie()));if(!was&&this.swim>.5)this.onSplash&&this.onSplash();}
+    const wl=this.map.pool?this.map.pool(this.pos.x,this.pos.z):0,deep=this.mode==='walk'&&!this.onPlat&&g<wl-1.15&&this.pos.y<wl+.4,was=this.swim>.5;this.swim+=((deep?1:0)-this.swim)*Math.min(1,dt*7);
+    if(deep){g=Math.max(g,wl-.18-1.15*(1-this.lie()));if(!was&&this.swim>.5)this.onSplash&&this.onSplash();}
     if(this.pos.y<=g){if(this.mode==='fly'&&this.boost<=0){this.mode='walk';this.wing.visible=false;this.onLand&&this.onLand();}
       this.pos.y=g;this.vel.y=Math.max(0,this.vel.y);this.onGround=true;}
     else if(this.mode==='walk'&&this.onGround&&this.pos.y-g<.6&&this.vel.y<=0)this.pos.y=g;
@@ -131,14 +132,22 @@ export class Player{
     const fly=this.mode==='fly',ak=fly?0:this.aimK||0,d=fly?22:this.camDist*(1-ak)+3.1*ak,p=fly?.2:this.camPitch;
     const target=this.pos.clone().add(new THREE.Vector3(-Math.cos(this.camYaw)*.72*ak,fly?3:1.45+.16*ak-(this.crouch?.45:0),Math.sin(this.camYaw)*.72*ak));
     const off=new THREE.Vector3(-Math.sin(this.camYaw)*Math.cos(p),Math.sin(p),-Math.cos(this.camYaw)*Math.cos(p)).multiplyScalar(d);
-    const want=target.clone().add(off),q=new THREE.Vector3();
+    const want=target.clone().add(off),q=new THREE.Vector3(),wet=(x,z)=>surfH(this.map,x,z);
     let free=1;
     const vb=!fly&&this.vox&&this.vox.any,room=this.room;if(vb||room)for(let i=1;i<=40;i++){const f=i/40;q.copy(target).lerp(want,f);if(vb&&this.vox.blocks(q.x,q.y,q.z)||room&&room(q)){free=Math.max(.07,(i-2.2)/40);break;}}
-    const tight=free<1;if(!fly&&!room&&!(vb&&this.vox.edited(Math.floor(this.pos.x),Math.floor(this.pos.z))))for(let i=1;i<=12&&free===1;i++){const f=i/12;q.copy(target).lerp(want,f);const gh=this.map.height(q.x,q.z);
-      if(q.y<gh+.9){free=(i-1)/12;break;}if(this.solids&&this.solids.inside(q.x,q.y,q.z,.35)){free=Math.max(.12,(i-1.4)/12);break;}
-      for(const [cx,cz,cr] of this.col){if(cr>1.6&&q.y<gh+13&&Math.abs(q.x-cx)<cr+1&&Math.abs(q.z-cz)<cr+1&&(q.x-cx)**2+(q.z-cz)**2<(cr+1)**2){free=Math.max(.18,(i-1)/12);break;}}}
+    const tight=free<1;
+    // how far back the camera may go in this direction before a hill or a wall is in the way
+    const deck=this.onPlat&&this.onPlat!==this.solids&&this.onPlat!==this.bodies?this.onPlat:null,out=this.map.id==='pokhara'&&this.pos.y<meshH(this.map,this.pos.x,this.pos.z)+3?.75:0,reach=w=>{const n=Math.max(8,Math.ceil(d/.55));for(let i=1;i<=n;i++){const f=i/n,far=.3+out*Math.min(1,f*d/4);q.copy(target).lerp(w,f);const h=meshH(this.map,q.x,q.z);if(deck){const y=this.platY(deck,q.x,q.z);if(y!==null&&q.y<y+.12)return Math.max(0,(i-1)/n);}if(h>0?q.y<h+.5:q.y<-9)return Math.max(0,(i-1)/n);if(this.solids&&this.solids.inside(q.x,q.y,q.z,far))return Math.max(0,(i-1.3)/n);
+      for(const [cx,cz,cr] of this.col)if(cr>1.6&&q.y<h+13&&Math.abs(q.x-cx)<cr+1&&Math.abs(q.z-cz)<cr+1&&(q.x-cx)**2+(q.z-cz)**2<(cr+1)**2)return Math.max(.18,(i-1)/n);}return 1;};
+    if(!fly&&!room&&!tight&&!(vb&&this.vox.edited(Math.floor(this.pos.x),Math.floor(this.pos.z)))){free=reach(want);
+      // a slope or a wall right behind: look over it from further up instead of squeezing in
+      if(free*d<2.6&&d>2.6&&ak<.3){let best=free;for(const a of [.3,.6,.9]){const pp=Math.min(1.35,p+a),w=new THREE.Vector3(-Math.sin(this.camYaw)*Math.cos(pp),Math.sin(pp),-Math.cos(this.camYaw)*Math.cos(pp)).multiplyScalar(d).add(target),f=reach(w);if(f>best+.02){best=f;free=f;want.copy(w);if(f*d>=2.6)break;}}}}
     if(free<1)want.lerpVectors(target,want,free);
-    const gh=room||tight&&vb?-1e9:this.map.height(want.x,want.z)+1.2;if(want.y<gh)want.y=gh;const near=want.distanceTo(target);if(!fly)this.group.visible=near>(room||tight&&vb?1.75:1);
-    cam.position.lerp(want,Math.min(1,dt*(fly?3:tight?16:8)));cam.lookAt(target.x,target.y+(room||tight&&vb?.25:fly?1.6:Math.min(1.6,.22+near*.085)*(1-ak)),target.z);
+    if(!(room||tight&&vb)){const h=wet(want.x,want.z),g=h+(h>meshH(this.map,want.x,want.z)?.7:1.1);if(want.y<g)want.y=g;if(!fly)for(const p2 of this.plat){const y=this.platY(p2,want.x,want.z);if(y!==null&&want.y<y+.5&&target.y>y+.4)want.y=y+.55;}const b=!fly&&this.bodies&&this.bodies.inside(want.x,want.y,want.z,.3);if(b&&b.big)want.y=b.y1+.6;}
+    const near=want.distanceTo(target),mine=room||tight&&vb;if(!fly)this.group.visible=near>(mine?1.75:1.15);
+    cam.position.lerp(want,Math.min(1,dt*(fly?3:tight||free<1?16:8)));if(!mine&&!fly){const g=wet(cam.position.x,cam.position.z)+.45;if(cam.position.y<g)cam.position.y=g;}
+    // no room at all: through one's own eyes, straight ahead
+    if(near<1.15&&!mine&&!fly){cam.lookAt(cam.position.x+Math.sin(this.camYaw)*Math.cos(p),cam.position.y-Math.sin(p)+.1,cam.position.z+Math.cos(this.camYaw)*Math.cos(p));return;}
+    cam.lookAt(target.x,target.y+(mine?.25:fly?1.6:Math.min(1.6,.22+near*.085)*(1-ak)),target.z);
   }
 }

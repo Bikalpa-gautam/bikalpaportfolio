@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import {std,ss,mix,fbm,hash,meshH,GFX,LAYER,noise,SKY} from './common.js?v=19';
-import {crown,palmCrown,leafMaterial,leafTint} from './foliage.js?v=19';
-import {bushGeo} from './nature.js?v=19';
-import {plantGeo,curtainGeo,looseGeo,mossyBark,KIND} from './jungle.js?v=19';
+import {std,ss,mix,fbm,hash,meshH,GFX,LAYER,noise,SKY} from './common.js?v=20';
+import {crown,palmCrown,leafMaterial,leafTint} from './foliage.js?v=20';
+import {bushGeo} from './nature.js?v=20';
+import {plantGeo,curtainGeo,looseGeo,mossyBark,KIND} from './jungle.js?v=20';
 // A rainforest without end. Every tree follows from its place alone, so it is the same for everybody and nothing has to be stored.
 // Close by the trees are drawn in full, further off simply, and beyond that the roof of leaves is one large surface.
 export const G=7.5;const CH=8,CS=G*CH,H1=(i,j,k)=>{const s=Math.sin(i*127.1+j*311.7+k*74.7)*43758.5453;return s-Math.floor(s);};

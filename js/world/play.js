@@ -1,10 +1,10 @@
 import * as THREE from 'three';
-import {meshH,mix,ss,add,bake,std as std0,rnd} from './common.js?v=19';
-import {runLine} from './zermatt.js?v=19';
-import {zRiver,tx,shore,HB,LIND,CHINA,seti,LAKE,PISTE} from './maps.js?v=19';
-import {riverLine} from './amazon.js?v=19';
-import {person,spot,figure} from './extras.js?v=19';
-import {WORK} from './content.js?v=19';
+import {meshH,mix,ss,add,bake,std as std0,rnd} from './common.js?v=20';
+import {runLine} from './zermatt.js?v=20';
+import {zRiver,tx,shore,HB,LIND,CHINA,seti,LAKE,PISTE} from './maps.js?v=20';
+import {riverLine} from './amazon.js?v=20';
+import {person,spot,figure} from './extras.js?v=20';
+import {WORK} from './content.js?v=20';
 // Things to do. Progress lives in this browser only (localStorage), nothing is sent anywhere.
 const std=(c,o={})=>std0(c,{dry:true,...o}),ACC='#d9633b';
 export const time=s=>{const m=s/60|0,r=(s-m*60).toFixed(1).padStart(4,'0');return m+':'+r;};
