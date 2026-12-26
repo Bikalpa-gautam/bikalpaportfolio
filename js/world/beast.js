@@ -1,14 +1,16 @@
 import * as THREE from 'three';
-import {GFX,noise,ss,mix,SEASON} from './common.js?v=16';
-import {lamplit} from './lamp.js?v=16';
+import {GFX,noise,ss,mix,SEASON} from './common.js?v=17';
+import {lamplit} from './lamp.js?v=17';
 // Animals: one skin each on a skeleton of its own (models/beasts.bin, made by tools/beasts). Legs are placed, not swung:
 // a foot stays where it stands while the body moves on, so cats can duck, pigs can trot and nobody slides.
-let D=null,wait=null;
-export const loadBeasts=()=>wait??=fetch('models/beasts.bin?v=16').then(r=>{if(!r.ok)throw Error('beasts');return r.arrayBuffer();}).then(b=>{const n=new DataView(b).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),o=4+n;D={};
+const D={};let all=false,wait=null,dogs=null;
+export const loadBeasts=()=>wait??=pack('models/beasts.bin?v=17').then(()=>{all=true;return D;});
+export const loadDog=()=>dogs??=pack('models/dog.bin?v=17');
+const pack=u=>fetch(u).then(r=>{if(!r.ok)throw Error('beasts');return r.arrayBuffer();}).then(b=>{const n=new DataView(b).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),o=4+n;
   for(const h of H){const g=new THREE.BufferGeometry(),P=new Int16Array(b,o+h.p,h.n*3),F=new Float32Array(h.n*3),c=new Uint8Array(b,o+h.c,h.n*4),C=new Float32Array(h.n*3),lin=v=>v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4);for(let i=0;i<F.length;i++)F[i]=P[i]*h.k;for(let i=0;i<h.n;i++)for(let j=0;j<3;j++)C[i*3+j]=lin(c[i*4+j]/255);
     const N=new Int8Array(b,o+h.nr,h.n*4);g.setAttribute('position',new THREE.BufferAttribute(F,3));g.setAttribute('normal',new THREE.BufferAttribute(N,4,true));g.setAttribute('color',new THREE.BufferAttribute(C,3));g.setAttribute('skinIndex',new THREE.BufferAttribute(new Uint8Array(b,o+h.s,h.n*4),4));g.setAttribute('skinWeight',new THREE.BufferAttribute(new Uint8Array(b,o+h.w,h.n*4),4,true));g.setIndex(new THREE.BufferAttribute(new Uint16Array(b,o+h.i,h.t),1));g.boundingSphere=new THREE.Sphere(new THREE.Vector3(),4);
     D[h.id]={...h,g,ix:Object.fromEntries(h.J.map((q,i)=>[q[0],i]))};}return D;});
-export const tame=()=>!!D;
+export const tame=()=>all;
 /* ---------- coats ---------- */
 const CELLS=`vec3 h33(vec3 p){p=vec3(dot(p,vec3(127.1,311.7,74.7)),dot(p,vec3(269.5,183.3,246.1)),dot(p,vec3(113.5,271.9,124.6)));return fract(sin(p)*43758.5453);}
   vec2 cel(vec3 p){vec3 i=floor(p),f=p-i;float a=9.,b=9.;for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)for(int z=-1;z<=1;z++){vec3 g=vec3(x,y,z),r=g+.18+.64*h33(i+g)-f;float d=dot(r,r);if(d<a){b=a;a=d;}else if(d<b)b=d;}return sqrt(vec2(a,b));}`;
@@ -43,7 +45,7 @@ export function coat(pat,o={}){const key=pat+(o.c1||'');return MT[key]??=(()=>{c
 /* ---------- skeleton ---------- */
 const M=()=>new THREE.Matrix4(),V=()=>new THREE.Vector3(),T1=V(),T2=V(),R1=M(),I1=M(),E=new THREE.Euler(),TAU=Math.PI*2,fr=v=>v-Math.floor(v);
 // how a kind moves: stride, gait, how far it ducks
-const KIND={jaguar:{sz:1.12,st:1.25,run:7,duck:.17,tail:4},peccary:{sz:1.12,st:.62,run:3.2,duck:.04,tail:0},capybara:{sz:1.05,st:.66,run:4,duck:.05,tail:0},tapir:{sz:1.1,st:1.1,run:4.5,duck:.08,tail:0},monkey:{sz:1.35,st:.5,run:2.6,duck:.05,tail:4},caiman:{sz:1.25,st:.9,run:3,duck:0,tail:5},boto:{sz:1.15},macaw:{sz:1.25},spider:{sz:1.9,st:.55},frog:{sz:.2},piranha:{sz:1.2}};
+const KIND={jaguar:{sz:1.12,st:1.25,run:7,duck:.17,tail:4},peccary:{sz:1.12,st:.62,run:3.2,duck:.04,tail:0},capybara:{sz:1.05,st:.66,run:4,duck:.05,tail:0},tapir:{sz:1.1,st:1.1,run:4.5,duck:.08,tail:0},monkey:{sz:1.35,st:.5,run:2.6,duck:.05,tail:4},caiman:{sz:1.25,st:.9,run:3,duck:0,tail:5},boto:{sz:1.15},macaw:{sz:1.25},spider:{sz:1.9,st:.55},frog:{sz:.2},piranha:{sz:1.2},dog:{sz:1.08,st:.62,run:4.4,duck:.05,tail:4}};
 export class Beast{
   constructor(id,o={}){const d=D[id];this.id=id;this.d=d;this.K=KIND[id];const n=d.J.length;this.n=n;this.rot=Array.from({length:n},()=>new THREE.Euler());this.M=Array.from({length:n},()=>({matrixWorld:M()}));this.par=d.J.map(q=>q[1]);this.off=d.J.map(q=>{const p=q[1]>=0?d.J[q[1]]:[0,0,0,0,0];return [q[2]-p[2],q[3]-p[3],q[4]-p[4]];});
     const sk=new THREE.Skeleton(this.M,d.J.map(q=>M().makeTranslation(-q[2],-q[3],-q[4])));this.m=new THREE.SkinnedMesh(d.g,coat(d.pat,o));this.m.bindMode=THREE.DetachedBindMode;this.m.bind(sk,M());this.m.castShadow=!GFX.lite||id!=='frog';this.m.receiveShadow=true;this.m.frustumCulled=true;this.m.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,.5,0),id==='caiman'?4:2.2);this.g=new THREE.Group();this.g.add(this.m);this.m.scale.setScalar(this.K.sz*(o.s||1));this.sz=this.K.sz*(o.s||1);
@@ -61,7 +63,7 @@ export class Beast{
     const at=this.bite,rear=Math.sin(Math.min(1,at)*Math.PI);
     this.r('root',flex*(cat?.20:.12)-this.pitch-rear*.10,-this.turn*.12,k*(1-run)*.03*Math.sin(b));this.r('spine',-flex*(cat?.24:.14)+this.duck*.02,this.turn*.18+k*(1-run)*.05*Math.sin(b),0);this.r('chest',-flex*(cat?.12:.08)-rear*.08+this.duck*.03,this.turn*.18,-k*(1-run)*.03*Math.sin(b));
     const lk=Math.max(-1.1,Math.min(1.1,this.look)),nd=k*.05*Math.sin(b*2+1)*(1-run*.5),low=this.duck*(cat?.32:.1)+(this.graze||0);this.r('neck',low+nd+this.lookY*.4-rear*.25+.25*z,lk*.45,0);this.r('head',-low*.8-nd*.6+this.lookY*.6+flex*.1-rear*.1+.1*z,lk*.55,0);this.r('jaw',Math.min(.75,this.jaw*.75+rear*.6)+(this.chew?Math.max(0,Math.sin(t*9))*.10:0),0,0);this.r('nose',.12*Math.sin(t*1.3),.1*Math.sin(t*.9),0);
-    if(K.tail){const w=t*(1.4+v*.35),A=cat?.10+.10*(1-run)+(this.duck>.5?.12:0):.08;const up=cat?run*.42+k*.10:0;this.r('t1',up*1.1-(cat?0:.1),A*Math.sin(w)+this.turn*.3,0);this.r('t2',up*.5,A*1.3*Math.sin(w-.8)+this.turn*.2,0);this.r('t3',-up*.3+(cat?.05:0),A*1.7*Math.sin(w-1.6),0);this.r('t4',-up*.3+.18*Math.sin(t*2.1)*(cat?1:.4),A*2*Math.sin(w-2.5),0);}
+    if(K.tail){const wg=this.wag||0,w=t*(1.4+v*.35+wg*13),A=wg*.42+(cat?.10+.10*(1-run)+(this.duck>.5?.12:0):.08);const up=cat?run*.42+k*.10:0;this.r('t1',up*1.1-(cat?0:.1),A*Math.sin(w)+this.turn*.3,0);this.r('t2',up*.5,A*1.3*Math.sin(w-.8)+this.turn*.2,0);this.r('t3',-up*.3+(cat?.05:0),A*1.7*Math.sin(w-1.6),0);this.r('t4',-up*.3+.18*Math.sin(t*2.1)*(cat?1:.4),A*2*Math.sin(w-2.5),0);}
     for(let i=0;i<this.n;i++)if(!this.isLeg(i))this.fk(i);
     for(const n in this.leg){const L=this.leg[n];// when each foot touches down: walk, trot, gallop
       const of=run>.5?(L.hind?.0+.10*L.s:.46+.12*L.s):v>K.run*.28&&!cat||v>2.6?((L.hind?0:.5)+.5*L.s)%1:((L.hind?0:.25)+.5*L.s)%1,duty=mix(.64,.36,ss(K.run*.2,K.run*.8,v)),u=fr(ph+1-of),R=S*duty*.5;let dz,dy=0,pt=0;

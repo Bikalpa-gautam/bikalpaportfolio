@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import {meshH,ss,mix,GFX,inst,setInst} from './common.js?v=16';
-import {loadBeasts,tame,Beast,Snake,coat} from './beast.js?v=16';
+import {meshH,ss,mix,GFX,inst,setInst} from './common.js?v=17';
+import {loadBeasts,tame,Beast,Snake,coat} from './beast.js?v=17';
 // Who lives in the rainforest. Animals appear out of sight where they belong (bank, water, forest floor, ruins), go about
 // their day, and notice people the way animals do: by noise, by movement, by coming too close.
 const R=Math.random,TAU=6.2832,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),P3=new THREE.Vector3(),D3=new THREE.Vector3(),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -22,7 +22,7 @@ class Far{constructor(f,F){this.f=f;this.F=F;this.seat=f.seat;this.on=true;this.
   hunt(a,l){if(!a)return;const q=this.told.get(a.id),t=performance.now();if(q&&q[0]===l&&t-q[1]<2500)return;this.told.set(a.id,[l,t]);this.tell('hunt',a.id,l);}
   won(a){this.tell('won',KN.indexOf(a.k));}}
 export class Fauna{
-  constructor(scene,ctx,map,wood){this.scene=scene;this.ctx=ctx;this.map=map;this.wood=wood;this.list=[];this.guests=new Map();this.far=new Map();this.ids=1;this.vol=1;const X=()=>ctx.h.sfx;this.sfx={beast:(k,v=1)=>X().beast(k,v*this.vol),splash:()=>{if(this.vol>.35)X().splash();},thud:v=>X().thud(v)};this.t=0;this.next=1;this.root=new THREE.Group();scene.add(this.root);this.max=GFX.lite?15:GFX.ultra?34:26;this.H=(x,z)=>meshH(map,x,z);this.fires=ctx.fires||[];
+  constructor(scene,ctx,map,wood){this.scene=scene;this.ctx=ctx;this.map=map;this.wood=wood;this.list=[];this.guests=new Map();this.far=new Map();this.ids=1;this.vol=1;const X=()=>ctx.h.sfx;this.sfx={beast:(k,v=1)=>X().beast(k,v*this.vol),splash:()=>{if(this.vol>.35)X().splash();},thud:v=>X().thud(v)};this.t=0;this.next=1;this.more=0;this.reach=85;this.root=new THREE.Group();scene.add(this.root);this.max=GFX.lite?15:GFX.ultra?34:26;this.H=(x,z)=>meshH(map,x,z);this.fires=ctx.fires||[];
     ctx.upd.push((t,dt,pl,env,cam)=>{if(tame()&&dt<.3)this.update(dt,pl,env,cam);});loadBeasts().then(()=>{this.statues();this.shoal();}).catch(()=>{});}
   statues(){for(const c of this.ctx.stoneCats||[]){const b=new Beast('jaguar');b.sit=0;b.pose(0);b.m.material=c.m;b.m.scale.setScalar(2.1);b.g.position.set(c.x,c.y,c.z);b.g.rotation.y=c.ry;b.m.boundingSphere.radius=6;this.scene.add(b.g);}}
   get S(){return this.ctx.h.survive;}
@@ -36,7 +36,7 @@ export class Fauna{
   del(a){this.root.remove(a.b.g);const i=this.list.indexOf(a);if(i>=0)this.list.splice(i,1);if(a.sn)a.b.m.geometry.dispose();else a.b.m.skeleton.dispose();}
   spawn(p,cam){// a place at the edge of what one can see
     const a=R()*TAU,d=42+R()*52,x=p.x+Math.sin(a)*d,z=p.z+Math.cos(a)*d,M=this.map;if(Math.hypot(x,z)>M.bound)return;if(cam){const e=cam.matrixWorld.elements,f=(x-cam.position.x)*-e[8]+(z-cam.position.z)*-e[10];if(f/Math.hypot(x-cam.position.x,z-cam.position.z)>.55&&d<64)return;}
-    if(this.safe(x,z,44))return;const h=this.H(x,z),r=M.river(x,z),e=r?r.e:99,kr=r?M.rivers[r.k].id:'',big=kr==='main'||kr==='lake',L=[],w=(k,q,m=1)=>{if(this.n(k)<m)L.push([k,q]);},far=this.max/26,night=this.env&&this.env.night>.5,cy=M.places.find(q=>q.id==='city').pos,ct=Math.hypot(x-cy[0],z-cy[1])<118;
+    if(this.safe(x,z,44))return;const h=this.H(x,z),r=M.river(x,z),e=r?r.e:99,kr=r?M.rivers[r.k].id:'',big=kr==='main'||kr==='lake',L=[],hu=this.hunting,w=(k,q,m=1)=>{const b=SP[k].bad;if(this.n(k)<m+(b?this.more:0))L.push([k,hu?b?q*1.5:q*.35:q]);},far=hu?1:this.max/26,night=this.env&&this.env.night>.5,cy=M.places.find(q=>q.id==='city').pos,ct=Math.hypot(x-cy[0],z-cy[1])<118;
     if(h<-1.1){w('caiman',3,3);if(big)w('boto',2.6,2);if(!big&&h>-3)w('anaconda',1,1);}
     else if(e<13&&h<3.2){w('caiman',2.4,3);w('capybara',kr==='pool'?.5:2.2,1);w('anaconda',.9,1);w('macaw',.6,1);w('jaguar',.35,1);}
     else if(h>.8&&h<120){if(ct){w('spider',4,far>.8?5:3);w('bushmaster',1,1);w('monkey',.8,1);}w('jaguar',night?2.6:1.7,night&&far>.8?2:1);w('peccary',1.1,1);w('tapir',.8,1);w('bushmaster',1.3,far>.8?3:2);w('coral',.5,1);w('boa',.5,1);w('frog',1.8,far>.8?4:2);w('monkey',1.1,1);w('macaw',.9,1);w('spider',.45,1);}
@@ -47,13 +47,17 @@ export class Fauna{
   /* ---------- the day of an animal ---------- */
   update(dt,pl,env,cam){this.env=env;this.t+=dt;const S=this.S,p=pl&&pl.pos;if(!p){return;}this.cam=cam;const mine=S&&S.on,me=this.me??={seat:-1};me.p=p;me.S=S;me.pl=pl;const T=this.minds(dt,me,env);
     let gs=0;for(const g of this.guests.values())if(g.dm<130)gs++;const n=this.list.length+gs;
-    if((this.next-=dt)<0){this.next=n<this.max*.5?.12:.6;if(n<this.max)this.spawn(p,cam);}
+    // with many friends around only the nearest are drawn, so that a phone keeps up
+    if((this.rk=(this.rk||0)-dt)<0){this.rk=.5;const far=GFX.lite?85:128,most=GFX.lite?22:GFX.ultra?60:40,D=n>most?this.all().map(a=>a.dm).sort((u,v)=>u-v):[];this.reach=D.length>most?Math.min(far,Math.max(35,D[most])):far;}
+    // in a round everybody has the same number of animals around, whatever the graphics; the more friends stand together, the more there are to find
+    const hu=this.hunting=!!(this.ctx.h.hunting&&this.ctx.h.hunting());let c=0;for(let i=1;i<T.length;i++)if(Math.hypot(T[i].p.x-p.x,T[i].p.z-p.z)<110)c++;this.more=(hu?1:0)+Math.round(c*.8);const max=hu?Math.min(30,22+c*2):this.max;
+    if((this.next-=dt)<0){this.next=n<max*.5?.12:hu?.35:.6;if(n<max)this.spawn(p,cam);}
     for(let i=this.list.length-1;i>=0;i--){const a=this.list[i];a.dm=Math.hypot(a.x-p.x,a.z-p.z);let near=a.dm;if(T.length>1)for(const t of T)near=Math.min(near,Math.hypot(a.x-t.p.x,a.z-t.p.z));
       // whom it minds: the nearest who can be seen; in the middle of an attack it does not change its mind
       if(!a.tg||!T.includes(a.tg)||(a.tt=(a.tt||0)-dt)<0&&!a.held&&!/charge|leap|lunge|strike|hold/.test(a.st)){a.tt=.5;let b=me,bs=1e9;for(const t of T){const q=Math.hypot(a.x-t.p.x,a.z-t.p.z)/(.35+t.S.vis);if(q<bs){bs=q;b=t;}}a.tg=b;}
       const t=a.tg,d=a.d=t===me?a.dm:Math.hypot(a.x-t.p.x,a.z-t.p.z);this.vol=t===me?1:ss(70,6,a.dm);
       if(near>135&&!a.held||a.out&&near>46||a.out&&(a.out+=dt)>16){this.del(a);continue;}
-      a.b.g.visible=a.dm<(GFX.lite?85:128);a.cd=Math.max(0,a.cd-dt);
+      a.b.g.visible=a.dm<this.reach;a.cd=Math.max(0,a.cd-dt);
       if(a.st==='sleep')this.nap(a,dt);else if(a.st==='doze')this.doze(a,dt);else if(a.st==='fell'){this.lie(a,dt);if(a.ft>7.6){this.del(a);continue;}}else{if(mine)this.sense(a,dt,t.p,t.S,t.pl);this[a.k==='coral'||a.k==='boa'?'bushmaster':a.k](a,dt,t.p,t.S,t.pl);}void d;
       this.put(a,dt);}
     this.vol=1;this.visit(dt,p,me);this.swarm(dt,p,S,pl);this.share(dt,T);}
@@ -67,7 +71,7 @@ export class Fauna{
       if(g.st!==ST[st]){const c=CRY[k]&&CRY[k][ST[st]];if(c)this.ctx.h.sfx.beast(c,ss(62,5,g.dm));if(g.st==='hold'&&g.sn)g.b.lay(x,z,yaw,this.gh(g),true);if(ST[st]==='fell')g.ft=0;}g.st=ST[st]||'roam';g.to=[x,y,z,yaw,v];g.pz=[duck,sleep,jaw,bite,air,pitch,rise];g.vic=vic;g.seen=this.t;g.held=g.st==='hold'?1:0;}}
   visit(dt,p,me){for(const [key,g] of this.guests){if(this.t-g.seen>1.8){this.root.remove(g.b.g);if(g.sn)g.b.m.geometry.dispose();else g.b.m.skeleton.dispose();this.guests.delete(key);continue;}
       const [x,y,z,yaw,v]=g.to,b=g.b,k=1-Math.exp(-dt*7),fast=g.st==='leap'?1-Math.exp(-dt*14):k;g.v+=(v-g.v)*k;const f=(g.sn||g.st==='leap')?0:g.v*dt;g.to[0]+=Math.sin(yaw)*(g.sn?0:v)*dt;g.to[2]+=Math.cos(yaw)*(g.sn?0:v)*dt;void f;const jump=Math.hypot(x-g.x,z-g.z)>12;g.x=jump?x:g.x+(g.to[0]-g.x)*fast;g.z=jump?z:g.z+(g.to[2]-g.z)*fast;g.y=jump?y:g.y+(y-g.y)*fast;const w=wrap(yaw-g.yaw);g.yaw+=w*Math.min(1,dt*9);b.turn=clamp(w*1.4,-1,1);
-      const [duck,sleep,jaw,bite,air,pitch,rise]=g.pz,q=Math.min(1,dt*9);b.duck+=(duck-b.duck||0)*q;b.jaw+=(jaw-b.jaw||0)*q;b.air+=(air-b.air||0)*q;b.pitch+=(pitch-(b.pitch||0))*q;b.bite=bite;b.rise+=(rise-b.rise||0)*q;b.sleep=sleep;g.dm=g.d=Math.hypot(g.x-p.x,g.z-p.z);b.g.visible=g.dm<(GFX.lite?85:128);g.up=/climb|top|down/.test(g.st)?1:0;g.fly=g.k==='macaw';if(g.k==='caiman')b.sw+=((this.H(g.x,g.z)<-.55?1:0)-b.sw)*Math.min(1,dt*3);
+      const [duck,sleep,jaw,bite,air,pitch,rise]=g.pz,q=Math.min(1,dt*9);b.duck+=(duck-b.duck||0)*q;b.jaw+=(jaw-b.jaw||0)*q;b.air+=(air-b.air||0)*q;b.pitch+=(pitch-(b.pitch||0))*q;b.bite=bite;b.rise+=(rise-b.rise||0)*q;b.sleep=sleep;g.dm=g.d=Math.hypot(g.x-p.x,g.z-p.z);b.g.visible=g.dm<this.reach;g.up=/climb|top|down/.test(g.st)?1:0;g.fly=g.k==='macaw';if(g.k==='caiman')b.sw+=((this.H(g.x,g.z)<-.55?1:0)-b.sw)*Math.min(1,dt*3);
       if(!g.sn&&g.k!=='caiman'&&g.k!=='spider'){g.roll=ss(.2,1,sleep)*1.38;b.y0=.16*sleep;}if(g.k==='boto')b.arc=Math.abs(pitch);if(g.st==='fell')g.ft+=dt;
       if(g.sn){if(g.st==='hold'){const f=g.vic===this.ctx.h.seat()?me.p:(this.far.get(g.vic)||{}).p;if(f)this.coil(g,f,dt,{held:g,dead:0});}else if(g.st!=='fell'){b.follow(g.x,g.z,g.yaw,this.gh(g));g.move=1;b.lunge=g.st==='strike'?1:0;}}
       this.put(g,dt);}}

@@ -1,10 +1,10 @@
 import * as THREE from 'three';
-import {meshH,mix,ss,add,bake,std as std0,rnd} from './common.js?v=16';
-import {runLine} from './zermatt.js?v=16';
-import {zRiver,tx,shore,HB,LIND,CHINA,seti,LAKE,PISTE} from './maps.js?v=16';
-import {riverLine} from './amazon.js?v=16';
-import {person,spot} from './extras.js?v=16';
-import {WORK} from './content.js?v=16';
+import {meshH,mix,ss,add,bake,std as std0,rnd} from './common.js?v=17';
+import {runLine} from './zermatt.js?v=17';
+import {zRiver,tx,shore,HB,LIND,CHINA,seti,LAKE,PISTE} from './maps.js?v=17';
+import {riverLine} from './amazon.js?v=17';
+import {person,spot,figure} from './extras.js?v=17';
+import {WORK} from './content.js?v=17';
 // Things to do. Progress lives in this browser only (localStorage), nothing is sent anywhere.
 const std=(c,o={})=>std0(c,{dry:true,...o}),ACC='#d9633b';
 export const time=s=>{const m=s/60|0,r=(s-m*60).toFixed(1).padStart(4,'0');return m+':'+r;};
@@ -87,8 +87,8 @@ export class Play{
 
   /* ---------- fares: someone at the kerb with an arm up ---------- */
   hail(p){const P=new THREE.Vector3(),T=new THREE.Vector3(),cs=this.ctx.roads.curves.filter(c=>c.w>3.9);for(let k=0;k<60;k++){const c=cs[Math.random()*cs.length|0],u=Math.random();c.curve.getPointAt(u,P);const d=Math.hypot(P.x-p.pos.x,P.z-p.pos.z);if(d<45||d>190||meshH(this.map,P.x,P.z)<.8)continue;c.curve.getTangentAt(u,T);const s=Math.random()<.5?-1:1,x=P.x-T.z*(c.w/2+1)*s,z=P.z+T.x*(c.w/2+1)*s,y=meshH(this.map,x,z);if(y<.8||(this.ctx.plan||this.ctx.col).some(([a,b,r])=>Math.hypot(x-a,z-b)<r+.6))continue;
-      const shirts=['#d9633b','#2f6fb3','#f2c84b','#3a9a6a','#9b59b6'],g=person(shirts[Math.random()*5|0],'#2b3340',['#c99a74','#e0b48f','#8a5a3c'][Math.random()*3|0]);add(g,new THREE.BoxGeometry(.3,.44,.2),std('#6b4a35'),.52,.42,0);bake(g,false);g.add(this.beamOf('#f2c84b',.8,12));g.position.set(x,y,z);g.rotation.y=Math.atan2(P.x-x,P.z-z);this.scene.add(g);this.guest={g,x,y,z,t:0};return;}}
-  board(){const G=this.guest;this.scene.remove(G.g);this.guest=null;const near=this.map.places.filter(q=>!q.far&&Math.hypot(q.pos[0]-G.x,q.pos[1]-G.z)>120&&Math.hypot(q.pos[0]-G.x,q.pos[1]-G.z)<760&&this.reach(q.pos)),q=near[Math.random()*near.length|0];if(!q)return;const N=this.net();let b=null,bd=1e9;for(const n of N){const d=Math.hypot(n.x-q.pos[0],n.z-q.pos[1]);if(d<bd&&n.e.length){bd=d;b=n;}}
+      const shirts=['#d9633b','#2f6fb3','#f2c84b','#3a9a6a','#9b59b6'],ry=Math.atan2(P.x-x,P.z-z),sh=shirts[Math.random()*5|0],F=figure(this.ctx,Math.random()*9000|0,{shirt:sh},{x,y,z,ry},'wave'),g=F?new THREE.Group():person(sh,'#2b3340',['#c99a74','#e0b48f','#8a5a3c'][Math.random()*3|0]);add(g,new THREE.BoxGeometry(.26,.40,.16),std('#6b4a35',{flatShading:false}),.42,.22,0);add(g,new THREE.BoxGeometry(.10,.03,.03),std('#2b2320'),.42,.44,0);if(!F)bake(g,false);g.fig=F;g.add(this.beamOf('#f2c84b',.8,12));g.position.set(x,y,z);g.rotation.y=Math.atan2(P.x-x,P.z-z);this.scene.add(g);this.guest={g,x,y,z,t:0};return;}}
+  board(){const G=this.guest;this.scene.remove(G.g);if(G.g.fig)this.ctx.crew.remove(G.g.fig);this.guest=null;const near=this.map.places.filter(q=>!q.far&&Math.hypot(q.pos[0]-G.x,q.pos[1]-G.z)>120&&Math.hypot(q.pos[0]-G.x,q.pos[1]-G.z)<760&&this.reach(q.pos)),q=near[Math.random()*near.length|0];if(!q)return;const N=this.net();let b=null,bd=1e9;for(const n of N){const d=Math.hypot(n.x-q.pos[0],n.z-q.pos[1]);if(d<bd&&n.e.length){bd=d;b=n;}}
     this.aim(b.x,b.z);const pa=this.path(G.x,G.z,b.x,b.z);let L=0;for(let i=1;i<pa.length;i++)L+=Math.hypot(pa[i][0]-pa[i-1][0],pa[i][1]-pa[i-1][1]);this.fare={q,left:18+L/11,shirt:1};this.h.sfx.chime(0);this.h.toast(q.name);this.h.say('greet');this.h.task(true);}
   reach([x,z]){return this.net().some(n=>Math.hypot(n.x-x,n.z-z)<60);}
 
@@ -115,9 +115,9 @@ export class Play{
       const g=R.pts[R.i];this.point(p,g[0],g[2]!==undefined?g[2]:null,g[1],t);this.arch[0].scale.setScalar(1+Math.sin(t*5)*.025);return;}
     // taxi
     const cab=v&&v.k.type==='ground'&&!v.k.ski&&!v.k.animal&&v.k.engine;
-    if(this.guest){const G=this.guest;G.t+=dt;const d=Math.hypot(G.x-p.pos.x,G.z-p.pos.z);G.g.arms[1].rotation.x=-2.9;G.g.arms[1].rotation.z=Math.sin(t*7)*.35;if(cab&&d<8&&sp<2.2)this.board();else if(d>260||!cab&&G.t>50){this.scene.remove(G.g);this.guest=null;this.cool=8;}}
+    if(this.guest){const G=this.guest;G.t+=dt;const d=Math.hypot(G.x-p.pos.x,G.z-p.pos.z);if(G.g.arms){G.g.arms[1].rotation.x=-2.9;G.g.arms[1].rotation.z=Math.sin(t*7)*.35;}if(cab&&d<8&&sp<2.2)this.board();else if(d>260||!cab&&G.t>50){this.scene.remove(G.g);if(G.g.fig)this.ctx.crew.remove(G.g.fig);this.guest=null;this.cool=8;}}
     else if(cab&&!this.fare&&(this.cool-=dt)<0){this.cool=9;this.hail(p);}
-    if(this.fare){const f=this.fare;f.left-=dt;this.h.clock(Math.max(0,f.left),-1);if(!cab&&(f.out=(f.out||0)+dt)>6||f.left<0){this.fare=null;this.clear();this.h.task(false);this.h.sfx.honk('car',.4);this.cool=14;}else{if(cab)f.out=0;const d=Math.hypot(this.pin[0]-p.pos.x,this.pin[1]-p.pos.z);if(d<9&&sp<2.5){const g=person('#2f6fb3');g.position.set(this.pin[0]+2,this.h.gh(this.pin[0]+2,this.pin[1]),this.pin[1]);this.scene.add(g);this.left=g;S.n.fares=(S.n.fares||0)+1;save();this.fare=null;this.clear();this.h.task(false);this.h.sfx.chime(4);this.h.paid(S.n.fares,this.map.id);this.h.say('thanks');this.cool=11;setTimeout(()=>g.parent&&g.parent.remove(g),14000);}}}
+    if(this.fare){const f=this.fare;f.left-=dt;this.h.clock(Math.max(0,f.left),-1);if(!cab&&(f.out=(f.out||0)+dt)>6||f.left<0){this.fare=null;this.clear();this.h.task(false);this.h.sfx.honk('car',.4);this.cool=14;}else{if(cab)f.out=0;const d=Math.hypot(this.pin[0]-p.pos.x,this.pin[1]-p.pos.z);if(d<9&&sp<2.5){const gx=this.pin[0]+2,gz=this.pin[1],gy=this.h.gh(gx,gz),crew=this.ctx.crew,F=figure(this.ctx,Math.random()*9000|0,{shirt:'#2f6fb3'},{x:gx,y:gy,z:gz,ry:Math.atan2(p.pos.x-gx,p.pos.z-gz)},'wave'),g=F?new THREE.Group():person('#2f6fb3');g.position.set(gx,gy,gz);this.scene.add(g);this.left=g;if(F)setTimeout(()=>crew.remove(F),14000);S.n.fares=(S.n.fares||0)+1;save();this.fare=null;this.clear();this.h.task(false);this.h.sfx.chime(4);this.h.paid(S.n.fares,this.map.id);this.h.say('thanks');this.cool=11;setTimeout(()=>g.parent&&g.parent.remove(g),14000);}}}
     // guidance to a pin
     if(this.pin){const [x,z]=this.pin,d=Math.hypot(x-p.pos.x,z-p.pos.z);if(!this.fare&&d<7){this.clear();this.h.sfx.chime(0);}
       else{const road=v?v.k.type==='ground':p.mode==='walk';if((this.rt-=dt)<0){this.rt=1.6;this.route=road&&d>40?this.path(p.pos.x,p.pos.z,x,z):[[p.pos.x,p.pos.z],[x,z]];}

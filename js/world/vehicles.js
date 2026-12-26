@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import {std as std0,meshH,WIND,ss,mix,add,bake,rbox,GFX} from './common.js?v=16';
-import {Trail} from './fx.js?v=16';
-import {buildCar,TRAFFIC,Heap,hull,dome,skin,curve,cut,band,refine,push,turned,walls,plumb,rims,trace,ribbon,poly,soft,block,put,lathe,tube,rod,wheelGeo,bikeWheel,bicycle,rimMat,heapMat,meshes} from './cars.js?v=16';
-import {Eye} from './cam.js?v=16';
+import {std as std0,meshH,WIND,ss,mix,add,bake,rbox,GFX} from './common.js?v=17';
+import {Trail} from './fx.js?v=17';
+import {buildCar,TRAFFIC,Heap,hull,dome,skin,curve,cut,band,refine,push,turned,walls,plumb,rims,trace,ribbon,poly,soft,block,put,lathe,tube,rod,wheelGeo,bikeWheel,bicycle,rimMat,heapMat,meshes} from './cars.js?v=17';
+import {Eye} from './cam.js?v=17';
 // Everything you can get into. Anything on wheels, hooves or skis shares one ground model (grip, slope, air time);
 // boats, the helicopter and the balloon have their own.
 const std=(c,o={})=>std0(c,{dry:true,...o}),paint=c=>std(c,{roughness:.32,metalness:.12}),chrome=()=>std('#cfd3d8',{roughness:.25,metalness:.7}),dark=()=>std('#22262e');
@@ -172,7 +172,11 @@ const MODEL={
     const h=M.head=new THREE.Group();h.position.set(0,1.62,1.2);g.add(h);add(h,new THREE.BoxGeometry(.6,.6,.7),b,0,0,.2);add(h,new THREE.BoxGeometry(.46,.3,.24),std('#e8b7a4'),0,-.14,.6);for(const x of [-1,1]){const o=add(h,new THREE.ConeGeometry(.07,.42,6),std('#efe6d3'),x*.36,.34,.1);o.rotation.z=-x*.9;add(h,new THREE.BoxGeometry(.24,.12,.06),b,x*.42,.12,.02);add(h,new THREE.SphereGeometry(.045,6,5),dark(),x*.3,.08,.42);}
     M.legs=[];for(const [x,z] of [[-.36,.75],[.36,.75],[-.36,-.75],[.36,-.75]]){const l=new THREE.Group();l.position.set(x,.85,z);add(l,new THREE.BoxGeometry(.26,.85,.28),yak?std('#2e2622'):b,0,-.42,0);g.add(l);M.legs.push(l);}
     const t=M.tl=new THREE.Group();t.position.set(0,1.6,-1.06);add(t,new THREE.BoxGeometry(.08,.8,.08),b,0,-.4,0);add(t,new THREE.BoxGeometry(.16,.24,.16),dark(),0,-.85,0);g.add(t);g.scale.setScalar(s);return g;},
-  ski(c,M){const g=new THREE.Group();M.w=[];M.l=[];for(const s of [-1,1]){add(g,prof([[-.95,.03],[-.95,.08],[.85,.08],[1.12,.24],[1.16,.2],[.9,.03]],.13,.01),paint(c),s*.15,0,.05);const p=add(g,new THREE.CylinderGeometry(.015,.015,1.25,5),dark(),s*.5,.62,-.1);p.rotation.x=.75;}return g;},
+  ski(c,M){const g=new THREE.Group();M.w=[];M.l=[];const n=26,plank=(k,y0,th)=>{const P=[],I=[];for(let i=0;i<=n;i++){const t=i/n,z=-.86+1.86*t,w=(.034+.020*Math.pow(Math.abs(t-.42)/.5,1.7))*Math.min(1,Math.sqrt(Math.max(0,(1-t)/.085)))*Math.min(1,Math.sqrt(t/.02+.15))*k,y=y0+.020*Math.sin(Math.min(1,t/.86)*3.14)*.5+.15*Math.pow(Math.max(0,(t-.80)/.2),1.9)+.03*Math.pow(Math.max(0,(.08-t)/.08),2);for(const [a,b] of [[-1,0],[-.82,1],[.82,1],[1,0]])P.push(a*w,y+b*th,z);if(i<n)for(let q=0;q<4;q++){const a=i*4+q,b=i*4+(q+1)%4;I.push(a,a+4,b,b,a+4,b+4);}}const o=new THREE.BufferGeometry();o.setAttribute('position',new THREE.Float32BufferAttribute(P,3));o.setIndex(I);const f=o.toNonIndexed();f.computeVertexNormals();return f;};
+    const G=plank(1,.02,.020),T=plank(.52,.0405,.0016),dk=dark(),bt=std('#e9ebee',{surf:-1,roughness:.45,flatShading:false}),bl=std('#23272e',{surf:-1,roughness:.5,flatShading:false}),al=std('#b9c0c8',{surf:-1,roughness:.3,metalness:.6});for(const s of [-1,1]){add(g,G,paint(c),s*.15,0,.05);add(g,T,bt,s*.15,0,.05);
+      add(g,rbox(.07,.045,.09,.012,1),dk,s*.15,.068,.215);add(g,rbox(.07,.06,.10,.012,1),dk,s*.15,.075,-.145);// binding
+      add(g,rbox(.108,.075,.315,.03,2),bl,s*.15,.112,.035);const sh=add(g,rbox(.112,.27,.175,.045,3),bl,s*.15,.255,-.025);sh.rotation.x=.16;for(let k=0;k<3;k++)add(g,rbox(.118,.016,.05,.006,1),al,s*.15,.16+k*.075,.055+k*.012);
+      const p=new THREE.Group();p.position.set(s*.5,.62,-.1);p.rotation.x=.75;add(p,new THREE.CylinderGeometry(.0085,.0065,1.25,7),al,0,0,0);add(p,new THREE.CylinderGeometry(.017,.014,.14,8),dk,0,.60,0);add(p,new THREE.CylinderGeometry(.045,.02,.018,9),dk,0,-.55,0);g.add(p);}return g;},
   board(c,M){const g=new THREE.Group();M.w=[];M.l=[];add(g,prof([[-.8,.13],[-.66,.04],[.66,.04],[.8,.13],[.79,.16],[.66,.075],[-.66,.075],[-.79,.16]],.3,.05),paint(c),0,0,0);for(const z of [-.27,.27]){add(g,new THREE.BoxGeometry(.26,.09,.13),dark(),0,.1,z);add(g,new THREE.BoxGeometry(.05,.2,.12),dark(),.13,.17,z);}return g;}
 };
 export function model(k,c,o={}){const M={...o};return {g:MODEL[k](c,M),M};}

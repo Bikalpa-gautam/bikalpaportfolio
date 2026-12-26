@@ -1,8 +1,8 @@
 // El Uvito, Medellín: the 2024 terrain (160 × 89, 8-bit between 1883.69 and 2810.54 m) as a model, with a bathtub water level
 // and the building detections for 2010, 2019 and 2021.
 import * as THREE from 'three';
-import {stage,mesh,mat,ACC,bindRange} from './lab/stage.js?v=16';
-import {block} from './lab/block.js?v=16';
+import {stage,mesh,mat,ACC,bindRange} from './lab/stage.js?v=17';
+import {block} from './lab/block.js?v=17';
 const COLS=160,ROWS=89,ZMIN=1883.69,ZMAX=2810.54,SC=.125,HS=.17*SC*1.15;
 export async function mount(reduced){
   const $=s=>document.querySelector(s);

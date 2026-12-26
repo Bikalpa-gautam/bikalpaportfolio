@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import {embody,crew} from './human.js?v=16';
-import {SURF,SURF_GLSL,LAYER,natural} from './surface.js?v=16';
-import {crown,trunk,leafMaterial,leafTint} from './foliage.js?v=16';
-import {lamplit,lampMap} from './lamp.js?v=16';
+import {embody,crew} from './human.js?v=17';
+import {SURF,SURF_GLSL,LAYER,natural} from './surface.js?v=17';
+import {crown,trunk,leafMaterial,leafTint} from './foliage.js?v=17';
+import {lamplit,lampMap} from './lamp.js?v=17';
 export {LAYER};
 // Shared building blocks for both places.
 export const C=h=>h&&h.isColor?h.clone():natural(new THREE.Color(h));
@@ -174,7 +174,7 @@ export function groundMaterial(map){
       {vec2 hq=floor(vW.xz),hd=abs(hq-uHC);if(max(hd.x,hd.y)<120.&&texture2D(uHole,(hq+.5)/256.).r>.5)discard;}
       #endif
       float wet=0.;
-      if(vMask.x>.01){
+      if(${map.wild||map.runs?'false':'vMask.x>.01'}){
         vec2 rg=floor(vW.xz/330.+vec2(fb(vW.xz*.0042),fb(vW.xz*.0042+3.))*.7);float a=h2(rg+.5)*3.1416,c=cos(a),s=sin(a);vec2 lp=vW.xz-rg*330.;vec2 r=vec2(lp.x*c-lp.y*s,lp.x*s+lp.y*c);
         vec2 g=r/uFS+vec2(fb(vW.xz*.011),fb(vW.xz*.011+vec2(5.,-3.)))*.7,id=floor(g)+rg*131.,f=fract(g);
         float hh=h2(id*vec2(1.71,3.13)+.3);vec4 pc=uFP[int(min(hh*uFN,uFN-1.))];
@@ -190,21 +190,31 @@ export function groundMaterial(map){
         tc=mix(uBund,tc,smoothstep(.05,.13,fr));diffuseColor.rgb=mix(diffuseColor.rgb,tc,clamp(vMask.y*1.2,0.,1.));
       }
       // what the ground is made of follows from its colour and its slope; two sizes of every picture, so that nothing repeats
+      ${map.wild?`float can=clamp(vMask.x,0.,1.),dW=distance(cameraPosition,vW),pn=${GFX.lite?'n2(vW.xz*.23)*.62+n2(vW.xz*.61)*.38':'fb(vW.xz*.23)'},nearW=1.-smoothstep(${GFX.lite?'26.,50.':GFX.ultra?'90.,170.':'55.,110.'},dW),faW=smoothstep(.05,.5,can)*smoothstep(${GFX.lite?'16.,34.':GFX.ultra?'44.,80.':'32.,64.'},dW)*.93,lw=smoothstep(.10,.50,can+(pn-.5)*.9)*smoothstep(.5,.78,gN.y)*nearW;`:''}
       {float dn=distance(cameraPosition,vW),nk=1.-smoothstep(${GFX.lite?'40.,150.':'160.,700.'},dn);vec3 v=diffuseColor.rgb;float mx=max(v.r,max(v.g,v.b))+1e-3,gr=smoothstep(.02,.16,(v.g-max(v.r*.98,v.b))/mx),bl=smoothstep(.16,.42,(v.r-v.b)/mx)*(1.-gr),lt=smoothstep(.22,.5,mx);
         float rk=smoothstep(.8,.6,gN.y),sd=bl*lt*(1.-rk),so=bl*(1.-lt)*(1.-rk),pv=(1.-gr)*(1.-bl)*(1.-rk);float gs=gr*(1.-rk);float big=fb(vW.xz*.021),mid=fb(vW.xz*.11+7.);
         v*=mix(1.,.78+.44*big,.8)*mix(1.,.86+.28*mid,.8);v=mix(v,v*vec3(1.16,1.0,.72),gs*smoothstep(.45,.72,fb(vW.xz*.034+31.))*.7);
-        if(nk>.003){vec3 T,B;vec2 q=sfP(vW,gN,T,B);vec3 c=vec3(0.),n=vec3(0.);float w=0.;
+        if(nk>.003${map.wild?'&&max(lw,faW)<.9':''}){vec3 T,B;vec2 q=sfP(vW,gN,T,B);vec3 c=vec3(0.),n=vec3(0.);float w=0.;
           #define LAY(l,s,k) if(k>.02){vec2 a=q/s,b=q.yx/(s*3.7)+.37;vec3 ca=sfH(a,l),cb=sfH(b,l),na=sfN(a,l);c+=mix(ca,cb,.4)*k;n+=na*k;w+=k;}
           LAY(7,2.6,gs) LAY(9,6.,rk) LAY(10,3.,sd) LAY(8,2.4,so) LAY(1,3.4,pv)
           c/=max(w,.01);n/=max(w,.01);c=mix(vec3(dot(c,vec3(.3333))),c,.45);v*=mix(vec3(1.),clamp(c,.25,1.9),nk);gN=normalize(gN+(T*n.x+B*n.y)*nk*1.25);gRg=mix(.95,.55+.5*n.z,nk);}
         else v*=.97;diffuseColor.rgb=v;}
+      ${map.wild?`{// under the trees: fallen leaves of all ages, moss where it is damp, and further off, where no plants are drawn, their shade
+        if(lw>.01&&faW<.92){vec2 q=vec2(vW.x,-vW.z);${GFX.lite?`q/=2.5;vec3 lc=sfA(q,14),na=sfN(q,14);lc*=1.25+1.1*pn;`:`vec2 r=vec2(.8*q.x+.6*q.y,.8*q.y-.6*q.x)/3.3+.31;q/=2.5;float pk=smoothstep(.44,.56,fb(vW.xz*.61+3.));vec3 lc=mix(sfA(q,14),sfA(r,14),pk),na=sfN(q,14),nb=sfN(r,14);nb.xy=vec2(.8*nb.x-.6*nb.y,.8*nb.y+.6*nb.x);na=mix(na,nb,pk);
+          lc*=1.25+1.1*pn;lc=mix(lc,lc*vec3(1.15,.95,.8),smoothstep(.4,.7,n2(vW.xz*.83+9.)));`}diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.35*lw),lc,lw*.96);gN=normalize(gN+vec3(na.x,0.,-na.y)*lw*1.5);gRg=mix(gRg,.72,lw);}
+        float mo=smoothstep(.50,.68,pn*.55+n2(vW.xz*.83+9.)*.5)*smoothstep(.05,.4,can)*nearW;if(mo>.01)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.034,.055,.013)*(.35+.8*sfC(vec2(vW.x,-vW.z)/1.3,7).g),mo*.72);
+        if(faW>.01)diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.010,.018,.005),vec3(.030,.050,.013),smoothstep(.3,.75,n2(vW.xz*.71)*.6+n2(vW.xz*2.3)*.4)),faW);}`:''}
       float gsn=0.;
       if(uSnow>.01){vec3 gn=normalize(mix(normalize(vWN),gN,.22));float pt=fb(vW.xz*.045)*.55+fb(vW.xz*.33)*.45;
         gsn=clamp((uSnow*1.75-pt)*3.2,0.,1.)*smoothstep(.36,.80,abs(gn.y)+(pt-.5)*.42)*smoothstep(uSnowY-16.,uSnowY+16.,vW.y)*smoothstep(.2,1.1,vW.y);
         vec3 sc=mix(vec3(.5,.58,.74),vec3(.71,.745,.8),smoothstep(.15,.8,fb(vW.xz*.02+vW.y*.05)));sc*=.95+.09*fb(vW.xz*vec2(.9,.35));sc+=step(.992,h2(floor(vW.xz*26.)))*.4*(1.-smoothstep(5.,17.,distance(cameraPosition,vW)));
+        ${map.runs?`{// the wind has laid the snow in low ribs, and others have been here before
+          float dk=distance(cameraPosition,vW),nk=1.-smoothstep(16.,${GFX.lite?'45.':'95.'},dk);if(nk*(1.-vMask.x)>.01){float wx=vW.x*.8+vW.z*.6,wz=vW.z*.8-vW.x*.6,wv=n2(vW.xz*.4)*1.6,${GFX.lite?'rb=n2(vec2(wx*.8,wz*3.1)+wv),rc=n2(vec2(wx*.8+.13,wz*3.1)+wv),rd=n2(vec2(wx*.8,wz*3.1+.38)+wv)':'rb=fb(vec2(wx*.55,wz*2.3)+wv),rc=fb(vec2(wx*.55+.09,wz*2.3)+wv),rd=fb(vec2(wx*.55,wz*2.3+.28)+wv)'},tk=0.,ts=0.;
+          for(int i=0;i<${GFX.lite?2:4};i++){float a=float(i)*.83+.2,c=cos(a),s=sin(a);vec2 q=vec2(vW.x*c-vW.z*s,vW.x*s+vW.z*c);float id=floor(q.x/6.1),hx=h2(vec2(id+.5,float(i)*7.+3.));float u=fract(q.x/6.1)*6.1-3.05+sin(q.y*(.13+.14*hx)+hx*40.)*1.25+(hx-.5)*1.4,o=smoothstep(.40,.62,n2(vec2(id*3.7+float(i)*9.,q.y*.018)));for(int k=-1;k<2;k+=2){float e=u+float(k)*.10,m=(1.-smoothstep(.03,.055+fwidth(e)*1.2,abs(e)))*o;tk=max(tk,m);ts+=m*sign(e);}}
+          nk*=1.-vMask.x;sc*=1.-(.10*tk+.10*(.5-rb))*nk;gN=normalize(gN+(vec3(.8,0.,.6)*(rb-rc)*1.3+vec3(-.6,0.,.8)*(rb-rd)*1.0)*nk+vec3(.7,0.,.7)*ts*.22*nk);}}`:''}
         gsn*=.96;diffuseColor.rgb=mix(diffuseColor.rgb,sc,gsn);wet*=1.-gsn;}
       diffuseColor.rgb*=1.-.24*uWet*(1.-gsn);`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(gRg,.45,uWet*(1.-gsn)*.8),.12,wet);');};
-  mat.customProgramCacheKey=()=>'terrain6'+(GFX.lite?'l':'');mat.userData.U=U;
+  mat.customProgramCacheKey=()=>'terrain7'+(GFX.lite?'l':GFX.ultra?'u':'')+(map.wild?'w':'')+(map.runs?'r':'');mat.userData.U=U;
   return mat;
 }
 export function terrainMesh(map){
@@ -259,14 +269,15 @@ export function waterMesh(scene,map,upd,o={}){
       vec3 vd=normalize(vViewPosition),rv=reflect(-vd,normal),rw=normalize((vec4(rv,0.)*viewMatrix).xyz);rw.y=abs(rw.y);
       float fr=.022+.978*pow(1.-clamp(dot(normal,vd),0.,1.),5.);fr=min(fr,.82);
       vec3 skyc=mix(uSkyHor,uSkyTop,1.-pow(1.-rw.y,3.4));
+      ${o.shore?`{float rh=n2(rw.xz/max(length(rw.xz),.01)*19.)*.10;skyc=mix(uSkyHor*vec3(${o.shore}),skyc,smoothstep(.03,.24,rw.y+rh-.05));}`:''}
       totalEmissiveRadiance+=skyc*fr*(1.-gFoam);diffuseColor.rgb*=1.-fr*.8;`).replace('#include <color_fragment>',`#include <color_fragment>
       float gh=texture2D(uDepth,(vWP/uSize+.5)*(uN/(uN+1.))+.5/(uN+1.)).r*48.-8.;float dep=max(uY-gh,0.);
       vec3 wc=mix(uShallow,uDeep,1.-exp(-dep*.36));wc*=.86+.28*fb(vWP*.011+uT*.004);
       float sw=n2(vWP*.13+vec2(uT*.05,0.)),lace=fb(vWP*.9+vec2(sin(uT*.35),cos(uT*.3))*.5),run=sin(dep*5.2-uT*1.05+sw*6.);
       float foam=(1.-smoothstep(.04,.62+.3*sw,dep))*smoothstep(.34,.62,lace+.18)+(1.-smoothstep(.5,2.1,dep))*smoothstep(.72,1.,run)*smoothstep(.42,.66,lace)*.8;
       gFoam=clamp(foam,0.,1.)*step(gh,uY+.6);diffuseColor.rgb=mix(wc,vec3(.74,.77,.77),gFoam*.88);
-      diffuseColor.a=mix(max(mix(.30,1.,1.-exp(-dep*.85)),.12),1.,gFoam*.8);`);};
-  mat.customProgramCacheKey=()=>'water3'+(GFX.lite?'l':'');
+      diffuseColor.a=mix(max(mix(.30,1.,1.-exp(-dep*${(o.murk||.85).toFixed(2)})),.12),1.,gFoam*.8);`);};
+  mat.customProgramCacheKey=()=>'water3'+(GFX.lite?'l':'')+(o.murk||'')+(o.shore||'');
   const water=new THREE.Mesh(wg,mat);water.position.y=y;water.receiveShadow=true;scene.add(water);
   return water;
 }
@@ -457,7 +468,7 @@ export function stars(scene,night){
 }
 
 /* ---------- houses ---------- */
-export {houses,tiled,hipGeo,hipRoof} from './house.js?v=16';
+export {houses,tiled,hipGeo,hipRoof} from './house.js?v=17';
 
 /* ---------- small things ---------- */
 // a line of little flags that flutter in the wind
@@ -529,7 +540,7 @@ export function hullGeo(L=4.4,W=1.1,H=.55){
 }
 
 /* ---------- atmosphere ---------- */
-export {ranges,mist} from './nature.js?v=16';
+export {ranges,mist} from './nature.js?v=17';
 
 // boulders and scree
 export function boulders(scene,map,spots,color='#8d8780'){

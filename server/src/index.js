@@ -120,7 +120,9 @@ export class World extends DurableObject{
   saveHomes(){for(const s of this.dirty)this.sql.exec('INSERT INTO homes(seat,blocks) VALUES(?,?) ON CONFLICT(seat) DO UPDATE SET blocks=excluded.blocks',s,JSON.stringify(this.home(s).list()));this.dirty.clear();}
   async alarm(){this.saveHomes();}
   // the round of the hunt in the rainforest, as everybody may see it: how long it still runs and who has how many
-  hunt(last=null){const h=this.fact('hunt',null);if(!h)return null;return {id:h.at,by:h.by,all:h.until-h.at,left:h.until-Date.now(),k:h.k,last};}
+  hunt(last=null){const h=this.fact('hunt',null);if(!h)return null;return {id:h.at,by:h.by,all:h.all??h.until-h.at,left:h.until-Date.now(),k:h.k,last,cut:h.cut?1:0,w:this.fact('wins',null)||Array(SEATS).fill(0)};}
+  // when the time is up the winner gets a star; a draw, a round without a kill and one that was stopped give none
+  settle(now=false){const h=this.fact('hunt',null);if(!h||h.done||!now&&h.until+1500>Date.now())return false;const top=Math.max(...h.k),W=h.k.filter(v=>v===top).length;if(!h.cut&&top>0&&W===1){const w=this.fact('wins',null)||Array(SEATS).fill(0);w[h.k.indexOf(top)]++;this.setFact('wins',w);}this.setFact('hunt',{...h,done:1});return true;}
 
   // at most 40 messages a second and 64 kB each from one person
   allow(ws,n){let r=this.rate.get(ws);const t=Date.now();if(!r)this.rate.set(ws,r={k:80,t});r.k=Math.min(80,r.k+(t-r.t)*.04);r.t=t;if(n>65536||r.k<1)return false;r.k--;return true;}
@@ -152,15 +154,16 @@ export class World extends DurableObject{
       case 'f':{const to=num(m[1],0,SEATS-1);if(to===null||!FIGHT.has(m[2]))return;const e=[];for(let i=3;i<8&&i<m.length;i++)e.push(num(m[i],-1e5,1e5)??0);this.to(Math.round(to),['f',s,m[2],...e]);return;} // between the one who has the animal and the one it meets
       case 'n':{ // the hunt: anybody may start a round, whoever started it (or the first friend) may end it; the score is kept here
         const now=Date.now(),h=this.fact('hunt',null);
-        if(m[1]==='go'){const min=num(m[2],1,60);if(min===null||h&&h.until>now)return;this.setFact('hunt',{at:now,until:now+Math.round(min*6e4),by:s,k:Array(SEATS).fill(0)});this.cast(['n',this.hunt()]);}
-        else if(m[1]==='stop'){if(!h||h.until<=now||h.by!==s&&!a.owner)return;this.setFact('hunt',{...h,until:now});this.cast(['n',this.hunt()]);}
-        else if(m[1]==='kill'){const t=ws.lastKill||0,k=num(m[2],0,63);if(k===null||!h||h.until+1500<now||now-t<150)return;ws.lastKill=now;h.k[s]=(h.k[s]||0)+1;this.setFact('hunt',h);this.cast(['n',this.hunt([s,Math.round(k)])]);}
+        if(m[1]==='go'){const min=num(m[2],1,60),lead=Math.round((num(m[3],0,40)??0)*1e3);if(min===null||h&&h.until>now)return;this.settle(true);this.setFact('hunt',{at:now+lead,all:Math.round(min*6e4),until:now+lead+Math.round(min*6e4),by:s,k:Array(SEATS).fill(0)});this.cast(['n',this.hunt()]);}
+        else if(m[1]==='stop'){if(!h||h.until<=now||h.by!==s&&!a.owner)return;this.setFact('hunt',{...h,until:now,cut:1});this.cast(['n',this.hunt()]);}
+        else if(m[1]==='end'){if(this.settle())this.cast(['n',this.hunt()]);}
+        else if(m[1]==='kill'){const t=ws.lastKill||0,k=num(m[2],0,63);if(k===null||!h||h.at>now||h.until+1500<now||now-t<150)return;ws.lastKill=now;h.k[s]=(h.k[s]||0)+1;this.setFact('hunt',h);this.cast(['n',this.hunt([s,Math.round(k)])]);}
         return;}
       case 'v':{const to=num(m[1],0,SEATS-1);if(to===null||!m[2]||typeof m[2]!=='object'||data.length>16000)return;this.to(Math.round(to),['v',s,m[2]]);return;} // introductions for a voice call between two browsers
       case 'a':{ // the first friend looks after the seats: a new password for somebody, or a free seat
         if(!a.owner)return;const to=num(m[2],0,SEATS-1);if(to===null||Math.round(to)===s)return;const u=this.one('SELECT id,seat,name FROM users WHERE seat=?',Math.round(to));if(!u)return;
         if(m[1]==='reset'){const p=random(9);await this.setPass(u.id,p);this.sql.exec('DELETE FROM sessions WHERE user=?',u.id);this.end(u.seat,'out');ws.send(JSON.stringify(['a','reset',u.seat,p]));}
-        else if(m[1]==='free'){this.end(u.seat,'out');this.homes.delete(u.seat);this.dirty.delete(u.seat);for(const q of ['DELETE FROM homes WHERE seat=?','DELETE FROM best WHERE seat=?','DELETE FROM board WHERE to_seat=?','DELETE FROM users WHERE seat=?'])this.sql.exec(q,u.seat);this.sql.exec('DELETE FROM sessions WHERE user=?',u.id);this.cast(['x',u.seat]);this.cast(['seats',this.seats()]);}
+        else if(m[1]==='free'){this.end(u.seat,'out');this.homes.delete(u.seat);this.dirty.delete(u.seat);for(const q of ['DELETE FROM homes WHERE seat=?','DELETE FROM best WHERE seat=?','DELETE FROM board WHERE to_seat=?','DELETE FROM users WHERE seat=?'])this.sql.exec(q,u.seat);this.sql.exec('DELETE FROM sessions WHERE user=?',u.id);const w=this.fact('wins',null);if(w&&w[u.seat]){w[u.seat]=0;this.setFact('wins',w);}this.cast(['x',u.seat]);this.cast(['seats',this.seats()]);}
         return;}
     }
   }

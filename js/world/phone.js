@@ -1,9 +1,9 @@
-import {icon} from './icons.js?v=16';
-import {SONGS} from './radio.js?v=16';
-import {progress as S,save} from './play.js?v=16';
-import {JOBS} from './action.js?v=16';
-import {ROUNDS} from './hunt.js?v=16';
-import {SKIN,HAIR,bit,hairType} from './net.js?v=16';
+import {icon} from './icons.js?v=17';
+import {SONGS} from './radio.js?v=17';
+import {progress as S,save} from './play.js?v=17';
+import {JOBS} from './action.js?v=17';
+import {ROUNDS} from './hunt.js?v=17';
+import {SKIN,HAIR,bit,hairType} from './net.js?v=17';
 // The phone: everything that is not steering lives in here.
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const APPS=[['friends','Friends','friends','#5b7fe0'],['music','Music','note','#e85d9a'],['hunt','Hunt','blade','#7d9a3a'],['jobs','Jobs','job','#e2a93c'],['car','Garage','wrench','#d9633b'],['map','Map','pin','#3a9a6a'],['places','Taxi','car','#e0b02c'],['moves','Moves','dance','#9a6bff'],['style','Style','brush','#3fb6a8'],['camera','Camera','shutter','#3b4252'],['sky','Sky','sun','#4f9fd8'],['passport','Passport','stamp','#8a5a3c']];
@@ -22,7 +22,7 @@ export class Phone{
   music(){const X=this.h.sfx,i=X.on&&X.radio?X.radio.i:-1;return this.head('Music')+`<ul class="songs">${SONGS.map(([,n,c],k)=>`<li><button data-song="${k}" class="${i===k?'on':''}"><i style="--c:${c}"><u></u><u></u><u></u></i><span>${n}</span></button></li>`).join('')}<li><label class="${i>=SONGS.length?'on':''}"><i style="--c:#3b4252">${icon('note')}</i><span>${i>=SONGS.length?esc(X.station):'My own songs'}</span><input type="file" id="ph-files" accept="audio/*" multiple hidden></label></li></ul>${i>=0?'<button class="wide" data-stop>Stop</button>':''}`;}
   /* ---------- the hunt in the rainforest ---------- */
   hunt(){const H=this.h.hunt,N=this.h.net,B=S.n.hunt||{};if(H.on)return this.head('Hunt')+`<ul class="list">${H.table().map(q=>`<li><button disabled>${icon('blade')}<span>${esc(q.name)}</span><em>${q.k}</em></button></li>`).join('')}</ul>${this.h.map().id!=='amazon'?'<button class="wide solid" data-travel="amazon">Go to the Amazon</button>':''}${H.may()?'<button class="wide" data-hunt-stop>End this round</button>':''}`;
-    return this.head('Hunt')+`<p class="note">${N.on?'Most dangerous animals brought down wins. Starts for everybody who is signed in.':'Most dangerous animals brought down wins. Alone for now: sign in under Friends to play together.'}</p><ul class="list">${ROUNDS.map(m=>`<li><button data-hunt="${m}">${icon('blade')}<span>${m} minutes</span><em>${B[m]?'★ '+B[m]:''}</em></button></li>`).join('')}</ul>`;}
+    return this.head('Hunt')+`<p class="note">${N.on?'Most dangerous animals brought down wins. Starts for everybody who is signed in.':'Most dangerous animals brought down wins. Alone for now: sign in under Friends to play together.'}</p><ul class="list">${ROUNDS.map(m=>`<li><button data-hunt="${m}">${icon('blade')}<span>${m} minutes</span><em>${!N.on&&B[m]?'★ '+B[m]:''}</em></button></li>`).join('')}</ul>${N.on&&(H.wins||[]).some(v=>v)?`<h4>Won</h4><ul class="list">${N.seats.map(s=>[s.name,H.wins[s.seat]||0]).filter(q=>q[1]).sort((a,b)=>b[1]-a[1]).map(q=>`<li><button disabled>${icon('blade')}<span>${esc(q[0])}</span><em>★ ${q[1]}</em></button></li>`).join('')}</ul>`:''}`;}
   /* ---------- jobs ---------- */
   jobs(){const J=this.h.action.job,D=S.n.jobs||{};return this.head('Jobs')+`<ul class="list">${JOBS.map(j=>`<li><button data-job="${j.id}" class="${J&&J.j===j?'on':''}">${icon(j.icon)}<span>${j.name}</span><em>${D[j.id]?'★ ':''}$${j.pay}</em></button></li>`).join('')}</ul>${J?'<button class="wide" data-quit>Stop this job</button>':''}`;}
   /* ---------- my car ---------- */
