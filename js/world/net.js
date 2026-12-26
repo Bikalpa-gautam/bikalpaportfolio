@@ -1,10 +1,10 @@
 import * as THREE from 'three';
-import {SERVER} from '../server.js?v=18';
-import {crew,Person,SKIN,HAIR} from './human.js?v=18';
-import {model,KIND} from './vehicles.js?v=18';
-import {PLANS,ID} from './build.js?v=18';
-import {PLOTS,plotAt} from './naya.js?v=18';
-import {ss,bake} from './common.js?v=18';
+import {SERVER} from '../server.js?v=19';
+import {crew,Person,SKIN,HAIR} from './human.js?v=19';
+import {model,KIND} from './vehicles.js?v=19';
+import {PLANS,ID} from './build.js?v=19';
+import {PLOTS,plotAt} from './naya.js?v=19';
+import {ss,bake} from './common.js?v=19';
 // The friends' side of the world: signing in, seeing each other move, homes that everybody on the street sees, talking.
 // Without a server address none of this is shown and the world works as before.
 const LOCAL_=/^http:\/\/localhost:\d+$/,KEY='bg-friends',SIN=[0,1,0,-1],COS=[1,0,-1,0];
@@ -16,9 +16,9 @@ export const bit=(s,b,v)=>{const m=1<<BITS.indexOf(b);return v===undefined?!!(s&
 export const hairType=(s,v)=>v===undefined?(s>>10)%4%3:(s&~(3<<10))|v<<10;
 export {SKIN,HAIR};
 /* ---------- the house a plot starts with ---------- */
-export function starter(i){const p=PLOTS[i],P=PLANS[[2,0,1,1,2,0][i]],r=i%2?1:3,cs=COS[r],sn=SIN[r],cx=p.x+15.5-(i%2?-1:1)*2,cz=p.z+15.5,L=[],swap={[ID.plaster]:[ID.plaster,ID.blue,ID.ochre,ID.plaster,ID.ochre,ID.plaster][i],[ID.concrete]:i===4?ID.plaster:ID.concrete,[ID.ochre]:i===3?ID.blue:ID.ochre,[ID.slate]:i===1?ID.tile:ID.slate,[ID.brick]:i===3?ID.plaster:ID.brick};
-  const at=(x,z)=>{const a=x+.5-P.w/2,b=z+.5-P.d/2;return [Math.floor(cx+a*cs+b*sn),Math.floor(cz-a*sn+b*cs)];},put=(x,y,z,b,q=0)=>{const [X,Z]=at(x,z);if(X<p.x||Z<p.z||X>=p.x+30||Z>=p.z+30)return;L.push([X,y+3,Z,(swap[b]||b)+((q+r)%4)*64]);};
-  P.make(put,ID);const m=P.w>>1;for(let z=-3;z>-12;z--)for(const x of [m,m-(P.w%2?0:1)])put(x,0,z,ID.cobble);for(const z of [-5,-9])for(const x of [m-2,m+2]){put(x,1,z,ID.fence);put(x,2,z,ID.lantern);}for(const [x,z] of [[-3,1],[-3,4],[P.w+2,2]])put(x,1,z,ID.plant);return L;}
+export function starter(i,k){const p=PLOTS[i],P=PLANS.find(q=>q.id===k)||PLANS[[2,0,1,1,2,0][i]],r=i%2?1:3,cs=COS[r],sn=SIN[r],cx=p.x+15.5-(i%2?-1:1)*2,cz=p.z+15.5,L=new Map(),swap=k?{}:{[ID.plaster]:[ID.plaster,ID.blue,ID.ochre,ID.plaster,ID.ochre,ID.plaster][i],[ID.concrete]:i===4?ID.plaster:ID.concrete,[ID.ochre]:i===3?ID.blue:ID.ochre,[ID.slate]:i===1?ID.tile:ID.slate,[ID.brick]:i===3?ID.plaster:ID.brick};
+  const at=(x,z)=>{const a=x+.5-P.w/2,b=z+.5-P.d/2;return [Math.floor(cx+a*cs+b*sn),Math.floor(cz-a*sn+b*cs)];},put=(x,y,z,b,q=0)=>{const [X,Z]=at(x,z);if(X<p.x||Z<p.z||X>=p.x+30||Z>=p.z+30)return;const kk=X+','+y+','+Z;L.delete(kk);if(b)L.set(kk,[X,y+3,Z,(swap[b]||b)+((q+r)%4)*64]);};
+  P.make(put,ID);const m=P.door||P.w>>1;for(let z=-3;z>-12;z--)for(const x of [m,m-(P.w%2?0:1)])put(x,0,z,ID.cobble);for(const z of [-5,-9])for(const x of [m-2,m+2]){put(x,1,z,ID.fence);put(x,2,z,ID.lantern);}for(const [x,z] of [[-3,1],[-3,4],[P.w+2,2]])put(x,1,z,ID.plant);return [...L.values()];}
 
 export class Net{
   constructor(h){this.h=h;this.url=base();this.me=null;this.ws=null;this.on=false;this.seats=[];this.F=new Map();this.homes=new Map();this.chat=[];this.board=[];this.best=[];this.it=-1;this.out=[];this.tP=0;this.last='';this.back=1;this.voice=null;this.tag=document.createElement('div');this.tag.id='names';document.body.append(this.tag);
@@ -66,8 +66,8 @@ export class Net{
     case 'a':if(m[1]==='reset')h.reset(this.name(m[2]),m[3]);break;
     case 'bye':this.gone=m[1]==='elsewhere';if(m[1]==='out')this.end();h.toast(m[1]==='elsewhere'?'Playing on another screen':'Signed out');h.change();break;}}
   /* ---------- my plot ---------- */
-  giveStarter(){const p=PLOTS[this.me.seat],L=[];for(const [x,y,z,v] of starter(this.me.seat))L.push(x-p.x,y,z-p.z,v);this.homes.set(this.me.seat,L);for(let i=0;i<L.length;i+=3600)this.send(['b',L.slice(i,i+3600)]);}
-  again(){this.send(['x']);this.homes.set(this.me.seat,[]);setTimeout(()=>{this.giveStarter();this.h.homes();},300);}
+  giveStarter(k){const p=PLOTS[this.me.seat],L=[];for(const [x,y,z,v] of starter(this.me.seat,k))L.push(x-p.x,y,z-p.z,v);this.homes.set(this.me.seat,L);for(let i=0;i<L.length;i+=3600)this.send(['b',L.slice(i,i+3600)]);}
+  again(k){this.send(['x']);this.homes.set(this.me.seat,[]);setTimeout(()=>{this.giveStarter(k);this.h.homes();},300);}
   edit(x,y,z,v){if(!this.on)return;const p=plotAt(x+.5,z+.5);if(!p||p.i!==this.me.seat)return;const e=[x-p.x,y,z-p.z,v===undefined?-1:v];this.out.push(...e);const L=this.homes.get(p.i);if(L)L.push(...e);}
   may(x,z){const p=plotAt(x+.5,z+.5);return !p||this.on&&p.i===this.me.seat;}
   // everything that stands on the six plots right now: [seat, blocks in map coordinates]

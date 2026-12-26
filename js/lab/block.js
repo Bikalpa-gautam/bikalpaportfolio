@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import {mat,LAYER} from './stage.js?v=18';
-import {natural} from '../world/surface.js?v=18';
+import {mat,LAYER} from './stage.js?v=19';
+import {natural} from '../world/surface.js?v=19';
 // A diorama block: a top surface z=h(x,z) cut out of the ground, with earth layers on its sides.
 // colorAt(x,z,h,slope) returns an sRGB hex for the top. Returns a Group.
 const lin=c=>c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4);

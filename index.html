@@ -18,10 +18,10 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-<script>/* the place that opens first: its picture stands there until the world does */(function(d,m){try{if(location.hash==='#back')m=JSON.parse(sessionStorage.getItem('bg-back')).m;}catch(e){}var f=m==='zurich'||m==='pokhara'?m:'';if(f)d.dataset.first=f;var l=document.createElement('link');l.rel='preload';l.as='image';l.href='assets/ui/'+(f||(innerWidth<=innerHeight*.9?'title-tall':'title'))+'.webp?v=18';document.head.appendChild(l);})(document.documentElement,location.hash.slice(1));</script>
-<link rel="stylesheet" href="css/world.css?v=18">
+<script>/* the place that opens first: its picture stands there until the world does */(function(d,m){try{if(location.hash==='#back')m=JSON.parse(sessionStorage.getItem('bg-back')).m;}catch(e){}var f=m==='zurich'||m==='pokhara'?m:'';if(f)d.dataset.first=f;var l=document.createElement('link');l.rel='preload';l.as='image';l.href='assets/ui/'+(f||(innerWidth<=innerHeight*.9?'title-tall':'title'))+'.webp?v=19';document.head.appendChild(l);})(document.documentElement,location.hash.slice(1));</script>
+<link rel="stylesheet" href="css/world.css?v=19">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
-<script type="module" src="js/world/app.js?v=18"></script>
+<script type="module" src="js/world/app.js?v=19"></script>
 </head>
 <body>
 <canvas id="world" aria-label="Naya Bay, Zürich, Zermatt, the Amazon and Pokhara in 3D"></canvas>
@@ -81,6 +81,8 @@
 <button id="arm-btn" class="pad" aria-label="Tool"></button>
 <button id="hide-btn" class="pad" aria-label="Hide"><svg viewBox="0 0 24 24"><path d="M2.5 12c3-5 6-7 9.500-7s6.500 2 9.500 7c-3 5-6 7-9.500 7s-6.500-2-9.500-7M4 20 20 4"/></svg></button>
 <i id="cross" aria-hidden="true"></i>
+<div id="scope" aria-hidden="true"><svg viewBox="-100 -100 200 200"><path class="hair" d="M-100 0h72M28 0h72M0 28v72M0-100v20"/><path class="fine" d="M-28 0H-3M3 0h25M0 3v25M0-28v25M-7-2.500v5M-14-2.500v5M-21-2.500v5M7-2.500v5M14-2.500v5M21-2.500v5M-2.500 7h5M-2.500 14h5M-2.500 21h5"/><circle r=".9"/></svg></div>
+<button id="scope-btn" class="pad" aria-label="Scope"></button>
 <div id="arms" aria-label="Tools"></div>
 <div id="hunt" role="status" aria-label="Hunt"></div>
 <i id="hurt" aria-hidden="true"></i>
@@ -112,6 +114,7 @@
       <div class="m-time"><button data-now="zurich">Zürich <b id="t-zrh">--:--</b></button><button data-now="pokhara">Pokhara <b id="t-pkr">--:--</b></button></div>
       <button id="full-btn" class="m-full" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="out" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="in" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg><b>Full screen</b></button>
       <div class="m-gfx" role="radiogroup" aria-label="Advanced graphics"><span>Advanced graphics</span><button role="radio" data-gfx="auto" aria-checked="true">Auto</button><button role="radio" data-gfx="light" aria-checked="false">Light</button><button role="radio" data-gfx="high" aria-checked="false">High</button><button role="radio" data-gfx="ultra" aria-checked="false">Ultra</button></div>
+      <button id="aim-btn" class="m-full m-aim" role="switch" aria-checked="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16M12 2v7M12 15v7M2 12h7M15 12h7"/></svg><b>Aim help</b><i></i></button>
     </div>
   </div>
 </nav>

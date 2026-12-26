@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import {GFX,SEASON,SKY,WIND,LAYER,Roads,std,inst,setInst,rnd,pick,ss,fbm,rgb,lin,noise,sway,tiled,mergeSoft,meshH,paint,paint2} from './common.js?v=18';
-import {HAZE} from './haze.js?v=18';
-import {CELL} from './foliage.js?v=18';
-import {spans,over} from './bridges.js?v=18';
+import {GFX,SEASON,SKY,WIND,LAYER,Roads,std,inst,setInst,rnd,pick,ss,fbm,rgb,lin,noise,sway,tiled,mergeSoft,meshH,paint,paint2} from './common.js?v=19';
+import {HAZE} from './haze.js?v=19';
+import {CELL} from './foliage.js?v=19';
+import {spans,over} from './bridges.js?v=19';
 // What the land round the towns needs: far mountains, mist, rocks, banana plants, cattle, and small plants from pictures of leaves.
 
 /* ---------- far mountains ---------- */
@@ -138,8 +138,8 @@ export function crags(map,from=60,o={}){const m=map.groundMat,prev=m.onBeforeCom
 /* ---------- roads that follow the ground across their width ---------- */
 // The plain ribbon knows the ground only along its two edges; where a crest runs along the road the ground came up through the asphalt.
 // Pieces where that happens are laid in several strips.
-export const draped=map=>{const R=new Roads(map);R.add=function(pts,w,c,o={}){const curve=new THREE.CatmullRomCurve3(pts.map(([x,z])=>new THREE.Vector3(x,0,z)),!!o.closed,'centripetal'),L=curve.getLength(),n=Math.max(2,Math.ceil(L/(o.step||2.4))),lift=o.lift??.16,minH=o.minH??-.3,kc=c+(o.sett?'|s':w<3.5?'|p':''),sp=w<3.5?{list:[],ua:0,ub:1}:spans(this.map,curve,L,w);
-    let set=this.sets.get(kc);if(!set){set={pos:[],idx:[],ar:[],path:w<3.5,sett:o.sett};this.sets.set(kc,set);}const P=new THREE.Vector3(),T=new THREE.Vector3(),m=Math.max(2,Math.round(w/(GFX.lite?1.1:.7))),row=(u,k)=>{curve.getPointAt(u,P);curve.getTangentAt(u,T);const b=set.pos.length/3,v=[],dk=over(sp,u);for(let j=0;j<=k;j++){const s=(j/k-.5)*w,x=P.x-T.z*s,z=P.z+T.x*s,y=dk===null?o.on?o.on(x,z):meshH(this.map,x,z):dk-.04;v.push(y);set.pos.push(x,y+lift+(k>1?.06:0),z);set.ar.push(s,w/2);}return {b,v,k,ok:o.on||dk!==null||u>=sp.ua&&u<=sp.ub&&meshH(this.map,P.x,P.z)>minH};},
+export const draped=map=>{const R=new Roads(map);R.add=function(pts,w,c,o={}){const curve=new THREE.CatmullRomCurve3(pts.map(([x,z])=>new THREE.Vector3(x,0,z)),!!o.closed,'centripetal'),L=curve.getLength(),n=Math.max(2,Math.ceil(L/(o.step||2.4))),lift=o.lift??.16,minH=o.minH??-.3,kc=c+(o.sett?'|s':o.flag?'|f':w<3.5?'|p':''),sp=w<3.5?{list:[],ua:0,ub:1}:spans(this.map,curve,L,w);
+    let set=this.sets.get(kc);if(!set){set={pos:[],idx:[],ar:[],path:w<3.5,sett:o.sett||(o.flag?'f':0)};this.sets.set(kc,set);}const P=new THREE.Vector3(),T=new THREE.Vector3(),m=Math.max(2,Math.round(w/(GFX.lite?1.1:.7))),row=(u,k)=>{curve.getPointAt(u,P);curve.getTangentAt(u,T);const b=set.pos.length/3,v=[],dk=over(sp,u);for(let j=0;j<=k;j++){const s=(j/k-.5)*w,x=P.x-T.z*s,z=P.z+T.x*s,y=dk===null?o.on?o.on(x,z):meshH(this.map,x,z):dk-.04;v.push(y);set.pos.push(x,y+lift+(k>1?.06:0),z);set.ar.push(s,w/2);}return {b,v,k,ok:o.on||dk!==null||u>=sp.ua&&u<=sp.ub&&meshH(this.map,P.x,P.z)>minH};},
       bulge=u=>{if(over(sp,u)!==null)return 0;if(o.on)return 1;curve.getPointAt(u,P);curve.getTangentAt(u,T);const y=s=>meshH(this.map,P.x-T.z*s,P.z+T.x*s),a=y(-w/2),e=y(w/2);let d=0;for(let j=1;j<m;j++)d=Math.max(d,y((j/m-.5)*w)-(a+(e-a)*j/m));return d;},join=(A,B)=>{for(let j=0;j<A.k;j++){const a=A.b+j,b=B.b+j;set.idx.push(a,a+1,b,a+1,b+1,b);}};
     const D=[];for(let i=0;i<=n;i++)D.push(Math.max(bulge(i/n),i<n?bulge((i+.5)/n):0));let last=null,lf=false;
     for(let i=0;i<n;i++){const fine=Math.max(D[i],D[i+1])>.07,k=fine?m:1,q=fine?(GFX.lite?2:4):1;let A=last&&lf===fine?last:row(i/n,k);for(let e=1;e<=q;e++){const B=row((i+e/q)/n,k);if(A.ok&&B.ok)join(A,B);A=B;}last=A;lf=fine;}

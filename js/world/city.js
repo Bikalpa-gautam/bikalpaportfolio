@@ -1,8 +1,8 @@
-import {lamplit} from './lamp.js?v=18';
+import {lamplit} from './lamp.js?v=19';
 import * as THREE from 'three';
-import {C,GFX,SEASON,SKY,rbox,mergeSoft,WIND,std,LAYER} from './common.js?v=18';
-import {SURF,SURF_GLSL} from './surface.js?v=18';
-import {palmCrown,leafMaterial,leafTint} from './foliage.js?v=18';
+import {C,GFX,SEASON,SKY,rbox,mergeSoft,WIND,std,LAYER} from './common.js?v=19';
+import {SURF,SURF_GLSL} from './surface.js?v=19';
+import {palmCrown,leafMaterial,leafTint} from './foliage.js?v=19';
 // Modern buildings without a single picture: the walls are worked out in the shader from the size of each block. Behind the glass
 // there are rooms (a ray is followed into a small box behind every window), and after dark some of them have the lights on.
 export const STYLE={plain:0,deco:1,glass:2,condo:3,shop:4,punched:5};
@@ -37,7 +37,7 @@ export function cityMat(round=0){const m=new THREE.MeshStandardMaterial({color:0
       vSz=vec2(w,sc.y);mat3 rm=mat3(instanceMatrix[0].xyz/sc.x,instanceMatrix[1].xyz/sc.y,instanceMatrix[2].xyz/sc.z);vec4 wp0=modelMatrix*instanceMatrix*vec4(position,1.);vWp=wp0.xyz;vec3 v=normalize(wp0.xyz-cameraPosition)*rm;vRd=vec3(dot(v,tU),v.y,-dot(v,n))*distance(wp0.xyz,cameraPosition);vec3 sl=uSun*rm;vSn=vec3(dot(sl,tU),sl.y,-dot(sl,n));vTv=(viewMatrix*vec4(rm*tU,0.)).xyz;}`);
     s.fragmentShader=`flat varying vec4 vS;varying vec2 vM;varying vec3 vRd,vSn,vTv,vWp;varying float vTop;flat varying vec2 vSz;uniform float uK,uT,uWet;uniform vec3 uSkT,uSkH;float gSun=1.,gGl=0.,gRo=.88,gMe=0.;vec3 gN=vec3(0.,0.,-1.);\n`+SURF_GLSL+FRAG+s.fragmentShader
     .replace('#include <color_fragment>',`#include <color_fragment>
-      vec3 emc=vec3(0.),refl=vec3(0.);float sty=floor(vS.x+.5),seed=vS.w;vec3 base=diffuseColor.rgb;float dist=length(vRd),near=1.-smoothstep(${GFX.lite?'30.,110.':'90.,420.'},dist);
+      vec3 emc=vec3(0.),refl=vec3(0.);float sty=floor(vS.x+.5),seed=vS.w,gm=clamp((vS.x-sty)*2.5,0.,1.);vec3 base=diffuseColor.rgb;float dist=length(vRd),near=1.-smoothstep(${GFX.lite?'30.,110.':'90.,420.'},dist);
       if(vTop<.5){vec3 rd=vRd/dist;
         // what the wall is made of
         float pk=fract(seed*.731+.13);int mat=sty<.5?5:sty>4.5?(pk<.52?3:pk<.74?4:2):sty>2.5&&sty<3.5?(pk<.35?5:2):sty>1.5&&sty<2.5?5:2;float sp=mat==3?1.7:mat==4?2.3:mat==5?2.6:2.8;
@@ -45,7 +45,12 @@ export function cityMat(round=0){const m=new THREE.MeshStandardMaterial({color:0
           if(mat==3)wall=mix(a*vec3(.92,.96,1.),a*base*1.6,.45)*(.8+.5*pk);else if(mat==4)wall=mix(a*1.05,a*base*2.2,.4);else{a=mix(vec3(dot(a,vec3(.3333))),a,.3);wall=base*mix(vec3(1.),clamp(a,.45,1.45),.62*near);}}
           else if(mat==3)wall=mix(vec3(.18,.09,.052),vec3(.19,.09,.05)*base*1.6,.45)*(.8+.5*pk);else if(mat==4)wall=mix(vec3(.33,.28,.23),vec3(.33,.28,.23)*base*2.2,.4);
         // years of weather: darker at the foot and under ledges, streaks where water runs
-        float big=texture(uSC,vec3(vM*vec2(.031,.012)+seed,1.)).g/uSM[1].g,st=texture(uSC,vec3(vM*vec2(.21,.017)+seed*.7,1.)).g/uSM[1].g;wall*=.84+.16*clamp(big,.4,1.6);wall*=mix(1.,clamp(st,.55,1.12),.22*near);wall*=mix(.72,1.,smoothstep(.0,1.5,vM.y+.4*big));
+        float big=texture(uSC,vec3(vM*vec2(.031,.012)+seed,1.)).g/uSM[1].g,st=texture(uSC,vec3(vM*vec2(.21,.017)+seed*.7,1.)).g/uSM[1].g;wall*=mix(1.,.84+.16*clamp(big,.4,1.6),.2+.8*gm);wall*=mix(1.,clamp(st,.55,1.12),(.03+.42*gm)*near);wall*=mix(.93-.4*gm,1.,smoothstep(.0,1.1+1.2*gm,vM.y+.4*big));
+        // only where nobody has painted for years: plaster fallen off the bricks, green damp, pictures sprayed on the wall
+        vec4 tag=vec4(0.);if(gm>.5&&near>.02){float hl=texture(uSC,vec3(vM*.083+seed*1.7,1.)).r/uSM[1].r+.35*(big-1.)+.25*smoothstep(2.,.0,vM.y);if(mat!=3){float k=smoothstep(1.24,1.27,hl);wall=mix(wall,sfA(vM/1.7,3)*vec3(.95,.85,.8),k);wall*=1.-.45*smoothstep(1.17,1.24,hl)*(1.-k);wn=mix(wn,sfN(vM/1.7,3),k);}
+          wall=mix(wall,vec3(.055,.07,.04),.55*smoothstep(1.3,.0,vM.y+.8*(1.-big))*smoothstep(.7,1.2,st));
+          if(vM.y>.35&&vM.y<2.7&&sty>.5){float w_=3.4,ci=floor(vM.x/w_),e0=hh(vec2(ci,seed+4.)),e1=fract(e0*17.3),e2=fract(e0*91.7);if(e0<.62){vec2 p=vec2((fract(vM.x/w_)-.5)*w_,vM.y-1.45);p+=.10*vec2(sin(p.y*5.+e1*9.),sin(p.x*4.+e2*9.));float d=1e3;for(int i=0;i<4;i++){float f=float(i),r=.34+.12*fract(e1*7.+f*.37);d=min(d,length((p-vec2(-1.05+f*.7,.14*sin(f*2.1+e2*20.)))*vec2(1.,.72+.3*fract(e2*5.+f*.61)))-r);}
+            vec3 A_=.55+.45*cos(6.2832*(e1+vec3(0.,.33,.67))),B_=.55+.45*cos(6.2832*(e2+vec3(0.,.33,.67)));float a_=fwidth(d)+.01,wear=smoothstep(.55,.9,st);vec3 g_=mix(A_,B_,clamp(p.y+.5,0.,1.))*.55;g_=mix(g_,vec3(.8),smoothstep(.05,.0,abs(d+.14))*step(.0,p.y)*.7);tag=vec4(mix(g_,vec3(.03),1.-smoothstep(.055-a_,.055+a_,abs(d))),(1.-smoothstep(.05-a_,.05+a_,d))*wear*near);wall=mix(wall,tag.rgb,tag.a);}}}
         vec2 slope=wn.xy*near*(mat==2?.55:mat==5?.7:1.1);gRo=mix(.9,.5+.5*wn.z,near);vec3 col=wall;if(sty>1.5&&sty<2.5)col=wall*.22+.035;vec2 sh2=normalize(vSn.xz+1e-4);float lwS=1.-smoothstep(.04,.42,abs(vSn.y));
         if(sty>.5){float fh=vS.y,bw=vS.z;float nx=max(1.,floor(vSz.x/bw+.4)),ny=max(1.,floor(vSz.y/fh+.4));bw=vSz.x/nx;fh=vSz.y/ny;vec2 cs=vec2(bw,fh),g=vM/cs,c=floor(g),f=fract(g),pm=f*cs;float px=max(fwidth(g.x),fwidth(g.y)),flat_=smoothstep(.05,.18,px);float r=hh(c+seed*3.1),r2=fract(r*17.31);
           vec4 b=sty<1.5?vec4(-.01,.27,1.01,.84):sty<2.5?vec4(.02,.02,.98,.985):sty<3.5?vec4(.05,.03,.95,.86):sty<4.5?vec4(.04,.115,.96,.77):vec4(.24,.24,.76,.8);float dp=sty<1.5?.2:sty<2.5?.0:sty<3.5?.3:sty<4.5?.42:.2;
@@ -55,6 +60,8 @@ export function cityMat(round=0){const m=new THREE.MeshStandardMaterial({color:0
           if(sty>2.5&&sty<3.5||sty>4.5)col*=1.-.22*smoothstep(.02,.0,min(pm.y,fh-pm.y))*(1.-flat_);
           if(sty>3.5&&sty<4.5){vec3 fa=mix(vec3(.07,.1,.12),mix(vec3(.24,.06,.05),mix(vec3(.05,.13,.1),vec3(.3,.27,.21),step(.5,fract(seed*5.7))),step(.33,fract(seed*3.3))),step(.25,fract(seed*7.9)));fa=mix(fa,base*.8,step(.8,fract(seed*2.3)));float up=smoothstep(.785,.79,f.y);col=mix(col*.9,fa*(.8+.3*big),up*step(f.y,.975));col*=1.-.55*smoothstep(.05,.0,abs(f.y-.785)*fh)*(1.-flat_);col=mix(col,col*.62,step(f.y,.1));gRo=mix(gRo,.55,up);}
           float in_=smoothstep(R.x-aa.x,R.x+aa.x,pm.x)*smoothstep(R.z+aa.x,R.z-aa.x,pm.x)*smoothstep(R.y-aa.y,R.y+aa.y,pm.y)*smoothstep(R.w+aa.y,R.w-aa.y,pm.y);
+          // in the old quarter most shops have been shut for good
+          if(gm>.5&&sty>3.5&&sty<4.5&&r<.72){float v=fract(vM.y/.085),am=1.-smoothstep(.2,.7,fwidth(vM.y/.085));vec3 sc_=mix(vec3(.20,.21,.215),vec3(.13,.17,.20),step(.5,r2))*(1.-.35*am*step(.72,v));sc_=mix(sc_,vec3(.17,.075,.035),smoothstep(1.05,1.4,big*.6+st*.5));sc_=mix(sc_,tag.rgb,tag.a);col=mix(col,sc_,in_);slope=mix(slope,vec2(0.,cos(v*6.2832)*.4*am),in_);in_=0.;}
           vec3 S=vSn;float sz=max(-S.z,.02);
           // the sill catches light, and throws a shadow
           if(sty>4.5||sty>2.5&&sty<3.5){vec2 q=vec2(max(max(R.x-.07-pm.x,pm.x-R.z-.07),0.),pm.y-R.y);float sl=(1.-smoothstep(.0,aa.x*1.5,q.x))*smoothstep(-.11-aa.y,-.11+aa.y,q.y)*smoothstep(aa.y,-aa.y,q.y);vec3 sc=mix(vec3(.42,.4,.36),wall*1.1,step(.6,pk));col=mix(col,sc,sl*(1.-flat_*.5));if(S.z<0.){float dr=.09*S.y/sz;float sh=(1.-smoothstep(.0,.05,max(max(R.x-.07-pm.x-0.,pm.x-R.z-.07),0.)))*smoothstep(-.11-dr-.03,-.11-dr+.01,q.y)*(1.-smoothstep(-.115,-.105,q.y));gSun*=1.-sh*.85*(1.-flat_);}col*=1.-.2*smoothstep(.35,.0,-q.y-.11)*step(q.y,-.11)*(1.-smoothstep(0.,.2,q.x))*(1.-flat_);}
@@ -100,7 +107,7 @@ export const cityNight=k=>{U.k.value=k;};
 export class Kit{constructor(){this.L=new Map();this.B=[];}
   put(kind,o){let a=this.L.get(kind);if(!a)this.L.set(kind,a=[]);a.push(o);return o;}
   // a block of building: centre, size, turn, colour, style, floor height, bay width
-  wall(x,y,z,w,h,d,ry,c,st=0,fh=3.4,bw=3,shape='box'){return this.put('wall_'+shape,{x,y:y+h/2,z,sx:w,sy:h,sz:d,ry,c,s:[st,fh,bw,Math.abs(Math.sin(x*3.7+z*1.3))*90]});}
+  wall(x,y,z,w,h,d,ry,c,st=0,fh=3.4,bw=3,shape='box'){return this.put('wall_'+shape,{x,y:y+h/2,z,sx:w,sy:h,sz:d,ry,c,s:[st+.4*(this.grime?this.grime(x,z):0),fh,bw,Math.abs(Math.sin(x*3.7+z*1.3))*90]});}
   box(x,y,z,w,h,d,ry,c,kind='box'){if(h>=.3&&Math.min(w,d)>=.25)this.B.push([x,z,w/2,d/2,ry||0,y,y+h]);return this.put(kind,{x,y:y+h/2,z,sx:w,sy:h,sz:d,ry,c});}
   build(scene,night,size=2600){const unit={box:()=>new THREE.BoxGeometry(1,1,1),soft:()=>rbox(1,1,1,.06,2),cyl:()=>new THREE.CylinderGeometry(.5,.5,1,GFX.lite?18:36),round:()=>roundBox(),hex:()=>new THREE.CylinderGeometry(.5,.5,1,6),tube:()=>new THREE.CylinderGeometry(.5,.5,1,8),ball:()=>new THREE.SphereGeometry(.5,14,10)},mats={};const neon=new THREE.MeshBasicMaterial({color:0xffffff,toneMapped:true}),nc=new THREE.Color();
     const out=[];for(const [kind,list] of this.L){const [k,shape]=kind.split('_'),geo=unit[shape||(unit[k]?k:'box')](),W=k==='wall',Z=GROUND[k];let mat;if(Z)mat=mats[k]??=std('#ffffff',{roughness:.92,surf:LAYER[Z[0]],span:Z[1],grain:Z[2],bump:Z[3],joint:Z[4]});else if(W)mat=mats[shape]??=cityMat(shape==='box'?0:shape==='round'?2:1);else if(k==='steel'||k==='rib')mat=mats[k]??=std('#ffffff',{roughness:.55,steel:k==='rib'?2:1});else if(k==='neon')mat=neon;else if(k==='metal')mat=mats.metal??=std('#ffffff',{roughness:.3,metalness:.6,flatShading:false});else mat=mats[k==='box'?'std':'smooth']??=std('#ffffff',{flatShading:k==='box',roughness:k==='box'?.82:.6,grain:k==='box'?.6:.3,bump:k==='box'?.8:.3});

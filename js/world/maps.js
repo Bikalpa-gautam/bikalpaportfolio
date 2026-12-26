@@ -1,13 +1,14 @@
 import * as THREE from 'three';
-import {trafficParts,TRAFFIC,COLOURS} from './cars.js?v=18';
-import {COARSE,mergeSoft,rbox,hipRoof,tiled,std,rnd,reseed,pick,ss,mix,hash,fbm,ridge,ellipse,polyDist,lineDist,nearAny,inst,setInst,add,merge,plant,terrainMesh,meshH,waterMesh,Roads,traffic,trees,clouds,stars,houses,bunting,smoke,birds,sway,hullGeo,SEASON,weathered,ranges,mist,lamps,walkers,paint,paint2,shade,field,WIND} from './common.js?v=18';
-import {lanes,laneList,oldTown} from './town.js?v=18';
-import {quayLevel,quayWalls} from './quay.js?v=18';
-import {bridges} from './bridges.js?v=18';
-import {fuse as bake,herd,boulders,bananas,cards,bushGeo,rockGeo,crags,draped,alpine} from './nature.js?v=18';
-import {ashlar,lime,concrete,boards,brick,rubble,copper,gold,iron,paint as coat,pane,flags,arches,stoneBridge,coach,steamer,dinghy,cascade,foam,sprayMat} from './landmarks.js?v=18';
-import {leafMaterial,leafTint} from './foliage.js?v=18';
-import {LAYER,GFX} from './common.js?v=18';
+import {trafficParts,TRAFFIC,COLOURS} from './cars.js?v=19';
+import {COARSE,mergeSoft,rbox,hipRoof,tiled,std,rnd,reseed,pick,ss,mix,hash,fbm,ridge,ellipse,polyDist,lineDist,nearAny,inst,setInst,add,merge,plant,terrainMesh,meshH,waterMesh,Roads,traffic,trees,clouds,stars,houses,bunting,smoke,birds,sway,hullGeo,SEASON,weathered,ranges,mist,lamps,walkers,paint,paint2,shade,field,WIND} from './common.js?v=19';
+import {lanes,laneList,oldTown} from './town.js?v=19';
+import {quayLevel,quayWalls} from './quay.js?v=19';
+import {LANES,middle,pokhara,pavements} from './lakeside.js?v=19';
+import {bridges} from './bridges.js?v=19';
+import {fuse as bake,herd,boulders,bananas,cards,bushGeo,rockGeo,crags,draped,alpine} from './nature.js?v=19';
+import {ashlar,lime,concrete,boards,brick,rubble,copper,gold,iron,paint as coat,pane,flags,arches,stoneBridge,coach,steamer,dinghy,cascade,foam,sprayMat} from './landmarks.js?v=19';
+import {leafMaterial,leafTint} from './foliage.js?v=19';
+import {LAYER,GFX} from './common.js?v=19';
 // the big buildings of the town that is being built; walls.js makes them solid
 let MASS=[];const mass=(g,step)=>{if(step)g.userData.step=step;MASS.push(g);return g;};
 
@@ -525,35 +526,34 @@ export const POKHARA={
     for(const t of [sar,pag,abct,ridgeT])roads.add(t,2,TRAIL,{step:2});
     const V=[[-40,-170],[-250,-420],[680,30],[-300,330],[-150,-300],[520,-380],[100,260],[880,-200]];
     const country=roadNet(this,roads,[[440,0],...V.filter(([x,z])=>z>-350),[640,-14],[-60,-125]],3.6,ROAD,.15);
+    const mids=roads.curves.map(middle),inner=[1,2].map(i=>mids[i].filter(([x])=>x<274&&x>(i<2?185:178))),walk=LANES.map(p=>roads.add(p,3.4,'#9a958b',{flag:1,lift:.1})),street=ctx.bazaar=pavements(this,roads,mids[0],inner);
     roads.build(scene);bridges(scene,ctx,this,roads);
     const rc=cv=>roads.curves.find(c=>c.curve===cv);
     ctx.surf=roads.grid();ctx.roads=roads;
     ctx.cars.push({k:'bus',list:traffic(scene,upd,this,roads.curves.slice(0,9),16,[{geo:wheels(1.1,[2.6,-2.5],.5,.5),y:.5,colors:['#1d2027']},{geo:rbox(2.4,2.5,8,.22,GFX.lite?1:2),y:1.75,o:{flatShading:false,roughness:.42,surf:-1},colors:['#e94b3c','#2f6fb3','#f2c84b','#3a9a6a','#f08a3c','#9b59b6','#e8a0a0','#3fb0c9']},{geo:mergeSoft([new THREE.BoxGeometry(2.45,.75,7.2),new THREE.BoxGeometry(1.9,.9,8.04).translate(0,.02,0)]),y:2.25,colors:['#1a2027'],o:{roughness:.1,surf:-1}},{geo:mergeSoft([-2.9,-1.75,-.6,.55,1.7,2.85].map(z=>new THREE.BoxGeometry(2.5,.78,.12).translate(0,0,z))),y:2.25,flat:1,colors:['#d9d2c2']},{geo:new THREE.BoxGeometry(2.48,.35,8.05),y:1.3,colors:['#f4efe6','#f2c84b','#f4efe6']},{geo:new THREE.BoxGeometry(2,.4,5),y:3.2,colors:['#6b5440','#3b3330']}],{speed:8,night,lights:[8,2.1,1.1],honk:ctx.honk,stop:14}),colors:['#e94b3c','#2f6fb3','#f2c84b','#3a9a6a','#f08a3c','#9b59b6','#e8a0a0','#3fb0c9']});
     ctx.cars.push({k:'car',list:traffic(scene,upd,this,[...roads.curves.slice(0,9),...country.map(rc)],22,carParts(COLOURS),{speed:10,night,honk:ctx.honk}),colors:COLOURS});
     lamps(scene,night,roads.curves.slice(0,9),this,24);
-    ctx.people=walkers(scene,upd,this,roads.curves.slice(0,13),90,['#d9453a','#f2c84b','#2f6fb3','#e98b8b','#3a9a6a','#f4efe6','#9b59b6','#f08a3c']);
+    ctx.people=walkers(scene,upd,this,[...roads.curves.slice(0,13),...[0,0,1,1,2].map(i=>roads.curves[i]),...walk.map(cv=>({...rc(cv),w:.4}))],150,['#d9453a','#f2c84b','#2f6fb3','#e98b8b','#3a9a6a','#f4efe6','#9b59b6','#f08a3c']);
     /* ---------- trees ---------- */
+    reseed(COARSE?1169940575:1469662394);
     ctx.trees=trees(scene,this,3900,(x,z,h,sl)=>{
       if(h<1.6||h>190||sl>1.25)return null;if(Math.hypot((x-185)*.8,z-50)<60&&rnd()<.6)return null;if(Math.hypot((x-340)*.75,z-40)<190&&rnd()<.86)return null;
       if(PTERR(x,z)>.3&&rnd()<.94)return null;if(Math.hypot(x+40,z+880)<160)return null;if(lineDist(x,z,lakeside)<5)return null;
       const forest=fbm(x*.012+3,z*.012);if(forest<.46&&rnd()<.8)return null;
       if(h<60&&forest<.5&&rnd()<.2)return {c:pick(['#7fbf52','#93c95a']),s:.7,squash:1.5};
       return h>90?{pine:true,c:pick(['#2f5a3e','#3c6a47','#4c7a55']),s:1.1}:{c:pick(['#3f8a3d','#2f7a37','#56a044','#4a9440','#6aa84a']),s:1.1};
-    });
+    },street.tree.map(([x,z],i)=>({x,z,c:['#4f8a3c','#447d38','#5f9a45'][i%3],s:.78+(i*7%5)*.05,fixed:1,up:1.6+(i%3)*.25})));
     /* ---------- houses ---------- */
     const list=[];
-    for(let k=0;k<2600&&list.length<140;k++){const x=140+rnd()*100,z=-40+rnd()*170,h=this.height(x,z);
-      if(h<1.5||pLake(x,z)<1.32||Math.hypot(x-172,z-52)<16||Math.hypot(x-160,z-40)<9||lineDist(x,z,lakeside)<5.5||lineDist(x,z,east1)<5||lineDist(x,z,east2)<5)continue;if(list.some(b=>Math.hypot(b.x-x,b.z-z)<5.6))continue;list.push(nepali(x,z,3+rnd()*2));}
-    for(let k=0;k<6000&&list.length<470;k++){const x=360+rnd()*240,z=-200+rnd()*420,h=this.height(x,z);
-      if(h<3||Math.abs(x-seti(z))<20||(Math.abs(z+70)<22&&x>340&&x<590))continue;if(streets.some(s=>lineDist(x,z,s)<5)||lineDist(x,z,east1)<5||lineDist(x,z,east2)<5)continue;
-      if(list.some(b=>Math.hypot(b.x-x,b.z-z)<6))continue;list.push(nepali(x,z,3+rnd()*2));}
-    for(let k=0;k<900&&list.length<520;k++){const a=rnd()*6.28,d=24+rnd()*40,x=BINDHYA[0]+Math.cos(a)*d,z=BINDHYA[1]+Math.sin(a)*d;if(Math.abs(x-seti(z))<18||this.height(x,z)<2)continue;if(list.some(b=>Math.hypot(b.x-x,b.z-z)<6))continue;list.push(nepali(x,z,3+rnd()*1.6));}
+    const town=pokhara(this,{roads,main:mids[0],ways:inner,streets:[...mids.slice(3,8),...[1,2].map(i=>mids[i].filter(([x])=>x>352&&x<606))],lake:pLake,seti,avoid:[[172,52,12],[160,40,7],[440,-40,9],[520,103,8],[470,-120,8],[300,170,8],[600,-60,7],[...BINDHYA,18],[470,-46,18]]});
+    for(let k=0;k<900&&list.length<50;k++){const a=rnd()*6.28,d=24+rnd()*40,x=BINDHYA[0]+Math.cos(a)*d,z=BINDHYA[1]+Math.sin(a)*d;if(Math.abs(x-seti(z))<18||this.height(x,z)<2)continue;if(list.some(b=>Math.hypot(b.x-x,b.z-z)<6))continue;list.push(nepali(x,z,3+rnd()*1.6));}
+    reseed(COARSE?547139066:1363540349);
     const chim=[];
     V.forEach(([x,z])=>{village(this,list,x,z,12,40,nepali);chim.push([x,this.height(x,z)+6,z]);});
     village(this,list,-40,-880,7,22,(x,z,w)=>({x,z,w,d:w*1.3,h:3,ry:rnd()*6,type:'gable',body:'#e9e2d6',roof:pick(['#3f6fb5','#2f8a6a','#c2553e'])}));
     // tea houses along the trails
     for(const [x,z] of [[-226,-500],[-180,-560],[-150,-640],[-110,-720],[-80,-800],[-110,-200],[-170,-290],[14,-98]]){const a=Math.atan2(5,1)+rnd();list.push({x:x+Math.cos(a)*7,z:z+Math.sin(a)*7,w:4.2,d:6,h:3.4,ry:rnd()*6,type:'gable',body:pick(['#efe8dc','#f4efe6','#e9dcc8']),roof:pick(['#3f6fb5','#2f8a6a','#c2553e','#4f6fa8'])});}
-    offRoad(list,roads);houses(scene,this,list,night,col);smoke(scene,upd,chim);
+    offRoad(list,roads);list.push(...town);houses(scene,this,list,night,col);smoke(scene,upd,chim);for(const r of ctx.trees.rec)if(!street.tree.some(([x,z])=>Math.hypot(x-r.x,z-r.z)<.1)&&(town.some(o=>Math.hypot(o.x-r.x,o.z-r.z)<Math.max(o.w,o.d)*.62+.8)||r.x>135&&r.x<250&&r.z>-60&&r.z<160&&!roads.clear(r.x,r.z,.3,2.2)))ctx.trees.remove(r);
     herd(scene,upd,this,[[-320,300,40],[60,250,30],[640,20,30],[720,100,40]],30,['#3b3330','#2e2a28','#8a5a3c','#f4f2ec'],{herds:ctx.herds});
     herd(scene,upd,this,[[-150,-300,30],[-40,-170,24],[520,-380,30]],24,['#f4f2ec','#8a5a3c','#3b3330','#c9b18f'],{scale:.55});
     /* ---------- home ---------- */
