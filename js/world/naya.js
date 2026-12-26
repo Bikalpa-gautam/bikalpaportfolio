@@ -1,11 +1,11 @@
 import * as THREE from 'three';
-import {std,rnd,reseed,pick,ss,mix,fbm,ridge,ellipse,inst,add,bake,rbox,mergeSoft,terrainMesh,meshH,waterMesh,Roads,Solids,traffic,trees,clouds,stars,birds,ranges,lamps,walkers,boulders,paint,paint2,shade,WIND,GFX,COARSE,hullGeo,glow,crownGeo,C} from './common.js?v=20';
-import {Kit,palms} from './city.js?v=20';
-import {SURF,SURF_GLSL} from './surface.js?v=20';
-import {tuftGeo,leafMaterial,leafTint,trunk} from './foliage.js?v=20';
-import {streetLife,trafficLights,lightState,lampPosts,cafe,spread} from './street.js?v=20';
-import {trafficParts,TRAFFIC,COLOURS} from './cars.js?v=20';
-import {crew,stranger} from './human.js?v=20';
+import {std,rnd,reseed,pick,ss,mix,fbm,ridge,ellipse,inst,add,bake,rbox,mergeSoft,terrainMesh,meshH,waterMesh,Roads,Solids,traffic,trees,clouds,stars,birds,ranges,lamps,walkers,boulders,paint,paint2,shade,WIND,GFX,COARSE,hullGeo,glow,crownGeo,C} from './common.js?v=21';
+import {Kit,palms} from './city.js?v=21';
+import {SURF,SURF_GLSL} from './surface.js?v=21';
+import {tuftGeo,leafMaterial,leafTint,trunk} from './foliage.js?v=21';
+import {streetLife,trafficLights,lightState,lampPosts,cafe,spread} from './street.js?v=21';
+import {trafficParts,TRAFFIC,COLOURS} from './cars.js?v=21';
+import {crew,stranger} from './human.js?v=21';
 // Naya Bay: an island city of our own. Beach boulevard, glass towers, a harbour, an airstrip across the bridge, green cliffs in the
 // north, and in the south a quiet street where six friends live next door to each other.
 const LV=3.2,SIDE=3.42,XS=[-180,-110,-40,30,100,170],ZS=[-320,-250,-180,-110,-40,30,100,170,240];

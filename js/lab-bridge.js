@@ -1,6 +1,6 @@
 // A light footbridge under a walker: steady-state single-mode response, D = 1/√((1−r²)² + (2ζr)²), r = f_step / f₁.
 import * as THREE from 'three';
-import {stage,mesh,smooth,concrete,boards,ACC,CREAM,bindRange} from './lab/stage.js?v=20';
+import {stage,mesh,smooth,concrete,boards,ACC,CREAM,bindRange} from './lab/stage.js?v=21';
 export function mount(reduced){
   const $=s=>document.querySelector(s);
   const st=stage('bridge',$('#bridge-lab .scene'),{target:[0,3.4,0],dist:29,az:.4,el:.15,shiftX:.18,narrow:1.55,shiftN:.2});if(!st)return false;

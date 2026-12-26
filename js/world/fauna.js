@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import {meshH,ss,mix,GFX,inst,setInst} from './common.js?v=20';
-import {loadBeasts,tame,Beast,Snake,coat} from './beast.js?v=20';
+import {meshH,ss,mix,GFX,inst,setInst} from './common.js?v=21';
+import {loadBeasts,tame,Beast,Snake,coat} from './beast.js?v=21';
 // Who lives in the rainforest. Animals appear out of sight where they belong (bank, water, forest floor, ruins), go about
 // their day, and notice people the way animals do: by noise, by movement, by coming too close.
 const R=Math.random,TAU=6.2832,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),P3=new THREE.Vector3(),D3=new THREE.Vector3(),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));

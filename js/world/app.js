@@ -1,42 +1,42 @@
-import {solidify,stones,dodge,low} from './walls.js?v=20';
+import {solidify,stones,dodge,low} from './walls.js?v=21';
 import * as THREE from 'three';
-import {MAPS as OLD,LOCAL} from './maps.js?v=20';
-import {NAYA,PLOTS,plotAt} from './naya.js?v=20';
-import {ZERMATT} from './zermatt.js?v=20';
-import {AMAZON} from './amazon.js?v=20';
-import {Loot} from './loot.js?v=20';
-import {Bodies} from './bodies.js?v=20';
-import {Survive,ARMS} from './survive.js?v=20';
-import {Hunt} from './hunt.js?v=20';
-import {Skiing} from './ski.js?v=20';
-import {Player} from './player.js?v=20';
-import {WORK} from './content.js?v=20';
-import {lampsOff} from './lamp.js?v=20';
-import {GFX,setGFX,EYE,noise,WIND,SKY,SEASON,ss,mix,field,meshH} from './common.js?v=20';
-import {post,LOOKS} from './post.js?v=20';
-import {skyMaterial,envMaterial,cloudscape,skyAt as skyOf} from './sky.js?v=20';
-import {loadSurfaces} from './surface.js?v=20';
-import {haze,HAZE} from './haze.js?v=20';
-import {loadLeaves,HERO} from './foliage.js?v=20';
-import {weather,xmas,winter} from './weather.js?v=20';
-import {sound} from './audio.js?v=20';
-import {Fleet,model} from './vehicles.js?v=20';
-import {Puffs} from './fx.js?v=20';
-import {furnish} from './extras.js?v=20';
-import {details} from './details.js?v=20';
-import {Builder,PALETTE,PLANS,BL,ID} from './build.js?v=20';
-import {eth} from './eth.js?v=20';
-import {UG} from './voxel.js?v=20';
-import {Play,RACES,progress,save as keep,time} from './play.js?v=20';
-import {piste} from './maps.js?v=20';
-import {ICON,STAMP,icon} from './icons.js?v=20';
-import {mountGate} from './gate.js?v=20';
-import {people} from './people.js?v=20';
-import {loadPeople,staff,stranger} from './human.js?v=20';
-import {mountBot} from '../bot.js?v=20';
-import {Action,JOBS} from './action.js?v=20';
-import {Phone} from './phone.js?v=20';
-import {Net,lookOf,poseOf} from './net.js?v=20';
+import {MAPS as OLD,LOCAL} from './maps.js?v=21';
+import {NAYA,PLOTS,plotAt} from './naya.js?v=21';
+import {ZERMATT} from './zermatt.js?v=21';
+import {AMAZON} from './amazon.js?v=21';
+import {Loot} from './loot.js?v=21';
+import {Bodies} from './bodies.js?v=21';
+import {Survive,ARMS} from './survive.js?v=21';
+import {Hunt} from './hunt.js?v=21';
+import {Skiing} from './ski.js?v=21';
+import {Player} from './player.js?v=21';
+import {WORK} from './content.js?v=21';
+import {lampsOff} from './lamp.js?v=21';
+import {GFX,setGFX,EYE,noise,WIND,SKY,SEASON,ss,mix,field,meshH} from './common.js?v=21';
+import {post,LOOKS} from './post.js?v=21';
+import {skyMaterial,envMaterial,cloudscape,skyAt as skyOf} from './sky.js?v=21';
+import {loadSurfaces} from './surface.js?v=21';
+import {haze,HAZE} from './haze.js?v=21';
+import {loadLeaves,HERO} from './foliage.js?v=21';
+import {weather,xmas,winter} from './weather.js?v=21';
+import {sound} from './audio.js?v=21';
+import {Fleet,model} from './vehicles.js?v=21';
+import {Puffs} from './fx.js?v=21';
+import {furnish} from './extras.js?v=21';
+import {details} from './details.js?v=21';
+import {Builder,PALETTE,PLANS,BL,ID} from './build.js?v=21';
+import {eth} from './eth.js?v=21';
+import {UG} from './voxel.js?v=21';
+import {Play,RACES,progress,save as keep,time} from './play.js?v=21';
+import {piste} from './maps.js?v=21';
+import {ICON,STAMP,icon} from './icons.js?v=21';
+import {mountGate} from './gate.js?v=21';
+import {people} from './people.js?v=21';
+import {loadPeople,staff,stranger} from './human.js?v=21';
+import {mountBot} from '../bot.js?v=21';
+import {Action,JOBS} from './action.js?v=21';
+import {Phone} from './phone.js?v=21';
+import {Net,lookOf,poseOf} from './net.js?v=21';
 
 const MAPS={naya:NAYA,alps:ZERMATT,amazon:AMAZON,...OLD};
 const $=s=>document.querySelector(s);
@@ -261,7 +261,7 @@ function goNear([x,z]){leave();let px=x,pz=z;for(let k=0;k<80;k++){const a=k*2.4
 const menu=$('#menu');
 function syncUi(){const free_=()=>{if(uiOpen&&!builder.on&&document.pointerLockElement)document.exitPointerLock();};setTimeout(free_,0);uiOpen=menu.classList.contains('on')||$('#panel').classList.contains('on')||atlas.classList.contains('on')||$('#passport').classList.contains('on')||$('#blocks').classList.contains('on')||photo.on;}
 // pictures of the places: fetched once somebody is in the world, or opens the menu
-let picsIn=false;function pics(){if(picsIn)return;picsIn=true;for(const e of document.querySelectorAll('[data-pic]')){const u=`assets/ui/${e.dataset.pic}.webp?v=20`,m=new Image();m.onload=()=>{e.style.backgroundImage=`url(${u})`;e.classList.add('in');};m.src=u;}}
+let picsIn=false;function pics(){if(picsIn)return;picsIn=true;for(const e of document.querySelectorAll('[data-pic]')){const u=`assets/ui/${e.dataset.pic}.webp?v=21`,m=new Image();m.onload=()=>{e.style.backgroundImage=`url(${u})`;e.classList.add('in');};m.src=u;}}
 function here(){for(const w of document.querySelectorAll('.world')){const on=map&&w.dataset.w===map.id;w.classList.toggle('on',on);if(on)w.append($('#m-goto'));}}
 let tickEl=null;menu.addEventListener('pointerover',e=>{const a=e.target.closest('a,button');if(a!==tickEl){tickEl=a;if(a&&e.pointerType==='mouse')sfx.tick();}});menu.addEventListener('click',e=>{if(e.target.closest('a,button'))sfx.beep(true);});
 function toggleMenu(on=!menu.classList.contains('on')){if(on){pics();here();if(!menu.classList.contains('on'))sfx.beep(false);}menu.classList.toggle('on',on);document.body.classList.toggle('menu-on',on);$('#menu-btn').setAttribute('aria-expanded',on);$('#menu-btn span').textContent=on?'Close':'Menu';syncUi();}
@@ -318,7 +318,7 @@ function routeMap(from,to,dur){
     if(u<1&&$('#travel').classList.contains('on'))requestAnimationFrame(draw);})();
 }
 function travel(id,after){
-  leave();{const e=$('#travel-pic'),m=new Image(),u=`assets/ui/${id}.webp?v=20`;e.classList.remove('in');m.onload=()=>{e.style.backgroundImage=`url(${u})`;e.classList.add('in');};m.src=u;}  const t=$('#travel');$('#travel-from').textContent=map.name;$('#travel-to').textContent=MAPS[id].name;$('#travel-km').textContent=Math.round(hav([...LL[map.id]].reverse(),[...LL[id]].reverse())).toLocaleString('en').replace(',',' ')+' km';
+  leave();{const e=$('#travel-pic'),m=new Image(),u=`assets/ui/${id}.webp?v=21`;e.classList.remove('in');m.onload=()=>{e.style.backgroundImage=`url(${u})`;e.classList.add('in');};m.src=u;}  const t=$('#travel');$('#travel-from').textContent=map.name;$('#travel-to').textContent=MAPS[id].name;$('#travel-km').textContent=Math.round(hav([...LL[map.id]].reverse(),[...LL[id]].reverse())).toLocaleString('en').replace(',',' ')+' km';
   t.classList.add('on');routeMap(map.id,id,1500);setTimeout(()=>{load(id);cloud();if(!after&&!still){titleT=0;title(0);if(id==='naya'){hour=SHOTS.naya.h;hourTarget=null;}dive(id==='naya'?17.1:undefined);}else if(id==='naya'&&!after){hour=17.1;hourTarget=null;}after&&after();brew().then(()=>setTimeout(()=>t.classList.remove('on'),400));},1750);
 }
 function fade(fn,stay){const f=$('#fade');f.classList.add('on');setTimeout(()=>{fn();setTimeout(()=>f.classList.remove('on'),stay?4000:250);},350);}

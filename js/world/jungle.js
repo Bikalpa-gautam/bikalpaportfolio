@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import {GFX,SEASON} from './common.js?v=20';
-import {SURF,SURF_GLSL} from './surface.js?v=20';
-import {CELL} from './foliage.js?v=20';
+import {GFX,SEASON} from './common.js?v=21';
+import {SURF,SURF_GLSL} from './surface.js?v=21';
+import {CELL} from './foliage.js?v=21';
 // What grows low in the rainforest, leaf by leaf: ferns, elephant ears, split leaves, heliconias, rosettes and seedlings, each once in full and
 // once simple for further away; curtains that hang from the trees; leaves on the ground; and what damp does to bark and stone.
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),rng=s=>{let q=s*7919+17;return ()=>(q=(q*16807)%2147483647)/2147483647;};

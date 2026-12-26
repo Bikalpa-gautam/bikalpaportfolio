@@ -1,14 +1,14 @@
-import {lamplit} from './lamp.js?v=20';
+import {lamplit} from './lamp.js?v=21';
 import * as THREE from 'three';
-import {GFX,SEASON,SKY,WIND} from './common.js?v=20';
+import {GFX,SEASON,SKY,WIND} from './common.js?v=21';
 // Trees, palms and grass from pictures of real leaves on light cards (assets/surf/leaves.webp). The cards point outwards from the
 // middle of the crown and are lit as if the crown were round, so that they read as one body with depth.
 const S=8,px=new Uint8Array(S*S*4);for(let i=0;i<S*S;i++)px.set([70,92,42,255],i*4);
 const tex=new THREE.DataTexture(px,S,S);tex.colorSpace=THREE.SRGBColorSpace;tex.needsUpdate=true;export const LEAF={map:{value:tex}};let wait=null;
-export function loadLeaves(aniso=4){return wait??=new Promise((ok,no)=>new THREE.TextureLoader().load('assets/surf/leaves.webp?v=20',t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=aniso;LEAF.map.value=t;ok();},undefined,no));}
+export function loadLeaves(aniso=4){return wait??=new Promise((ok,no)=>new THREE.TextureLoader().load('assets/surf/leaves.webp?v=21',t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=aniso;LEAF.map.value=t;ok();},undefined,no));}
 // the plants of the rainforest, painted (tools/look/jungle.py); fetched when somebody goes there
 export const WILD={map:{value:tex}};let wait2=null;
-export function loadWild(aniso=4){return wait2??=new Promise((ok,no)=>new THREE.TextureLoader().load('assets/surf/jungle.webp?v=20',t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=aniso;WILD.map.value=t;ok();},undefined,no));}
+export function loadWild(aniso=4){return wait2??=new Promise((ok,no)=>new THREE.TextureLoader().load('assets/surf/jungle.webp?v=21',t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=aniso;WILD.map.value=t;ok();},undefined,no));}
 // where each picture lies: u0, v0, u1, v1
 export const CELL={twig:[0,.5,.25,1],twig2:[.25,.5,.5,1],spruce:[.5,.5,.75,1],tuft:[.75,.5,1,1],frond:[0,.0625,.5,.4375],bloom:[.5,0,.75,.5],autumn:[.75,0,1,.5],
   fern:[0,.625,.5,1],banana:[.5,.75,1,1],strap:[.5,.627,1,.748],ear:[0,.125,.25,.625],split:[.25,.125,.5,.625],seed:[.5,.125,.75,.625],hang:[.75,.126,1,.625],dead:[0,0,1,.125]};

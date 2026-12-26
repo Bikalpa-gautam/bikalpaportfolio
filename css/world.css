@@ -35,9 +35,9 @@ a{color:inherit}
 #gate{position:fixed;inset:0;z-index:60;overflow:hidden;cursor:default}
 .gate-sky,.gate-shade{position:absolute;inset:0;transition:opacity 1.5s ease}
 /* a picture of the very view that is being built: first in a few coloured spots, then sharp, then alive */
-.gate-sky{--p:url(../assets/ui/title.webp?v=20);background:var(--p) center/cover,url(data:image/webp;base64,UklGRngAAABXRUJQVlA4IGwAAAAQBACdASoYAAoAPrVInkmnJCKhMAgA4BaJQBOgBAxDTjNyQL2W92GrsADeNBm/YKbR3dVheVg4xg/b4twCSRkgfq2gS64LDAxrOpTOZWUAEa3vV4fEk5Iq5fL/iSeCnQ0KFrjgJdF72AdgAAA=) center/cover #7f86a8;transform:scale(1.07);transition:opacity 1.5s ease,transform 8s cubic-bezier(.15,.6,.2,1)}
-@media(max-aspect-ratio:9/10){.gate-sky{--p:url(../assets/ui/title-tall.webp?v=20);background:var(--p) center/cover,url(data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAADwAQCdASoOABAAAoBCJQBOgCDpfa6ZQZwA99QHXOqZSReztFsY4uG6Rsy2e/fjcjT9kxpuMDrdGfwJVZOb4ZaSlM6wbTnmOKcNxmC4NGoszR+ePrQAAA==) center/cover #7f86a8}}
-[data-first=zurich] .gate-sky{background:url(../assets/ui/zurich.webp?v=20) center/cover #7f86a8}[data-first=pokhara] .gate-sky{background:url(../assets/ui/pokhara.webp?v=20) center/cover #7f86a8}
+.gate-sky{--p:url(../assets/ui/title.webp?v=21);background:var(--p) center/cover,url(data:image/webp;base64,UklGRngAAABXRUJQVlA4IGwAAAAQBACdASoYAAoAPrVInkmnJCKhMAgA4BaJQBOgBAxDTjNyQL2W92GrsADeNBm/YKbR3dVheVg4xg/b4twCSRkgfq2gS64LDAxrOpTOZWUAEa3vV4fEk5Iq5fL/iSeCnQ0KFrjgJdF72AdgAAA=) center/cover #7f86a8;transform:scale(1.07);transition:opacity 1.5s ease,transform 8s cubic-bezier(.15,.6,.2,1)}
+@media(max-aspect-ratio:9/10){.gate-sky{--p:url(../assets/ui/title-tall.webp?v=21);background:var(--p) center/cover,url(data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAADwAQCdASoOABAAAoBCJQBOgCDpfa6ZQZwA99QHXOqZSReztFsY4uG6Rsy2e/fjcjT9kxpuMDrdGfwJVZOb4ZaSlM6wbTnmOKcNxmC4NGoszR+ePrQAAA==) center/cover #7f86a8}}
+[data-first=zurich] .gate-sky{background:url(../assets/ui/zurich.webp?v=21) center/cover #7f86a8}[data-first=pokhara] .gate-sky{background:url(../assets/ui/pokhara.webp?v=21) center/cover #7f86a8}
 #gate.named .gate-sky,#gate.quick .gate-sky{transform:none}
 #gate.ready .gate-sky{opacity:0}
 /* the evening darkens towards the edges, so that the name and the buttons stand out from the picture */

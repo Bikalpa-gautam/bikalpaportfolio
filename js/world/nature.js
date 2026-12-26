@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import {GFX,SEASON,SKY,WIND,LAYER,Roads,std,inst,setInst,rnd,pick,ss,fbm,rgb,lin,noise,sway,tiled,mergeSoft,meshH,gnd,paint,paint2} from './common.js?v=20';
-import {HAZE} from './haze.js?v=20';
-import {CELL} from './foliage.js?v=20';
-import {spans,over} from './bridges.js?v=20';
+import {GFX,SEASON,SKY,WIND,LAYER,Roads,std,inst,setInst,rnd,pick,ss,fbm,rgb,lin,noise,sway,tiled,mergeSoft,meshH,gnd,paint,paint2} from './common.js?v=21';
+import {HAZE} from './haze.js?v=21';
+import {CELL} from './foliage.js?v=21';
+import {spans,over} from './bridges.js?v=21';
 // What the land round the towns needs: far mountains, mist, rocks, banana plants, cattle, and small plants from pictures of leaves.
 
 /* ---------- far mountains ---------- */

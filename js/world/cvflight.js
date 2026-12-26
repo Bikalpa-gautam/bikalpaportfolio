@@ -1,11 +1,11 @@
 import * as THREE from 'three';
-import {Player} from './player.js?v=20';
-import {loadPeople,staff} from './human.js?v=20';
-import {GFX,LAYER,fbm,ridge,ss,mix,hash,rnd,reseed,pick,inst,setInst,std,groundMaterial,houses,lin,noise,paint,bunting,WIND,SKY} from './common.js?v=20';
-import {alpine,crags} from './nature.js?v=20';
-import {daylight} from './day.js?v=20';
-import {haze} from './haze.js?v=20';
-import {crown,trunk,leafMaterial,leafTint} from './foliage.js?v=20';
+import {Player} from './player.js?v=21';
+import {loadPeople,staff} from './human.js?v=21';
+import {GFX,LAYER,fbm,ridge,ss,mix,hash,rnd,reseed,pick,inst,setInst,std,groundMaterial,houses,lin,noise,paint,bunting,WIND,SKY} from './common.js?v=21';
+import {alpine,crags} from './nature.js?v=21';
+import {daylight} from './day.js?v=21';
+import {haze} from './haze.js?v=21';
+import {crown,trunk,leafMaterial,leafTint} from './foliage.js?v=21';
 // The CV as a flight: scrolling moves the wing forward along a valley. Each entry is a turnpoint cylinder;
 // the landscape changes with the chapter and the day runs from morning to a sunset landing.
 

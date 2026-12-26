@@ -1,4 +1,4 @@
-import {Solids} from './common.js?v=20';
+import {Solids} from './common.js?v=21';
 // Everything that moves is solid too: traffic, buses, trams, trains, parked vehicles, animals and people. Only what is close to the
 // player is looked at, once per frame after all of it has moved. Who stands on a roof is carried along.
 const SIZE={bus:[1.32,4.35,3.2],van:[1.04,2.5,2.1],suv:[1,2.28,1.74],jeep:[1,2.15,1.5],roadster:[.98,2.2,1.1],super:[1,2.24,1.06],muscle:[1,2.36,1.26],moto:[.3,1.15,.95],bike:[.24,.9,.95],boat:[1.05,3.2,.95],jetski:[.5,1.5,.8],heli:[1.1,2.3,2.7],plane:[.62,3.2,1.5],balloon:[.78,.78,1.25],cow:[.4,1.1,1.4]},CAR=[.96,2.26,1.42],COACH=[1.22,4.02,3.02];
