@@ -1,18 +1,18 @@
-import {lamplit} from './lamp.js?v=17';
+import {lamplit} from './lamp.js?v=18';
 import * as THREE from 'three';
-import {GFX,SEASON} from './common.js?v=17';
-import {natural} from './surface.js?v=17';
+import {GFX,SEASON} from './common.js?v=18';
+import {natural} from './surface.js?v=18';
 // Everybody in this world: a man and a woman on one skeleton, drawn for all people in two calls (near ones finer).
 // The movements are mixed here on the processor and handed to the graphics card as a small picture of bones; the same
 // picture holds what is personal: colours, figure, face, and which pieces are worn.
 // Bodies, hair and most clothes come from MakeHuman (CC0), the walk from a model by Quaternius (CC0); see tools/people.
 let D=null,wait=null;
-export function loadPeople(){return wait??=Promise.all([fetch('models/people.bin?v=17').then(r=>{if(!r.ok)throw Error('people');return r.arrayBuffer();}),pic('colour',true),pic('normal',false)]).then(([b,map,nrm])=>{const n=new DataView(b).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),o=4+n,B=H.bones.length,NB=B*12;
+export function loadPeople(){return wait??=Promise.all([fetch('models/people.bin?v=18').then(r=>{if(!r.ok)throw Error('people');return r.arrayBuffer();}),pic('colour',true),pic('normal',false)]).then(([b,map,nrm])=>{const n=new DataView(b).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),o=4+n,B=H.bones.length,NB=B*12;
   // turns as quaternions and places, for the man and the woman, become matrices
   const mats=(rot,tr)=>{const q=new Int16Array(b,o+rot,H.nf*B*4),t=new Int16Array(b,o+tr,H.nf*B*3),F=new Float32Array(H.nf*NB);for(let i=0,k=H.nf*B;i<k;i++){const x=q[i*4]/32767,y=q[i*4+1]/32767,z=q[i*4+2]/32767,w=q[i*4+3]/32767,e=i*12;F[e]=1-2*(y*y+z*z);F[e+1]=2*(x*y-z*w);F[e+2]=2*(x*z+y*w);F[e+3]=t[i*3]/1e4;F[e+4]=2*(x*y+z*w);F[e+5]=1-2*(x*x+z*z);F[e+6]=2*(y*z-x*w);F[e+7]=t[i*3+1]/1e4;F[e+8]=2*(x*z-y*w);F[e+9]=2*(y*z+x*w);F[e+10]=1-2*(x*x+y*y);F[e+11]=t[i*3+2]/1e4;}return F;};
   const geo=q=>{const g=new THREE.InstancedBufferGeometry(),at=(k,T,off,s,nm)=>g.setAttribute(k,new THREE.BufferAttribute(new T(b,o+off,q.n*s),s,nm));at('aP',Int16Array,q.pos,4,false);g.setAttribute('position',g.attributes.aP);at('aN',Int8Array,q.nor,4,true);at('uv',Uint16Array,q.uv,2,true);at('aSi',Uint8Array,q.si,4,false);at('aSw',Uint8Array,q.sw,4,true);at('aF',Int16Array,q.fem,4,false);at('aG',Int8Array,q.g1,4,true);at('aH',Int8Array,q.g2,4,true);at('aI',Int8Array,q.g3,4,true);g.setIndex(new THREE.BufferAttribute(new Uint16Array(b,o+q.idx,q.t),1));return g;};
   return D={H,F:[mats(H.rot,H.tr),mats(H.rotf,H.trf)],NB,W:B*3+4,hi:geo(H.hi),lo:geo(H.lo),P:Object.fromEntries(H.parts.map((k,i)=>[k,i])),map,nrm};});}
-const pic=(n,colour)=>new Promise((ok,no)=>new THREE.TextureLoader().load(`assets/people/${n}.webp?v=17`,t=>{t.colorSpace=colour?THREE.SRGBColorSpace:THREE.NoColorSpace;t.anisotropy=4;ok(t);},undefined,no));
+const pic=(n,colour)=>new Promise((ok,no)=>new THREE.TextureLoader().load(`assets/people/${n}.webp?v=18`,t=>{t.colorSpace=colour?THREE.SRGBColorSpace:THREE.NoColorSpace;t.anisotropy=4;ok(t);},undefined,no));
 export const ready=()=>!!D;
 export const SKIN=['#e2b592','#c99a74','#b07a55','#a06a45','#8a5a3c','#6b432c','#e8c3a2'],HAIR=['#1d1713','#2a1f1b','#6b4a2f','#b98c4a','#8d8780','#1d1d1f','#7a3b25'],DARK=['#1d1713','#2a1f1b','#1d1d1f','#1d1713','#3a2a20','#8d8780'];
 // slots: 0 shirt, 1 skin, 2 pants, 3 shoe, 4 hair, 5 eye, 6 extra, 7 white, 8 dark, 9 sock, 10 hat

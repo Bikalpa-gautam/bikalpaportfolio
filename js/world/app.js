@@ -1,40 +1,40 @@
-import {solidify,stones,dodge,low} from './walls.js?v=17';
+import {solidify,stones,dodge,low} from './walls.js?v=18';
 import * as THREE from 'three';
-import {MAPS as OLD,LOCAL} from './maps.js?v=17';
-import {NAYA,PLOTS,plotAt} from './naya.js?v=17';
-import {ZERMATT} from './zermatt.js?v=17';
-import {AMAZON} from './amazon.js?v=17';
-import {Survive,ARMS} from './survive.js?v=17';
-import {Hunt} from './hunt.js?v=17';
-import {Skiing} from './ski.js?v=17';
-import {Player} from './player.js?v=17';
-import {WORK} from './content.js?v=17';
-import {lampsOff} from './lamp.js?v=17';
-import {GFX,setGFX,EYE,noise,WIND,SKY,SEASON,ss,mix,field} from './common.js?v=17';
-import {post,LOOKS} from './post.js?v=17';
-import {skyMaterial,envMaterial,cloudscape,skyAt as skyOf} from './sky.js?v=17';
-import {loadSurfaces} from './surface.js?v=17';
-import {haze,HAZE} from './haze.js?v=17';
-import {loadLeaves} from './foliage.js?v=17';
-import {weather,xmas,winter} from './weather.js?v=17';
-import {sound} from './audio.js?v=17';
-import {Fleet,model} from './vehicles.js?v=17';
-import {Puffs} from './fx.js?v=17';
-import {furnish} from './extras.js?v=17';
-import {details} from './details.js?v=17';
-import {Builder,PALETTE,PLANS,BL,ID} from './build.js?v=17';
-import {eth} from './eth.js?v=17';
-import {UG} from './voxel.js?v=17';
-import {Play,RACES,progress,save as keep,time} from './play.js?v=17';
-import {piste} from './maps.js?v=17';
-import {ICON,STAMP,icon} from './icons.js?v=17';
-import {mountGate} from './gate.js?v=17';
-import {people} from './people.js?v=17';
-import {loadPeople,staff,stranger} from './human.js?v=17';
-import {mountBot} from '../bot.js?v=17';
-import {Action,JOBS} from './action.js?v=17';
-import {Phone} from './phone.js?v=17';
-import {Net,lookOf,poseOf} from './net.js?v=17';
+import {MAPS as OLD,LOCAL} from './maps.js?v=18';
+import {NAYA,PLOTS,plotAt} from './naya.js?v=18';
+import {ZERMATT} from './zermatt.js?v=18';
+import {AMAZON} from './amazon.js?v=18';
+import {Survive,ARMS} from './survive.js?v=18';
+import {Hunt} from './hunt.js?v=18';
+import {Skiing} from './ski.js?v=18';
+import {Player} from './player.js?v=18';
+import {WORK} from './content.js?v=18';
+import {lampsOff} from './lamp.js?v=18';
+import {GFX,setGFX,EYE,noise,WIND,SKY,SEASON,ss,mix,field} from './common.js?v=18';
+import {post,LOOKS} from './post.js?v=18';
+import {skyMaterial,envMaterial,cloudscape,skyAt as skyOf} from './sky.js?v=18';
+import {loadSurfaces} from './surface.js?v=18';
+import {haze,HAZE} from './haze.js?v=18';
+import {loadLeaves} from './foliage.js?v=18';
+import {weather,xmas,winter} from './weather.js?v=18';
+import {sound} from './audio.js?v=18';
+import {Fleet,model} from './vehicles.js?v=18';
+import {Puffs} from './fx.js?v=18';
+import {furnish} from './extras.js?v=18';
+import {details} from './details.js?v=18';
+import {Builder,PALETTE,PLANS,BL,ID} from './build.js?v=18';
+import {eth} from './eth.js?v=18';
+import {UG} from './voxel.js?v=18';
+import {Play,RACES,progress,save as keep,time} from './play.js?v=18';
+import {piste} from './maps.js?v=18';
+import {ICON,STAMP,icon} from './icons.js?v=18';
+import {mountGate} from './gate.js?v=18';
+import {people} from './people.js?v=18';
+import {loadPeople,staff,stranger} from './human.js?v=18';
+import {mountBot} from '../bot.js?v=18';
+import {Action,JOBS} from './action.js?v=18';
+import {Phone} from './phone.js?v=18';
+import {Net,lookOf,poseOf} from './net.js?v=18';
 
 const MAPS={naya:NAYA,alps:ZERMATT,amazon:AMAZON,...OLD};
 const $=s=>document.querySelector(s);
@@ -179,6 +179,9 @@ function lightAt(h){
   UG.value=mix(.55,.46,k);if(builder.on)player.light.position.copy(camera.position).addScaledVector(UP_,.35);else player.light.position.set(player.pos.x,player.pos.y+2.6,player.pos.z);player.light.intensity=player.veh?0:builder.on?Math.max(k*1.5,wx.W.roof?.8:0):Math.max(player.room?0:k*2.4,player.room?.12+k*.5:0,wx.W.roof?1.1:0);renderer.toneMappingExposure=mix(mix(.92,1.06,low),1.5,k)*(1+.42*(map&&map.shade_||0)*(1-k))*(map&&map.runs?mix(.84,1,Math.max(k,low*.6)):1);
   ctx&&ctx.night.forEach(f=>f(k));
 }
+// eyes get used to the shade of a narrow lane: look from the head towards the sun, and if a house stands in between open up a little
+let eyeT=0,shadeTo=0;
+function adjust(dt){if(!map||map.wild||!ctx||!ctx.solids)return;if((eyeT-=dt)<0){eyeT=.25;shadeTo=0;const p=camera.position;if(map.id==='zurich'&&sunDir.y>.02)for(let d=1.5;d<34;d+=1.5)if(ctx.solids.inside(p.x+sunDir.x*d,p.y+sunDir.y*d,p.z+sunDir.z*d)){shadeTo=.7;break;}}map.shade_=(map.shade_||0)+(shadeTo-(map.shade_||0))*Math.min(1,dt*1.3);}
 function windAt(t){
   const d=map.windDir+Math.sin(t*.013)*.5+Math.sin(t*.031)*.2,g=Math.max(0,Math.sin(t*.21)*Math.sin(t*.073+1));let sp=map.windBase*(.75+.5*Math.sin(t*.017))+g*3.5;sp*=wx.W.wind;
   WIND.x=Math.cos(d);WIND.z=Math.sin(d);WIND.speed=sp;WIND.w.value.set(WIND.x*sp*.06,WIND.z*sp*.06);WIND.t.value=t;
@@ -256,7 +259,7 @@ function goNear([x,z]){leave();let px=x,pz=z;for(let k=0;k<80;k++){const a=k*2.4
 const menu=$('#menu');
 function syncUi(){const free_=()=>{if(uiOpen&&!builder.on&&document.pointerLockElement)document.exitPointerLock();};setTimeout(free_,0);uiOpen=menu.classList.contains('on')||$('#panel').classList.contains('on')||atlas.classList.contains('on')||$('#passport').classList.contains('on')||$('#blocks').classList.contains('on')||photo.on;}
 // pictures of the places: fetched once somebody is in the world, or opens the menu
-let picsIn=false;function pics(){if(picsIn)return;picsIn=true;for(const e of document.querySelectorAll('[data-pic]')){const u=`assets/ui/${e.dataset.pic}.webp?v=17`,m=new Image();m.onload=()=>{e.style.backgroundImage=`url(${u})`;e.classList.add('in');};m.src=u;}}
+let picsIn=false;function pics(){if(picsIn)return;picsIn=true;for(const e of document.querySelectorAll('[data-pic]')){const u=`assets/ui/${e.dataset.pic}.webp?v=18`,m=new Image();m.onload=()=>{e.style.backgroundImage=`url(${u})`;e.classList.add('in');};m.src=u;}}
 function here(){for(const w of document.querySelectorAll('.world')){const on=map&&w.dataset.w===map.id;w.classList.toggle('on',on);if(on)w.append($('#m-goto'));}}
 let tickEl=null;menu.addEventListener('pointerover',e=>{const a=e.target.closest('a,button');if(a!==tickEl){tickEl=a;if(a&&e.pointerType==='mouse')sfx.tick();}});menu.addEventListener('click',e=>{if(e.target.closest('a,button'))sfx.beep(true);});
 function toggleMenu(on=!menu.classList.contains('on')){if(on){pics();here();if(!menu.classList.contains('on'))sfx.beep(false);}menu.classList.toggle('on',on);document.body.classList.toggle('menu-on',on);$('#menu-btn').setAttribute('aria-expanded',on);$('#menu-btn span').textContent=on?'Close':'Menu';syncUi();}
@@ -313,7 +316,7 @@ function routeMap(from,to,dur){
     if(u<1&&$('#travel').classList.contains('on'))requestAnimationFrame(draw);})();
 }
 function travel(id,after){
-  leave();{const e=$('#travel-pic'),m=new Image(),u=`assets/ui/${id}.webp?v=17`;e.classList.remove('in');m.onload=()=>{e.style.backgroundImage=`url(${u})`;e.classList.add('in');};m.src=u;}  const t=$('#travel');$('#travel-from').textContent=map.name;$('#travel-to').textContent=MAPS[id].name;$('#travel-km').textContent=Math.round(hav([...LL[map.id]].reverse(),[...LL[id]].reverse())).toLocaleString('en').replace(',',' ')+' km';
+  leave();{const e=$('#travel-pic'),m=new Image(),u=`assets/ui/${id}.webp?v=18`;e.classList.remove('in');m.onload=()=>{e.style.backgroundImage=`url(${u})`;e.classList.add('in');};m.src=u;}  const t=$('#travel');$('#travel-from').textContent=map.name;$('#travel-to').textContent=MAPS[id].name;$('#travel-km').textContent=Math.round(hav([...LL[map.id]].reverse(),[...LL[id]].reverse())).toLocaleString('en').replace(',',' ')+' km';
   t.classList.add('on');routeMap(map.id,id,1500);setTimeout(()=>{load(id);cloud();if(!after&&!still){titleT=0;title(0);if(id==='naya'){hour=SHOTS.naya.h;hourTarget=null;}dive(id==='naya'?17.1:undefined);}else if(id==='naya'&&!after){hour=17.1;hourTarget=null;}after&&after();brew().then(()=>setTimeout(()=>t.classList.remove('on'),400));},1750);
 }
 function fade(fn,stay){const f=$('#fade');f.classList.add('on');setTimeout(()=>{fn();setTimeout(()=>f.classList.remove('on'),stay?4000:250);},350);}
@@ -471,7 +474,7 @@ const lookAt=new THREE.Vector3(),chip=$('#act'),v3=new THREE.Vector3(),shown=new
 function step(dt){ // everything that moves
   simT+=dt;const t=env.t=simT;EYE.copy(camera.position);
   if(hourTarget!==null){hour+=Math.min(hourTarget-hour,dt*7);if(hourTarget-hour<.01){hour=hourTarget%24;hourTarget=null;}}else if(started&&!swoop)hour=(hour+dt*(env.night>.5?1/24:1/50))%24;
-  wx.update(dt,t,camera,env,map);lightAt(hour%24);windAt(t);
+  wx.update(dt,t,camera,env,map);adjust(dt);lightAt(hour%24);windAt(t);
   if(started&&xmas()&&lastH>23&&hour<1)play.festival(...(map.id==='zurich'?[70,46,150]:map.id==='naya'?[260,40,-40]:[20,46,40]));lastH=hour;
   const kb=k=>keys.has(k),g=started?pad():null;
   input.x=uiOpen||swoop?0:(kb('d')||kb('arrowright')?1:0)-(kb('a')||kb('arrowleft')?1:0)+(input.tx||0)+(g?g.x:0);input.y=uiOpen||swoop?0:(kb('w')||kb('arrowup')?1:0)-(kb('s')||kb('arrowdown')?1:0)+(input.ty||0)+(g?g.y:0);

@@ -18,16 +18,19 @@ export function post(renderer,touch=false){
   const blur=mk(`uniform sampler2D t;uniform vec2 d;void main(){vec3 c=texture2D(t,v).rgb*.227;for(int i=1;i<5;i++){float f=float(i),w=i==1?.1946:i==2?.1216:i==3?.0541:.0162;c+=(texture2D(t,v+d*f).rgb+texture2D(t,v-d*f).rgb)*w;}gl_FragColor=vec4(c,1.);}`,{t:null,d:new THREE.Vector2()});
   const shafts=mk(`uniform sampler2D t;uniform vec2 s;void main(){vec2 d=(s-v)*.036,q=v;vec3 c=vec3(0.);float w=1.;for(int i=0;i<24;i++){q+=d;c+=texture2D(t,clamp(q,0.,1.)).rgb*w;w*=.94;}gl_FragColor=vec4(c/13.*(.12+.88*smoothstep(.02,.24,length((s-v)*vec2(1.6,1.)))),1.);}`,{t:null,s:new THREE.Vector2()});
   // how much sky a point can see: sample a spiral round it and count what stands in front
-  const ao=mk(LIN+`uniform vec2 p,ta;uniform float R;
-    vec3 vp(vec2 u){float z=lz(u);return vec3((u*2.-1.)*ta*z,-z);}
+  const ao=mk(LIN+`uniform vec2 p,ta,fp;uniform float R;
+    // where exactly the depth was measured: on a wall seen at a slant half a pixel already matters
+    vec3 vp(vec2 u){u=(floor(u/fp)+.5)*fp;float z=lz(u);return vec3((u*2.-1.)*ta*z,-z);}
     void main(){float z=lz(v);if(z>260.){gl_FragColor=vec4(1.);return;}vec3 P=vp(v),px1=vp(v+vec2(p.x,0.)),px2=vp(v-vec2(p.x,0.)),py1=vp(v+vec2(0.,p.y)),py2=vp(v-vec2(0.,p.y));
       // wires and birds, thinner than a pixel, touch nothing
       float th=.6+.02*z;if(P.z-px1.z>th&&P.z-px2.z>th||P.z-py1.z>th&&P.z-py2.z>th){gl_FragColor=vec4(1.);return;}
       vec3 dx=abs(px1.z-P.z)<abs(P.z-px2.z)?px1-P:P-px2,dy=abs(py1.z-P.z)<abs(P.z-py2.z)?py1-P:P-py2,N=normalize(cross(dx,dy));
       float r=R*(1.+z*.022),a=fract((mod(floor(gl_FragCoord.x),4.)*4.+mod(floor(gl_FragCoord.y),4.))*.4375+mod(floor(gl_FragCoord.x),4.)*.0625)*6.2832,o=0.;vec2 sr=min(r/(z*ta)*.5,vec2(.12));
       for(int i=0;i<NA;i++){float k=(float(i)+.5)/float(NA);a+=2.39996;vec2 u=v+vec2(cos(a),sin(a))*sr*sqrt(k);vec3 d=vp(u)-P;float l=dot(d,d);o+=max(0.,dot(d,N)-.004*z-.035)/(l+.09)*smoothstep(r*r*2.2,r*r*.3,l);}
-      float s=clamp(1.-o*r*1.5/float(NA),0.,1.);gl_FragColor=vec4(mix(s,1.,smoothstep(140.,260.,z)),0.,0.,1.);}`,{dp:scn.depthTexture,nf,p:new THREE.Vector2(),ta:new THREE.Vector2(),R:.95});
-  const aob=mk(LIN+`uniform sampler2D t;uniform vec2 p;void main(){float z=lz(v),s=1e-3,w=1e-3;for(int i=-2;i<2;i++)for(int j=-2;j<2;j++){vec2 u=v+(vec2(float(i),float(j))+.5)*p;float q=exp(-abs(lz(u)-z)/(z*.02+.05));s+=texture2D(t,u).r*q;w+=q;}gl_FragColor=vec4(s/w,0.,0.,1.);}`,{t:O.texture,dp:scn.depthTexture,nf,p:new THREE.Vector2()});
+      float s=clamp(1.-o*r*1.5/float(NA),0.,1.);gl_FragColor=vec4(mix(s,1.,smoothstep(140.,260.,z)),0.,0.,1.);}`,{dp:scn.depthTexture,nf,p:new THREE.Vector2(),fp:new THREE.Vector2(.001,.001),ta:new THREE.Vector2(),R:.95});
+  const aob=mk(LIN+`uniform sampler2D t;uniform vec2 p;float sl(vec2 d,float z){float a=lz(v+d)-z,b=z-lz(v-d);return abs(a)<abs(b)?a:b;}
+    // a wall seen at a slant goes on into the distance from one pixel to the next: that is no edge
+    void main(){float z=lz(v),s=1e-3,w=1e-3;vec2 g=vec2(sl(vec2(p.x,0.),z),sl(vec2(0.,p.y),z));for(int i=-2;i<2;i++)for(int j=-2;j<2;j++){vec2 e=vec2(float(i),float(j))+.5,u=v+e*p;float q=exp(-abs(lz(u)-z-dot(e,g))/(z*.02+.05));s+=texture2D(t,u).r*q;w+=q;}gl_FragColor=vec4(s/w,0.,0.,1.);}`,{t:O.texture,dp:scn.depthTexture,nf,p:new THREE.Vector2()});
   // water writes no alpha and a wet road only some, so the pass knows where to look; from there march along the mirrored view through the depth picture
   const mirror=mk(LIN+`uniform sampler2D t;uniform mat4 vp,ivp;uniform vec3 eye;uniform float T;
     vec3 prj(vec3 q){vec4 c=vp*vec4(q,1.);return vec3(c.xy/c.w*.5+.5,c.w);}
@@ -75,7 +78,7 @@ export function post(renderer,touch=false){
       // on slower devices the shadows are renewed every second or third frame
       const own=renderer.shadowMap.autoUpdate;tick++;if(api.shade>1&&own){renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=tick%api.shade===0||scene!==lastS;}renderer.render(scene,camera);renderer.shadowMap.autoUpdate=own;lastS=scene;for(const m of o.water||[])m.blendDstAlpha=THREE.OneFactor;px.set(1/w,1/h);final.uniforms.asp.value=w/h;nf.set(camera.near,camera.far);
       const auto=renderer.shadowMap.autoUpdate;renderer.shadowMap.autoUpdate=false;let ray=0;bright.uniforms.t.value=final.uniforms.t.value=S.texture;
-      if(deep){const ty=Math.tan(camera.fov*Math.PI/360);ao.uniforms.ta.value.set(ty*w/h,ty);ao.uniforms.p.value.set(K.ao/w,K.ao/h);aob.uniforms.p.value.set(K.ao/w,K.ao/h);run(ao,O);run(aob,O2);}
+      if(deep){const ty=Math.tan(camera.fov*Math.PI/360);ao.uniforms.ta.value.set(ty*w/h,ty);ao.uniforms.p.value.set(K.ao/w,K.ao/h);ao.uniforms.fp.value.set(1/w,1/h);aob.uniforms.p.value.set(K.ao/w,K.ao/h);run(ao,O);run(aob,O2);}
       if(wet){VP.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);IVP.copy(VP).invert();mirror.uniforms.eye.value.copy(camera.position);mirror.uniforms.T.value=o.t;run(mirror,W);final.uniforms.uW.value=1;}else final.uniforms.uW.value=0;
       if(api.glow){
         bright.uniforms.th.value=o.night>.5?.42:.83;run(bright,A);

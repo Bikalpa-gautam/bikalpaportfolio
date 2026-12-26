@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {noise,ss} from './common.js?v=17';
+import {noise,ss} from './common.js?v=18';
 // The sky of this world: the same sun, moon, clouds and colours of the day for the open world, the voyage and the lagoon.
 const NZ=`uniform sampler2D uNz;float vn(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return texture2D(uNz,(i+f+.5)/256.).r;}
 float vn3(vec3 p){float z=floor(p.z),f=p.z-z;f=f*f*(3.-2.*f);vec2 o=vec2(37.,17.)*z;return mix(vn(p.xy+o),vn(p.xy+o+vec2(37.,17.)),f);}`;

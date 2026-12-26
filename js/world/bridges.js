@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import {GFX,meshH,add,rbox} from './common.js?v=17';
-import {ashlar} from './landmarks.js?v=17';
+import {GFX,meshH,add,rbox} from './common.js?v=18';
+import {ashlar} from './landmarks.js?v=18';
 // Wherever a road meets a river it goes over it on a stone arch, from the top of one bank to the top of the other.
 const P=new THREE.Vector3(),T=new THREE.Vector3();
 // the stretches of a road that need a bridge: [{a,b,ya,yb,rise}] with a, b in metres along the curve; ua, ub: the dry part of a road that ends in the water
