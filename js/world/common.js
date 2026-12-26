@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import {embody,crew} from './human.js?v=19';
-import {SURF,SURF_GLSL,LAYER,natural} from './surface.js?v=19';
-import {crown,trunk,leafMaterial,leafTint} from './foliage.js?v=19';
-import {lamplit,lampMap} from './lamp.js?v=19';
+import {embody,crew} from './human.js?v=20';
+import {SURF,SURF_GLSL,LAYER,natural} from './surface.js?v=20';
+import {crown,trunk,leafMaterial,leafTint} from './foliage.js?v=20';
+import {lamplit,lampMap} from './lamp.js?v=20';
 export {LAYER};
 // Shared building blocks for both places.
 export const C=h=>h&&h.isColor?h.clone():natural(new THREE.Color(h));
@@ -88,6 +88,8 @@ export function alpine(o,x,z,h,sl,gx,gz,P){
   const snow=Math.max(sn,deep);if(snow>0)paint2(o,'#e9ebee','#adc1e4',ss(-.05,.7,gz)*.9+ss(.5,1.4,sl)*.25,snow);
 }
 // upright boxes to bump into and to stand on: buildings, containers, ramps' sides. Kept in a grid of 32 m.
+// the surface one sees: the ground, or the water above it (a map may have water higher up: pool(x,z))
+export const surfH=(map,x,z)=>{const h=meshH(map,x,z),w=map.pool?map.pool(x,z):0;return h<w?w:h;};
 export class Solids{constructor(n=32){this.n=n;this.m=new Map();this.list=[];}
   add(x,z,hw,hd,ry,y0,y1,o={}){const b={x,z,hw,hd,c:Math.cos(ry),s:Math.sin(ry),y0,y1,...o};this.list.push(b);const n=this.n,r=Math.hypot(hw,hd)+3;for(let i=Math.floor((x-r)/n);i<=Math.floor((x+r)/n);i++)for(let j=Math.floor((z-r)/n);j<=Math.floor((z+r)/n);j++){const k=i*4096+j;let a=this.m.get(k);if(!a)this.m.set(k,a=[]);a.push(b);}return b;}
   near(x,z){return this.m.get(Math.floor(x/this.n)*4096+Math.floor(z/this.n))||NO;}
@@ -238,7 +240,7 @@ export function terrainMesh(map){
 }
 // height of the drawn triangles (matches PlaneGeometry's split of each cell)
 // the ground one sees: raised squares lie above the terrain
-export const gnd=(map,x,z)=>{const y=meshH(map,x,z),q=map.pad?map.pad(x,z):null;return q!==null&&q>y?q:y;};
+export const gnd=(map,x,z)=>{let y=meshH(map,x,z);const q=map.pad?map.pad(x,z):null;if(q!==null&&q>y)y=q;return map.road?Math.max(y,map.road(x,z)):y;};
 export function meshH(map,x,z){
   const N=map.N,c=map.cell,fx=(x+map.size/2)/c,fz=(z+map.size/2)/c;let i=Math.floor(fx),j=Math.floor(fz);
   if(i<0||j<0||i>=N||j>=N)return map.height(x,z);const u=fx-i,v=fz-j,W=N+1,H=map.H;
@@ -324,7 +326,16 @@ export class Roads{
     for(const {curve,L,w} of this.curves){const m=Math.ceil(L/2.5);for(let i=0;i<=m;i++){curve.getPointAt(i/m,P);const r=Math.ceil((w/2+1)/4);
       for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++){const x=Math.floor((P.x+h)/4)+a,z=Math.floor((P.z+h)/4)+b;if(x>=0&&z>=0&&x<n&&z<n&&Math.hypot((x+.5)*4-h-P.x,(z+.5)*4-h-P.z)<w/2+2.2)g[z*n+x]=w>3?2:1;}}}
     return (x,z)=>{const i=Math.floor((x+h)/4),j=Math.floor((z+h)/4);return i<0||j<0||i>=n||j>=n?0:g[j*n+i];};}
-  build(scene){
+  // the height of the asphalt as it is drawn, for feet and tyres; -1e9 beside it
+  top(){const H=new Map(),A=[],put=(k,i)=>{let l=H.get(k);if(!l)H.set(k,l=[]);l.push(i);};for(const s of this.sets.values()){const p=s.pos;for(let i=0;i<s.idx.length;i+=3){const a=s.idx[i]*3,b=s.idx[i+1]*3,c=s.idx[i+2]*3,ax=p[a],az=p[a+2],bx=p[b],bz=p[b+2],cx=p[c],cz=p[c+2],d=(bz-cz)*(ax-cx)+(cx-bx)*(az-cz);if(Math.abs(d)<1e-6)continue;const n=A.length;A.push((bz-cz)/d,(cx-bx)/d,(cz-az)/d,(ax-cx)/d,cx,cz,p[a+1],p[b+1],p[c+1]);
+        for(let u=Math.floor(Math.min(ax,bx,cx)/3);u<=Math.floor(Math.max(ax,bx,cx)/3);u++)for(let v=Math.floor(Math.min(az,bz,cz)/3);v<=Math.floor(Math.max(az,bz,cz)/3);v++)put((u+4096)*8192+v+4096,n);}}
+    const T=new Float32Array(A);for(const [k,l] of H)H.set(k,Int32Array.from(l));return (x,z)=>{const l=H.get((Math.floor(x/3)+4096)*8192+Math.floor(z/3)+4096);let y=-1e9;if(l)for(let q=0;q<l.length;q++){const i=l[q],dx=x-T[i+4],dz=z-T[i+5],u=T[i]*dx+T[i+1]*dz,v=T[i+2]*dx+T[i+3]*dz;if(u<-1e-4||v<-1e-4||u+v>1.0001)continue;const h=u*T[i+6]+v*T[i+7]+(1-u-v)*T[i+8];if(h>y)y=h;}return y;};}
+  // wherever the ground would come up through a piece of road, that piece is lifted over it
+  lift(){const Q=[[.334,.333,.333],[.5,.5,0],[0,.5,.5],[.5,0,.5],[.7,.15,.15],[.15,.7,.15],[.15,.15,.7],[.75,.25,0],[.25,.75,0],[0,.75,.25],[0,.25,.75],[.75,0,.25],[.25,0,.75]];for(const s of this.sets.values()){const p=s.pos;for(let r=0;r<3;r++){const up=new Map();for(let i=0;i<s.idx.length;i+=3){const a=s.idx[i]*3,b=s.idx[i+1]*3,c=s.idx[i+2]*3;let d=0;for(const [u,v,w] of Q)d=Math.max(d,meshH(this.map,p[a]*u+p[b]*v+p[c]*w,p[a+2]*u+p[b+2]*v+p[c+2]*w)+.03-(p[a+1]*u+p[b+1]*v+p[c+1]*w));if(d>0)for(const k of [a,b,c])up.set(k,Math.max(up.get(k)||0,d));}if(!up.size)break;for(const [k,d] of up)p[k+1]+=d;}}}
+  build(scene){this.lift();
+    // under a paved square the road ends below the slabs: [x,z,radius,height]
+    for(const [a,b,r,y] of this.under||[])for(const s of this.sets.values())for(let i=0;i<s.pos.length;i+=3)if(Math.hypot(s.pos[i]-a,s.pos[i+2]-b)<r)s.pos[i+1]=Math.min(s.pos[i+1],y);
+    this.map.road=this.top();
     for(const [kc,s] of this.sets){if(!s.idx.length)continue;const c=s.path?kc.split('|')[0]:'#5d5b59',g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(s.pos,3));g.setAttribute('aR',new THREE.Float32BufferAttribute(s.ar,2));g.setIndex(s.idx);g.computeVertexNormals();
       const m=new THREE.Mesh(g,asphalt(new THREE.MeshStandardMaterial({color:c,roughness:.95,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}),s.path,s.sett));m.receiveShadow=true;scene.add(m);}
   }
@@ -362,7 +373,7 @@ export function traffic(scene,upd,map,curves,n,parts,o={}){
       if(v.ox||v.oz){const e=Math.exp(-dt*(o.people?.55:.8));v.ox*=e;v.oz*=e;if(Math.abs(v.ox)+Math.abs(v.oz)<.02)v.ox=v.oz=0;}
       // people go round walls, poles and water (walls.js) and turn back where there is no way
       let lt=lat,ld=0;if(v.way){const W=v.way,f=Math.min(W.n-.001,Math.max(0,v.u*W.n)),i0=f|0;if(W.stop[Math.round(f)]&&!(v.hold>0)){v.dir*=-1;v.u=Math.min(1,Math.max(0,v.u+v.dir*1.5/W.n));}ld=W.pl[i0+1]-W.pl[i0];lt=W.pl[i0]+ld*(f-i0);}
-      const x=P.x-T.z*lt+(v.ox||0),z=P.z+T.x*lt+(v.oz||0),gy=v.cv.yf?v.cv.yf(x,z):o.people?meshH(map,x,z):Math.max(.3,meshH(map,x,z));let ry=ld?Math.atan2((T.x-T.z*ld)*v.dir,(T.z+T.x*ld)*v.dir):Math.atan2(T.x*v.dir,T.z*v.dir),hop=0;
+      const x=P.x-T.z*lt+(v.ox||0),z=P.z+T.x*lt+(v.oz||0),gy0=Math.max(v.cv.yf?v.cv.yf(x,z):o.people?meshH(map,x,z):Math.max(.3,meshH(map,x,z)),map.road?map.road(x,z):-1e9);let gy=gy0;if(o.people&&pl&&Math.abs(x-pl.pos.x)<70&&Math.abs(z-pl.pos.z)<70)for(const q of pl.plat){const h=pl.platY(q,x,z);if(h!==null&&h>gy&&h<gy0+1.4)gy=h;}let ry=ld?Math.atan2((T.x-T.z*ld)*v.dir,(T.z+T.x*ld)*v.dir):Math.atan2(T.x*v.dir,T.z*v.dir),hop=0;
       if(o.people){v.x=x;v.z=z;v.y=gy;const want=v.hold>0?v.face:ry;if(v.ry===undefined)v.ry=want;let d=want-v.ry;d-=Math.round(d/6.2832)*6.2832;v.ry+=d*Math.min(1,dt*9);ry=v.ry;
         if(v.hop>0){v.hop=Math.max(0,v.hop-dt);hop=Math.sin(v.hop/.45*Math.PI)*.32;}}else{v.x=x;v.z=z;v.y=gy;v.ry=ry;}
       if(o.people){const go=v.hold>0?0:1;v.mv=(v.mv??1)+(go-(v.mv??1))*Math.min(1,dt*7);v.ph=(v.ph??i*1.7)+dt*v.sp*4.4*go;}
@@ -474,7 +485,7 @@ export function stars(scene,night){
 }
 
 /* ---------- houses ---------- */
-export {houses,tiled,hipGeo,hipRoof} from './house.js?v=19';
+export {houses,tiled,hipGeo,hipRoof} from './house.js?v=20';
 
 /* ---------- small things ---------- */
 // a line of little flags that flutter in the wind
@@ -546,7 +557,7 @@ export function hullGeo(L=4.4,W=1.1,H=.55){
 }
 
 /* ---------- atmosphere ---------- */
-export {ranges,mist} from './nature.js?v=19';
+export {ranges,mist} from './nature.js?v=20';
 
 // boulders and scree
 export function boulders(scene,map,spots,color='#8d8780'){

@@ -1,8 +1,8 @@
-import {lamplit} from './lamp.js?v=19';
+import {lamplit} from './lamp.js?v=20';
 import * as THREE from 'three';
-import {C,GFX,SEASON,SKY,rbox,mergeSoft,WIND,std,LAYER} from './common.js?v=19';
-import {SURF,SURF_GLSL} from './surface.js?v=19';
-import {palmCrown,leafMaterial,leafTint} from './foliage.js?v=19';
+import {C,GFX,SEASON,SKY,rbox,mergeSoft,WIND,std,LAYER} from './common.js?v=20';
+import {SURF,SURF_GLSL} from './surface.js?v=20';
+import {palmCrown,leafMaterial,leafTint} from './foliage.js?v=20';
 // Modern buildings without a single picture: the walls are worked out in the shader from the size of each block. Behind the glass
 // there are rooms (a ray is followed into a small box behind every window), and after dark some of them have the lights on.
 export const STYLE={plain:0,deco:1,glass:2,condo:3,shop:4,punched:5};

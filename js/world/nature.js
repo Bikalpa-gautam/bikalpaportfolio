@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import {GFX,SEASON,SKY,WIND,LAYER,Roads,std,inst,setInst,rnd,pick,ss,fbm,rgb,lin,noise,sway,tiled,mergeSoft,meshH,paint,paint2} from './common.js?v=19';
-import {HAZE} from './haze.js?v=19';
-import {CELL} from './foliage.js?v=19';
-import {spans,over} from './bridges.js?v=19';
+import {GFX,SEASON,SKY,WIND,LAYER,Roads,std,inst,setInst,rnd,pick,ss,fbm,rgb,lin,noise,sway,tiled,mergeSoft,meshH,gnd,paint,paint2} from './common.js?v=20';
+import {HAZE} from './haze.js?v=20';
+import {CELL} from './foliage.js?v=20';
+import {spans,over} from './bridges.js?v=20';
 // What the land round the towns needs: far mountains, mist, rocks, banana plants, cattle, and small plants from pictures of leaves.
 
 /* ---------- far mountains ---------- */
@@ -79,7 +79,7 @@ export function bananas(scene,map,spots,cut){const P=[],N=[],L=[],V=(a,b)=>{P.pu
       diffuseColor.rgb*=(.86+.1*v)*(1.-.25*smoothstep(.75,1.,s));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.33,.36,.13),smoothstep(.1,.03,s));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.2,.13,.05),smoothstep(.93,1.,max(s,vL.x))*.7);}`).replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
       if(vL.x>-.01){vec3 ve=normalize(vLw-cameraPosition);totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.2,1.25,.4)*uSk*(.12+.5*pow(max(dot(ve,uSl),0.),2.));}`);};mat.customProgramCacheKey=()=>'banana';
   const list=spots.map(([x,z])=>({x,y:map.height(x,z)-.1,z,ry:rnd()*6,s:.8+rnd()*.6,c:pick(['#7ba244','#87ad4c','#6b943f'])})),m=inst(g,sway(mat,.22),list);scene.add(m);
-  if(cut)cut.push((x,z)=>list.forEach((o,i)=>{if(o.s>0&&Math.abs(o.x-x)<1.7&&Math.abs(o.z-z)<1.7){o.s=0;o.y=-90;setInst(m,i,{...o,s:1e-4});m.instanceMatrix.needsUpdate=true;}}));}
+  if(cut)cut.list=[...(cut.list||[]),...list];if(cut)cut.push((x,z)=>list.forEach((o,i)=>{if(o.s>0&&Math.abs(o.x-x)<1.7&&Math.abs(o.z-z)<1.7){o.s=0;o.y=-90;setInst(m,i,{...o,s:1e-4});m.instanceMatrix.needsUpdate=true;}}));}
 
 /* ---------- cattle ---------- */
 // cows and goats: a soft body with legs that walk, a neck that bends down to graze, patches on the light ones
@@ -107,7 +107,9 @@ export function herd(scene,upd,map,centres,n,colors,o={}){
       if(a.run>0){a.run-=dt;a.v=a.run>0?4.6:0;}
       if(Math.random()<.004)a.v=a.v?0:.6+Math.random()*.6;if(Math.random()<.01)a.ry+=(Math.random()-.5);
       if(Math.hypot(a.x-a.cx,a.z-a.cz)>a.R)a.ry=Math.atan2(a.cx-a.x,a.cz-a.z);
-      a.x+=Math.sin(a.ry)*a.v*dt;a.z+=Math.cos(a.ry)*a.v*dt;const h=map.height(a.x,a.z);a.y=h;a.sr=a.sr===undefined?a.ry:a.sr+Math.atan2(Math.sin(a.ry-a.sr),Math.cos(a.ry-a.sr))*Math.min(1,dt*4);a.p+=a.v*dt*4.2/sc;a.b+=((a.v?0:1)-a.b)*Math.min(1,dt*2.5);
+      {// round houses and ponds, and never into them
+        const nx=a.x+Math.sin(a.ry)*a.v*dt,nz=a.z+Math.cos(a.ry)*a.v*dt,S=pl&&pl.solids,wall=(x,z)=>meshH(map,x,z)<.3||S&&!!S.inside(x,meshH(map,x,z)+.9,z,.7*sc);if(!a.v){if((fr+i)%90===0&&wall(a.x,a.z)){a.v=1;a.ry=Math.atan2(a.cx-a.x,a.cz-a.z)+(Math.random()-.5);}}else if(!wall(nx+Math.sin(a.ry)*.6,nz+Math.cos(a.ry)*.6)||wall(a.x,a.z)){a.x=nx;a.z=nz;}else a.ry+=1.2+Math.random();}
+      const h=gnd(map,a.x,a.z);a.y=h;a.sr=a.sr===undefined?a.ry:a.sr+Math.atan2(Math.sin(a.ry-a.sr),Math.cos(a.ry-a.sr))*Math.min(1,dt*4);a.p+=a.v*dt*4.2/sc;a.b+=((a.v?0:1)-a.b)*Math.min(1,dt*2.5);
       G.array[i]=Math.sin(a.p)*Math.min(.5,a.v*.45)*(a.v?1:0);T.x=a.x;T.y=h-.02;T.z=a.z;T.ry=a.sr;T.rx=0;setInst(body,i,T);
       const s=Math.sin(a.sr),c=Math.cos(a.sr);T.x+=s*.72*sc;T.z+=c*.72*sc;T.y=h+1.12*sc;T.rx=a.b*(.92+Math.sin(t*1.7+i*2)*.06)+(1-a.b)*Math.sin(a.p)*.05;setInst(head,i,T);});
     body.instanceMatrix.needsUpdate=head.instanceMatrix.needsUpdate=G.needsUpdate=true;});void fr;
@@ -139,10 +141,11 @@ export function crags(map,from=60,o={}){const m=map.groundMat,prev=m.onBeforeCom
 // The plain ribbon knows the ground only along its two edges; where a crest runs along the road the ground came up through the asphalt.
 // Pieces where that happens are laid in several strips.
 export const draped=map=>{const R=new Roads(map);R.add=function(pts,w,c,o={}){const curve=new THREE.CatmullRomCurve3(pts.map(([x,z])=>new THREE.Vector3(x,0,z)),!!o.closed,'centripetal'),L=curve.getLength(),n=Math.max(2,Math.ceil(L/(o.step||2.4))),lift=o.lift??.16,minH=o.minH??-.3,kc=c+(o.sett?'|s':o.flag?'|f':w<3.5?'|p':''),sp=w<3.5?{list:[],ua:0,ub:1}:spans(this.map,curve,L,w);
-    let set=this.sets.get(kc);if(!set){set={pos:[],idx:[],ar:[],path:w<3.5,sett:o.sett||(o.flag?'f':0)};this.sets.set(kc,set);}const P=new THREE.Vector3(),T=new THREE.Vector3(),m=Math.max(2,Math.round(w/(GFX.lite?1.1:.7))),row=(u,k)=>{curve.getPointAt(u,P);curve.getTangentAt(u,T);const b=set.pos.length/3,v=[],dk=over(sp,u);for(let j=0;j<=k;j++){const s=(j/k-.5)*w,x=P.x-T.z*s,z=P.z+T.x*s,y=dk===null?o.on?o.on(x,z):meshH(this.map,x,z):dk-.04;v.push(y);set.pos.push(x,y+lift+(k>1?.06:0),z);set.ar.push(s,w/2);}return {b,v,k,ok:o.on||dk!==null||u>=sp.ua&&u<=sp.ub&&meshH(this.map,P.x,P.z)>minH};},
-      bulge=u=>{if(over(sp,u)!==null)return 0;if(o.on)return 1;curve.getPointAt(u,P);curve.getTangentAt(u,T);const y=s=>meshH(this.map,P.x-T.z*s,P.z+T.x*s),a=y(-w/2),e=y(w/2);let d=0;for(let j=1;j<m;j++)d=Math.max(d,y((j/m-.5)*w)-(a+(e-a)*j/m));return d;},join=(A,B)=>{for(let j=0;j<A.k;j++){const a=A.b+j,b=B.b+j;set.idx.push(a,a+1,b,a+1,b+1,b);}};
-    const D=[];for(let i=0;i<=n;i++)D.push(Math.max(bulge(i/n),i<n?bulge((i+.5)/n):0));let last=null,lf=false;
-    for(let i=0;i<n;i++){const fine=Math.max(D[i],D[i+1])>.07,k=fine?m:1,q=fine?(GFX.lite?2:4):1;let A=last&&lf===fine?last:row(i/n,k);for(let e=1;e<=q;e++){const B=row((i+e/q)/n,k);if(A.ok&&B.ok)join(A,B);A=B;}last=A;lf=fine;}
+    let set=this.sets.get(kc);if(!set){set={pos:[],idx:[],ar:[],path:w<3.5,sett:o.sett||(o.flag?'f':0)};this.sets.set(kc,set);}const P=new THREE.Vector3(),T=new THREE.Vector3(),m=Math.max(2,Math.round(w/(GFX.lite?1.1:.7))),row=(u,k,even)=>{curve.getPointAt(u,P);curve.getTangentAt(u,T);const b=set.pos.length/3,v=[],dk=over(sp,u),hy=(x,z)=>dk===null?o.on?o.on(x,z):meshH(this.map,x,z):dk-.04,q=w/2,y0=even?hy(P.x+T.z*q,P.z-T.x*q):0,y1=even?hy(P.x-T.z*q,P.z+T.x*q):0;for(let j=0;j<=k;j++){const s=(j/k-.5)*w,x=P.x-T.z*s,z=P.z+T.x*s,y=even?y0+(y1-y0)*j/k:hy(x,z);v.push(y);set.pos.push(x,y+lift+.04,z);set.ar.push(s,w/2);}return {b,v,k,ok:o.on||dk!==null||u>=sp.ua&&u<=sp.ub&&meshH(this.map,P.x,P.z)>minH};},
+      bulge=u=>{if(over(sp,u)!==null||sp.list.some(s=>Math.min(Math.abs(u-s.a),Math.abs(u-s.b))*L<4))return 1;if(o.on)return 1;curve.getPointAt(u,P);curve.getTangentAt(u,T);const y=s=>meshH(this.map,P.x-T.z*s,P.z+T.x*s),a=y(-w/2),e=y(w/2);let d=0;for(let j=1;j<m;j++)d=Math.max(d,y((j/m-.5)*w)-(a+(e-a)*j/m));return d;},join=(A,B)=>{for(let j=0;j<A.k;j++){const a=A.b+j,b=B.b+j;set.idx.push(a,a+1,b,a+1,b+1,b);}};
+    const lon=i=>{const y=u=>{curve.getPointAt(u,P);curve.getTangentAt(u,T);return [-w/2,-w/4,0,w/4,w/2].map(s=>meshH(this.map,P.x-T.z*s,P.z+T.x*s));},a=y(i/n),b=y((i+1)/n);let d=0;for(const f of [.25,.5,.75])y((i+f)/n).forEach((v,k)=>{d=Math.max(d,v-a[k]-(b[k]-a[k])*f);});return d;};
+    const D=[];for(let i=0;i<=n;i++)D.push(Math.max(bulge(i/n),i<n?bulge((i+.5)/n):0,i<n?lon(i):0));let last=null,lf=false;
+    const fin=i=>i>=0&&i<n&&Math.max(D[i],D[i+1])>.07;for(let i=0;i<n;i++){const fine=fin(i),k=fine?m:1,q=fine?(GFX.lite?2:4):1;let A=last&&lf===fine?last:row(i/n,k,fine&&i>0);for(let e=1;e<=q;e++){const B=row((i+e/q)/n,k,fine&&e===q&&i<n-1&&!fin(i+1));if(A.ok&&B.ok)join(A,B);A=B;}last=A;lf=fine;}
     this.curves.push({curve,L,w,sp,on:o.on});return curve;};return R;};
 /* ---------- the ground of the high mountains ---------- */
 // the high mountains: layered rock, darker in the gullies, green ledges low down, scree under the walls, snow that lies where it can hold

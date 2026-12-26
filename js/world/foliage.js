@@ -1,21 +1,23 @@
-import {lamplit} from './lamp.js?v=19';
+import {lamplit} from './lamp.js?v=20';
 import * as THREE from 'three';
-import {GFX,SEASON,SKY,WIND} from './common.js?v=19';
+import {GFX,SEASON,SKY,WIND} from './common.js?v=20';
 // Trees, palms and grass from pictures of real leaves on light cards (assets/surf/leaves.webp). The cards point outwards from the
 // middle of the crown and are lit as if the crown were round, so that they read as one body with depth.
 const S=8,px=new Uint8Array(S*S*4);for(let i=0;i<S*S;i++)px.set([70,92,42,255],i*4);
 const tex=new THREE.DataTexture(px,S,S);tex.colorSpace=THREE.SRGBColorSpace;tex.needsUpdate=true;export const LEAF={map:{value:tex}};let wait=null;
-export function loadLeaves(aniso=4){return wait??=new Promise((ok,no)=>new THREE.TextureLoader().load('assets/surf/leaves.webp?v=19',t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=aniso;LEAF.map.value=t;ok();},undefined,no));}
+export function loadLeaves(aniso=4){return wait??=new Promise((ok,no)=>new THREE.TextureLoader().load('assets/surf/leaves.webp?v=20',t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=aniso;LEAF.map.value=t;ok();},undefined,no));}
 // the plants of the rainforest, painted (tools/look/jungle.py); fetched when somebody goes there
 export const WILD={map:{value:tex}};let wait2=null;
-export function loadWild(aniso=4){return wait2??=new Promise((ok,no)=>new THREE.TextureLoader().load('assets/surf/jungle.webp?v=19',t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=aniso;WILD.map.value=t;ok();},undefined,no));}
+export function loadWild(aniso=4){return wait2??=new Promise((ok,no)=>new THREE.TextureLoader().load('assets/surf/jungle.webp?v=20',t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=aniso;WILD.map.value=t;ok();},undefined,no));}
 // where each picture lies: u0, v0, u1, v1
 export const CELL={twig:[0,.5,.25,1],twig2:[.25,.5,.5,1],spruce:[.5,.5,.75,1],tuft:[.75,.5,1,1],frond:[0,.0625,.5,.4375],bloom:[.5,0,.75,.5],autumn:[.75,0,1,.5],
   fern:[0,.625,.5,1],banana:[.5,.75,1,1],strap:[.5,.627,1,.748],ear:[0,.125,.25,.625],split:[.25,.125,.5,.625],seed:[.5,.125,.75,.625],hang:[.75,.126,1,.625],dead:[0,0,1,.125]};
 // a colour from the maps becomes a light tint of the picture
 export function leafTint(h,k=1){const c=new THREE.Color(h),L=.2126*c.r+.7152*c.g+.0722*c.b+.02,m=.42,b=(1.05+.55*Math.min(1,L*2.2))*k;return c.setRGB(b*(1+(c.r/L-1)*m),b*(1+(c.g/L-1)*m*.6),b*(1+(c.b/L-1)*m*.5));}
+// whoever is being looked at; leaves between the camera and them give way (w: how wide)
+export const HERO={value:new THREE.Vector4(0,-999,0,0)};
 export function leafMaterial(amount=.2,o={}){const m=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:o.wild?.5:.62,side:THREE.DoubleSide});m.userData.std=0;
-  m.onBeforeCompile=s=>{lamplit(s);Object.assign(s.uniforms,{uLf:o.wild?WILD.map:LEAF.map,uT:WIND.t,uW:WIND.w,uSnow:SEASON.snow,uSnowY:SEASON.snowY,uSun:SKY.sun,uSC2:SKY.sunCol});
+  m.onBeforeCompile=s=>{lamplit(s);Object.assign(s.uniforms,{uLf:o.wild?WILD.map:LEAF.map,uT:WIND.t,uW:WIND.w,uSnow:SEASON.snow,uSnowY:SEASON.snowY,uSun:SKY.sun,uSC2:SKY.sunCol,uHe:HERO});
     s.vertexShader='attribute vec2 aUv;varying vec2 vU;varying vec3 vWl;uniform float uT;uniform vec2 uW;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
       vU=aUv;{vec3 ip=vec3(0.);
       #ifdef USE_INSTANCING
@@ -28,7 +30,7 @@ export function leafMaterial(amount=.2,o={}){const m=new THREE.MeshStandardMater
       q=instanceMatrix*q;
       #endif
       vWl=(modelMatrix*q).xyz;}`);
-    s.fragmentShader='uniform sampler2D uLf;uniform float uSnow,uSnowY;uniform vec3 uSun,uSC2;varying vec2 vU;varying vec3 vWl;\n'+s.fragmentShader.replace('#include <map_fragment>',`{vec4 t=texture2D(uLf,vU);float lod=max(length(dFdx(vU*vec2(2048.,1024.))),length(dFdy(vU*vec2(2048.,1024.))));t.a*=1.+clamp(log2(max(lod,1.)),0.,5.)*.33;${o.root===1?'// grass thins out with distance until only the colour of the meadow is left\nfloat far=distance(vWl,cameraPosition);t.a*=smoothstep(27.,11.,far+7.*fract(sin(dot(floor(vWl.xz*3.),vec2(12.99,78.23)))*4375.5));':''}if(t.a<.42)discard;diffuseColor.rgb*=t.rgb;}`)
+    s.fragmentShader='uniform sampler2D uLf;uniform float uSnow,uSnowY;uniform vec3 uSun,uSC2;uniform vec4 uHe;varying vec2 vU;varying vec3 vWl;\n'+s.fragmentShader.replace('#include <map_fragment>',`${o.root?'':'if(uHe.w>0.){vec3 ab=uHe.xyz-cameraPosition,ap=vWl-cameraPosition;float kk=clamp(dot(ap,ab)/dot(ab,ab),0.,1.);if(kk<.96&&length(ap-ab*kk)<uHe.w*(.35+1.25*kk)*(.6+.7*fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))))discard;}'}{vec4 t=texture2D(uLf,vU);float lod=max(length(dFdx(vU*vec2(2048.,1024.))),length(dFdy(vU*vec2(2048.,1024.))));t.a*=1.+clamp(log2(max(lod,1.)),0.,5.)*.33;${o.root===1?'// grass thins out with distance until only the colour of the meadow is left\nfloat far=distance(vWl,cameraPosition);t.a*=smoothstep(27.,11.,far+7.*fract(sin(dot(floor(vWl.xz*3.),vec2(12.99,78.23)))*4375.5));':''}if(t.a<.42)discard;diffuseColor.rgb*=t.rgb;}`)
       .replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal=normalize(vNormal);')
       .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
       {vec3 wn=(vec4(normal,0.)*viewMatrix).xyz;float nb=.5+.5*sin(vWl.x*2.3+sin(vWl.z*1.9)*2.)*sin(vWl.z*2.1+vWl.y*1.7),lf=fract(sin(dot(floor(vU*vec2(72.,36.)),vec2(12.9898,78.233)))*43758.5453);

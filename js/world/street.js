@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import {GFX,LAYER,std,inst,glow,setInst} from './common.js?v=19';
-import {lampMap} from './lamp.js?v=19';
-import {crown,leafMaterial,leafTint} from './foliage.js?v=19';
-import {put,block,lathe,tube,rod,bicycle,onePiece,mini,mixO,carKit,kitMats,GLASS,wheelGeo,Heap,CARS,COLOURS} from './cars.js?v=19';
+import {GFX,LAYER,std,inst,glow,setInst} from './common.js?v=20';
+import {lampMap} from './lamp.js?v=20';
+import {crown,leafMaterial,leafTint} from './foliage.js?v=20';
+import {put,block,lathe,tube,rod,bicycle,onePiece,mini,mixO,carKit,kitMats,GLASS,wheelGeo,Heap,CARS,COLOURS} from './cars.js?v=20';
 // What stands in a street: bins, benches, hydrants, bollards, bicycles, meters, letter boxes, cabinets, traffic lights, lamps, planters,
 // café tables, covers in the road, railings and the cars at the kerb. Every kind is one shape drawn in many copies, sorted into squares of
 // the map; squares that are too far away for something that small are not drawn at all.

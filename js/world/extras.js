@@ -1,10 +1,10 @@
 import * as THREE from 'three';
-import {std as std0,add,bake,inst,setInst,meshH,rnd,reseed,pick,mix,ss,glow,bunting,WIND,GFX,hullGeo} from './common.js?v=19';
-import {zRiver,tx,shore,HB,LIND,CHINA,seti} from './maps.js?v=19';
-import {xmas,winter} from './weather.js?v=19';
-import {Beast,loadDog} from './beast.js?v=19';
-import {stranger} from './human.js?v=19';
-import {crown,leafMaterial,leafTint} from './foliage.js?v=19';
+import {std as std0,add,bake,inst,setInst,meshH,rnd,reseed,pick,mix,ss,glow,bunting,WIND,GFX,hullGeo} from './common.js?v=20';
+import {zRiver,tx,shore,HB,LIND,CHINA,seti} from './maps.js?v=20';
+import {xmas,winter} from './weather.js?v=20';
+import {Beast,loadDog} from './beast.js?v=20';
+import {stranger} from './human.js?v=20';
+import {crown,leafMaterial,leafTint} from './foliage.js?v=20';
 // What makes the two places worth poking around in: vehicles to take, ziplines, musicians, dogs, speed cameras,
 // and in December the Christmas market, the street lights and somebody in red under a paraglider.
 const std=(c,o={})=>std0(c,{dry:true,...o});
@@ -32,7 +32,7 @@ export function furnish(scene,ctx,map,H){
   if(Z){
     park('roadster',[56.6,-26],3.1,'#d9633b');park('bike',[50.5,-54],2.6,'#2f6fb3');park('bus',P(HB[0]+30,HB[1]+20,5),1.9,'#f2c22e',{});park('moto',P(tx(-20)+8,-20,1.4),.3,'#1d2230');park('bike',P(LIND[0]+15,LIND[1]+4,1.2),1,'#3a9a6a');
     park('boat',W(...shore(0,.3,1,-9)),.6,'#d9633b');park('boat',W(...shore(0,.52,-1,-9)),.6,'#2f6fb3');park('boat',W(...shore(2,.86,-1,-12)),-2.5,'#3a9a6a');park('heli',P(-116,-70,5),.8,'#d7332a');park('balloon',P(-140,60,4),0,'#d9633b');
-    park('balloon',P(250,300,4),0,'#2f6fb3');park('heli',P(150,858,4),2.6,'#d7332a');park('ski',[235.5,912],0,'#d9633b');park('ski',[238.5,913],0,'#2f6fb3');park('heli',P(238,922,5),2.6,'#f2c22e');park('ski',SK(-203,-26,16),0,'#d9633b');park('ski',SK(150,730,20),0,'#3a9a6a');park('roadster',P(430,585,2.4),-2.4,'#2f6fb3');park('moto',P(-150,-790,1.4),0,'#d9633b');
+    park('balloon',P(250,300,4),0,'#2f6fb3');park('heli',P(150,858,4),2.6,'#d7332a');park('ski',[235.5,912],0,'#d9633b');park('ski',[238.5,913],0,'#2f6fb3');park('heli',P(238,922,5),2.6,'#f2c22e');park('ski',SK(-203,-26,16),0,'#d9633b');park('ski',SK(150,730,20),0,'#3a9a6a');park('roadster',P(150,122,2.4),-2.4,'#2f6fb3');park('moto',P(-150,-790,1.4),0,'#d9633b');
   }else{
     park('jeep',P(178,46,2.4),-2.8,'#4f7a4a');park('moto',P(166,60,1.2),-2.2,'#1d2230');park('bike',P(184,96,1.2),-2.8,'#d9633b');park('bus',P(444,-136,4.6),1.57,'#e94b3c',{});park('boat',W(118,66),-1.6,'#d9633b');park('boat',W(108,12),-1.8,'#2f6fb3');park('boat',W(700,-70),1.2,'#f2c84b');
     park('heli',P(424,-46,5),1.6,'#d7332a');park('balloon',P(396,-112,4),0,'#d9633b');park('balloon',P(210,190,4),0,'#3a9a6a');park('moto',P(-48,-112,1.2),2,'#d9633b');park('jeep',P(640,-6,2.4),1.6,'#2f6fb3');park('cow',P(-20,-862,1.6),.6,'#2e2a28',{yak:true});park('cow',P(-52,-856,1.6),2,'#2e2a28',{yak:true});park('heli',P(-66,-884,5),.4,'#2f6fb3');

@@ -1,11 +1,11 @@
 import * as THREE from 'three';
-import {std,rnd,reseed,pick,ss,mix,fbm,ridge,ellipse,inst,add,bake,rbox,mergeSoft,terrainMesh,meshH,waterMesh,Roads,Solids,traffic,trees,clouds,stars,birds,ranges,lamps,walkers,boulders,paint,paint2,shade,WIND,GFX,COARSE,hullGeo,glow,crownGeo,C} from './common.js?v=19';
-import {Kit,palms} from './city.js?v=19';
-import {SURF,SURF_GLSL} from './surface.js?v=19';
-import {tuftGeo,leafMaterial,leafTint,trunk} from './foliage.js?v=19';
-import {streetLife,trafficLights,lightState,lampPosts,cafe,spread} from './street.js?v=19';
-import {trafficParts,TRAFFIC,COLOURS} from './cars.js?v=19';
-import {crew,stranger} from './human.js?v=19';
+import {std,rnd,reseed,pick,ss,mix,fbm,ridge,ellipse,inst,add,bake,rbox,mergeSoft,terrainMesh,meshH,waterMesh,Roads,Solids,traffic,trees,clouds,stars,birds,ranges,lamps,walkers,boulders,paint,paint2,shade,WIND,GFX,COARSE,hullGeo,glow,crownGeo,C} from './common.js?v=20';
+import {Kit,palms} from './city.js?v=20';
+import {SURF,SURF_GLSL} from './surface.js?v=20';
+import {tuftGeo,leafMaterial,leafTint,trunk} from './foliage.js?v=20';
+import {streetLife,trafficLights,lightState,lampPosts,cafe,spread} from './street.js?v=20';
+import {trafficParts,TRAFFIC,COLOURS} from './cars.js?v=20';
+import {crew,stranger} from './human.js?v=20';
 // Naya Bay: an island city of our own. Beach boulevard, glass towers, a harbour, an airstrip across the bridge, green cliffs in the
 // north, and in the south a quiet street where six friends live next door to each other.
 const LV=3.2,SIDE=3.42,XS=[-180,-110,-40,30,100,170],ZS=[-320,-250,-180,-110,-40,30,100,170,240];
@@ -93,7 +93,7 @@ export const NAYA={
       for(let k=0;k<(lite?1:3);k++){const a=(rnd()-.5)*w*.6,b=(rnd()-.5)*d*.6;K.box(x+a,y,z+b,1.6+rnd()*2,1.1+rnd(),1.4+rnd()*1.6,ry,pick(['#d9d6cf','#b9bec4','#cfc6b8']));}if(rnd()<.4)K.put('metal_tube',{x:x+w*.2,y:y+3,z,sx:.14,sy:6,sz:.14,ry:0,c:'#8d939b'});};
     const hotel=(x,z,w,d,fl,c,ry,fin=1)=>{const h1=4.4,fh=3.3,H=fl*fh,n=pick(NEON),n2=pick(NEON),cs=Math.cos(ry),sn=Math.sin(ry),L=(a,b)=>[x+a*cs+b*sn,z-a*sn+b*cs];// the front looks along +z before turning
       K.wall(x,Y,z,w*.97,h1,d*.96,ry,PAPER,4,h1,4.2,'round');K.wall(x,Y+h1,z,w,H,d,ry,c,1,fh,2.6,'round');for(let f=0;f<=fl;f++)K.box(x,Y+h1+f*fh-.12,z,w+(f&&f<fl?.9:1.3),.26,d+(f&&f<fl?.9:1.3),ry,PAPER,'round');
-      K.box(x,Y+h1+H,z,w*.96,.9,d*.94,ry,c,'round');K.box(x,Y+h1+H+.06,z,w*.93,.9,d*.90,ry,RF(x,z),'roof_round');S.add(x,z,w/2,d/2,ry,0,Y+h1+H+.9);top(x,Y+h1+H+.9,z,w,d,ry);
+      K.box(x,Y+h1+H,z,w*.96,.9,d*.94,ry,c,'round');K.box(x,Y+h1+H+.06,z,w*.93,.9,d*.90,ry,RF(x,z),'roof_round');S.add(x,z,w/2,d/2,ry,0,Y+h1+H+.14);top(x,Y+h1+H+.9,z,w,d,ry);
       {const [a,b]=L(0,d/2+1.6);K.box(a,Y+h1-.5,b,w*.55,.3,3.4,ry,PAPER,'soft');neonBox(a,Y+h1-.15,b,w*.55+.12,.1,3.5,ry,n);for(const s of [-1,1]){const [e,f]=L(s*w*.24,d/2+2.9);K.put('metal_tube',{x:e,y:Y+1.95,z:f,sx:.16,sy:3.9,sz:.16,ry:0,c:'#e8e4da'});}}
       if(fin){const [a,b]=L(0,d/2+.25);K.box(a,Y+h1,b,3,H+4.4,1.3,ry,PAPER,'soft');for(const s of [-1,0,1]){const [e,f]=L(s*.8,d/2+.98);neonBox(e,Y+h1+H/2+2,f,.16,H+3.2,.12,ry,s?n:n2);}}
       for(let f=1;f<=fl;f+=fl>5?2:1){for(const s of [-1,1]){const [e,g]=L(s*(1.7+w*.33)/2,d/2+.5);neonBox(e,Y+h1+f*fh+.02,g,w*.33-1.7,.1,.1,ry,f%2?n:n2);}}
@@ -147,7 +147,7 @@ export const NAYA={
     for(let k=0;k<(lite?70:130);k++){const z=mix(-306,232,rnd()),x=198+rnd()*26;if(Math.abs(z-120)<16||Math.abs(z+58)<30)continue;umb.push([x,meshH(map,x,z),z,pick(['#e8604c','#3fb6a8','#f2b84b','#f4efe6','#e88fb0','#4f7fc9','#ff8a5c']),0]);}
     for(const [z,c] of [[-250,'#f4b6c4'],[-130,'#9fdcd2'],[30,'#f7d98c'],[205,'#b9c9f2']]){const x=226,y=meshH(map,x,z);for(const a of [-1.4,1.4])for(const b of [-1.4,1.4])K.box(x+a,y-.5,z+b,.24,3,.24,0,PAPER);K.box(x,y+2.4,z,4.4,.2,4.4,0,PAPER,'soft');K.box(x,y+2.6,z,3,2.3,3,0,c,'soft');K.box(x+1.52,y+3.4,z,.06,1,2.2,0,'#26303f');K.box(x,y+4.9,z,4.2,.22,4.2,0,'#e8604c','soft');S.add(x,z,2.2,2.2,0,y+2,y+5.1);K.put('soft',{x:x-2.8,y:y+1.3,z,sx:3.4,sy:.12,sz:1.4,ry:0,rz:.85,c:PAPER});}
     for(const z of [-190,-20,170])for(const s of [-1,1])K.put('metal_tube',{x:212,y:meshH(map,212,z)+1.2,z:z+s*4.6,sx:.12,sy:2.5,sz:.12,ry:0,c:'#e8e4da'}),s<0&&K.box(212,meshH(map,212,z)+1.45,z,.03,.8,9.2,0,'#f4efe6');
-    const pierY=4.7;K.box(264,pierY-.35,120,148,.35,12,0,'#bfa588','deck');K.box(338,pierY-.35,120,34,.35,40,0,'#bfa588','deck');plat.push({x0:189,x1:338,z0:114,z1:126,y:pierY},{x0:321,x1:355,z0:100,z1:140,y:pierY});plat.push({seg:[184,120,194,120],w:11,yf:x=>mix(SIDE,pierY,ss(184,193,x))});K.put('box',{x:189,y:3.95,z:120,sx:10,sy:.3,sz:11,ry:0,rz:.13,c:'#c9a06c'});
+    const pierY=4.7;K.box(264,pierY-.35,120,148,.35,12,0,'#bfa588','deck');K.box(338,pierY-.35,120,34,.35,40,0,'#bfa588','deck');plat.push({x0:190,x1:338,z0:114,z1:126,y:pierY},{x0:321,x1:355,z0:100,z1:140,y:pierY});plat.push({seg:[184,120,194,120],w:11,yf:x=>mix(SIDE,pierY,ss(184,193,x))});K.put('box',{x:189,y:3.95,z:120,sx:10,sy:.3,sz:11,ry:0,rz:.13,c:'#c9a06c'});
     for(let x=206;x<350;x+=9)for(const s of [-1,1]){K.put('tube',{x,y:-1,z:120+s*5.3,sx:.5,sy:11,sz:.5,ry:0,c:'#8a6a48'});K.put('metal_tube',{x,y:pierY+.5,z:120+s*5.8,sx:.08,sy:1,sz:.08,ry:0,c:PAPER});}for(const s of [-1,1])K.box(262,pierY+1,120+s*5.8,118,.07,.07,0,PAPER);(ctx.piers??=[]).push(...[...Array(16)].map((_,i)=>[206+i*9,120,5.8]));
     for(const [x,z,c] of [[326,106,'#f6c4bc'],[327,134,'#bfe4dc'],[214,117.5,'#f8e2ac']]){K.wall(x,pierY,z,6,3.2,5,0,c,4,3.2,2.4);K.put('soft',{x,y:pierY+3.3,z,sx:7.4,sy:.3,sz:6.4,ry:0,c:'#e8604c'});S.add(x,z,3,2.5,0,pierY-1,pierY+3.4);}
     this.wheel(scene,ctx,[343,pierY,120],K);

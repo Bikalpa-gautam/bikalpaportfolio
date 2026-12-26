@@ -1,12 +1,12 @@
 import * as THREE from 'three';
-import {weathered,GFX,COARSE,EYE,carSet,LAYER,tiles,std,add,inst,setInst,merge,mergeSoft,rbox,meshH,gnd,rnd,reseed,pick,mix,ss,WIND,SEASON,sway,hullGeo} from './common.js?v=19';
-import {bazaar} from './bazaar.js?v=19';
-import {floors,bays,frontage,gableRoof,roofY,tiled,shopGlass} from './house.js?v=19';
-import {fuse as bake,bushGeo,cards} from './nature.js?v=19';
-import {ashlar,lime,concrete,boards,copper,gold,iron,rubble,paint,pane} from './landmarks.js?v=19';
-import {crown,trunk,leafMaterial,leafTint} from './foliage.js?v=19';
-import {shore,tx,zRiver,HB,LIND,CHINA,ALPS,seti,BINDHYA,carParts} from './maps.js?v=19';
-import {spot} from './extras.js?v=19';
+import {weathered,GFX,COARSE,EYE,carSet,LAYER,tiles,std,add,inst,setInst,merge,mergeSoft,rbox,meshH,gnd,rnd,reseed,pick,mix,ss,WIND,SEASON,sway,hullGeo} from './common.js?v=20';
+import {bazaar} from './bazaar.js?v=20';
+import {floors,bays,frontage,gableRoof,roofY,tiled,shopGlass} from './house.js?v=20';
+import {fuse as bake,bushGeo,cards} from './nature.js?v=20';
+import {ashlar,lime,concrete,boards,copper,gold,iron,rubble,paint,pane} from './landmarks.js?v=20';
+import {crown,trunk,leafMaterial,leafTint} from './foliage.js?v=20';
+import {shore,tx,zRiver,HB,LIND,CHINA,ALPS,seti,BINDHYA,carParts} from './maps.js?v=20';
+import {spot} from './extras.js?v=20';
 // The small things at street level: shop fronts, doors, chimneys, balconies, markings on the road, power lines, benches,
 // fountains, tea stalls, pigeons, and grass that grows around whoever is walking. Everything is instanced.
 const box=(w=1,h=1,d=1)=>new THREE.BoxGeometry(w,h,d),cyl=(a,b,h,n=8)=>new THREE.CylinderGeometry(a,b,h,n);
@@ -220,7 +220,7 @@ function meadow(scene,ctx,map,nearRoad,nearHouse,Z){const n=GFX.lite?26:GFX.ultr
   for(const m of [grass,flower]){m.frustumCulled=false;m.receiveShadow=true;scene.add(m);}const FC=(Z?['#f2efe6','#e6a6b8','#ecd25a','#b9a3d9']:['#f2c84b','#e07a3a','#f4efe6','#d96a9b','#d9453a']).map(q=>new THREE.Color(q)),H1=(a,b)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5453;return s-Math.floor(s);};
   ctx.mow=(x,z)=>{for(let q=0;q<N;q++)if(Math.abs(CX[q]*c-x)<3&&Math.abs(CZ[q]*c-z)<3)CX[q]=1e6;};
   ctx.upd.push((T,dt,pl)=>{if(!pl)return;const px=pl.pos.x/c,pz=pl.pos.z/c;if(pl.pos.y-gnd(map,pl.pos.x,pl.pos.z)>45)return;let done=0;for(let q=0;q<N;q++){const i=q%n,j=q/n|0,gx=i+n*Math.round((px-i)/n),gz=j+n*Math.round((pz-j)/n);if(gx===CX[q]&&gz===CZ[q])continue;if(++done>(GFX.ultra?1600:GFX.lite?260:620))break;CX[q]=gx;CZ[q]=gz;
-      const r1=H1(gx,gz),r2=H1(gz+7,gx-3),r3=H1(gx-11,gz+5),x=(gx+r1*.9-.45)*c,z=(gz+r2*.9-.45)*c,y=gnd(map,x,z),e=Math.hypot(gnd(map,x+1.5,z)-y,gnd(map,x,z+1.5)-y)/1.5;let ok=y>1.5&&y<(Z?150:170)&&e<.95&&Math.abs(x)<half-8&&Math.abs(z)<half-8,k=0;
+      const r1=H1(gx,gz),r2=H1(gz+7,gx-3),r3=H1(gx-11,gz+5),x=(gx+r1*.9-.45)*c,z=(gz+r2*.9-.45)*c,y=gnd(map,x,z),e=Math.hypot(gnd(map,x+1.5,z)-y,gnd(map,x,z+1.5)-y)/1.5;let ok=y>1.5&&y<(Z?150:170)&&e<.95&&Math.abs(x)<half-8&&Math.abs(z)<half-8&&!(map.road&&map.road(x,z)>-1e8),k=0;
       if(ok){k=(Math.round((z+half)/map.cell)*W+Math.round((x+half)/map.cell))*3;const R=map.col[k],G=map.col[k+1],B=map.col[k+2];ok=G>R*1.04&&G>B*1.2;C.setRGB(R,G,B);if(ok&&snowy)ok=r3<.42;}
       if(ok){const w=nearRoad(x,z,1);ok=(!w||w[1]>w[0][2]/2+.35)&&nearHouse(x,z)>.1&&!(ctx.touched&&ctx.touched(x,z));}
       t.x=x;t.z=z;t.y=ok?y-.03:-90;t.ry=r3*6.28;t.s=(snowy?.6+r1*.7:.42+r1*.5)*(ok&&C.g>C.r*1.25?1.1:.85);setInst(grass,q,t);if(snowy)C.set('#c9a45e').lerp(K.set('#e8cf98'),r2).multiplyScalar(2.2);else{const l=.2126*C.r+.7152*C.g+.0722*C.b+.004,k=Math.min(5.4,l*27)*(.8+r2*.45);C.setRGB(k*(1+(C.r/l-1)*.55),k*(1+(C.g/l-1)*.35),k*(1+(C.b/l-1)*.3));}grass.setColorAt(q,C);

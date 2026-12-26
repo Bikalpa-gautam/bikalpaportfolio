@@ -1,6 +1,6 @@
-import {lamplit} from './lamp.js?v=19';
+import {lamplit} from './lamp.js?v=20';
 import * as THREE from 'three';
-import {GFX,SKY,std as std0,rbox,noise} from './common.js?v=19';
+import {GFX,SKY,std as std0,rbox,noise} from './common.js?v=20';
 // Car bodies are pulled over smooth outlines like the clay model of a studio: an outline seen from above, a profile for the sides, the
 // nose and the tail, and a cabin on top. Windows, lamps, grille, wheel arches and shut lines are then cut out of that skin.
 // The same shapes serve the cars to drive, the traffic and what is parked at the kerb. All designs are our own.

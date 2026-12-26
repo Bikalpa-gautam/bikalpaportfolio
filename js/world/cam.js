@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {meshH,ss,mix} from './common.js?v=19';
+import {meshH,surfH,ss,mix} from './common.js?v=20';
 // The eyes of whoever drives, sails, flies or rides along. Four views: behind, further behind, on the bonnet, and film,
 // where the camera cuts by itself between the roadside, the wheels, the sky and the front.
 const V=new THREE.Vector3(),T=new THREE.Vector3(),F=new THREE.Vector3(),UP=new THREE.Vector3(0,1,0),Q=new THREE.Quaternion();
@@ -24,12 +24,12 @@ export class Eye{
     const film=fl.camMode===3&&!fl.zip;if(film){this.film(cam,s,dt);this.in=null;return;}this.shot=null;
     if(v&&fl.camMode===2&&v.k.type!=='balloon')this.bonnet(cam,v,p,dt);else this.chase(cam,s,dt,p);
     if(this.in){const i=this.in;i.t+=dt/.9;if(i.t>=1)this.in=null;else{const u=ss(0,1,i.t);V.copy(i.p).multiplyScalar(1).add(T.set(s.x,s.y,s.z));Q.copy(cam.quaternion);cam.position.lerpVectors(V,F.copy(cam.position),u);cam.quaternion.slerpQuaternions(i.q,Q,u);}}
-    this.tremble(cam,s);}
+    {const g=surfH(fl.map,cam.position.x,cam.position.z)+.4;if(cam.position.y<g)cam.position.y=g;}this.tremble(cam,s);}
   chase(cam,s,dt,p){const fl=this.f,map=fl.map,want=s.D*(fl.camMode===1?1.75:1)*(1+.13*ss(8,46,s.v3))+clamp(s.ax*.045,-.8,.9)*s.size+(s.v&&s.v.bst||0)*.8;
     this.D+=(want-this.D)*ease(3,dt);const dy=s.y-this.y;this.y=Math.abs(dy)>4?s.y:this.y+dy*ease(s.v&&s.v.k.type==='ground'?10:7,dt);
     const cy=p.camYaw+(fl.behind?Math.PI:0),pt=p.camPitch*.95,c=Math.cos(pt),D=this.D;T.set(s.x,this.y+s.ty,s.z);V.set(-Math.sin(cy)*c*D,Math.sin(pt)*D+s.H*.35,-Math.cos(cy)*c*D);
     // over hills and out of walls, quickly in and slowly out again
-    const g=Math.max(meshH(map,T.x+V.x,T.z+V.z),-.4)+1.1-(T.y+V.y),up=Math.max(0,g);this.up=up>this.up?this.up+(up-this.up)*ease(22,dt):this.up+(up-this.up)*ease(2.6,dt);V.y+=Math.max(this.up,Math.min(up,this.up+1));
+    const g=Math.max(meshH(map,T.x+V.x,T.z+V.z),surfH(map,T.x+V.x,T.z+V.z)-.4)+1.1-(T.y+V.y),up=Math.max(0,g);this.up=up>this.up?this.up+(up-this.up)*ease(22,dt):this.up+(up-this.up)*ease(2.6,dt);V.y+=Math.max(this.up,Math.min(up,this.up+1));
     let f=1;for(let i=1;i<=16;i++){const k=i/16;if(this.wall(T.x+V.x*k,T.y+V.y*k,T.z+V.z*k,.3)){f=Math.max(this.f.ctx.solids?.16:.42,(i-1.5)/16);break;}}this.free+=(f-this.free)*ease(f<this.free?20:2.2,dt);
     cam.position.copy(T).addScaledVector(V,this.free);if(this.free<.98)cam.position.y+=.4*(1-this.free);
     cam.up.copy(UP);cam.lookAt(T.x,T.y+D*.055,T.z);const r=s.v&&s.v.k.type!=='heli'?clamp(s.yr*s.sp*.0011,-.03,.03):0;this.roll+=(r-this.roll)*ease(3,dt);cam.rotateZ(-this.roll);}
@@ -47,10 +47,10 @@ export class Eye{
     else if(o.k==='side'){L(sd*6.4*z,1.25*z,mix(-2.6,2.2,u)*z,V);L(0,s.ty*.75,mix(.8,-.2,u),T);o.fov=40;}
     else if(o.k==='low'){L(sd*.9*z,.7*z,-(5.6-u*.7)*z,V);L(0,s.ty,3,T);o.fov=58;}
     else{const a=o.a+o.t*.16*sd;V.set(s.x+Math.cos(a)*17*z,s.y+(15+u*5)*z,s.z+Math.sin(a)*17*z);T.set(s.x+s.vx*.25,s.y,s.z+s.vz*.25);o.fov=44;}}
-  clear(){const m=this.f.map;if(V.y<Math.max(meshH(m,V.x,V.z),0)+.35)return false;for(let i=0;i<=12;i++){const k=i/13;if(this.wall(V.x+(T.x-V.x)*k,V.y+(T.y-V.y)*k,V.z+(T.z-V.z)*k,i?.12:.5))return false;}return true;}
+  clear(){const m=this.f.map;if(V.y<surfH(m,V.x,V.z)+.35)return false;for(let i=0;i<=12;i++){const k=i/13;if(this.wall(V.x+(T.x-V.x)*k,V.y+(T.y-V.y)*k,V.z+(T.z-V.z)*k,i?.12:.5))return false;}return true;}
   cut(s){const was=this.shot&&this.shot.k,car=s.K&&s.K.car,air=s.K&&/heli|plane|balloon/.test(s.K.type),L=!s.K?['road','sky','road']:s.v3<2?['front','side','sky','front']:air?['side','front','low','sky','side']:car?['road','wheel','front','side','sky','road','low','road']:['road','front','side','low','sky','road'];
     for(let n=0;n<14;n++){const k=n>11?'sky':L[R()*L.length|0];if(k===was&&n<9)continue;const o={k,t:0,T:k==='wheel'?3.4:k==='road'?7:4.6+R()*1.8,sd:R()<.5?-1:1,yaw:s.yaw,a:R()*6.28,bad:0};
-      if(k==='road'){const a=(9*s.size+s.v3*(1.3+R()*.7)),w=(3.8+R()*3.4)*s.size*o.sd,h=Math.atan2(s.vx,s.vz),x=s.x+Math.sin(h)*a+Math.cos(h)*w,z=s.z+Math.cos(h)*a-Math.sin(h)*w;o.p=new THREE.Vector3(x,Math.max(meshH(this.f.map,x,z),s.y-2,0)+.7+R()*1.7*s.size+(s.K?0:3+R()*4),z);}
+      if(k==='road'){const a=(9*s.size+s.v3*(1.3+R()*.7)),w=(3.8+R()*3.4)*s.size*o.sd,h=Math.atan2(s.vx,s.vz),x=s.x+Math.sin(h)*a+Math.cos(h)*w,z=s.z+Math.cos(h)*a-Math.sin(h)*w;o.p=new THREE.Vector3(x,Math.max(surfH(this.f.map,x,z),s.y-2)+.7+R()*1.7*s.size+(s.K?0:3+R()*4),z);}
       this.shot=o;this.spot(s,o);if(this.clear()||n===13)break;}}
   film(cam,s,dt){let o=this.shot;if(!o){this.cut(s);o=this.shot;}o.t+=dt;o.yaw+=wrap(s.yaw-o.yaw)*ease(o.k==='wheel'?14:5,dt);this.spot(s,o);
     if((o.chk=(o.chk||0)-dt)<0){o.chk=.2;o.bad=this.clear()?0:o.bad+1;}const gone=o.k==='road'&&o.t>1&&V.distanceTo(T)>34*s.size+s.v3*.7&&(T.x-V.x)*s.vx+(T.z-V.z)*s.vz>0;

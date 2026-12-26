@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import {Solids,meshH} from './common.js?v=19';
-import {piste} from './maps.js?v=19';
-import {roofY} from './house.js?v=19';
+import {Solids,meshH} from './common.js?v=20';
+import {piste} from './maps.js?v=20';
+import {roofY} from './house.js?v=20';
 // Real walls for the towns: every house is as solid as it looks, roof included, and the big buildings get their
 // shape from their own geometry: cut at body height, whatever cannot be reached from outside is wall.
 const HIP=(rh,a,b)=>(u,v)=>Math.max(0,rh*Math.min(1-Math.abs(u)/a,(1-Math.abs(v)/b)/.8));
@@ -44,7 +44,7 @@ export const stones=(ctx,map)=>(map.rocks||[]).filter(([x,z,r])=>r>.45&&ctx.road
 export function solidify(ctx,map){const S=ctx.solids=new Solids(8),near=new Set(),big=[];for(const o of map.houses||[]){house(S,map,o);near.add(Math.round(o.x*8)+','+Math.round(o.z*8));}
   // parked cars; the box goes when somebody drives off with one
   for(const q of ctx.cars)if(q.parked)for(const o of q.list)o.box=S.add(o.x,o.z,.88,2.1,o.ry,o.y-.5,o.y+1.4,{car:1});
-  for(const g of ctx.mass||[]){const q=shape(S,g,map,g.userData.step?{step:g.userData.step}:{});if(q)big.push(q);}for(const b of ctx.walls3||[])S.add(...b);
+  for(const g of ctx.mass||[]){const q=shape(S,g,map,g.userData.step?{step:g.userData.step}:{});if(q)big.push(q);}for(const b of ctx.walls3||[])S.add(...b);for(const b of map.steps||[])S.add(...b,{car:1});map.steps=null;
   ctx.plan=ctx.col;ctx.col=[...ctx.col,...stones(ctx,map)].filter(([x,z,r])=>!(r>1.6&&(near.has(Math.round(x*8)+','+Math.round(z*8))||big.some(b=>b.within(x,z,0)))));return big;}
 // Where people walk: their line beside the road bends round walls, poles and water. For every metre of the way the
 // cheapest free place is looked for, close to the usual one and without sudden steps; where there is none they turn back.
