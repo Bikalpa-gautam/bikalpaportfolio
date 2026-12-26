@@ -1,7 +1,7 @@
-import {lamplit} from './lamp.js?v=20';
+import {lamplit} from './lamp.js?v=21';
 import * as THREE from 'three';
-import {C,GFX,SEASON,SKY,std,inst,rbox,mergeSoft,LAYER} from './common.js?v=20';
-import {SURF,SURF_GLSL} from './surface.js?v=20';
+import {C,GFX,SEASON,SKY,std,inst,rbox,mergeSoft,LAYER} from './common.js?v=21';
+import {SURF,SURF_GLSL} from './surface.js?v=21';
 // The houses of Zürich, Pokhara and the islands. Walls are worked out in the shader from the size of each house: plaster, brick, ashlar or
 // boards, windows set back into the wall with frames, glass, curtains and rooms, surrounds, shutters, arches, bands between the floors.
 // Parts that stand out from the wall throw a shadow along the sun, as the real ones would.

@@ -1,9 +1,9 @@
 import * as THREE from 'three';
-import {ss,mix,fbm,reseed,rnd,GFX,LAYER,std,meshH} from '../world/common.js?v=20';
-import {boulders} from '../world/nature.js?v=20';
-import {sea,isleColor} from '../world/isles.js?v=20';
-import {palms} from '../world/city.js?v=20';
-import {loadPeople,staff} from '../world/human.js?v=20';
+import {ss,mix,fbm,reseed,rnd,GFX,LAYER,std,meshH} from '../world/common.js?v=21';
+import {boulders} from '../world/nature.js?v=21';
+import {sea,isleColor} from '../world/isles.js?v=21';
+import {palms} from '../world/city.js?v=21';
+import {loadPeople,staff} from '../world/human.js?v=21';
 // The lab lies in a lagoon by day: four islands under the same sky as the rest of the world, one experiment on each. One picture fills the
 // screen; scrolling carries the camera from island to island, and every experiment keeps its own view that can be turned by hand.
 export const INK='#1d2230',ACC='#d9633b',CREAM='#f4efe6';

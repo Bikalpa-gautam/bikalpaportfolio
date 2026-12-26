@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import {inst,meshH,mergeSoft,std,mix,rbox,tiled,GFX} from './common.js?v=20';
-import {concrete,ashlar,boards,iron,paint} from './landmarks.js?v=20';
-import {roofY} from './house.js?v=20';
-import {LAYER} from './surface.js?v=20';
+import {inst,meshH,mergeSoft,std,mix,rbox,tiled,GFX} from './common.js?v=21';
+import {concrete,ashlar,boards,iron,paint} from './landmarks.js?v=21';
+import {roofY} from './house.js?v=21';
+import {LAYER} from './surface.js?v=21';
 // The streets of Pokhara at eye level: shutters half of them open, sign boards with pictures, steps of slate along the shops, open galleries
 // with white rails, sheets of tin over the roofs, black kerbs with white, trees in round walls of stone.
 const SIGN=['#b5322c','#1f5fa8','#1f7a4c','#e07b1f','#e8b92c','#5a2f7a','#14202c','#c2185b','#0f8a8f','#f1ece0'],SHUT=['#3f6f9f','#8e979c','#c9ccc9','#2f7d86','#4a7d55','#7b8488','#b9a184','#5b6f86'];

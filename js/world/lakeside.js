@@ -1,6 +1,6 @@
-import {lineDist} from './common.js?v=20';
-import {dressN} from './house.js?v=20';
-import {dense,soft,beside,run,rows} from './town.js?v=20';
+import {lineDist} from './common.js?v=21';
+import {dressN} from './house.js?v=21';
+import {dense,soft,beside,run,rows} from './town.js?v=21';
 // The plan of Pokhara: houses wall to wall along Lakeside Road and the lanes behind it, and along the streets on the other side of the Seti.
 // Like the old town of Zürich it is worked out from numbers of its own, so nothing else in the valley moves.
 export const LANES=[[[180.8,19.4],[206,16],[233,11]],[[171,-12.3],[200,-17],[229,-22]],[[185.4,93.2],[208,95],[235,97]],[[185,46.6],[208,43],[236,38]],
