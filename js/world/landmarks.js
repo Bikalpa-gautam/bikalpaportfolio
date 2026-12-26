@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {GFX,SKY,WIND,LAYER,std,add,rbox,hullGeo,noise,weathered,mergeSoft} from './common.js?v=18';
+import {GFX,SKY,WIND,LAYER,std,add,rbox,hullGeo,noise,weathered,mergeSoft} from './common.js?v=19';
 // Materials and parts the special buildings, trains and boats of the towns are made of.
 export const ashlar=(c='#c9bfa8',o={})=>std(c,{surf:LAYER.stone,span:2.4,grain:1,bump:1.2,...o}),lime=(c='#e4dccb',o={})=>std(c,{span:2.8,grain:.75,bump:.7,...o}),concrete=(c='#b5afa4',o={})=>std(c,{surf:LAYER.concrete,span:2.8,...o}),
   boards=(c='#8a6446',o={})=>std(c,{surf:LAYER.planks,span:1.1,grain:1,bump:1.3,...o}),brick=(c='#a5543a',o={})=>std(c,{surf:LAYER.brick,span:1.5,grain:1,bump:1.2,...o}),rubble=(c='#a59d90',o={})=>std(c,{surf:LAYER.rock,span:1.7,grain:1,bump:1.5,...o}),

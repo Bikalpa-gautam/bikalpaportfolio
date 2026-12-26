@@ -1,14 +1,15 @@
-import {lamplit} from './lamp.js?v=18';
+import {lamplit} from './lamp.js?v=19';
 import * as THREE from 'three';
-import {C,GFX,SEASON,SKY,std,inst,rbox,mergeSoft,LAYER} from './common.js?v=18';
-import {SURF,SURF_GLSL} from './surface.js?v=18';
+import {C,GFX,SEASON,SKY,std,inst,rbox,mergeSoft,LAYER} from './common.js?v=19';
+import {SURF,SURF_GLSL} from './surface.js?v=19';
 // The houses of Zürich, Pokhara and the islands. Walls are worked out in the shader from the size of each house: plaster, brick, ashlar or
 // boards, windows set back into the wall with frames, glass, curtains and rooms, surrounds, shutters, arches, bands between the floors.
 // Parts that stand out from the wall throw a shadow along the sun, as the real ones would.
 const NIGHT={value:0};
 // floors and window bays of a house; the shader uses the same numbers
-export const floors=h=>{const n=Math.max(1,Math.floor(h/2.7+.4));return [n,h/n];};
-export const bays=(o,span,chalet=o.type==='chalet')=>{const [nf,fh]=floors(o.h),D=o.win,nx=Math.max(1,Math.floor(span/(D?D.p:2.5)+.35)),bw=span/nx;if(!D||chalet){const ww=Math.min(chalet?.86:1.04,bw*.44),wh=Math.min(chalet?1.1:1.5,fh*.55);return {nf,fh,nx,bw,ww,wh,y0:k=>k*fh+fh*(k?.53:.56)-wh*.5};}
+const floors0=h=>{const n=Math.max(1,Math.floor(h/2.7+.4));return [n,h/n];};
+export const floors=(h,n)=>n?[n,h/n]:floors0(h);
+export const bays=(o,span,chalet=o.type==='chalet')=>{const [nf,fh]=floors(o.h,o.nf),D=o.win,nx=Math.max(1,Math.floor(span/(D?D.p:2.5)+.35)),bw=span/nx;if(!D||chalet){const ww=Math.min(chalet?.86:1.04,bw*.44),wh=Math.min(chalet?1.1:1.5,fh*.55);return {nf,fh,nx,bw,ww,wh,y0:k=>k*fh+fh*(k?.53:.56)-wh*.5};}
   let n=D.g,gw=n*D.w+(n-1)*GAP;while(n>1&&gw>bw-.3){n--;gw-=D.w+GAP;}const wh=k=>Math.min(D.w*1.62,fh*.6)*(1.06-.18*Math.min(1,Math.max(0,(k-1)/Math.max(nf-2,1))))*(D.top&&k>nf-1.5&&nf>2?.62:1);return {nf,fh,nx,bw,ww:gw,y0:k=>k*fh+fh*(k?.54:.56)-wh(k)*.5,wavy:D.jit};};
 const GAP=.13;
 /* ---------- how a house is dressed ---------- */
@@ -43,6 +44,28 @@ export function dress(o,R,zone='vill',opt={},last=[]){const p=q=>R()<q,of=(...a)
   // a bay window hangs from the front of some, above the ground floor
   if(town&&!grand&&!o.gableFront&&o.front>3.8&&o.h>9.5&&p(.17))o.oriel={u:(R()-.5)*(o.front-2.6),n:Math.min(3,Math.round(o.h/2.7)-2),w:1.5+R()*.4,c:p(.6)?o.body:of('#d2c4a3','#efe9da','#b9a27c')};
   return o;}
+/* ---------- and in Pokhara ---------- */
+// frames of concrete with walls between them, plaster in every colour or none yet; open galleries, dark aluminium windows, shutters below
+const NWALL={
+  main:[['#f1ebdd',4],['#e9dcbc',3],['#dfb9ae',2.2],['#e59a5a',1.7],['#efd584',1.6],['#a8c5dc',1.5],['#7ba0d4',1],['#b6d8bd',1.2],['#cb6a50',1],['#cfc9bc',1.6],['#a9c465',.7],['#d9d1e2',.5]],
+  lane:[['#efe8d8',4],['#e7d9b9',3],['#dcb6ab',2],['#e2a068',1.3],['#ecd48a',1.4],['#acc6d8',1.7],['#b8d3b4',1.5],['#c8705a',.9],['#cbc5b8',2]],
+  city:[['#f0eade',4],['#e6d9bd',3.4],['#d9c9a6',2],['#dfbdb0',1.5],['#e4a873',1],['#a9c0d2',1.5],['#bcd2bf',1.2],['#c97a63',.8],['#cdc7bb',2.4]],
+  vill:[['#f0e9da',3],['#e8d6b0',2.4],['#dcb3a6',1.4],['#a9c4d6',1.6],['#bad2ac',1.4],['#e0a878',1.2],['#cfc8b9',1.6]]},
+ EDGE=[['#f2eee4',4],['#b5483c',1.6],['#d7776c',1.2],['#3d6da2',1.2],['#e6c45c',.8],['#7b766d',2],['#3f7b5c',.8]],
+ NTIN=[['#8f4b39',3],['#a9422f',1.6],['#4f709e',2],['#8d9296',2],['#6d5a4c',1.2],['#3f7a5f',.8]];
+// win: 0 sliding panes, 1 three lights with a small one above, 2 down to the floor, 3 small; front: 1 galleries, 2 glass; wall: 1 brick, 2 bare cement, 3 tiles; grime 0 to 3
+export function dressN(o,R,zone='vill',opt={},last=[]){const p=q=>R()<q,of=(...a)=>a[Math.min(a.length-1,R()*a.length|0)],town=zone!=='vill',main=zone==='main',city=zone==='city';
+  const kind=town?draw(R,main?[['gallery',3.2],['glass',2.2],['block',3],['brick',.7],['raw',.8],['old',.5]]:city?[['block',3.6],['gallery',2],['glass',1.5],['brick',1.5],['raw',1.4]]:[['block',4],['gallery',2],['brick',1.5],['raw',1],['old',1.5]]):o.type==='flat'?draw(R,[['block',4],['brick',1.6],['raw',.9]]):'old';o.kind=kind;
+  if(town){const [a,b]=opt.nf||[2,4],n=o.nf=kind==='old'?2:Math.min(b,a+Math.floor(R()*(b-a+1))),fh=2.95+R()*.25;o.h=n*fh;o.front=kind==='old'?4.6+R()*2:kind==='glass'?6.5+R()*4.5:(main?5.6:city?5.8:4.6)+R()*R()*(main||city?6:3.6);const [d0,d1]=opt.deep||[5.6,7];o.deep=d0+R()*(d1-d0);
+    o.type=kind==='old'?(p(.6)?'gable':'hip'):'flat';o.rise=kind==='old'?o.deep*.24:undefined;o.roof=draw(R,NTIN);o.shop=p(opt.shops??(main?.97:.7));o.body=draw(R,NWALL[zone],last);}
+  else{o.body=draw(R,NWALL.vill);R();}
+  o.trim=draw(R,EDGE);const W=o.win={p:2.4,g:1,w:1.3,bars:0,frame:0,jit:0,top:0,shut:0,sash:0};
+  o.nw={win:kind==='glass'?0:+draw(R,[['0',3],['1',town?2.4:3.4],['2',town?.8:.2],['3',.7]]),front:kind==='gallery'?1:kind==='glass'?2:0,wall:kind==='brick'?1:kind==='raw'?2:main&&p(.16)?3:0,frame:+draw(R,[['0',3],['1',2],['2',2],['3',kind==='old'?4:1.4]]),grille:p(.45)?1:0,raw:kind==='raw'&&p(.5)||town&&kind!=='old'&&kind!=='glass'&&o.nf>2&&p(.22)?1:0,grime:kind==='raw'?1:p(.7)?0:p(.75)?1:2};
+  W.w=[1.55+R()*.5,1.38+R()*.3,1.1,.9][o.nw.win];W.p=Math.max(W.w+.7,2.2+R()*.7);o.blank??=0;
+  // on the flat roof: a sheet of tin on posts, the head of the stairs, a tank, a black panel for hot water
+  if(o.type==='flat'&&town){o.tin=!o.nw.raw&&p(.42)?draw(R,NTIN):null;o.tank=o.tin||p(.2)?null:p(.86)?'#23262b':of('#3d6fb6','#e9c346');o.top=!o.tin&&p(.4);o.sun=!o.tin&&p(.22);o.rails=!o.nw.raw&&p(.6);}
+  return o;}
+const codeN=o=>{const n=o.nw;return [o.win.p,n.win+8*n.front+32*n.wall+128*n.frame+512*n.grille+1024*n.raw+2048*n.grime+8192,o.win.w,o.blank||0];};
 // roofs: how far they reach out and how high they are above the walls at a given distance from the middle
 const MANS=[[0,1],[.4,.66],[.5,0]];
 export const roofY=(o,x)=>{x=Math.abs(x);if(o.type==='flat')return 0;if(o.type==='mansard'){const q=x/(o.w*o.ov);return q>.5?0:o.rise*(q<.4?1-.34*q/.4:.66*(.5-q)/.1);}return Math.max(0,o.rise*(1-x/(o.w*o.ov/2)));};
@@ -81,6 +104,9 @@ function wallMat(nep){const lite=GFX.lite,m=new THREE.MeshStandardMaterial({colo
       #ifndef NEP
       float q_=vD.y,gr_=dg(q_,4.)+1.,bars=dg(q_,4.),frm=dg(q_,8.),sash=dg(q_,8.),shu=dg(q_,16.),jit=dg(q_,4.),top_=q_;q_=vD.w;float bk_=dg(q_,16.),wt=dg(q_,4.),band=dg(q_,4.),grd=dg(q_,4.),quo=dg(q_,2.),foot=dg(q_,4.),pc_=q_;bool blank=mod(floor(bk_/exp2(vFc)+.001),2.)>.5;
       #endif
+      #ifdef NEP
+      float q_=vD.y,win=dg(q_,8.),fro=dg(q_,4.),wt=dg(q_,4.),frm=dg(q_,4.),gri=dg(q_,2.),raw=dg(q_,2.),grime=dg(q_,4.),own_=q_;bool blank=mod(floor(mod(vD.w,16.)/exp2(vFc)+.001),2.)>.5,naked=own_>.5&&raw>.5&&vM.y>(nf-1.)*fh+.06;if(own_<.5)grime=3.;
+      #endif
       bool front=abs(vFc-vF.x)<.5,chalet=false,timber=false;vec2 aa=fwidth(vM)*.7+1e-4,sh=clamp(S.xy/max(-S.z,.08),-4.,4.),slope=vec2(0.);float fine=1.-smoothstep(.035,.12,max(aa.x,aa.y)),ln=0.;
       // a part that stands out by h
       #define PART(R_,h_,c_) {float k_=bx(vM,R_,aa),d_=thrown(vM,R_,sh*(h_))*(1.-k_);gSun*=1.-d_*.9*fine;col=mix(col,c_,k_);}
@@ -88,7 +114,8 @@ function wallMat(nep){const lite=GFX.lite,m=new THREE.MeshStandardMaterial({colo
       /* ---------- the wall itself ---------- */
       int mat=2;float sp=2.6,gr=.6,bp=.6;vec3 wall=base;
       #ifdef NEP
-      bool side=vF.x<-.5?vFc>1.5:!front;bool bare=side&&s1<.36&&kind<.5;if(bare){mat=3;sp=1.55;gr=1.;bp=1.;wall=vec3(.25,.135,.092);}else if(side&&s1<.6){mat=5;wall=vec3(.27,.255,.235);}
+      bool side=vF.x<-.5?vFc>1.5:!front;bool bare=side&&s1<.36&&kind<.5;if(own_>.5){bare=!naked&&(wt>.5&&wt<1.5||blank&&s1<.5);bool cem=naked||wt>1.5&&wt<2.5||!bare&&(blank||side&&s1>.84);gr=.12+.2*step(.5,grime);bp=.2;if(bare){mat=3;sp=1.55;gr=.9;bp=1.;wall=vec3(.33,.165,.105)*(front?1.05:.95);}else if(cem){sp=3.4;gr=.45;bp=.35;wall=vec3(.43,.42,.395)*(.9+.2*s4);}else if(wt>2.5){vec2 g=vec2(x/.62+.5*mod(floor(y/.31),2.),y/.31),f=fract(g);vec2 e=min(f,1.-f)*vec2(.62,.31);wall*=(.90+.2*hh(floor(g)+seed))*(1.-.3*(1.-smoothstep(.006,.012+max(aa.x,aa.y),min(e.x,e.y)))*(1.-smoothstep(.02,.09,max(aa.x,aa.y))));}}
+      else if(bare){mat=3;sp=1.55;gr=1.;bp=1.;wall=vec3(.25,.135,.092);}else if(side&&s1<.6){mat=5;wall=vec3(.27,.255,.235);}
       #else
       chalet=kind>1.5;timber=kind>.5&&!chalet&&s1<.3;gr=.10+.10*wt;bp=.12+.34*step(.5,wt);sp=wt>.5?1.7:2.6;if(chalet){mat=11;sp=1.15;gr=.95;bp=1.1;wall=base*vec3(1.05,.92,.8);}else if(timber)wall=mix(vec3(.62,.59,.52),base*1.1,.35);
       #endif
@@ -96,7 +123,7 @@ function wallMat(nep){const lite=GFX.lite,m=new THREE.MeshStandardMaterial({colo
       gRo=mix(.92,.55+.45*wn.z,near);slope=wn.xy*bp*near;
       #ifdef NEP
       // a few summers and monsoons: paler and darker patches, a trace of rain under the roof
-      wall*=.92+.08*clamp(big,.4,1.6);wall*=mix(1.,clamp(run,.5,1.1),.16*(.3+.7*near));wall=mix(wall,wall*vec3(.78,.77,.68),smoothstep(.7,-.1,y+.5*(big-1.))*.4);wall=mix(wall,wall*.55,smoothstep(.5,.2,run*.8+.35*(H-y)/fh)*step(y,H)*.3);
+      float gm=grime*.3333;wall*=mix(1.,.92+.08*clamp(big,.4,1.6),.35+.65*gm);wall*=mix(1.,clamp(run,.5,1.1),.18*gm*(.3+.7*near));wall=mix(wall,wall*vec3(.78,.77,.68),smoothstep(.7,-.1,y+.5*(big-1.))*.45*gm);wall=mix(wall,wall*.55,smoothstep(.5,.2,run*.8+.35*(H-y)/fh)*step(y,H)*.34*gm);
       #else
       wall*=.965+.035*clamp(big,.4,1.6);
       // blocks of cut stone: the whole front, or only the ground floor with deep joints
@@ -109,8 +136,8 @@ function wallMat(nep){const lite=GFX.lite,m=new THREE.MeshStandardMaterial({colo
       #ifdef NEP
       vec3 slab=mix(vec3(.36,.345,.315),vec3(.5,.48,.44),step(.5,s2))*(.7+.35*clamp(run,.5,1.2));
       if(bare)for(int i=0;i<2;i++){float q=i==0?0.:W-.28;PART(vec4(q-.01,-3.,q+.29,H+.1),.015,slab*.85)}
-      if(kind<.5&&s4<.6&&!bare){vec3 pc=mix(vec3(.13,.05,.035),vec3(.15,.15,.15),step(.3,s4));PART(vec4(-1.,-3.,W+1.,.75),.02,pc*(.7+.4*big))}
-      if(kind<.5){float k=floor(y/fh+.5);if(k>.5&&k<nf-.5)PART(vec4(-1.,k*fh-.16,W+1.,k*fh+.06),.05,slab)}
+      if(kind<.5&&s4<.6&&!bare&&own_<.5){vec3 pc=mix(vec3(.13,.05,.035),vec3(.15,.15,.15),step(.3,s4));PART(vec4(-1.,-3.,W+1.,.75),.02,pc*(.7+.4*big))}
+      if(kind<.5&&!(own_>.5&&front)){float k=floor(y/fh+.5);if(k>.5&&k<nf-.5)PART(vec4(-1.,k*fh-.16,W+1.,k*fh+.06),.05,slab)}
       #else
       if(!chalet){float ph=foot<.5||pc_>.5?-3.:foot<1.5?.42:.7;if(foot>.5&&pc_<.5)PART(vec4(-1.,-3.,W+1.,ph),.03,foot<1.5?wall*vec3(.66,.66,.66):stone*.86)
         if(!blank){float k=floor(y/fh+.5);if(k>.5&&k<nf-.5&&(band>.5&&band<2.5||band>2.5&&k<1.5)){float at=k*fh+(band<1.5?fh*.54-min(vD.z*1.62,fh*.6)*.53-.16:0.);PART(vec4(-1.,at-.08,W+1.,at+.08),.06,mix(stone,wall*1.12,step(s3,.4)))}
@@ -118,9 +145,12 @@ function wallMat(nep){const lite=GFX.lite,m=new THREE.MeshStandardMaterial({colo
         if(quo>.5&&y>ph&&y<H){float row=floor(y/.36),q=mod(row,2.)<.5?.46:.3,e=min(x,W-x),k=smoothstep(q+aa.x,q-aa.x,e);col=mix(col,stone*(.94+.1*hh(vec2(row,x>W*.5?1.:0.)+seed)),k);float j=min(abs(fract(y/.36)-.5)*-.36+.18,abs(e-q));col*=1.-.25*smoothstep(.014+aa.y,.004,j)*step(e,q+.02)*fine;}}}
       #endif
       /* ---------- openings ---------- */
-      float nx=max(1.,floor(W/${nep?'2.5':'vD.x'}+.35)),bw=W/nx,ww=min(chalet?.86:1.04,bw*.44),wh=min(chalet?1.1:1.5,fh*.55),mid_=chalet?.53:${nep?'.53':'.54'};vec2 c=floor(vec2(x/bw,y/fh));bool attic=y>H;
+      float nx=max(1.,floor(W/${nep?'(own_>.5?vD.x:2.5)':'vD.x'}+.35)),bw=W/nx,ww=min(chalet?.86:1.04,bw*.44),wh=min(chalet?1.1:1.5,fh*.55),mid_=chalet?.53:${nep?'.53':'.54'};vec2 c=floor(vec2(x/bw,y/fh));bool attic=y>H;
       #ifndef NEP
       if(!chalet){ww=vD.z;wh=min(ww*1.62,fh*.6)*(1.06-.18*clamp((c.y-1.)/max(nf-2.,1.),0.,1.));if(top_>.5&&c.y>nf-1.5&&nf>2.5)wh*=.62;}
+      #endif
+      #ifdef NEP
+      if(own_>.5){ww=min(vD.z,bw-.35);wh=win<.5?min(1.4,fh*.48):win<1.5?1.68:win<2.5?2.15:.95;mid_=win>1.5&&win<2.5?.43:.54;if(naked){ww=min(ww,1.05);wh=1.05;mid_=.55;}else if(front&&fro>1.5){ww=bw-.12;wh=fh-.78;mid_=.52;}}
       #endif
       if(attic){c=vec2(0.,nf);nx=1.;bw=W;ww=chalet?W*.2:min(.8,W*.16);wh=chalet?W*.13:min(1.1,W*.22);}
       float r=hh(c+seed*3.1+vFc*7.),r2=fract(r*17.31),r3=fract(r*41.7),cx=(c.x+.5)*bw,y0=attic?H+W*(chalet?.05:.09):c.y*fh+fh*(c.y<.5?.56:mid_)-wh*.5,has=y>0.?1.:0.,gw=ww;int type=0;
@@ -133,7 +163,8 @@ function wallMat(nep){const lite=GFX.lite,m=new THREE.MeshStandardMaterial({colo
       #endif
       if(front&&c.y<.5&&vF.w<2.5&&vF.w>.5&&abs(${nep?'cx':'cg'}-W*.5-vF.y)<vF.z+gw*.5+.18)has=0.;
       #ifdef NEP
-      if((front?.04:.45)>r3)has=0.;if(attic)has=0.;if(front&&c.y<.5&&has>.5&&kind<.5&&r3<.62&&nx>1.5){type=1;ww=min(1.9,bw*.78);wh=min(2.35,fh*.86);y0=.1;}
+      if((front?own_>.5?-1.:.04:.45)>r3)has=0.;if(attic||own_>.5&&blank)has=0.;if(own_>.5){if(naked&&has>.5)type=6;if(front&&fro>.5&&fro<1.5&&c.y>.5&&!naked){type=4;has=1.;c.x=0.;cx=W*.5;ww=W-.44;y0=c.y*fh+.10;wh=fh-.52;bw=W;r=hh(c+seed);}}
+      if(own_<.5&&front&&c.y<.5&&has>.5&&kind<.5&&r3<.62&&nx>1.5){type=1;ww=min(1.9,bw*.78);wh=min(2.35,fh*.86);y0=.1;}
       #else
       if(!front&&r3<.14)has=0.;
       #endif
@@ -147,8 +178,8 @@ function wallMat(nep){const lite=GFX.lite,m=new THREE.MeshStandardMaterial({colo
       #endif
       if(has>.5&&lod<.99){
         #ifdef NEP
-        vec3 tr=mix(slab*1.15,wall*1.15,step(.5,s3));if(type!=1)PART(vec4(R.x-.09,R.y-.09,R.z+.09,R.w+.09),.02,tr)
-        if(type==0){PART(vec4(R.x-.16,R.y-.12,R.z+.16,R.y-.02),.1,slab)PART(vec4(R.x-.24,R.w+.05,R.z+.24,R.w+.17),.36,slab*(y>R.w+.13?1.25:.8))}
+        vec3 tr=type==4?wall*.95:own_>.5?mix(wall*1.08,vec3(.62,.60,.55),step(.6,s3)):mix(slab*1.15,wall*1.15,step(.5,s3));if(type!=1&&type!=4&&type!=6&&!(own_>.5&&fro>1.5&&front))PART(vec4(R.x-.09,R.y-.09,R.z+.09,R.w+.09),.02,tr)
+        if(type==0&&!(own_>.5&&(fro>1.5&&front||s3<.3))){PART(vec4(R.x-.16,R.y-.12,R.z+.16,R.y-.02),.1,slab)PART(vec4(R.x-.24,R.w+.05,R.z+.24,R.w+.17),.36,slab*(y>R.w+.13?1.25:.8))}
         #else
         vec3 tr=chalet?vec3(.09,.055,.035)*(.8+.4*big):timber?vec3(.10,.045,.03):frm<.5?vec3(.40,.40,.33):frm<1.5?vec3(.66,.64,.58):frm<2.5?vec3(.31,.32,.31):frm<3.5?vec3(.50,.43,.31):frm<4.5?vec3(.22,.07,.05):frm<5.5?vec3(.60,.51,.33):frm<6.5?wall*.94:vec3(.07,.075,.08);
         if(arched){float k_=ar(vM,R,.17,aa)*(1.-step(y,.0)),d_=ar(vM+sh*.03,R,.17,vec2(.012))*(1.-k_);gSun*=1.-d_*.6*fine;vec2 v_=vec2(x-cx,y-R.w+ww*.5);float an=atan(v_.x,max(v_.y,0.)),ks=abs(fract((v_.y>0.?an/.36:y/.36)+.5)-.5)*(v_.y>0.?.36*length(v_):.36);col=mix(col,stone*(1.-.22*smoothstep(.012+aa.x,.004,ks)*fine),k_);}
@@ -162,7 +193,7 @@ function wallMat(nep){const lite=GFX.lite,m=new THREE.MeshStandardMaterial({colo
             float d=thrown(vM,L,sh*.05)*(1.-k);gSun*=1.-d*.88*fine;if(k>.01){vec2 e=min(vM-L.xy,L.zw-vM);float lv=fract(y/.062),in_=smoothstep(.055,.065,min(e.x,min(e.y,abs(y-mix(L.y,L.w,.48))+.02))),am=in_*(1.-smoothstep(.015,.04,aa.y));col=mix(col,sc*mix(1.,.5+.65*lv,am)*(1.-.3*smoothstep(.012+aa.x,.0,min(e.x,e.y))),k);slope=mix(slope,vec2(0.,-.55*am),k);if(shut)ln=max(ln,k);gRo=mix(gRo,.62,k);}}}
         #endif
         float in_=${nep?'bx(vM,R,aa)':'(arched?ar(vM,R,0.,aa):bx(vM,R,aa))'}*(1.-ln);
-        if(in_>.004){float dp=${nep?'.13':'.17'},dd=dp*(1.-flat_);vec3 d=vec3(rd.xy,max(rd.z,.03)),nn=vec3(0.,0.,-1.);vec2 q=vM+d.xy/d.z*dd,ws=R.zw-R.xy;float rev=0.,tz=dd;
+        if(in_>.004){float dp=${nep?'(type==4?1.25:type==6?.3:.13)':'.17'},dd=dp*(1.-flat_);vec3 d=vec3(rd.xy,max(rd.z,.03)),nn=vec3(0.,0.,-1.);vec2 q=vM+d.xy/d.z*dd,ws=R.zw-R.xy;float rev=0.,tz=dd;
           float bk=bx(q,R,aa*.8);vec2 q0=q;if(bk<.999){float tx=((d.x>0.?R.z:R.x)-x)/d.x,ty=((d.y>0.?R.w:R.y)-y)/d.y,t=min(tx,ty);rev=1.-bk;tz=clamp(t*d.z,0.,dd);q=vM+d.xy*max(t,0.);nn=tx<ty?vec3(-sign(d.x),0.,0.):vec3(0.,-sign(d.y),0.);}
           float lit=1.;if(S.z<0.){vec2 o=q+S.xy/max(-S.z,.02)*tz;lit=mix(bx(o,R,vec2(.01+tz*.05)),.75,flat_);}
           vec3 ic=vec3(0.),rc=tr*(.5+.45*(1.-tz/max(dd,.001)));float ig=0.;gN=mix(gN,nn,in_*rev);q=q0;
@@ -170,9 +201,17 @@ function wallMat(nep){const lite=GFX.lite,m=new THREE.MeshStandardMaterial({colo
             float v=fract(q.y/.085),am=1.-smoothstep(.02,.06,aa.y);vec3 mc=r2<.25?vec3(.10,.17,.27):r2<.45?vec3(.07,.17,.12):r2<.6?vec3(.25,.07,.045):vec3(.33,.34,.33);mc=mix(mc,vec3(.19,.085,.04),smoothstep(1.02,1.35,big+.35*(run-1.)+.25*smoothstep(.5,0.,q.y)));ic=mc*mix(1.,.72+.4*v,am);gN.y+=in_*.5*am*cos(v*6.2832);gRo=mix(gRo,.5,in_);}
           else if(type==2){ // a wooden door: four panels and a small window above
             vec2 f=(q-R.xy)/ws;vec3 wd=s2<.35?vec3(.12,.065,.035):s2<.6?vec3(.045,.08,.055):s2<.8?vec3(.05,.08,.13):vec3(.16,.045,.03);vec2 p=abs(fract(vec2(f.x*2.,f.y*2.2))-.5);float e=max(p.x,p.y);ic=wd*(.75+.4*texture(uSC,vec3(q.yx/vec2(1.2,.7)+seed,11.)).g/uSM[11].g)*(1.-.45*smoothstep(.04,.0,abs(e-.36))*fine);}
+          #ifdef NEP
+          else if(type==6){ic=vec3(.018,.017,.016);}
+          else if(type==4){ // the wall at the back of an open gallery: doors and windows to the rooms
+            float n4=max(1.,floor(ws.x/2.1+.5)),b4=ws.x/n4,i4=floor((q.x-R.x)/b4),u4=(fract((q.x-R.x)/b4)-.5)*b4,v4=q.y-R.y,h4=hh(vec2(i4,c.y)+seed*1.9);bool dr=h4<.42;vec2 hs=dr?vec2(.44,1.02):vec2(.68,.6),q4=abs(vec2(u4,v4-(dr?1.02:1.42)))-hs;float o4=max(q4.x,q4.y),in4=1.-smoothstep(-.012,.012,o4);
+            vec3 ba=mix(mix(base,vec3(dot(base,vec3(.333))),.15),vec3(.62,.60,.55),step(.55,s2)*.7);ic=ba*(.62+.10*smoothstep(.0,.8,v4));ic*=1.-.35*smoothstep(ws.y*.6,ws.y,v4);ic=mix(ic,frm<.5?vec3(.12,.075,.05):frm<1.5?vec3(.55):frm<2.5?vec3(.05):vec3(.2,.1,.055),1.-smoothstep(.05,.062,abs(o4)));
+            vec3 pn4=dr?mix(vec3(.17,.09,.05),vec3(.08,.16,.24),step(.24,h4)):vec3(.045,.05,.055);ic=mix(ic,pn4*(dr?1.-.3*smoothstep(.03,.0,abs(abs(u4)-.02)):1.),in4);if(!dr&&in4>.5){ic=mix(ic,vec3(.05),1.-smoothstep(.02,.03,abs(u4)));float on4=step(.45,fract(h4*17.3))*uK;emc=vec3(1.,.72,.42)*on4*.9;}gRo=.85;}
+          #endif
           else{vec2 f=(q-R.xy)/ws,ed=min(q-R.xy,R.zw-q);
             #ifdef NEP
             vec3 frc=s4<.55?vec3(.11,.06,.035):s4<.8?vec3(.42,.42,.4):vec3(.06,.12,.2);float fw=.06,mu=1.-smoothstep(.022,.022+aa.x*2.,min(abs(f.x-.5),min(abs(f.x-.02),abs(f.x-.98)))*ws.x);mu=max(mu,1.-smoothstep(.02,.02+aa.y*2.,abs(f.y-.72)*ws.y));
+            if(own_>.5){frc=frm<.5?vec3(.085,.055,.04):frm<1.5?vec3(.58,.58,.56):frm<2.5?vec3(.03,.032,.035):vec3(.20,.105,.055);bool gl=front&&fro>1.5;float np=max(2.,floor(ws.x/(gl?1.05:win>.5&&win<1.5?.5:.75)+.5)),gx=abs(fract(f.x*np+.5)-.5)/np*ws.x;fw=gl?.045:.055;mu=1.-smoothstep(.02,.02+aa.x*2.,gx);float ty_=gl?.74:win>.5&&win<2.5?.76:-9.;mu=max(mu,1.-smoothstep(.02,.02+aa.y*2.,abs(f.y-ty_)*ws.y));}
             #else
             vec3 frc=chalet?vec3(.5,.47,.4):sash<.5?vec3(.66,.65,.61):sash<1.5?vec3(.52,.45,.33):sash<2.5?vec3(.045,.085,.055):sash<3.5?vec3(.15,.085,.05):vec3(.06,.065,.07);float fw=.05,mu=1.-smoothstep(.026,.026+aa.x*2.,abs(f.x-.5)*ws.x),b_=chalet?1.:bars;
             // shop fronts under an arch have dark steel, a light on top and no small panes
@@ -185,7 +224,7 @@ function wallMat(nep){const lite=GFX.lite,m=new THREE.MeshStandardMaterial({colo
             vec3 pn=normalize(vec3((hh(c+7.)-.5)*.03+(f.x>.5?.008:-.008),(hh(c+11.)-.5)*.03,-1.)),rr=reflect(rd,pn);float F=.05+.95*pow(1.-clamp(dot(-rd,pn),0.,1.),5.);refl=across(rr*vec3(1.,1.,-1.),uSkH,uSkT)*F*(1.-lam)*in_;
             ic=mix(rm*(1.-F),frc,lam);ig=1.-lam;emc=(rm*2.4+vec3(.1))*mix(vec3(1.,.62,.32),vec3(1.,.84,.64),fract(r*13.))*em*ig*in_*.85;
             #ifdef NEP
-            if(!${lite}&&s3<.75){vec2 g=vM+d.xy/d.z*.04;vec2 l=min(vec2(abs(fract((g.x-R.x)/.17)-.5)*.17,abs(fract((g.y-R.y)/.42)-.5)*.42),1.);float b=1.-smoothstep(.007,.007+max(aa.x,aa.y)*1.4,min(l.x,l.y));b*=1.-flat_;vec3 bc=s3<.4?vec3(.06,.06,.065):vec3(.42,.42,.4);ic=mix(ic,bc,b);emc*=1.-b;refl*=1.-b;ig*=1.-b;}
+            if(!${lite}&&(own_<.5?s3<.75:gri>.5&&!(front&&fro>1.5))){vec2 g=vM+d.xy/d.z*.04;vec2 l=min(vec2(abs(fract((g.x-R.x)/.17)-.5)*.17,abs(fract((g.y-R.y)/.42)-.5)*.42),1.);float b=1.-smoothstep(.007,.007+max(aa.x,aa.y)*1.4,min(l.x,l.y));b*=1.-flat_;vec3 bc=s3<.4?vec3(.06,.06,.065):vec3(.42,.42,.4);ic=mix(ic,bc,b);emc*=1.-b;refl*=1.-b;ig*=1.-b;}
             #endif
           }
           ic=mix(rc,ic,bk);ig*=bk;emc*=bk;refl*=bk;col=mix(col,ic,in_);gGl=ig*in_;gSun*=mix(1.,lit,in_);slope*=1.-in_;gRo=mix(gRo,mix(.55,.06,ig),in_);}}
@@ -196,7 +235,7 @@ function wallMat(nep){const lite=GFX.lite,m=new THREE.MeshStandardMaterial({colo
       if(!chalet&&vFc>1.5&&y<H&&pc_<.5&&!blank&&s1<.75){float a=(x-(vFc>2.5?W-.17:.17))/.05,k=smoothstep(1.+aa.x*20.,1.-aa.x*20.,abs(a));float d=smoothstep(1.4,.8,abs((x+sh.x*.07-(vFc>2.5?W-.17:.17))/.05))*(1.-k);gSun*=1.-d*.8*fine;col=mix(col,mix(vec3(.16,.08,.05),vec3(.24,.25,.245),step(.6,s4))*(1.-.3*a*a),k*fine);gN.x+=k*a*.9*fine;}
       #endif
       // far away a wall with windows is one mixed colour
-      if(lod>.001&&!attic){float A=(front?1.:.75)*gw*wh/(bw*fh);${nep?'':'if(blank)A=0.;'}vec3 r1=vec3(rd.xy,-abs(rd.z));float F=.1;col=mix(col,mix(wall,vec3(.1,.105,.112),A),lod);refl=mix(refl,mix(uSkH,uSkT,smoothstep(0.,.8,r1.y+.1))*F*A*.7,lod);emc=mix(emc,vec3(1.,.7,.42)*uK*A*.24,lod);gGl=mix(gGl,A*.5,lod);gSun=mix(gSun,1.,lod);gRo=mix(gRo,.75,lod);}
+      if(lod>.001&&!attic){float A=(front?1.:.75)*gw*wh/(bw*fh);${nep?'if(own_>.5){A=blank?0.:(front?1.:.4)*ww*wh/(bw*fh);if(type==4)A=.62;}':''}${nep?'':'if(blank)A=0.;'}vec3 r1=vec3(rd.xy,-abs(rd.z));float F=.1;col=mix(col,mix(wall,vec3(.1,.105,.112),A),lod);refl=mix(refl,mix(uSkH,uSkT,smoothstep(0.,.8,r1.y+.1))*F*A*.7,lod);emc=mix(emc,vec3(1.,.7,.42)*uK*A*.24,lod);gGl=mix(gGl,A*.5,lod);gSun=mix(gSun,1.,lod);gRo=mix(gRo,.75,lod);}
       gN=normalize(gN+vec3(slope,0.)*(1.-gGl));diffuseColor.rgb=col;
     }else{vec3 a=sfC(vWp.xz/3.1,5);diffuseColor.rgb=vec3(.3,.29,.27)*clamp(dot(a,vec3(.3333)),.4,1.5);}
     diffuseColor.rgb*=1.-.22*uWet;`)
@@ -204,7 +243,7 @@ function wallMat(nep){const lite=GFX.lite,m=new THREE.MeshStandardMaterial({colo
     .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nif(vTop<.5){vec3 Tv=normalize(vTv),Bv=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz),Nv=normalize(normal);normal=normalize(Tv*gN.x+Bv*gN.y-Nv*gN.z);}')
     .replace('#include <lights_fragment_begin>',THREE.ShaderChunk.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );','getDirectionalLightInfo( directionalLight, directLight );directLight.color*=gSun;'))
     .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=emc+refl;');};
-  m.customProgramCacheKey=()=>'house2'+(nep?'n':'z')+(GFX.lite?'l':'');return m;}
+  m.customProgramCacheKey=()=>'house3'+(nep?'n':'z')+(GFX.lite?'l':'');return m;}
 
 /* ---------- roofs ---------- */
 // clay tiles with round ends, laid in rows from the eaves up, each with its own colour, and moss where it stays damp; tin: painted corrugated sheets
@@ -248,7 +287,7 @@ const gableWall=(ov,t=.05)=>{const s=1-1/ov-t,p=z=>[[-.5,0,z],[.5,0,z],[.5,s,z],
 export function houses(scene,map,list,night,col){const Z=map.id==='zurich',nep=!Z&&(map.id==='pokhara'||list.some(o=>o.type==='flat')),lite=GFX.lite;
   const bodies=[],gw=[],cw=[],hips=[],gables=[],slabs=[],para=[],tanks=[],plinths=[],balc=[],ridge=[],pipe=[],mans=[],mw=[],caps=[],corb=[],OV=Z?1.16:1.1;
   let own=7;const dice=()=>(own=(own*16807)%2147483647)/2147483647;
-  for(const o of list){if(!nep&&!o.win){own=1+Math.floor(Math.abs(o.x*917.3+o.z*431.7)*10)%2147483600;for(let i=0;i<4;i++)dice();dress(o,dice);}o.ov=o.type==='chalet'?1.32:o.type==='mansard'?1.05:o.type==='gable'?OV:1.12;o.rise??=o.type==='chalet'?o.w*.36:o.type==='gable'?o.w*.62*OV/1.1:o.w*.5;const wn=nep?null:code(o.win,o);const y=map.height(o.x,o.z),t=o.type||'hip',cs=Math.cos(o.ry),sn=Math.sin(o.ry),[nf,fh]=floors(o.h),seed=Math.abs(Math.sin(o.x*3.7+o.z*1.3))*90,kind=nep?0:t==='chalet'?2:Z&&Math.hypot(o.x+5,o.z+50)<150?0:1,S=q=>[kind+nf*10,fh,q,seed],F=[0,Math.floor(o.w/2.5+.35)<2?-o.w*.2:0,.5,3];
+  for(const o of list){if(!nep&&!o.win){own=1+Math.floor(Math.abs(o.x*917.3+o.z*431.7)*10)%2147483600;for(let i=0;i<4;i++)dice();dress(o,dice);}o.ov=o.type==='chalet'?1.32:o.type==='mansard'?1.05:o.type==='gable'?OV:1.12;o.rise??=o.type==='chalet'?o.w*.36:o.type==='gable'?o.w*.62*OV/1.1:o.w*.5;if(map.id==='pokhara'&&!o.nw){own=1+Math.floor(Math.abs(o.x*917.3+o.z*431.7)*10)%2147483600;for(let i=0;i<4;i++)dice();dressN(o,dice);}const wn=nep?o.nw?codeN(o):[0,0,0,0]:code(o.win,o);const y=map.height(o.x,o.z),t=o.type||'hip',cs=Math.cos(o.ry),sn=Math.sin(o.ry),[nf,fh]=floors(o.h,o.nf),seed=Math.abs(Math.sin(o.x*3.7+o.z*1.3))*90,kind=nep?0:t==='chalet'?2:Z&&Math.hypot(o.x+5,o.z+50)<150?0:1,S=q=>[kind+nf*10,fh,q,seed],F=[0,Math.floor(o.w/2.5+.35)<2?-o.w*.2:0,.5,3];
     const at=(lx,yy,lz)=>({x:o.x+cs*lx+sn*lz,y:y+yy,z:o.z-sn*lx+cs*lz,ry:o.ry});o.parts=[];const wall=(l,q)=>{q.W=wn;l.push(q);o.parts.push([l,l.length-1]);};
     wall(bodies,{x:o.x,y:y+o.h/2-.6,z:o.z,sx:o.w,sy:o.h+1.2,sz:o.d,ry:o.ry,c:o.body,S:S(o.h/2-.6),F});
     if(t==='flat'){const tr=o.trim||'#bdb6aa';slabs.push({x:o.x,y:y+o.h-.13,z:o.z,sx:o.w*1.06,sy:.26,sz:o.d*1.06,ry:o.ry,c:tr});if(!lite)para.push({x:o.x,y:y+o.h,z:o.z,sx:o.w*1.04,sy:.42,sz:o.d*1.04,ry:o.ry,c:seed%1<.5?o.body:tr});
@@ -267,7 +306,7 @@ export function houses(scene,map,list,night,col){const Z=map.id==='zurich',nep=!
       hips.push({...at(out-.02,fh+h+.24,q.u),sx:.56,sy:.52,sz:q.w*.6,c:o.roof});corb.push({...at(out-.06,fh-.16,q.u),sx:.8,sy:.4,sz:q.w*.96,c:'#b9ae95'});}
     col&&col.push([o.x,o.z,Math.max(o.w,o.d)*.62]);}
   (map.houses??=[]).push(...list);
-  const box=()=>new THREE.BoxGeometry(1,1,1),wm=wallMat(nep),walls=(g,l)=>{if(!l.length)return;const a=new Float32Array(l.length*4),f=new Float32Array(l.length*4),w=new Float32Array(l.length*4);l.forEach((q,i)=>{a.set(q.S,i*4);f.set(q.F,i*4);if(q.W)w.set(q.W,i*4);});g.setAttribute('aS',new THREE.InstancedBufferAttribute(a,4));if(!nep)g.setAttribute('aW',new THREE.InstancedBufferAttribute(w,4));l.at=new THREE.InstancedBufferAttribute(f,4);g.setAttribute('aF',l.at);scene.add(inst(g,wm,l));};
+  const box=()=>new THREE.BoxGeometry(1,1,1),wm=wallMat(nep),walls=(g,l)=>{if(!l.length)return;const a=new Float32Array(l.length*4),f=new Float32Array(l.length*4),w=new Float32Array(l.length*4);l.forEach((q,i)=>{a.set(q.S,i*4);f.set(q.F,i*4);if(q.W)w.set(q.W,i*4);});g.setAttribute('aS',new THREE.InstancedBufferAttribute(a,4));g.setAttribute('aW',new THREE.InstancedBufferAttribute(w,4));l.at=new THREE.InstancedBufferAttribute(f,4);g.setAttribute('aF',l.at);scene.add(inst(g,wm,l));};
   walls(box(),bodies);walls(gableWall(OV),gw);if(mw.length)walls(mansardWall(1.05),mw);walls(gableWall(1.32),cw);const put=(g,m,l,sh=true)=>{if(l.length)scene.add(inst(g,m,l,sh));},rm=()=>nep?tiled(std('#ffffff',{roughness:.5,metalness:.2,surf:-1}),0,0,true):tiled(std('#ffffff',{grain:.5,bump:.4,span:3.1}));
   put(hipGeo(),rm(),hips);put(gableRoof(),rm(),gables);if(mans.length)put(mansardRoof(),rm(),mans);if(caps.length)put(box(),std('#ffffff',{span:1.7,grain:.3,bump:.3}),caps);if(corb.length)put(mergeSoft([new THREE.BoxGeometry(1,.4,1).translate(0,.3,0),new THREE.BoxGeometry(.7,.35,.82).translate(-.15,-.05,0),new THREE.BoxGeometry(.35,.3,.6).translate(-.32,-.35,0)]),std('#ffffff',{span:1.7,grain:.4}),corb);
   put(box(),std('#ffffff',{surf:LAYER.concrete,span:3.1,grain:.9}),slabs);

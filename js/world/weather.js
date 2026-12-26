@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {SEASON,WIND,ss,mix} from './common.js?v=18';
+import {SEASON,WIND,ss,mix} from './common.js?v=19';
 // Weather that blends from one kind to the next. Rain and snow fall in a box that travels with the camera (all on the GPU);
 // snow builds up on roofs and fields and melts again; thunder arrives as late as sound does.
 const KINDS={ // grey sky, light left, fog, rain, snow, wind factor

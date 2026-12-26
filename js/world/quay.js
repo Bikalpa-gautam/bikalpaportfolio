@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import {inst,meshH,mix,ss,GFX} from './common.js?v=18';
-import {ashlar,iron} from './landmarks.js?v=18';
+import {inst,meshH,mix,ss,GFX} from './common.js?v=19';
+import {ashlar,iron} from './landmarks.js?v=19';
 // The embankments of the Limmat in the middle of the town: level ground from the houses to a wall of cut stone at the water, with an iron
 // railing on it. The drawn terrain is too coarse for such an edge, so the embankment lies on top of it and carries whoever walks there.
 const A0=5.75,A1=[15.6,14.2],REACH=[[-103,23],[-31,22]],SPAN=[[-70,3],[-20,3],[10,4]],

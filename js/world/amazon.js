@@ -1,13 +1,13 @@
 import * as THREE from 'three';
-import {std,rnd,reseed,pick,ss,mix,fbm,ridge,inst,add,rbox,mergeSoft,terrainMesh,waterMesh,meshH,clouds,stars,birds,paint,paint2,shade,WIND,GFX,LAYER,Solids,smoke,C} from './common.js?v=18';
-import {fuse as bake,ranges,crags,draped,mist,bushGeo} from './nature.js?v=18';
-import {ashlar,boards,iron,paint as coat,flags,cascade,foam,sprayMat,rubble,gold} from './landmarks.js?v=18';
-import {leafMaterial,leafTint,loadWild} from './foliage.js?v=18';
-import {plantGeo,curtainGeo,overgrown} from './jungle.js?v=18';
-import {stranger} from './human.js?v=18';
-import {hullGeo} from './common.js?v=18';
-import {Wood} from './wood.js?v=18';
-import {Fauna} from './fauna.js?v=18';
+import {std,rnd,reseed,pick,ss,mix,fbm,ridge,inst,add,rbox,mergeSoft,terrainMesh,waterMesh,meshH,clouds,stars,birds,paint,paint2,shade,WIND,GFX,LAYER,Solids,smoke,C} from './common.js?v=19';
+import {fuse as bake,ranges,crags,draped,mist,bushGeo} from './nature.js?v=19';
+import {ashlar,boards,iron,paint as coat,flags,cascade,foam,sprayMat,rubble,gold} from './landmarks.js?v=19';
+import {leafMaterial,leafTint,loadWild} from './foliage.js?v=19';
+import {plantGeo,curtainGeo,overgrown} from './jungle.js?v=19';
+import {stranger} from './human.js?v=19';
+import {hullGeo} from './common.js?v=19';
+import {Wood} from './wood.js?v=19';
+import {Fauna} from './fauna.js?v=19';
 // The rainforest: a wide brown river with side arms and lagoons, a table mountain with a waterfall, a research station,
 // a village on stilts, a walkway in the treetops and a stone city that the forest has taken back.
 
@@ -40,6 +40,7 @@ const PATH=new Lines([
 ],10,14);
 const pads=(x,z)=>{for(const p of PADS)if(Math.hypot(x-p.x,z-p.z)<p.r)return p;return null;};
 const CITY=PADS[4],CS=Math.sin(.6),CC=Math.cos(.6),toC=(x,z)=>{const dx=x-CITY.x,dz=z-CITY.z;return [dx*CC-dz*CS,dx*CS+dz*CC];},fromC=(u,v)=>[CITY.x+u*CC+v*CS,CITY.z-u*CS+v*CC];
+export {fromC};
 const bank=e=>e>=0?Math.min(2.6,.10*e+.03):Math.max(-5.4,.28*e);
 
 // points along a river, swinging from side to side

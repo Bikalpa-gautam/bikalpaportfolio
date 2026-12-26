@@ -1,5 +1,5 @@
-import {WIND,ss} from './common.js?v=18';
-import {radio} from './radio.js?v=18';
+import {WIND,ss} from './common.js?v=19';
+import {radio} from './radio.js?v=19';
 // All the sound: wind, water, birds, cowbells, engines, horns, tyres, thunder and the radio. h gives access to the world.
 export function sound(h){
   const {env,player}=h;let ac=null,out=null,wind,windF,motor,water,waterF,rain,rainG,eng,screech,on=false,bellT=0,wT=0,radioI=0,R=null,mus=3,sir=null;
@@ -30,7 +30,7 @@ export function sound(h){
     if(k==='growl'){voice(74,58,1.5,.30,240,520,26,.2);burst(t,1.3,'lowpass',420,.10*v,.7);}else if(k==='roar'){voice(150,70,1.15,.52,520,1500,31,.06);burst(t,.9,'bandpass',900,.24*v,.8,380);}else if(k==='hiss')burst(t,.9,'highpass',3600,.17*v,.5);else if(k==='rattle'){for(let i=0;i<26;i++)burst(t+i*.028,.02,'bandpass',5200,.15*v*Math.sin(i/25*3.1),2);burst(t+.2,.6,'highpass',4200,.08*v,.5);}
     else if(k==='snort'){for(let i=0;i<3;i++)burst(t+i*.17,.10,'bandpass',620*R0,.34*v,1.6,300);voice(190,120,.35,.16,500,900,44);}else if(k==='click')for(let i=0;i<9;i++)burst(t+i*.055+Math.random()*.02,.014,'bandpass',2600+Math.random()*900,.2*v,3);else if(k==='snap'){burst(t,.05,'bandpass',1700,.5*v,1.2);tone(130,t,.002,.35*v,.14,'triangle',52);}
     else if(k==='monkey'){for(let i=0;i<6;i++)tone((1250+Math.random()*300)*R0,t+i*.12,.012,.06*v,.09,'sawtooth',1750);}else if(k==='howl')voice(135,175,3.4,.5,300,620,17,.9);else if(k==='macaw'){for(let i=0;i<2;i++){tone(980*R0,t+i*.42,.02,.055*v,.3,'sawtooth',700);tone(1430*R0,t+i*.42,.02,.04*v,.28,'square',980);}}else if(k==='whistle')tone(1500,t,.05,.07*v,.7,'sine',2500);
-    else if(k==='twang'){tone(196,t,.002,.22*v,.22,'triangle',150);burst(t,.10,'bandpass',2400,.12*v,.9);}else if(k==='puff'){burst(t,.10,'bandpass',1500,.5*v,.7,500);tone(240,t,.002,.18*v,.08,'sine',90);}else if(k==='heart'){tone(58,t,.01,.34*v,.13,'sine',40);tone(52,t+.2,.01,.26*v,.13,'sine',38);}else if(k==='hurt')voice(230,150,.28,.22,700,1100,0,.02);}
+    else if(k==='twang'){tone(196,t,.002,.22*v,.22,'triangle',150);burst(t,.10,'bandpass',2400,.12*v,.9);}else if(k==='drop'){tone(74,t,1.3,.30*v,3.4,'sawtooth',61);tone(111,t,1.3,.12*v,3.2,'triangle',92);burst(t,3.6,'lowpass',420,.22*v,.4,200);}else if(k==='shot'){burst(t,.05,'highpass',1800,.75*v,.5);burst(t,.22,'bandpass',620,.85*v,.6,180);tone(150,t,.001,.5*v,.12,'triangle',44);burst(t+.05,.75,'lowpass',900,.20*v,.4,140);}else if(k==='puff'){burst(t,.10,'bandpass',1500,.5*v,.7,500);tone(240,t,.002,.18*v,.08,'sine',90);}else if(k==='heart'){tone(58,t,.01,.34*v,.13,'sine',40);tone(52,t+.2,.01,.26*v,.13,'sine',38);}else if(k==='hurt')voice(230,150,.28,.22,700,1100,0,.02);}
   function bell(v){const t=N(),f=520+Math.random()*260;for(const [r,a] of [[1,1],[2.76,.5],[5.4,.25]])tone(f*r,t,.004,.05*v*a,.7/r+.3);}
   const live=()=>ac&&on;
   const HORN={car:[[415,523]],bus_zurich:[[277.2],[329.6],[220]],bus_pokhara:[[523],[659],[784],[1047],[784],[1047]],moto:[[520]],bike:null,boat:[[196,247]],cow:null};

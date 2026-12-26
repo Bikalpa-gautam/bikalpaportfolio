@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import {embody,crew} from './human.js?v=18';
-import {SURF,SURF_GLSL,LAYER,natural} from './surface.js?v=18';
-import {crown,trunk,leafMaterial,leafTint} from './foliage.js?v=18';
-import {lamplit,lampMap} from './lamp.js?v=18';
+import {embody,crew} from './human.js?v=19';
+import {SURF,SURF_GLSL,LAYER,natural} from './surface.js?v=19';
+import {crown,trunk,leafMaterial,leafTint} from './foliage.js?v=19';
+import {lamplit,lampMap} from './lamp.js?v=19';
 export {LAYER};
 // Shared building blocks for both places.
 export const C=h=>h&&h.isColor?h.clone():natural(new THREE.Color(h));
@@ -293,12 +293,14 @@ function asphalt(m,path,sett){m.userData.surf=-1;weathered(m,.3);const prev=m.on
       vec2 pc=floor(p/vec2(5.3,7.1)+big*.6);float ph=h2(pc+.5);vec2 pf=fract(p/vec2(5.3,7.1)+big*.6);float pa=step(.86,ph)*step(.12,pf.x)*step(pf.x,.62+.3*fract(ph*7.))*step(.15,pf.y)*step(pf.y,.5+.4*fract(ph*13.));c*=1.-.24*pa;
       float ck=abs(fb(p*.55)-.5),wh=step(.5,fb(p*.05+7.))*(1.-smoothstep(25.,90.,d));c*=mix(1.,.45+.55*smoothstep(.0,.011,ck),wh*(1.-pa));
       vec2 mh=vec2(mod(p.x+p.y*.0,1.),0.);`}
-      ${sett?`// granite setts, laid by hand in arcs, each a little different
+      ${sett==='f'?`// slabs of slate, cut to different lengths, with narrow joints
+      {vec2 q=vec2(.982*p.x-.19*p.y,.19*p.x+.982*p.y);float row=floor(q.y/.42),L=.5+.34*h2(vec2(row,3.)),u=q.x/L+h2(vec2(row,9.)),id=floor(u);vec2 e=vec2(min(fract(u),1.-fract(u))*L,min(fract(q.y/.42),1.-fract(q.y/.42))*.42);float g=max(fwidth(q.x),fwidth(q.y)),ff=1.-smoothstep(.06,.3,g),t=h2(vec2(id,row)),j=1.-smoothstep(.008,.014+g,min(e.x,e.y));
+      c=mix(vec3(.96),c,.5)*(1.+(t-.5)*.30*ff)*mix(vec3(1.),vec3(.94,.97,1.04),step(.55,t)*ff);c*=1.-.45*j*ff;rg=mix(rg,.78+.14*t,ff);}`:sett?`// granite setts, laid by hand in arcs, each a little different
       {vec2 q=vec2(.944*p.x-.33*p.y,.33*p.x+.944*p.y);float u=fract(q.x/1.25)-.5,v=q.y+.34*(1.-4.*u*u),row=floor(v/.105),m=u*11.+.5*mod(row,2.)+(h2(vec2(row,floor(q.x/1.25)))-.5)*.3;vec2 id=vec2(floor(m)+floor(q.x/1.25)*13.,row),f=vec2(fract(m)-.5,fract(v/.105)-.5),g=vec2(fwidth(q.x)*9.,fwidth(q.y)*9.5);float ff=1.-smoothstep(.25,.8,max(g.x,g.y)),t=h2(id+.5);vec2 fa=pow(abs(f)*2.,vec2(5.));float j=1.-smoothstep(.35,1.15,fa.x+fa.y);
       vec3 st=mix(vec3(.80,.80,.82),vec3(1.12,1.09,1.03),t);st=mix(st,vec3(1.08,.93,.82),step(.86,t));c=mix(vec3(.93),c,.45)*mix(vec3(.93),st*mix(.36,1.,j),ff);normal=normalize(normal+(viewMatrix*vec4(f.x*.55*ff*nk,0.,f.y*.55*ff*nk,0.)).xyz);rg=mix(rg,.62+.2*t,ff);}`:''}
-      c=mix(c,vec3(1.35,1.27,1.12),(1.-smoothstep(.0,.9,e+mid*.5))*${sett?'.12':'.45'});diffuseColor.rgb*=c;float pd=smoothstep(.47,.38,fb(p*.13+11.)+(mid-.5)*.10-.05*smoothstep(1.4,.2,e));roughnessFactor=mix(clamp(rg,.2,1.),mix(.46+.3*(rg-.6),.07,pd),uWet);diffuseColor.rgb*=1.-uWet*(.22+.2*pd);gWet=uWet*(1.-min(1.,uSnow*1.3))*(.40+.52*pd)*(1.-smoothstep(60.,190.,d));if(uWet>.05)normal=normalize(mix(normal,normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz),uWet*(.3+.7*pd)));}`)
+      c=mix(c,vec3(1.35,1.27,1.12),(1.-smoothstep(.0,.9,e+mid*.5))*${sett?'.10':'.45'});diffuseColor.rgb*=c;float pd=smoothstep(.47,.38,fb(p*.13+11.)+(mid-.5)*.10-.05*smoothstep(1.4,.2,e));roughnessFactor=mix(clamp(rg,.2,1.),mix(.46+.3*(rg-.6),.07,pd),uWet);diffuseColor.rgb*=1.-uWet*(.22+.2*pd);gWet=uWet*(1.-min(1.,uSnow*1.3))*(.40+.52*pd)*(1.-smoothstep(60.,190.,d));if(uWet>.05)normal=normalize(mix(normal,normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz),uWet*(.3+.7*pd)));}`)
     // how much of a mirror a wet road is goes into the alpha, where the effects pass reads it, as it does for water
-    .replace('#include <opaque_fragment>','#include <opaque_fragment>\ngl_FragColor.a=1.-gWet;');};m.customProgramCacheKey=()=>key+'|road3'+(sett?'s':path?'p':'');return m;}
+    .replace('#include <opaque_fragment>','#include <opaque_fragment>\ngl_FragColor.a=1.-gWet;');};m.customProgramCacheKey=()=>key+'|road4'+(sett?sett==='f'?'f':'s':path?'p':'');return m;}
 export class Roads{
   constructor(map){this.map=map;this.sets=new Map();this.curves=[];}
   // pts: [[x,z],…]; w: width; c: colour; o.lift: height above ground; o.minH: skip where the ground is lower (water)
@@ -472,7 +474,7 @@ export function stars(scene,night){
 }
 
 /* ---------- houses ---------- */
-export {houses,tiled,hipGeo,hipRoof} from './house.js?v=18';
+export {houses,tiled,hipGeo,hipRoof} from './house.js?v=19';
 
 /* ---------- small things ---------- */
 // a line of little flags that flutter in the wind
@@ -544,7 +546,7 @@ export function hullGeo(L=4.4,W=1.1,H=.55){
 }
 
 /* ---------- atmosphere ---------- */
-export {ranges,mist} from './nature.js?v=18';
+export {ranges,mist} from './nature.js?v=19';
 
 // boulders and scree
 export function boulders(scene,map,spots,color='#8d8780'){

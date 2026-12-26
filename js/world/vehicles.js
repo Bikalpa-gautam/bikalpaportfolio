@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import {std as std0,meshH,WIND,ss,mix,add,bake,rbox,GFX} from './common.js?v=18';
-import {Trail} from './fx.js?v=18';
-import {buildCar,TRAFFIC,Heap,hull,dome,skin,curve,cut,band,refine,push,turned,walls,plumb,rims,trace,ribbon,poly,soft,block,put,lathe,tube,rod,wheelGeo,bikeWheel,bicycle,rimMat,heapMat,meshes} from './cars.js?v=18';
-import {Eye} from './cam.js?v=18';
+import {std as std0,meshH,WIND,ss,mix,add,bake,rbox,GFX} from './common.js?v=19';
+import {Trail} from './fx.js?v=19';
+import {buildCar,TRAFFIC,Heap,hull,dome,skin,curve,cut,band,refine,push,turned,walls,plumb,rims,trace,ribbon,poly,soft,block,put,lathe,tube,rod,wheelGeo,bikeWheel,bicycle,rimMat,heapMat,meshes} from './cars.js?v=19';
+import {Eye} from './cam.js?v=19';
 // Everything you can get into. Anything on wheels, hooves or skis shares one ground model (grip, slope, air time);
 // boats, the helicopter and the balloon have their own.
 const std=(c,o={})=>std0(c,{dry:true,...o}),paint=c=>std(c,{roughness:.32,metalness:.12}),chrome=()=>std('#cfd3d8',{roughness:.25,metalness:.7}),dark=()=>std('#22262e');
