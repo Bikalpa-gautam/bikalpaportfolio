@@ -12,7 +12,7 @@ let wait=null;
 export function loadSurfaces(coarse,aniso=4){const pic=(u,s,colour)=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=s;const g=c.getContext('2d',{willReadFrequently:true}),t=stack(s,colour),w=im.width;g.imageSmoothingQuality='high';
     // rows run upwards in a texture, so each surface is laid in upside down
     for(let l=0;l<N;l++){g.setTransform(1,0,0,-1,0,s);g.drawImage(im,0,l*w,w,w,0,0,s,s);t.image.data.set(g.getImageData(0,0,s,s).data,l*s*s*4);}t.anisotropy=aniso;t.needsUpdate=true;ok(t);}catch(e){no(e);}};im.onerror=no;im.src=u;});
-  return wait??=Promise.all([pic('assets/surf/colour.webp',coarse?256:512,true),pic('assets/surf/normal.webp',coarse?256:512,false)]).then(([a,b])=>{SURF.uSC.value=a;SURF.uSN.value=b;});}
+  return wait??=Promise.all([pic('assets/surf/colour.webp?v=17',coarse?256:512,true),pic('assets/surf/normal.webp?v=17',coarse?256:512,false)]).then(([a,b])=>{SURF.uSC.value=a;SURF.uSN.value=b;});}
 // sfC: colour as a factor around 1, sfA: colour as it is, sfN: slope to the right, slope upwards, roughness
 export const SURF_GLSL=`#ifndef SURF_IN
 #define SURF_IN

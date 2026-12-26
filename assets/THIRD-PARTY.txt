@@ -9,3 +9,7 @@ Hats, sunglasses, backpack, scarf, skirt, further movements and the renderer are
 music/: eight original songs written for this site (tools/music). Some instruments are samples from the FluidR3 GM
 soundfont by Frank Wen in the conversion by Benjamin Gleitzman (https://github.com/gleitz/midi-js-soundfonts),
 Creative Commons Attribution 3.0.
+
+assets/surf/colour.webp, normal.webp: photographed surfaces from Poly Haven (https://polyhaven.com) and ambientCG (https://ambientcg.com), CC0 1.0; asphalt and the floor of fallen leaves are made for this site (tools/look).
+assets/surf/leaves.webp, jungle.webp: painted for this site (tools/look).
+models/beasts.bin, models/dog.bin: modelled for this site (tools/beasts).
