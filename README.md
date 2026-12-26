@@ -27,7 +27,8 @@ The front page is a three.js world (three 0.170 from jsDelivr) with five places:
 | `js/world/surface.js` | The photographed surfaces: asphalt, paving, plaster, brick, concrete, stone, grass, forest floor, rock, sand, planks, bark, snow. Two array textures in `assets/surf/`, laid on by position, so nothing needs texture coordinates. `natural()` pulls every palette colour to what paint looks like outdoors |
 | `js/world/foliage.js` | Trees, palms, hedges and grass from leaf pictures drawn by a script (`leaves.webp`), swaying in the wind and lit from behind |
 | `js/world/street.js` | What stands in a street: lamps, traffic lights, benches, bins, hydrants, planters, bicycle racks, cafés and cars at the kerb, drawn in squares that disappear with distance. Traffic waits at red (`redLight` in `naya.js`, `traffic` in `common.js`) |
-| `js/world/house.js`, `js/world/landmarks.js`, `js/world/nature.js` | Houses of Zürich and Pokhara with frames, sills, shutters and shops; the known buildings; far mountains, rocks, spray |
+| `js/world/town.js`, `js/world/quay.js` | The plan of the old town: closed rows of narrow houses along the Limmat, the lanes behind it and Bahnhofstrasse, each street with its own mix of widths, heights, roofs and colours; the level embankments with their stone walls and railings |
+| `js/world/house.js`, `js/world/landmarks.js`, `js/world/nature.js` | How a house is dressed (`dress`): plaster or cut stone, windows alone, in pairs or in threes, frames, shutters, arches, bay windows, tiles of many firings, mansard roofs; the known buildings; far mountains, rocks, spray |
 | `js/world/day.js` | The same sky, sun and air for Work, Lab and CV |
 | `js/world/lamp.js` | Light of the street lamps: a small picture of the town from above that every material looks up at night |
 | `js/world/haze.js` | Air: distance takes on the colour of the sky behind it, more so near the ground and towards the sun |

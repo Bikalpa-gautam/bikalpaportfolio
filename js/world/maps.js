@@ -1,11 +1,13 @@
 import * as THREE from 'three';
-import {trafficParts,TRAFFIC,COLOURS} from './cars.js?v=17';
-import {mergeSoft,rbox,hipRoof,tiled,std,rnd,reseed,pick,ss,mix,hash,fbm,ridge,ellipse,polyDist,lineDist,nearAny,inst,setInst,add,merge,plant,terrainMesh,meshH,waterMesh,Roads,traffic,trees,clouds,stars,houses,bunting,smoke,birds,sway,hullGeo,SEASON,weathered,ranges,mist,lamps,walkers,paint,paint2,shade,field,WIND} from './common.js?v=17';
-import {bridges} from './bridges.js?v=17';
-import {fuse as bake,herd,boulders,bananas,cards,bushGeo,rockGeo,crags,draped,alpine} from './nature.js?v=17';
-import {ashlar,lime,concrete,boards,brick,rubble,copper,gold,iron,paint as coat,pane,flags,arches,stoneBridge,coach,steamer,dinghy,cascade,foam,sprayMat} from './landmarks.js?v=17';
-import {leafMaterial,leafTint} from './foliage.js?v=17';
-import {LAYER,GFX} from './common.js?v=17';
+import {trafficParts,TRAFFIC,COLOURS} from './cars.js?v=18';
+import {COARSE,mergeSoft,rbox,hipRoof,tiled,std,rnd,reseed,pick,ss,mix,hash,fbm,ridge,ellipse,polyDist,lineDist,nearAny,inst,setInst,add,merge,plant,terrainMesh,meshH,waterMesh,Roads,traffic,trees,clouds,stars,houses,bunting,smoke,birds,sway,hullGeo,SEASON,weathered,ranges,mist,lamps,walkers,paint,paint2,shade,field,WIND} from './common.js?v=18';
+import {lanes,laneList,oldTown} from './town.js?v=18';
+import {quayLevel,quayWalls} from './quay.js?v=18';
+import {bridges} from './bridges.js?v=18';
+import {fuse as bake,herd,boulders,bananas,cards,bushGeo,rockGeo,crags,draped,alpine} from './nature.js?v=18';
+import {ashlar,lime,concrete,boards,brick,rubble,copper,gold,iron,paint as coat,pane,flags,arches,stoneBridge,coach,steamer,dinghy,cascade,foam,sprayMat} from './landmarks.js?v=18';
+import {leafMaterial,leafTint} from './foliage.js?v=18';
+import {LAYER,GFX} from './common.js?v=18';
 // the big buildings of the town that is being built; walls.js makes them solid
 let MASS=[];const mass=(g,step)=>{if(step)g.userData.step=step;MASS.push(g);return g;};
 
@@ -63,8 +65,6 @@ export const PISTE=[[238,908,350],[282,884,322],[296,844,298],[256,818,270],[210
 const PO=[0,0];
 export function piste(x,z){if(x<150||x>340||z<535||z>945)return null;let b=1e9,h=0;for(let i=0;i<PISTE.length-1;i++){const [ax,az,ah]=PISTE[i],[bx,bz,bh]=PISTE[i+1],dx=bx-ax,dz=bz-az,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz))),d=Math.hypot(x-ax-dx*t,z-az-dz*t);if(d<b){b=d;h=mix(ah,bh,t);}}PO[0]=b;PO[1]=h;return b<34?PO:null;}
 const CHINA=shore(0,.5,-1,16);
-const OLD=['#e6dcc6','#ddc79e','#cda07c','#b98a63','#aab39c','#a3abab','#dcc588','#ece6d8','#cdb69c','#97a08a','#d3b09a','#c4c8b8','#dcbf9a','#c8c4b8'];
-const ZROOF=['#94553d','#84493a','#a3603f','#7a4a3b','#6e5a4e','#665f5b','#9a5e42'];
 const ZFIELD=['#d9bf63','#c99a4e','#b3cc6e','#6f9a48','#9a7a55','#ead14a','#9db57a','#c4cf7a','#82a957','#d2b276'];
 const swiss=(x,z,w,h)=>h>58?{x,z,w,d:w*1.2,h:3.6+rnd()*1.6,ry:rnd()*6.28,type:'chalet',body:pick(['#80573b','#6d4833','#8f6848','#614332']),roof:pick(['#6a6460','#6e584a','#5c5753'])}
   :{x,z,w,d:w*1.25,h:4+rnd()*2.6,ry:rnd()*6.28,type:rnd()<.6?'gable':'hip',body:pick(['#e9e1d0','#e2d6be','#ece7da','#dfcaa6','#d2c0a2','#cccdc2','#dcc09c','#e6d5b8']),roof:pick(['#9d5a42','#8b4d3d','#746f6b','#6e5040','#a4624a'])};
@@ -93,7 +93,8 @@ export const ZURICH={
     for(const [ax,az,r,ah] of ALPS){const d=Math.hypot(x-ax,z-az);if(d<r)h=mix(h,ah+fbm(x*.04,z*.04)*7,ss(r,r*.4,d));}
     const pi=piste(x,z);if(pi)h=mix(h,pi[1],ss(29,11,pi[0]));
     if(L.e<1.3)h=mix(h,-5,ss(1.12,.8,L.e));
-    if(z<32){const dr=Math.abs(x-zRiver(z));h=mix(h,Math.min(h,-3.5),ss(10,5,dr)*ss(32,22,z));}
+    // between the embankments the bed is dug right up to their walls, see quay.js
+    if(z<32){const dx=x-zRiver(z),dr=Math.abs(dx),q=this.dug?dx>0?ss(-103,-98,z)*ss(23,18,z):.75*ss(-31,-26,z)*ss(22,17,z):0;h=mix(h,Math.min(h,-3.5),ss(10+q,5+3.6*q,dr)*ss(32,22,z));}
     if(z<-680&&z>-1040){const zr=rhineZ(x),d=Math.abs(z-zr);
       if(x>FALLS)h=mix(h,Math.min(h,15),ss(34,10,d));else h=mix(h,Math.min(h,-4),ss(26,12,d));
       h=mix(h,Math.min(h,-4),ss(34,18,Math.hypot(x-FALLS+22,z-zr)));}
@@ -129,12 +130,12 @@ export const ZURICH={
   thermals:[[-180,-60],[-230,200],[140,-120],[320,40],[-420,-300],[200,700],[500,760],[-500,500],[700,-300],[0,-600],[-60,380],[380,-560]],
   build(scene,ctx){
     reseed(21);const {upd,night,col,plat}=ctx;MASS=ctx.mass=[];
-    scene.add(terrainMesh(this));crags(this,60,{zones:[[FALLS-22,rhineZ(FALLS-22),78]]});waterMesh(scene,this,upd,{shallow:'#86c7c4',deep:'#2c6a8e'});
-    const roads=draped(this);
+    this.dug=true;scene.add(terrainMesh(this));this.dug=false;crags(this,60,{zones:[[FALLS-22,rhineZ(FALLS-22),78]]});waterMesh(scene,this,upd,{shallow:'#86c7c4',deep:'#2c6a8e'});
+    const roads=draped(this),bank=quayLevel(this,zRiver);
     /* ---------- streets ---------- */
     const bhf=[];for(let z=22;z>=-104;z-=8)bhf.push([tx(z),z]);roads.add(bhf,6,'#b5ab9c');const BURK=[[tx(22),22],[-28.5,34],[-32.5,46]];roads.add(BURK,5,'#8c8780');
-    const lq=[];for(let z=24;z>=-104;z-=8)lq.push([zRiver(z)+12.5,z]);roads.add(lq,4.6,'#8c8780');
-    const wq=[];for(let z=18;z>=-30;z-=8)wq.push([zRiver(z)-11.5,z]);roads.add(wq,4,'#8c8780');
+    const lq=[];for(let z=24;z>=-104;z-=8)lq.push([zRiver(z)+12.5,z]);roads.add(lq,4.6,'#8c8780',{on:bank.on});
+    const wq=[];for(let z=18;z>=-30;z-=8)wq.push([zRiver(z)-11.5,z]);roads.add(wq,4,'#8c8780',{on:bank.on});
     const RINGP=[[tx(-104),-104],[-20,-110],[20,-100],[60,-86],[92,-81],[105,-57],[106,-20],[91,10],[67,28],[55.6,45.5]],ring=roads.add(RINGP,5,'#8c8780');
     // promenades along both shores near the city
     const promW=[],promE=[];for(let t=0;t<=1.001;t+=.1){promW.push(shore(0,t,1,5));promE.push(shore(0,t,-1,5));}for(let t=.1;t<=.5;t+=.1)promE.push(shore(1,t,-1,5));
@@ -148,16 +149,23 @@ export const ZURICH={
     roads.add([[92,700],[120,740],[110,790],[150,820],[150,860],[176,876]],2.2,'#c9b48f');
     const ETHR=[[54,-22],[57,-34],[57.5,-62],[55,-80],[59,-88]];roads.add(ETHR,3.8,'#8c8780');
     roads.add([[-206,-38],[-230,40],[-226,140],[-240,240],[-230,330]],2,'#c9b48f');
+    // the lanes of the old town, laid with setts, and the pavements along Bahnhofstrasse and the quay
+    const lane=lanes(zRiver,RINGP),walks=laneList(lane).map(([p,w])=>roads.add(p.filter((_,i)=>i%2===0||i===p.length-1),w,'#8d8984',{sett:1})).filter((_,i)=>i<11);
+    for(const [p,d,w] of [[bhf,4.6,3],[bhf,-4.6,3],[lq,3.3,1.8],[RINGP.slice(0,4),3.4,1.7]])roads.add(p.map((a,i)=>{const b=p[Math.max(0,i-1)],c=p[Math.min(p.length-1,i+1)],x=c[0]-b[0],z=c[1]-b[1],l=Math.hypot(x,z);return [a[0]-z/l*d,a[1]+x/l*d];}),w,'#aba394',p===lq?{on:bank.on}:{});
+    roads.add(bank.line(0,7.85),3.45,'#aba394',{on:bank.on,lift:.1});roads.add(bank.line(1,7.4),2.95,'#aba394',{on:bank.on,lift:.1});roads.add(bank.line(1,13.3),2.9,'#aba394',{on:bank.on,lift:.1});
     roads.build(scene);bridges(scene,ctx,this,roads);
+    for(const c of roads.curves)if(c.on)c.yf=c.on;plat.push({at:bank});this.pad=bank;
     ctx.surf=roads.grid();ctx.roads=roads;
     ctx.cars.push({k:'car',list:traffic(scene,upd,this,[lw,le,ring,...country].map(cv=>roads.curves.find(c=>c.curve===cv)),40,carParts(COLOURS),{speed:11,night,honk:ctx.honk}),colors:COLOURS});
     lamps(scene,night,roads.curves.slice(0,7),this,20);
-    ctx.people=walkers(scene,upd,this,roads.curves.slice(0,7),96,['#d9633b','#2f6fb3','#f4efe6','#3a9a6a','#e2b13c','#1d2230','#b8352c','#8fb3d9']);
+    ctx.people=walkers(scene,upd,this,[...roads.curves.slice(0,7),...walks.slice(0,8).map(cv=>({...roads.curves.find(c=>c.curve===cv),w:.3}))],130,['#d9633b','#2f6fb3','#f4efe6','#3a9a6a','#e2b13c','#1d2230','#b8352c','#8fb3d9']);
+    // the numbers go on from here as they always did: every tree and every village outside the town stays where it is
+    reseed(COARSE?2095026116:573439868);
     /* ---------- trees ---------- */
     const extra=[];for(let t=.03;t<1;t+=.045){for(const s of [1,-1]){const [x,z]=shore(0,t,s,9.5);extra.push({x,z,c:pick(['#7fa857','#6f9c4c','#8bb35f']),s:1.15,fixed:1});}}
     for(let i=0;i<14;i++){const a=i/14*6.28;extra.push({x:LIND[0]+Math.cos(a)*6.5,y:9.25,z:LIND[1]+Math.sin(a)*6.5,c:'#6f9c4c',s:.95,fixed:1});}
     for(let i=0;i<6;i++)extra.push({x:CHINA[0]+(rnd()-.5)*26,z:CHINA[1]+(rnd()-.5)*26,c:pick(['#c2663f','#6f9c4c','#8bb35f']),s:1,fixed:1});
-    for(let z=-96;z<20;z+=11)extra.push({x:tx(z)-4.2,z,c:'#7fa857',s:.75,fixed:1,tall:false},{x:tx(z)+4.2,z:z+5,c:'#7fa857',s:.75,fixed:1});
+    for(let z=-96;z<20;z+=11)extra.push({x:tx(z)-4.2,z,c:'#7fa857',s:.78,fixed:1,up:1.7},{x:tx(z)+4.2,z:z+5,c:'#7fa857',s:.78,fixed:1,up:1.7});
     ctx.trees=trees(scene,this,3800,(x,z,h,sl)=>{
       if(h<1.6||h>150||sl>1.15)return null;if(Math.hypot(x+5,z+40)<92&&rnd()<.94)return null;if(Math.hypot(x-62,z+44)<44||x>58&&x<94&&z>-78&&z<-10)return null;const pi=piste(x,z);if(pi&&pi[0]<14)return null;
       if(lineDist(x,z,bhf)<6||lineDist(x,z,promW)<5||lineDist(x,z,promE)<5)return null;
@@ -165,20 +173,14 @@ export const ZURICH={
       if(forest<.5&&h<40&&rnd()<.3)return {tall:true,c:pick(['#6f9c4c','#7fa857']),s:.9};
       return forest>.55||h>60?{pine:rnd()<.72,c:pick(['#2f5a3e','#3c6a47','#4c7a55','#2b4f38']),s:1.15}:{c:pick(['#7da557','#6a9850','#8cb262','#9fb85a','#5f8f45']),s:1.05};
     },extra);
+    this.dug=true;
     /* ---------- the old town ---------- */
-    const list=[],avoid=[[66,-44,40],[22,-22,13],[zRiver(-6)-16,-6,10],[LIND[0],LIND[1],12],[24,30,14],[HB[0],HB[1],28],[HB[0]-50,HB[1]-6,28],[-42.7,-27,6],[-39.8,-20,6],[CHINA[0],CHINA[1],18],[-20,40,14]];
-    for(let k=0;k<3200&&list.length<230;k++){
-      const x=(rnd()-.5)*170-5,z=(rnd()-.5)*200-50,h=this.height(x,z);
-      if(h<1.4||h>14||this.water(x,z))continue;if(z<35&&Math.abs(x-zRiver(z))<14)continue;
-      if(nearAny(x,z,avoid))continue;if(lineDist(x,z,bhf)<6.5||lineDist(x,z,lq)<5||lineDist(x,z,RINGP)<5||lineDist(x,z,wq)<4.5||lineDist(x,z,POLY)<5||lineDist(x,z,promE)<6||lineDist(x,z,promW)<6||lineDist(x,z,ETHR)<5||lineDist(x,z,BURK)<6)continue;
-      if(list.some(b=>Math.hypot(b.x-x,b.z-z)<6))continue;
-      const w=3.3+rnd()*1.9,ry=Math.atan2(1,.35)+(rnd()<.5?0:Math.PI/2)+(rnd()-.5)*.1,old=Math.hypot(x-zRiver(z),0)<60&&z<20;
-      list.push({x,z,w,d:w*(1.1+rnd()*.5),h:old?7+rnd()*5:5+rnd()*4,ry,type:rnd()<(old?.82:.5)?'gable':'hip',body:pick(OLD),roof:pick(ZROOF)});
-    }
+    const list=[],town=oldTown(this,{zr:zRiver,roads,l:lane,bhf,lq,poly:POLY,quays:[promE,promW,wq],uet:[[-60,-30],[-100,-8],[-140,-20],[-160,-52]],
+      avoid:[[66,-44,36],[22,-19,12.5],[zRiver(-6)-17.2,-6,11.5],[LIND[0],LIND[1],13.5],[24,30,13.5],[HB[0],HB[1],25],[HB[0]-50,HB[1]-6,25],[-42.7,-24,8],[CHINA[0],CHINA[1],17],[-20,40,12]]});reseed(COARSE?1676011689:1957786794);
     const chim=[];V.forEach(([x,z])=>{village(this,list,x,z,14,48,swiss);if(!this.water(x,z)){const [cx,cz]=beside(roads,x+8,z+8,8);church(scene,this,cx,cz,rnd()*6,pick(['#4e7d6e','#8f5a45','#5f6670']));col.push([cx,cz,7]);for(let i=list.length-1;i>=0;i--)if(Math.hypot(list[i].x-cx,list[i].z-cz)<10)list.splice(i,1);chim.push([x,this.height(x,z)+9,z]);}});
     village(this,list,435,595,26,40,swiss);
     for(const [x,z,r] of ALPS)village(this,list,x,z,5,r*.6,swiss);
-    offRoad(list,roads);houses(scene,this,list,night,col);smoke(scene,upd,chim);
+    offRoad(list,roads);list.push(...town);houses(scene,this,list,night,col);smoke(scene,upd,chim);for(const r of ctx.trees.rec)if(bank(r.x,r.z)!==null||town.some(o=>Math.hypot(o.x-r.x,o.z-r.z)<Math.max(o.w,o.d)*.62+.8)||Math.hypot(r.x+5,r.z+40)<95&&laneList(lane).some(([p,w])=>lineDist(r.x,r.z,p)<w/2+.5))ctx.trees.remove(r);
     const bells=[];ctx.bells=bells;
     herd(scene,upd,this,V.map(([x,z])=>[x+45,z-30,26]),44,['#f4f2ec','#3b3330','#8a5a3c','#f4f2ec','#b07a4a'],{bells,herds:ctx.herds});
     herd(scene,upd,this,ALPS.map(([x,z,r])=>[x+8,z+6,r*.55]),34,['#8a5a3c','#f4f2ec','#6b4a35','#b07a4a'],{bells,herds:ctx.herds});
@@ -210,11 +212,10 @@ export const ZURICH={
       const lw2=add(sq,new THREE.CylinderGeometry(8.7,9.3,13.2,56,1,true),rubble('#b0a690',{side:THREE.DoubleSide,flatShading:false}),0,2.6,0);lw2.scale.z=1.42;flat(8.95,.28,ashlar('#c6bca6',{flatShading:false,span:1.6}),9.12,false);flat(8.55,.3,std('#b3a68c',{surf:LAYER.forest,span:3,grain:.9}),9.14,false);add(sq,rbox(1.4,1,1.4,.08,1),ashlar('#a49b88'),0,9.5,0);
       // a flight of steps up along the wall
       const sm=ashlar('#bdb39e'),n=13;for(let i=0;i<n;i++){const a=mix(1.98,1.16,i/(n-1)),r=9.75,c=Math.cos(a),q=Math.sin(a),y=mix(6.1,9.02,i/(n-1)),dx=-q*r,dz=c*r*1.42;add(sq,new THREE.BoxGeometry(1.75,y+1,Math.hypot(dx,dz)*.82/(n-1)+.12),sm,c*r,(y-1)/2,q*r*1.42,Math.atan2(dx,dz));}
-      scene.add(mass(bake(sq),.25));this.pad=(x,z)=>{const u=(x-LIND[0])/8.6,v=(z-LIND[1])/12.2;return u*u+v*v<1?9.29:null;};}
+      scene.add(mass(bake(sq),.25));this.pad=(x,z)=>{const u=(x-LIND[0])/8.6,v=(z-LIND[1])/12.2;return u*u+v*v<1?9.29:bank(x,z);};}
     for(const z of [-70,-20]){const x=zRiver(z);const b=bake(stoneBridge(18,6,3));b.position.set(x,3.1,z);b.rotation.y=Math.atan(.35);scene.add(b);rail(ctx,x,z,18,6);plat.push({seg:[x-8.5*.94,z+8.5*.33,x+8.5*.94,z-8.5*.33],w:5.5,y:3.1});}
     { const z=10,x=zRiver(z);const b=bake(stoneBridge(22,8,4));b.position.set(x,3.1,z);b.rotation.y=Math.atan(.35);scene.add(b);rail(ctx,x,z,22,8);plat.push({seg:[x-10.5*.94,z+10.5*.33,x+10.5*.94,z-10.5*.33],w:7.5,y:3.1});}
-    const quay=[];for(let z=-560;z<26;z+=4)for(const s of [-1,1]){const x=zRiver(z)+s*6.2;quay.push({x,y:.6,z,sx:1,sy:2.2,sz:4.2,ry:Math.atan(.35),c:'#aaa291'});}
-    scene.add(inst(new THREE.BoxGeometry(1,1,1),ashlar('#ffffff',{span:1.9}),quay,false),inst(new THREE.BoxGeometry(1.3,.16,1),ashlar('#ffffff',{span:1.3}),quay.map(q=>({...q,sx:1,sy:1,y:1.74,c:'#bfb7a5'})),false));
+    ctx.walls3??=[];quayWalls(scene,ctx,zRiver,bank);
     hauptbahnhof(scene,this,ctx);polybahn(scene,this,ctx);chinagarten(scene,this,ctx);
     /* ---------- tram on Bahnhofstrasse ---------- */
     for(const s of [-.7,.7]){const pts=[];for(let z=-100;z<=18;z+=4)pts.push(new THREE.Vector3(tx(z)+s,meshH(this,tx(z),z)+.25,z));scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x5a5f68})));}

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import {meshH,rbox,mergeSoft,ss} from './common.js?v=17';
-import {paint as coat} from './landmarks.js?v=17';
-import {RUNS,run} from './zermatt.js?v=17';
+import {meshH,rbox,mergeSoft,ss} from './common.js?v=18';
+import {paint as coat} from './landmarks.js?v=18';
+import {RUNS,run} from './zermatt.js?v=18';
 // Skis and snowboard, carried along: put on wherever there is snow, kept on in the lift; tricks and falls.
 const P=new THREE.Vector3(),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 export class Skiing{

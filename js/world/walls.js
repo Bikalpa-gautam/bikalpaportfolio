@@ -1,11 +1,12 @@
 import * as THREE from 'three';
-import {Solids,meshH} from './common.js?v=17';
-import {piste} from './maps.js?v=17';
+import {Solids,meshH} from './common.js?v=18';
+import {piste} from './maps.js?v=18';
+import {roofY} from './house.js?v=18';
 // Real walls for the towns: every house is as solid as it looks, roof included, and the big buildings get their
 // shape from their own geometry: cut at body height, whatever cannot be reached from outside is wall.
-const HIP=(rh,a,b)=>(u,v)=>Math.max(0,rh*Math.min(1-Math.abs(u)/a,(1-Math.abs(v)/b)/.8)),GABLE=(rh,a)=>u=>Math.max(0,rh*(1-Math.abs(u)/a));
+const HIP=(rh,a,b)=>(u,v)=>Math.max(0,rh*Math.min(1-Math.abs(u)/a,(1-Math.abs(v)/b)/.8));
 function house(S,map,o){const y=map.height(o.x,o.z),t=o.type||'hip',cs=Math.cos(o.ry),sn=Math.sin(o.ry),at=(u,v)=>[o.x+cs*u+sn*v,o.z-sn*u+cs*v],roof={};
-  if(t==='gable'||t==='chalet'){roof.rise=t==='chalet'?o.w*.36:o.w*.62;roof.rf=GABLE(roof.rise,o.w*(t==='chalet'?1.32:1.1)/2);}else if(t!=='flat'){roof.rise=o.w*.5;roof.rf=HIP(roof.rise,o.w*.56,o.d*.56);}
+  if(t==='gable'||t==='chalet'||t==='mansard'){roof.rise=o.rise;roof.rf=u=>roofY(o,u);}else if(t!=='flat'){roof.rise=o.rise;roof.rf=HIP(roof.rise,o.w*.56,o.d*.56);}
   S.add(o.x,o.z,o.w/2,o.d/2,o.ry,y-5,y+o.h,roof);
   if(t==='flat'){if(o.top){const [x,z]=at(o.w*.2,0);S.add(x,z,o.w*.25,o.d*.25,o.ry,y+o.h-.2,y+o.h+2.55);}if(o.tank){const [x,z]=at(-o.w*.22,o.d*.18);S.add(x,z,.5,.5,o.ry,y+o.h-.2,y+o.h+1.35);}}}
 export function shape(S,root,map,{cell=.25,step=1.2}={}){
