@@ -214,7 +214,7 @@ export const NAYA={
     await rest();zip(scene,ctx,new THREE.Vector3(-25+6,70.6,-468),new THREE.Vector3(66,9.2,-352),[-18,-467],map);zip(scene,ctx,new THREE.Vector3(62+3,43.6,-601),new THREE.Vector3(118,8,-500),[66.5,-600],map);
     /* ---------- sky and far shores ---------- */
     await rest();birds(scene,upd,ctx.thermals.slice(0,10),{per:5,flocks:5});clouds(scene,upd,3400,ctx.thermals);stars(scene,night);
-    await rest();ranges(scene,upd,[{r:4300,f:3,seed:21,haze:.62,hazeY:110,rock:'#7f93a3',snow:'#8a9cab',dark:'#76899a',amp:a=>30+134*Math.max(0,Math.sin(a*1.5+2.4))},{r:5200,f:5,seed:8,haze:.76,hazeY:200,rock:'#94a6b8',snow:'#a4b4c4',dark:'#8c9eb1',amp:a=>25+340*Math.max(0,Math.sin(a*1.1+3.4))}]);
+    await rest();const far0=scene.children.length;ranges(scene,upd,[{r:4300,f:3,seed:21,haze:.62,hazeY:110,rock:'#7f93a3',snow:'#8a9cab',dark:'#76899a',amp:a=>30+134*Math.max(0,Math.sin(a*1.5+2.4))},{r:5200,f:5,seed:8,haze:.76,hazeY:200,rock:'#94a6b8',snow:'#a4b4c4',dark:'#8c9eb1',amp:a=>25+340*Math.max(0,Math.sin(a*1.1+3.4))}]);for(const m of scene.children[far0].children)m.geometry.translate(0,-26,0);
     await rest();airship(scene,upd,night);dolphins(scene,upd,map,ctx);sails(scene,upd,map);
     await rest();reseed(7301);await around(scene,ctx,this,{lighthouse,hullGeo});
     await rest();for(const L of [POOL,QP,STR,FIRE,SCREEN,STAGE])L.length=0;
