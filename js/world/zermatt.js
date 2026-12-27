@@ -1,6 +1,6 @@
 import {rest,bits} from './slice.js?v=23';
 import * as THREE from 'three';
-import {std,rnd,reseed,pick,ss,mix,fbm,ridge,inst,setInst,add,merge,mergeSoft,rbox,ground,meshH,trees,clouds,stars,birds,lamps,walkers,paint,paint2,shade,WIND,GFX,LAYER,EYE,C,bunting,smoke,noise} from './common.js?v=23';
+import {planting,std,rnd,reseed,pick,ss,mix,fbm,ridge,inst,setInst,add,merge,mergeSoft,rbox,ground,meshH,trees,clouds,stars,birds,lamps,walkers,paint,paint2,shade,WIND,GFX,LAYER,EYE,C,bunting,smoke,noise} from './common.js?v=23';
 import {fuse as bake,ranges,crags,draped,alpine} from './nature.js?v=23';
 import {houses,housing,hipRoof,tiled,gableRoof} from './house.js?v=23';
 import {ashlar,lime,concrete,boards,iron,paint as coat,pane,gold,arches} from './landmarks.js?v=23';
