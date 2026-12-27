@@ -10,7 +10,7 @@ import {hullGeo} from './common.js?v=23';
 import {Wood} from './wood.js?v=23';
 import {Fauna} from './fauna.js?v=23';
 import {camps,CAMPS,WAYS} from './camps.js?v=23';
-import {SPAN2,PADS2,WAYS2,PLACES2,shapeFar,isle,farFree,paintFar,TINT2,farlands} from './amazon2.js?v=23';
+import {SPAN2,PADS2,WAYS2,PLACES2,shapeFar,isle,farFree,paintFar,TINT2,rimAt,farlands} from './amazon2.js?v=23';
 // The rainforest: a wide brown river with side arms and lagoons, a table mountain with a waterfall, a research station,
 // a village on stilts, a walkway in the treetops and a stone city that the forest has taken back.
 
@@ -63,7 +63,7 @@ export const AMAZON={
   id:'amazon',name:'Amazon',size:4900,res:520,bound:2300,span:SPAN2,apron:950,own:true,wild:true,hedge:'#3f5a2a',lat:3,windDir:2.2,windBase:1.1,cloud:.55,
   spawn:[196,-60],yaw:.15,rivers:RIV.L.map(r=>({P:r.P,id:r.id})),trails:PATH.L.map(r=>r.P),fallAt:POOL,
   goto:[['River station',[196,-60]],['Village',[58,732]],['Treetop walk',[-60,-494]],['Waterfall',[664,-650]],['Table mountain',[800,-850]],['Stone city',[-752,-722]],['Floating village',[-2036,575]],['Steamship',[-1384,-1096]]],
-  river:(x,z)=>RIV.near(x,z),open:(x,z)=>!!pads(x,z)||(PATH.near(x,z)||{e:9}).e<3,
+  rim(x,z){return rimAt(this,x,z);},river:(x,z)=>RIV.near(x,z),open:(x,z)=>!!pads(x,z)||(PATH.near(x,z)||{e:9}).e<3,
   water(x,z){return this.height(x,z)<-.1;},
   current(x,z,o){const r=RIV.near(x,z);if(r&&r.e<0){const v=RIV.L[r.k].v*ss(0,-8,r.e);o[0]=r.tx*v;o[1]=r.tz*v;}else o[0]=o[1]=0;},
   height(x,z){let h=3+(fbm(x*.0042,z*.0042)-.4)*11+(fbm(x*.021+5,z*.021)-.5)*3.6;h+=24*ss(.52,.78,fbm(x*.0021+9,z*.0021+4));h=Math.max(h,.9+h*.12);
@@ -71,8 +71,8 @@ export const AMAZON={
     const dx=x-TEPUI[0],dz=z-TEPUI[1],d=Math.hypot(dx,dz);if(d<440){const at=(dx*FO[0]+dz*FO[1])/(d||1),nf=1-ss(.86,.96,at),a=Math.atan2(dz,dx),r=TEPUI[2]+nf*((fbm(Math.cos(a)*1.7+4,Math.sin(a)*1.7+1.5)-.5)*170+(ridge(Math.cos(a)*5,Math.sin(a)*5+2.5)-.5)*34);h+=ss(r+92,r+14,d)*26*(1-.85*ss(.93,.98,at));const top=226+(fbm(x*.018,z*.018)-.5)*26*nf+(ridge(x*.05,z*.05)-.5)*8*nf*ss(r-30,r-70,d);h=mix(h,top,ss(r+15,r-13,d));
       // the stream on top cuts a notch into the edge
       const u=dx*FO[0]+dz*FO[1],w=Math.abs(dx*FO[1]-dz*FO[0]);if(u>150)h-=5*ss(24,12,w)*ss(r+4,r-14,d)*ss(150,190,u);}
-    for(const p of PADS){const q=Math.hypot(x-p.x,z-p.z),k=ss(p.r+(p.id==='city'?60:16),p.r,q);if(k>0)h=mix(h,p.y,k);}
     const far=Math.max(Math.abs(x),Math.abs(z));if(far>1060)h=shapeFar(x,z,h,far);
+    for(const p of PADS){const q=Math.hypot(x-p.x,z-p.z),k=ss(p.r+(p.id==='city'?60:16),p.r,q);if(k>0)h=mix(h,p.y,k);}
     const r=RIV.near(x,z);if(r){if(far>1640)r.e*=1-.38*ss(1640,2050,far);const st=mix(1,2.6,ss(.45,.62,fbm(x*.012+7,z*.012))),b=r.e>0?Math.min(bank(r.e*st),h):bank(r.e);h=r.e>0?mix(h,b,ss(34/st+6,3,r.e)):b;}if(x<-1520){const i=isle(x,z);if(i>h)h=i;}return h;},
   // how thick the forest stands; low: what grows on the floor
   dens(x,z,low){const r=RIV.near(x,z);if(r&&r.e<(low?2.5:5.5))return x<-1520&&isle(x,z)>1?(low?.6:.4):0;const q0=farFree(x,z,low);if(q0!==null)return q0;let k=low?1:.94;const h=meshH(this,x,z);if(h<.5)return 0;const p=pads(x,z);if(p){if(p.id!=='city')return low&&Math.hypot(x-p.x,z-p.z)>p.r-4?.6:0;const [u,v]=toC(x,z);if(Math.abs(u)<31&&v<34&&v>-34||Math.abs(u)<26&&v>=34&&v<84||Math.abs(Math.abs(u)-46)<11&&Math.abs(v-32)<15)return 0;k=low?.62:.36;}

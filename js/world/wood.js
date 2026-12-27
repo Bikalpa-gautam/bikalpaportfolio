@@ -68,7 +68,7 @@ export class Wood{
     const S=12,uk=Math.round(cx/4)+','+Math.round(cz/4)+','+ang+(cam.position.y-meshH(this.map,cx,cz)>40?'x':'');if(uk!==this.ukey){this.ukey=uk;const V=this.V,X=this.X;for(const q of [...V,...X,...this.loose])q.n=0;if(!uk.endsWith('x')){const a=Math.floor(cx/S),b=Math.floor(cz/S),n=Math.ceil(this.RU/S);const L=[];for(let i=a-n;i<=a+n;i++)for(let j=b-n;j<=b+n;j++){const X=(i+.5)*S-cx,Z=(j+.5)*S-cz,d=Math.hypot(X,Z);if(d>this.RU+S*.4||d>S*1.3&&!down&&(X*fx+Z*fz)/(d*fl)<.25-S/d*.9)continue;L.push([d,i,j]);}L.sort((p,q)=>p[0]-q[0]);
         for(const [d,i,j] of L)this.under(i,j).B.forEach((B,k)=>{const q=(d<this.RN?V:X)[k],m=B.c.length/3;if(q.n+m>q.max)return;q.q.instanceMatrix.array.set(B.m,q.n*16);q.q.instanceColor.array.set(B.c,q.n*3);q.n+=m;});this.strew(cx,cz);}
       for(const q of [...V,...X.slice(0,6),...this.loose]){q.q.count=q.n;q.q.visible=q.n>0;q.q.instanceMatrix.needsUpdate=q.q.instanceColor.needsUpdate=true;}}
-    this.U1.uP.value.set(cx,cz);this.U1.uUp.value=cam.position.y-meshH(this.map,cx,cz)>32?1:0;}
+    this.U1.uP.value.set(cx,cz);this.U1.uUp.value=cam.position.y-(this.map.rim?this.map.rim(cx,cz):meshH(this.map,cx,cz))>32?1:0;}
   // the roof of leaves beyond the drawn trees
   roof(scene){const map=this.map,N=GFX.lite?120:GFX.ultra?330:250,h=map.size/2,ap=map.apron||0,A=[];
     // a place with an apron: the old land in fine squares, the new land in wider ones, and a rim of forest beyond the end of the ground
