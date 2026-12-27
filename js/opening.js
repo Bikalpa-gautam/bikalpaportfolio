@@ -22,7 +22,8 @@ O.sky=function(host,ref,o){ // o: pal (colours of a place), trip (a journey), lv
   S.p=k=>say({t:'p',k});S.clear=()=>say({t:'clear'});
   // into the cloud; then() comes when there is nothing but mist (or after a while in any case)
   S.dive=then=>{let done=0;const go=()=>{if(!done){done=1;then();}};S.white=go;say({t:'dive'});setTimeout(go,S.alive?2800:0);};S.stop=()=>{if(S.alive)close();};
-  if(calm){S.alive=false;return null;}
+  // no sky for people who asked for little motion, nor in tests that hold the world's pictures (window.__sky=1 brings it back)
+  if(calm||window.__hold&&!window.__sky){S.alive=false;return null;}
   sheet();try{if(!c.transferControlToOffscreen||!window.Worker||/[?&]page/.test(location.search))throw 0;w=new Worker(SRC);S.by='worker';w.onmessage=e=>hear(e.data);w.onerror=e=>{e.preventDefault&&e.preventDefault();if(S.alive&&S.by==='worker')here('worker');};const f=c.transferControlToOffscreen();w.postMessage({...go(),canvas:f},[f]);}catch(e){here('');}
   return S;
 };
