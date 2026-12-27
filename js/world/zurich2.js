@@ -18,7 +18,7 @@ export function land(x,z,h){const R2=x*x+z*z;if(R2<OLD*OLD)return h;const R=Math
   // rolling farmland, and a rim of higher wooded hills at the edge of the world
   if(z<700){const k=ss(OLD,1500,R)*ss(700,480,z)*rh;h+=k*(fbm(x*.0046+11,z*.0046-3)*46-13+ss(1780,2150,far)*(34+fbm(x*.006+2,z*.006+8)*90));h=mix(h,Math.max(h,4.5),k);
     // the small river in the north runs in a shallow valley
-    if(z<-920){const q=Math.abs(x-toess(z));if(q<150)h=mix(h,Math.min(h,2.8+Math.max(0,q-15)*.17),w*ss(-920,-990,z)*ss(150,90,q));}}
+    if(z<-920){const q=Math.abs(x-toess(z));if(q<270){const b=q<4?-3.6:q<17?-3.6+(q-4)*.5:2.9+(q-17)*.15;h=mix(h,q<17?b:Math.min(h,b),w*ss(-920,-990,z)*ss(270,80,q));}}}
   let d;
   if(z<-250&&x<-1150){d=box(x,z,HG[0],HG[1],168,125);if(d<150)h=mix(h,HG[2],ss(150,4,d)*w);}
   if(z>-380&&z<250&&x<-1200){d=box(x,z,ZW[0],ZW[1],128,182);if(d<85)h=mix(h,ZW[2],ss(85,4,d)*w);}
@@ -58,7 +58,7 @@ export async function farRoads(scene,ctx,map,roads){const r=R2=draped(map),W=5,G
   await A([[-700,380],[-900,410],[-1130,400],[-1330,310],[-1480,232],[-1560,222],[-1700,222],[-1766,222],[-1772,340],[-1756,400],[-1738,452]]);
   await A([[-1766,222],[-1850,130],[-1860,-60],[-1740,-120],[-1572,-160]]);await A([[-1130,400],[-1190,520],[-1235,650],[-1215,760],[-1212,880]],4);
   await A([[-1500,-660],[-1620,-760],[-1700,-810],[-1740,-900],[-1760,-1150],[-1500,-1290],[-1200,-1370],[-950,-1340]],4);
-  await A([[-1420,-40],[-1420,112]],4.4);await A([[-1441,-573],[-1500,-573]],4);
+  await A([[-1420,-40],[-1420,112]],4.4);await A([[-1441,-573],[-1500,-573]],4);await A([[-1293,-160],[-1268,-150],[-1248,-110],[-1245,-42]],4.6);await A([[-1562,-160],[-1574,-160]],4.6);
   const old=map.road;r.build(scene);await rest();bridges(scene,ctx,map,r);const add=map.road;map.road=(x,z)=>x*x+z*z<360000?old(x,z):Math.max(old(x,z),add(x,z));for(const c of r.curves)if(c.on)c.yf=c.on;
   roads.curves.push(...r.curves);return C;}
 /* ---------- woods, orchards, parks ---------- */
