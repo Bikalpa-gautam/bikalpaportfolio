@@ -393,16 +393,16 @@ export function traffic(scene,upd,map,curves,n,parts,o={}){
 
 /* ---------- trees ---------- */
 // kinds: round, pine, tall (poplar), palm-ish bushes are just low rounds
-export const trees=(...a)=>whole(planting(...a));
-export function* planting(scene,map,n,pickFn,extra=[]){
-  const pines=[],round=[],tall=[],trunks=[],rec=[];const TN=(c,x,z)=>leafTint(c||'#5f8f45',.86+.3*hash(x,z));
+export function trees(scene,map,n,pickFn,extra=[]){
+  const pines=[],round=[],tall=[],trunks=[],rec=[];let gone=0;const TN=(c,x,z)=>leafTint(c||'#5f8f45',.86+.3*hash(x,z));
   const put=(x,z,h,r)=>{const s=(r.fixed?1:(.8+rnd()))*(r.s||1);
+    if(!r.fixed&&map.skip&&map.skip(x,z)){gone++;return;}
     const c=TN(r.c,x,z);if(r.pine)pines.push({x,y:h+s*2.2,z,s,c});else if(r.tall)tall.push({x,y:h+s*3.2,z,s,sy:s*1.1,c});else round.push({x,y:h+s*2.6+(r.up||0),z,s,sy:s*(r.squash||1),c});
     rec.push({x,z,h,s,t:r.pine?0:r.tall?1:2,i:(r.pine?pines:r.tall?tall:round).length-1,k:trunks.length});
     // up: a street tree, pruned so that one can walk under it
     const k=s+(r.up||0)/2.3;trunks.push({x,y:h-s*.1+k*.9,z,s,sy:k});};
-  for(let k=0;k<n*6&&pines.length+round.length+tall.length<n;k++){
-    const x=(rnd()-.5)*(map.wood||map.size)*.96,z=(rnd()-.5)*(map.wood||map.size)*.96,h=map.height(x,z);
+  for(let k=0;k<n*6&&pines.length+round.length+tall.length+gone<n;k++){
+    const x=(rnd()-.5)*map.size*.96,z=(rnd()-.5)*map.size*.96,h=map.height(x,z);
     const sl=Math.hypot(map.height(x+3,z)-h,map.height(x,z+3)-h)/3;
     const r=pickFn(x,z,h,sl);if(r)put(x,z,h,r);if(k%64===0)yield;
   }

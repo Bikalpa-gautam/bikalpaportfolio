@@ -6,8 +6,7 @@ import {lanes,laneList,oldTown} from './town.js?v=23';
 import {quayLevel,quayWalls} from './quay.js?v=23';
 import {LANES,middle,pokhara,pavements} from './lakeside.js?v=23';
 import {bridges} from './bridges.js?v=23';
-import {OLD,land as farLand,tint as farTint,farRoads,woods,homes,frame,HG,AP} from './zurich2.js?v=23';
-import {farBuild} from './zurich3.js?v=23';
+import {SIZE,BOUND,OLD,SPAN2,WAYS,SQ,ST,beyond,tint,dry,wide,woods} from './pokhara2.js?v=23';
 import {fuse as bake,herd,boulders,bananas,cards,bushGeo,rockGeo,crags,draped,alpine} from './nature.js?v=23';
 import {ashlar,lime,concrete,boards,brick,rubble,copper,gold,iron,paint as coat,pane,flags,arches,stoneBridge,coach,steamer,dinghy,cascade,foam,sprayMat} from './landmarks.js?v=23';
 import {leafMaterial,leafTint} from './foliage.js?v=23';
@@ -463,11 +462,13 @@ const TERR=['#a6cf5a','#9bc957','#b2d26a','#a1cb5e'];
 const PADDY=['#9fc6c2*','#a6cf5a','#8fc04e','#dcc25e','#c49a62','#e9cf48','#b7d36c','#93bfc0*','#7fb04a','#c9cf6a'];
 
 export const POKHARA={
-  id:'pokhara',name:'Pokhara',size:2600,res:452,bound:1220,fieldPal:PADDY,fieldSize:[40,26],terrPal:TERR,hedge:'#7a8f45',bund:'#9b6e45',
+  id:'pokhara',name:'Pokhara',size:SIZE,res:452,bound:BOUND,span:SPAN2,fieldPal:PADDY,fieldSize:[40,26],terrPal:TERR,hedge:'#7a8f45',bund:'#9b6e45',
   spawn:[172,52],yaw:-2.5,lat:28.2,windDir:-1.57,windBase:3.5,
-  goto:[['Lakeside',[172,52]],['Sarangkot',[-55,-118]],['Peace Pagoda',[-28,122]],['Bindhyabasini',[248,-140]],['Begnas Tal',[640,-10]],['Annapurna Base Camp',[-30,-866]]],
+  goto:[['Lakeside',[172,52]],['Sarangkot',[-55,-118]],['Peace Pagoda',[-28,122]],['Bindhyabasini',[248,-140]],['Annapurna Base Camp',[-30,-866]],['Royal square',[958,1026]],['Great stupa',[1195,745]],['Mustang',[-1190,-786]]],
   water(x,z){return this.height(x,z)<-.5;},
-  height(x,z){
+  // the old valley up to its edge, the wider country beyond it
+  height(x,z){const f=x*x+z*z;return f>1400*1400?beyond(x,z,0):f>OLD*OLD?beyond(x,z,this.valley(x,z)):this.valley(x,z);},
+  valley(x,z){
     let h=4+fbm(x*.008,z*.008)*9;
     h+=ss(350,900,Math.hypot(x-150,z))*40*fbm(x*.003+2,z*.003);
     h+=ss(-30,-120,z)*58*(.75+fbm(x*.02,z*.02)*.5)*(.25+.75*ss(70,-40,x));
@@ -505,13 +506,13 @@ export const POKHARA={
     paint(o,'#336b34',forest*.88);if(forest>.5)shade(o,.9+n*.18);
     // red earth on bare slopes
     const red=ss(.62,.76,fbm(x*.03+9,z*.03))*ss(.3,.5,sl)*(1-ss(.8,1.1,sl))*ss(14,26,h)*(1-ss(110,140,h))*ss(1.5,2.2,pLake(x,z));paint(o,'#9c6647',red*.6);
-    const abc=ss(150,60,Math.hypot(x+40,z+880));
-    alpine(o,x,z,h,sl,gx,gz,{steep0:.85,steep1:1.45,rock0:130,rock1:175,snow0:205*(1-abc)+400*abc,snow1:245*(1-abc)+440*abc,snowSteep:1.2+ss(260,380,h)*.55,minH:40,granite:'#7d7a78',rockA:'#665f59',rockB:'#857968',rockC:'#433f3c'});
+    const abc=ss(150,60,Math.hypot(x+40,z+880)),mus=120*dry(x,z);
+    alpine(o,x,z,h,sl,gx,gz,{steep0:.85,steep1:1.45,rock0:130+mus,rock1:175+mus,snow0:205*(1-abc)+400*abc+mus,snow1:245*(1-abc)+440*abc+mus,snowSteep:1.2+ss(260,380,h)*.55,minH:40,granite:'#7d7a78',rockA:'#665f59',rockB:'#857968',rockC:'#433f3c'});
     if(abc>0){paint2(o,'#9a907f','#8f9a5c',n,abc*.75*(1-ss(.6,1,sl)));}
     if(z>-400&&Math.abs(x-seti(z))<18)paint2(o,'#8d8478','#a8a092',n,ss(.8,1.5,sl)*.9);
     if(city>0){paint2(o,'#8c8374','#766d61',n,city*.85*ss(1.2,2.4,h));paint(o,'#8bb05a',city*ss(.52,.64,fbm(x*.045+2,z*.045+7))*.7);}
     if(lake>0&&h>1.3){paint2(o,'#b09f80','#9c8c70',n,lake*.7);paint(o,'#8cb35a',lake*ss(.48,.6,fbm(x*.05+4,z*.05))*.75);}
-    if(h<1.5)paint(o,'#a89872',ss(1.5,.3,h));
+    if(h<1.5)paint(o,'#a89872',ss(1.5,.3,h));tint(o,x,z,h,sl);
   },
   places:[
     {id:'home',name:'Home',pos:[160,40]},
@@ -524,11 +525,19 @@ export const POKHARA={
     {id:'begnas',name:'Begnas Tal',pos:[760,-60]},
     {id:'dhampus',name:'Dhampus',pos:[-250,-420]},
     {id:'abc',name:'Annapurna Base Camp',pos:[-40,-880]},
+    {id:'square',name:'Royal Square',pos:[SQ[0],SQ[1]]},
+    {id:'stupa',name:'Great Stupa',pos:[ST[0],ST[1]]},
+    {id:'bandipur',name:'Bandipur',pos:[105,1290]},
+    {id:'terai',name:'Terai',pos:[-30,1530]},
+    {id:'tea',name:'Tea gardens',pos:[1390,110]},
+    {id:'gandaki',name:'Kali Gandaki gorge',pos:[-1460,420]},
+    {id:'mustang',name:'Mustang',pos:[-1190,-890]},
+    {id:'strip',name:'Mountain airstrip',pos:[-1262,-680]},
     {id:'fishtail',name:'Machhapuchhre',pos:[150,-1045],far:true},
     {id:'south',name:'Annapurna South',pos:[-318,-1050],far:true},
     {id:'anna',name:'Annapurna I',pos:[-20,-1200],far:true}
   ],
-  thermals:[[-60,-90],[-150,-200],[-250,-360],[100,-300],[250,-450],[-40,-700],[450,200],[-300,300],[600,-200],[150,-600],[-420,-120],[40,-480]],
+  thermals:[[-60,-90],[-150,-200],[-250,-360],[100,-300],[250,-450],[-40,-700],[450,200],[-300,300],[600,-200],[150,-600],[-420,-120],[40,-480],[960,900],[1330,520],[-1240,-300],[100,1230],[-900,500]],
   async build(scene,ctx){
     await rest();reseed(7);const {upd,night,col,plat}=ctx;MASS=ctx.mass=[];
     await rest();scene.add(await bits(ground(this)));crags(this,95);await rest();waterMesh(scene,this,upd,{shallow:'#8fcdb8',deep:'#2e6f86'});
@@ -548,7 +557,9 @@ export const POKHARA={
     await rest();const V=[[-40,-170],[-250,-420],[680,30],[-300,330],[-150,-300],[520,-380],[100,260],[880,-200]];
     await rest();const country=roadNet(this,roads,[[440,0],...V.filter(([x,z])=>z>-350),[640,-14],[-60,-125]],3.6,ROAD,.15);
     await rest();const mids=roads.curves.map(middle),inner=[1,2].map(i=>mids[i].filter(([x])=>x<274&&x>(i<2?185:178))),walk=LANES.map(p=>roads.add(p,3.4,'#9a958b',{flag:1,lift:.1})),street=ctx.bazaar=pavements(this,roads,mids[0],inner);
-    await rest();roads.under=[[-60,-125,8.8,72.08]];await bits(roads.lay(scene));await rest();bridges(scene,ctx,this,roads);
+    // the roads out to the wider country
+    const outer=[];for(const w of WAYS){await rest();outer.push(roads.add(w.map(([x,z])=>[x,z]),4,ROAD,{minH:-6}));}
+    await rest();roads.under=[[-60,-125,8.8,72.08]];roads.build(scene);bridges(scene,ctx,this,roads);
     await rest();const rc=cv=>roads.curves.find(c=>c.curve===cv);
     await rest();ctx.surf=roads.grid();ctx.roads=roads;
     await rest();ctx.cars.push({k:'bus',list:traffic(scene,upd,this,roads.curves.slice(0,9),16,[{geo:wheels(1.1,[2.6,-2.5],.5,.5),y:.5,colors:['#1d2027']},{geo:rbox(2.4,2.5,8,.22,GFX.lite?1:2),y:1.75,o:{flatShading:false,roughness:.42,surf:-1},colors:['#e94b3c','#2f6fb3','#f2c84b','#3a9a6a','#f08a3c','#9b59b6','#e8a0a0','#3fb0c9']},{geo:mergeSoft([new THREE.BoxGeometry(2.45,.75,7.2),new THREE.BoxGeometry(1.9,.9,8.04).translate(0,.02,0)]),y:2.25,colors:['#1a2027'],o:{roughness:.1,surf:-1}},{geo:mergeSoft([-2.9,-1.75,-.6,.55,1.7,2.85].map(z=>new THREE.BoxGeometry(2.5,.78,.12).translate(0,0,z))),y:2.25,flat:1,colors:['#d9d2c2']},{geo:new THREE.BoxGeometry(2.48,.35,8.05),y:1.3,colors:['#f4efe6','#f2c84b','#f4efe6']},{geo:new THREE.BoxGeometry(2,.4,5),y:3.2,colors:['#6b5440','#3b3330']}],{speed:8,night,lights:[8,2.1,1.1],honk:ctx.honk,stop:14}),colors:['#e94b3c','#2f6fb3','#f2c84b','#3a9a6a','#f08a3c','#9b59b6','#e8a0a0','#3fb0c9']});
@@ -557,13 +568,14 @@ export const POKHARA={
     await rest();ctx.people=walkers(scene,upd,this,[...roads.curves.slice(0,13),...[0,0,1,1,2].map(i=>roads.curves[i]),...walk.map(cv=>({...rc(cv),w:.4}))],150,['#d9453a','#f2c84b','#2f6fb3','#e98b8b','#3a9a6a','#f4efe6','#9b59b6','#f08a3c']);
     /* ---------- trees ---------- */
     await rest();reseed(COARSE?1169940575:1469662394);
-    await rest();ctx.trees=await bits(planting(scene,this,3900,(x,z,h,sl)=>{
+    await rest();const wood=woods(this,roads);
+    await rest();ctx.trees=trees(scene,Object.assign(Object.create(this),{size:2600,height:this.valley,skip:(x,z)=>x*x+z*z>OLD*OLD}),3900,(x,z,h,sl)=>{
       if(h<1.6||h>190||sl>1.25)return null;if(Math.hypot((x-185)*.8,z-50)<60&&rnd()<.6)return null;if(Math.hypot((x-340)*.75,z-40)<190&&rnd()<.86)return null;
       if(PTERR(x,z)>.3&&rnd()<.94)return null;if(Math.hypot(x+40,z+880)<160)return null;if(lineDist(x,z,lakeside)<5)return null;
       const forest=fbm(x*.012+3,z*.012);if(forest<.46&&rnd()<.8)return null;
       if(h<60&&forest<.5&&rnd()<.2)return {c:pick(['#7fbf52','#93c95a']),s:.7,squash:1.5};
       return h>90?{pine:true,c:pick(['#2f5a3e','#3c6a47','#4c7a55']),s:1.1}:{c:pick(['#3f8a3d','#2f7a37','#56a044','#4a9440','#6aa84a']),s:1.1};
-    },street.tree.map(([x,z],i)=>({x,z,c:['#4f8a3c','#447d38','#5f9a45'][i%3],s:.78+(i*7%5)*.05,fixed:1,up:1.6+(i%3)*.25}))));
+    },street.tree.map(([x,z],i)=>({x,z,c:['#4f8a3c','#447d38','#5f9a45'][i%3],s:.78+(i*7%5)*.05,fixed:1,up:1.6+(i%3)*.25})).concat(wood));
     /* ---------- houses ---------- */
     await rest();const list=[];
     await rest();const town=pokhara(this,{roads,main:mids[0],ways:inner,streets:[...mids.slice(3,8),...[1,2].map(i=>mids[i].filter(([x])=>x>352&&x<606))],lake:pLake,seti,avoid:[[172,52,12],[160,40,7],[440,-40,9],[520,103,8],[470,-120,8],[300,170,8],[600,-60,7],[...BINDHYA,18],[470,-46,18]]});
@@ -651,10 +663,11 @@ export const POKHARA={
       bunting(scene,upd,new THREE.Vector3(a.x,this.height(a.x,a.z)+a.h+.2,a.z),new THREE.Vector3(b.x,this.height(b.x,b.z)+b.h+.2,b.z),.7,FLAGS);}
     await rest();const north=a=>Math.max(0,-Math.sin(a));
     await rest();ranges(scene,upd,[
-      {r:2100,f:2.6,seed:5,haze:.3,hazeY:90,rock:'#56693f',dark:'#3a4d30',amp:a=>70+60*Math.max(0,Math.sin(a))+120*north(a)},
-      {r:2550,f:2.6,seed:9,haze:.32,hazeY:240,rock:'#69635e',dark:'#4a5440',snow:'#eef0f2',snowY:300,amp:a=>120+560*Math.pow(north(a),1.2)},
-      {r:3000,f:3.3,seed:13,haze:.42,hazeY:320,rock:'#6b6663',dark:'#53584f',snow:'#eef0f2',snowY:340,amp:a=>100+640*Math.pow(Math.max(0,-Math.sin(a-.2)),1.5)}]);
+      {r:4300,f:2.6,seed:5,haze:.42,hazeY:180,rock:'#56693f',dark:'#3a4d30',amp:a=>150+110*Math.max(0,Math.sin(a))+240*north(a)},
+      {r:4750,f:2.6,seed:9,haze:.5,hazeY:430,rock:'#69635e',dark:'#4a5440',snow:'#eef0f2',snowY:520,amp:a=>240+1000*Math.pow(north(a),1.2)},
+      {r:5200,f:3.3,seed:13,haze:.58,hazeY:540,rock:'#6b6663',dark:'#53584f',snow:'#eef0f2',snowY:580,amp:a=>200+1080*Math.pow(Math.max(0,-Math.sin(a-.2)),1.5)}]);
     await rest();mist(scene,upd,mistSpots(this,[[0,40,320],[330,0,700],[760,-60,260],[-300,250,500],[500,250,600]],80));
+    await wide(scene,ctx,this);
   }
 };
 function bindhyabasini(scene,map,{col,upd,plat}){
