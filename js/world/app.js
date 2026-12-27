@@ -338,9 +338,16 @@ function routeMap(from,to,dur){
     g.strokeStyle='#d9633b';g.lineWidth=5;g.lineCap='round';g.beginPath();g.arc(0,8,13,Math.PI*1.18,Math.PI*1.82);g.stroke();g.strokeStyle='#fff0de';g.lineWidth=1;g.beginPath();g.moveTo(-10,1);g.lineTo(0,14);g.lineTo(10,1);g.stroke();g.fillStyle='#fff0de';g.beginPath();g.arc(0,15,2.6,0,7);g.fill();g.restore();
     if(u<1&&$('#travel').classList.contains('on'))requestAnimationFrame(draw);})();
 }
+// the journey: a glider over the clouds (js/opening.js), the place behind an opening in the sky; at the end through the mist into it.
+// Without that sky the route is drawn on a dotted map
+let going=false;
 function travel(id,after){
-  if(building||brewing)return;  if(match.on)match.leave(true);leave();{const e=$('#travel-pic'),m=new Image(),u=`assets/ui/${id}.webp?v=23`;e.classList.remove('in');m.onload=()=>{e.style.backgroundImage=`url(${u})`;e.classList.add('in');};m.src=u;}  const t=$('#travel');$('#travel-from').textContent=map.name;$('#travel-to').textContent=MAPS[id].name;$('#travel-km').textContent=Math.round(hav([...LL[map.id]].reverse(),[...LL[id]].reverse())).toLocaleString('en').replace(',',' ')+' km';
-  t.classList.add('on');routeMap(map.id,id,1500);setTimeout(async()=>{await load(id);cloud();if(!after&&!still){titleT=0;title(0);if(id==='naya'){hour=SHOTS.naya.h;hourTarget=null;}dive(id==='naya'?17.1:undefined);}else if(id==='naya'&&!after){hour=17.1;hourTarget=null;}after&&after();brew().then(()=>setTimeout(()=>t.classList.remove('on'),400));},1750);
+  if(building||brewing||going)return;going=true;if(match.on)match.leave(true);leave();{const e=$('#travel-pic'),m=new Image(),u=`assets/ui/${id}.webp?v=23`;e.classList.remove('in');m.onload=()=>{e.style.backgroundImage=`url(${u})`;e.classList.add('in');};m.src=u;}
+  const t=$('#travel'),from=map.id,O=window.BGOpen,S=O&&O.sky&&!O.none&&O.sky(t,$('#travel-map'),{pal:id,trip:1,lv:O.lv});$('#travel-from').textContent=map.name;$('#travel-to').textContent=MAPS[id].name;$('#travel-km').textContent=Math.round(hav([...LL[map.id]].reverse(),[...LL[id]].reverse())).toLocaleString('en').replace(',',' ')+' km';
+  const bar=$('#travel i b'),plain=()=>{t.classList.remove('sea');bar.style.transform='';routeMap(from,id,1500);};t.classList.remove('thin');t.classList.toggle('sea',!!S);t.dataset.to=id;bar.style.transform=S?'scaleX(0)':'';t.classList.add('on');if(S)S.fail=()=>{O.none=1;plain();};else plain();const live=()=>S&&S.alive,say=k=>{if(live()){S.p(k);bar.style.transform=`scaleX(${Math.min(1,k*1.04)})`;}};
+  setTimeout(async()=>{try{await load(id,k=>say(.04+.72*k));}finally{going=false;}cloud();if(!after&&!still){titleT=0;title(0);if(id==='naya'){hour=SHOTS.naya.h;hourTarget=null;}dive(id==='naya'?17.1:undefined);}else if(id==='naya'&&!after){hour=17.1;hourTarget=null;}after&&after();going=true;
+    brew(k=>say(.76+.24*k)).then(()=>{if(!live()){going=false;setTimeout(()=>t.classList.remove('on'),400);return;}
+      S.dive(()=>{S.clear();t.classList.add('thin');t.classList.remove('on');if(swoop)swoop.t=0;going=false;calm(4);setTimeout(()=>{S.stop();if(t.classList.contains('on'))return;t.style.transition='none';t.classList.remove('thin','sea','flying');void t.offsetWidth;t.style.transition='';},1600);});});},850);
 }
 function fade(fn,stay){const f=$('#fade');f.classList.add('on');setTimeout(async()=>{await fn();setTimeout(()=>f.classList.remove('on'),stay?4000:250);},350);}
 
@@ -593,24 +600,31 @@ let _=aimShow(),lookT=0;const phone=new Phone({monsoon:()=>match.scr.lobby(),sfx
   job(j){const go=()=>action.start(j);leave();if(map.id!==j.map)travel(j.map,go);else fade(go);},opened(v){if(v){if(player.mode==='walk')player.emote='phone';keys.clear();}else{if(player.emote==='phone')player.emote=null;if(shop.arm){const k=shop.arm;shop.arm=null;if(survive.on&&!survive.arm)survive.pick(k);arm();}}}});
 action.h.patrol=v=>action.units.some(u=>Math.hypot(u.v.x-v.x,u.v.z-v.z)<90);
 if(/[?&]debug/.test(location.search))window.__w={match,bodies,survive,loot,hunt,net,phone,action,MAPS,JOBS,travel,visit,refit,street,plotAt,PLOTS,graphics,GFX,quality,perf,STEPS,adapt,builder,PLANS,ID,BL,buildMode,openBlocks,goHome,get hall(){return hall;},player,camera,load,folk,fleet,play,wx,fx,env,sfx,photo,puffs:()=>puffs,heap,heap,sky:()=>{heap.draw({t:simT,cover:Math.min(1,(map.cloud??.42)+wx.W.grey*.55),wx:blown.x,wz:blown.z},true);reflect(true);},step,draw,hud,openPassport,openAtlas,openWork,stampIn,toast,input,keys,setHour:h=>{hour=h;hourTarget=null;},get hour(){return hour;},get target(){return target;},SEASON,get map(){return map;},get scene(){return scene;},get ctx(){return ctx;},renderer};
+// The opening: whoever presses early waits in flight. As soon as the world stands the glider dives into the clouds, and behind the mist is the world
+const O=window.BGOpen=window.BGOpen||{};O.app=1;let ready=false,diving=0,runs=false;const roll=()=>{if(!runs){runs=true;frame();}};const flying=()=>!!(O.gate&&O.gate.alive);
+function press(s){if(started||diving)return;if(O.hold)O.hold(s);O.want=s;if(s!==sfx.on)try{sfx.toggle(s);}catch(e){console.warn(e);}if(ready)enter(s);}
+function enter(s,quick){if(started||diving)return;roll();if(!flying()){begin(s,quick);return;}diving=1;
+  const g=$('#gate');g.classList.add('gone');if(!quick){gate.burst();if(s)sfx.whoosh();}O.gate.dive(()=>{diving=2;O.gate&&O.gate.clear();g.classList.add('thin');begin(s,quick);});}
 function begin(sound,quick){
-  if(started)return;started=true;watch();if(quick)gate.stop();else{gate.burst();if(!still)dive(17.1);else{intro=0;hour=17.1;}}document.body.classList.add('started');$('#gate').classList.add(quick?'off':'gone');setTimeout(()=>$('#gate').remove(),1700);
+  if(started||diving===1)return;started=true;watch();calm(5);if(quick)gate.stop();else{if(!flying())gate.burst();if(!still)dive(17.1);else{intro=0;hour=17.1;}}document.body.classList.add('started');$('#gate').classList.add(quick?'off':'gone');setTimeout(()=>{if(O.gate)O.gate.stop();$('#gate').remove();},flying()?2100:1700);
   if(sound){sfx.toggle(true);if(!quick){sfx.whoosh();sfx.chime(-5);}}if(touch)document.body.classList.add('touch');else if(!quick&&still)cue('walk');
   // sound may only start with a touch or a key: if the browser held it back, the next one lets it go
   {const wake=()=>{if(sfx.on)sfx.toggle(true);};for(const k of ['pointerdown','keydown'])addEventListener(k,wake,{once:true});}setTimeout(pics,2600);
   if(monsoon_){const o=()=>swoop?setTimeout(o,150):match.on||match.scr.lobby();setTimeout(o,still?300:900);}if(location.hash==='#passport')openPassport();if(location.hash==='#contact')openContact();
 }
-$('#enter-sound').onclick=()=>begin(true);$('#enter-quiet').onclick=()=>begin(false);
-addEventListener('keydown',e=>{if(started||!$('#gate.ready')||e.target.closest('button'))return;if(e.key==='Enter'||e.key===' '){e.preventDefault();begin(true);}});
+$('#enter-sound').onclick=()=>press(true);$('#enter-quiet').onclick=()=>press(false);
+addEventListener('keydown',e=>{if(started||!$('#gate')||$('#gate.quick')||e.target.closest('button'))return;if(e.key==='Enter'||e.key===' '){e.preventDefault();press(true);}});
+{const id=setInterval(()=>{if(started){clearInterval(id);return;}const g=navigator.getGamepads&&[...navigator.getGamepads()].find(Boolean);if(g&&(g.buttons[0]?.pressed||g.buttons[9]?.pressed)&&!$('#gate.quick'))press(true);},150);}
+if(O.gate)O.gate.ring=()=>{if(sfx.on)sfx.chime([0,4,7,9,12][Math.random()*5|0]);};
 // a link such as #zurich opens that place first; #back returns to where one left the world
 let back=null;if(location.hash==='#back'){try{back=JSON.parse(sessionStorage.getItem('bg-back'));}catch(e){}history.replaceState(null,'',location.pathname+location.search);if(back&&MAPS[back.m])$('#gate').classList.add('quick');else back=null;}
 const monsoon_=location.hash==='#monsoon',first=back?back.m:monsoon_?'amazon':MAPS[location.hash.slice(1)]?location.hash.slice(1):'naya';
 if(location.hash==='#work')openWork();
 setTimeout(async()=>{
-  try{await Promise.race([Promise.all([loadPeople().catch(e=>console.warn(e)),loadSurfaces(touch,Math.min(touch?4:8,renderer.capabilities.getMaxAnisotropy())).catch(e=>console.warn(e)),loadLeaves(touch?2:6).catch(e=>console.warn(e))]),new Promise(r=>setTimeout(r,7000))]);tuneGFX();watch();gfxMenu();hour=back?back.h:17.1;await load(first);
+  try{let n_=0;const got=p=>p.catch(e=>console.warn(e)).then(()=>told(.04*++n_));told(.01);await Promise.race([Promise.all([got(loadPeople()),got(loadSurfaces(touch,Math.min(touch?4:8,renderer.capabilities.getMaxAnisotropy()))),got(loadLeaves(touch?2:6))]),new Promise(r=>setTimeout(r,7000))]);tuneGFX();watch();gfxMenu();hour=back?back.h:17.1;await load(first,k=>told(.12+.63*k));
     if(back){player.teleport(back.x,back.z,back.yaw);player.pos.y=Math.max(player.pos.y,back.y+.05);if(back.f){player.toggleFly();player.pos.y=back.y;}player.camYaw=back.cy;player.camPitch=back.cp;if(back.w&&back.w!=='clear')wx.set(back.w);const q=player.camDist,c=player.camYaw;camera.position.copy(player.pos).add(new THREE.Vector3(-Math.sin(c)*q,3,-Math.cos(c)*q));intro=0;
-      frame();begin(!!back.s,true);return;}
-    hour=SHOTS[first].h;title(0);await brew();
-    $('#gate').classList.add('ready');frame();}
-  catch(err){console.error(err);$('#gate').classList.remove('quick');$('#gate').classList.add('ready','broken');}
-},back?30:1500);
+      told(1);enter(!!back.s,true);return;}
+    hour=SHOTS[first].h;title(0);await brew(k=>told(.75+.25*k));told(1);ready=true;
+    $('#gate').classList.add('ready');if(!flying())roll();if(O.want!==null)enter(O.want);}
+  catch(err){console.error(err);$('#gate').classList.remove('quick');$('#gate').classList.add('ready','broken');if(O.gate)O.gate.stop();O.gate=null;ready=true;if(O.want!==null)begin(O.want);}
+},back?30:60);
