@@ -41,14 +41,14 @@ export function shape(S,root,map,{cell=.25,step=1.2}={}){
 // boulders and haystacks, but none that lie on a road or a ski run
 export const stones=(ctx,map)=>(map.rocks||[]).filter(([x,z,r])=>r>.45&&ctx.roads.clear(x,z,r+.3,1)&&!(map.id==='zurich'&&(piste(x,z)||[99])[0]<13));
 // all of a town; returns what is left of the round shapes: poles, trunks, stalls, fountains
-export function solidify(ctx,map){const S=ctx.solids=new Solids(8),near=new Set(),big=[];for(const o of map.houses||[]){house(S,map,o);near.add(Math.round(o.x*8)+','+Math.round(o.z*8));}
+export function* solidify(ctx,map){const S=ctx.solids=new Solids(8),near=new Set(),big=[];for(const o of map.houses||[]){house(S,map,o);near.add(Math.round(o.x*8)+','+Math.round(o.z*8));yield;}
   // parked cars; the box goes when somebody drives off with one
   for(const q of ctx.cars)if(q.parked)for(const o of q.list)o.box=S.add(o.x,o.z,.88,2.1,o.ry,o.y-.5,o.y+1.4,{car:1});
-  for(const g of ctx.mass||[]){const q=shape(S,g,map,g.userData.step?{step:g.userData.step}:{});if(q)big.push(q);}for(const b of ctx.walls3||[])S.add(...b);for(const b of map.steps||[])S.add(...b,{car:1});map.steps=null;
+  for(const g of ctx.mass||[]){const q=shape(S,g,map,g.userData.step?{step:g.userData.step}:{});if(q)big.push(q);yield;}for(const b of ctx.walls3||[])S.add(...b);for(const b of map.steps||[])S.add(...b,{car:1});map.steps=null;
   ctx.plan=ctx.col;ctx.col=[...ctx.col,...stones(ctx,map)].filter(([x,z,r])=>!(r>1.6&&(near.has(Math.round(x*8)+','+Math.round(z*8))||big.some(b=>b.within(x,z,0)))));return big;}
 // Where people walk: their line beside the road bends round walls, poles and water. For every metre of the way the
 // cheapest free place is looked for, close to the usual one and without sudden steps; where there is none they turn back.
-export function dodge(ctx,map,lat){const S=ctx.solids,H=new Map(),done=new Map(),P=new THREE.Vector3(),T=new THREE.Vector3(),Q=.35;for(const c of ctx.col){const [x,z,r]=c;for(let i=Math.floor((x-r-1)/12);i<=Math.floor((x+r+1)/12);i++)for(let j=Math.floor((z-r-1)/12);j<=Math.floor((z+r+1)/12);j++){const k=i*8192+j;let a=H.get(k);if(!a)H.set(k,a=[]);a.push(c);}}
+export function* dodge(ctx,map,lat){const S=ctx.solids,H=new Map(),done=new Map(),P=new THREE.Vector3(),T=new THREE.Vector3(),Q=.35;for(const c of ctx.col){const [x,z,r]=c;for(let i=Math.floor((x-r-1)/12);i<=Math.floor((x+r+1)/12);i++)for(let j=Math.floor((z-r-1)/12);j<=Math.floor((z+r+1)/12);j++){const k=i*8192+j;let a=H.get(k);if(!a)H.set(k,a=[]);a.push(c);}}
   const path=(cv,sd)=>{const n=Math.ceil(cv.L),base=cv.w/2+lat,lo=-7,hi=Math.ceil((2*base+3)/Q),K=hi-lo+1,X=new Float32Array((n+1)*4);for(let i=0;i<=n;i++){const u=Math.min(.998,i/n);cv.curve.getPointAt(u,P);cv.curve.getTangentAt(u,T);X.set([P.x,P.z,T.x,T.z],i*4);}
     const q=k=>sd*(base-k*Q),bad=(i,l)=>{const x=X[i*4]-X[i*4+3]*l,z=X[i*4+1]+X[i*4+2]*l,g=meshH(map,x,z),y=cv.yf?cv.yf(x,z):g;if(!cv.yf&&g<.5||cv.sp&&cv.yf&&y<.5)return 1;if(S&&(S.inside(x,y+1,z,.32)||S.inside(x,y+.4,z,.25)))return 1;for(const [a,b,r] of H.get(Math.floor(x/12)*8192+Math.floor(z/12))||[])if((a-x)**2+(b-z)**2<(r+.32)**2)return 1;return 0;};
     const pl=new Float32Array(n+1).fill(sd*base),stop=new Uint8Array(n+1);let any=false;const B=new Uint8Array(n+1);for(let i=0;i<=n;i++){B[i]=cv.sp&&(i/n<cv.sp.ua||i/n>cv.sp.ub)?0:bad(i,sd*base);any||=!!B[i];}
@@ -56,7 +56,7 @@ export function dodge(ctx,map,lat){const S=ctx.solids,H=new Map(),done=new Map()
       for(let e=0;e<m;e++)for(let k=0;k<K;k++){const l=q(k+lo),c=(bad(a+e,l)?60:0)+Math.abs(k+lo)*.05+(Math.abs(l)<cv.w/2-.2?.1:0);if(!e){if(a===0||k===-lo)C[k]=c;continue;}for(let d=-2;d<=2;d++){const p=k+d;if(p<0||p>=K)continue;const w=C[(e-1)*K+p]+c+Math.abs(d)*.12;if(w<C[e*K+k]){C[e*K+k]=w;F[e*K+k]=p;}}}
       let k=-lo;if(b===n)for(let j=0;j<K;j++)if(C[(m-1)*K+j]<C[(m-1)*K+k])k=j;for(let e=m-1;e>=0;e--){pl[a+e]=q(k+lo);stop[a+e]=bad(a+e,pl[a+e]);k=F[e*K+k];}i=b;}
     return any?{pl,stop,n}:null;};
-  for(const v of ctx.people||[]){let a=done.get(v.cv.curve);if(!a)done.set(v.cv.curve,a={});if(a[v.sd]===undefined)a[v.sd]=path(v.cv,v.sd);v.way=a[v.sd];if(v.way){let i=Math.round(v.u*v.way.n),k=0;while(v.way.stop[i]&&k<400){k++;i=(i+1)%(v.way.n+1);}v.u=i/v.way.n;}}
+  for(const v of ctx.people||[]){let a=done.get(v.cv.curve);if(!a)done.set(v.cv.curve,a={});if(a[v.sd]===undefined){a[v.sd]=path(v.cv,v.sd);yield;}v.way=a[v.sd];if(v.way){let i=Math.round(v.u*v.way.n),k=0;while(v.way.stop[i]&&k<400){k++;i=(i+1)%(v.way.n+1);}v.u=i/v.way.n;}}
   // nobody stands inside a wall either
   if(S&&ctx.crew)for(const p of ctx.crew.list){if(p.hero||p.M||!S.inside(p.x,p.y+1,p.z,.1))continue;const q={x:p.x,y:p.y,z:p.z};S.push(q,.45);p.x=q.x;p.z=q.z;}
   return done;}

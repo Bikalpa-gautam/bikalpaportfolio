@@ -1,5 +1,6 @@
+import {rest,bits} from './slice.js?v=23';
 import * as THREE from 'three';
-import {std,rnd,reseed,pick,ss,mix,fbm,ridge,inst,add,rbox,mergeSoft,terrainMesh,waterMesh,meshH,clouds,stars,birds,paint,paint2,shade,WIND,GFX,LAYER,Solids,smoke,C} from './common.js?v=23';
+import {std,rnd,reseed,pick,ss,mix,fbm,ridge,inst,add,rbox,mergeSoft,ground,waterMesh,meshH,clouds,stars,birds,paint,paint2,shade,WIND,GFX,LAYER,Solids,smoke,C} from './common.js?v=23';
 import {fuse as bake,ranges,crags,draped,mist,bushGeo} from './nature.js?v=23';
 import {ashlar,boards,iron,paint as coat,flags,cascade,foam,sprayMat,rubble,gold} from './landmarks.js?v=23';
 import {leafMaterial,leafTint,loadWild} from './foliage.js?v=23';
@@ -73,32 +74,32 @@ export const AMAZON={
     shade(o,.80+.34*fbm(x*.17,z*.17));void gx;void gz;},
   places:[{id:'station',name:'River station',pos:[192,-62]},{id:'stilts',name:'Village',pos:[58,742]},{id:'treetop',name:'Treetop walk',pos:[-150,-430]},{id:'falls',name:'Waterfall',pos:POOL},{id:'city',name:'Stone city',pos:[CITY.x,CITY.z]},{id:'oxbow',name:'Caiman lagoon',pos:[-650,-120]},...CAMPS.filter(c=>c.name).map(c=>({id:c.id,name:c.name,pos:[c.x,c.z]}))],
   thermals:[[320,-420],[-420,-260],[900,-1010],[-300,620],[560,620],[-1000,120],[1100,-320]],
-  build(scene,ctx){
-    reseed(4711);loadWild(lite_()?2:6).catch(()=>{});const {upd,night,plat}=ctx,map=this,lite=GFX.lite;ctx.cars=[];const S=ctx.solids=new Solids(12);
-    scene.add(terrainMesh(this));shaded(this);crags(this,46,{high:120,size:26});
-    waterMesh(scene,this,upd,{shallow:'#8d7a4c',deep:'#6f6038',amp:.16,murk:1.9,shore:'.13,.17,.10'});
+  async build(scene,ctx){
+    await rest();reseed(4711);loadWild(lite_()?2:6).catch(()=>{});const {upd,night,plat}=ctx,map=this,lite=GFX.lite;ctx.cars=[];const S=ctx.solids=new Solids(12);
+    await rest();scene.add(await bits(ground(this)));await bits(shaded(this));crags(this,46,{high:120,size:26});
+    await rest();waterMesh(scene,this,upd,{shallow:'#8d7a4c',deep:'#6f6038',amp:.16,murk:1.9,shore:'.13,.17,.10'});
     /* ---------- the forest ---------- */
-    const W=new Wood(scene,this,(x,z,l)=>this.dens(x,z,l),TR.map(([x,z],i)=>({k:0,x,z,y:meshH(this,x,z),H:33+i%3*2.5,r:1.35,W:7.6,cl:1,big:1})));ctx.wood=W;ctx.trees=W.api();
-    const who=new THREE.Vector3();upd.push((t,dt,pl,env,cam)=>{if(!cam)return;if(pl){who.copy(pl.pos);who.y+=1.1;}W.update(cam,pl&&pl.mode!=='fly'&&cam.position.distanceTo(who)<26?who:null);// eyes get used to the shade
+    await rest();const W=new Wood(scene,this,(x,z,l)=>this.dens(x,z,l),TR.map(([x,z],i)=>({k:0,x,z,y:meshH(this,x,z),H:33+i%3*2.5,r:1.35,W:7.6,cl:1,big:1})));ctx.wood=W;ctx.trees=W.api();
+    await rest();const who=new THREE.Vector3();upd.push((t,dt,pl,env,cam)=>{if(!cam)return;if(pl){who.copy(pl.pos);who.y+=1.1;}W.update(cam,pl&&pl.mode!=='fly'&&cam.position.distanceTo(who)<26?who:null);// eyes get used to the shade
       const under=this.dens(cam.position.x,cam.position.z)>.3&&cam.position.y-meshH(this,cam.position.x,cam.position.z)<17?1:0;map.shade_=(map.shade_||0)+(under-(map.shade_||0))*Math.min(1,dt*1.1);});
     /* ---------- trails ---------- */
-    const roads=draped(this);for(const l of PATH.L)roads.add(l.p,l.w*1.35,'#57452b');roads.build(scene);ctx.roads=roads;ctx.surf=()=>0;
+    await rest();const roads=draped(this);for(const l of PATH.L)roads.add(l.p,l.w*1.35,'#57452b');roads.build(scene);ctx.roads=roads;ctx.surf=()=>0;
     /* ---------- places ---------- */
-    const F=ctx.fires=[];station(scene,ctx,this,F);village(scene,ctx,this,F);treetops(scene,ctx,this);falls(scene,ctx,this,F);city(scene,ctx,this);lilies(scene,this);
-    fires(scene,ctx,F);
+    await rest();const F=ctx.fires=[];station(scene,ctx,this,F);village(scene,ctx,this,F);treetops(scene,ctx,this);falls(scene,ctx,this,F);city(scene,ctx,this);lilies(scene,this);
+    await rest();fires(scene,ctx,F);
     /* ---------- far away: hills covered in forest ---------- */
-    ranges(scene,upd,[{r:2100,f:2,seed:21,haze:.42,hazeY:60,snowY:9e9,rock:'#3f5a34',dark:'#314a2b',snow:'#fff',amp:a=>36+30*Math.sin(a*3+.4)},{r:2700,f:3,seed:8,haze:.62,hazeY:90,snowY:9e9,rock:'#4a6645',dark:'#3f5a3e',snow:'#fff',amp:a=>70+110*Math.max(0,Math.sin(a*2.1+4.2))}]);
-    const M=[];for(const l of RIV.L)if(l.v)for(let i=6;i<l.P.length-6;i+=lite?16:9)M.push([l.P[i][0]+(rnd()-.5)*40,2,l.P[i][1]+(rnd()-.5)*40,60+rnd()*70]);for(let i=0;i<(lite?10:26);i++){const x=(rnd()-.5)*2400,z=(rnd()-.5)*2400;M.push([x,this.height(x,z)+16,z,90+rnd()*60]);}mist(scene,upd,M);
-    ctx.park=[['boat',188,4,1.5,'#d9633b'],['boat',198,9,1.5,'#f4f2ec'],['jetski',178,1,1.4,'#3fb6a8'],['jetski',173,3,1.4,'#e2b13c'],['heli',214,-74,2.4,'#d7332a'],['boat',98,742,.4,'#3f6a8a'],['boat',690,-628,2.2,'#d9633b'],['boat',-168,136,.3,'#f4f2ec']];
-    ctx.zips=[];ctx.radars=[];ctx.buskers=[];ctx.taken=[];ctx.dogs=[];ctx.bells=[];
-    birds(scene,upd,ctx.thermals,{per:lite?2:4,flocks:lite?2:4});clouds(scene,upd,this.size,ctx.thermals);stars(scene,night);
-    camps(scene,ctx,this,{hut,pier,log,hearth});beams(scene,ctx,this);butterflies(scene,ctx,this);ctx.fauna=new Fauna(scene,ctx,this,W);void plat;void S;
+    await rest();ranges(scene,upd,[{r:2100,f:2,seed:21,haze:.42,hazeY:60,snowY:9e9,rock:'#3f5a34',dark:'#314a2b',snow:'#fff',amp:a=>36+30*Math.sin(a*3+.4)},{r:2700,f:3,seed:8,haze:.62,hazeY:90,snowY:9e9,rock:'#4a6645',dark:'#3f5a3e',snow:'#fff',amp:a=>70+110*Math.max(0,Math.sin(a*2.1+4.2))}]);
+    await rest();const M=[];for(const l of RIV.L)if(l.v)for(let i=6;i<l.P.length-6;i+=lite?16:9)M.push([l.P[i][0]+(rnd()-.5)*40,2,l.P[i][1]+(rnd()-.5)*40,60+rnd()*70]);for(let i=0;i<(lite?10:26);i++){const x=(rnd()-.5)*2400,z=(rnd()-.5)*2400;M.push([x,this.height(x,z)+16,z,90+rnd()*60]);}mist(scene,upd,M);
+    await rest();ctx.park=[['boat',188,4,1.5,'#d9633b'],['boat',198,9,1.5,'#f4f2ec'],['jetski',178,1,1.4,'#3fb6a8'],['jetski',173,3,1.4,'#e2b13c'],['heli',214,-74,2.4,'#d7332a'],['boat',98,742,.4,'#3f6a8a'],['boat',690,-628,2.2,'#d9633b'],['boat',-168,136,.3,'#f4f2ec']];
+    await rest();ctx.zips=[];ctx.radars=[];ctx.buskers=[];ctx.taken=[];ctx.dogs=[];ctx.bells=[];
+    await rest();birds(scene,upd,ctx.thermals,{per:lite?2:4,flocks:lite?2:4});clouds(scene,upd,this.size,ctx.thermals);stars(scene,night);
+    await rest();camps(scene,ctx,this,{hut,pier,log,hearth});beams(scene,ctx,this);butterflies(scene,ctx,this);ctx.fauna=new Fauna(scene,ctx,this,W);void plat;void S;
   }
 };
 /* ---------- parts ---------- */
 const lite_=()=>GFX.lite;
 // how much forest stands over every point of the ground, for its colour
-function shaded(map){const N=map.N,W=N+1,M=map.mask,s=GFX.lite?2:1,x=i=>-map.size/2+i*map.cell;for(let j=0;j<=N;j+=s)for(let i=0;i<=N;i+=s){const p=pads(x(i),x(j));M[(j*W+i)*2]=p&&p.id!=='city'?.26:map.dens(x(i),x(j));}if(s>1)for(let j=0;j<=N;j++)for(let i=0;i<=N;i++)if(i%2||j%2){const a=i-i%2,b=j-j%2,c=Math.min(N-N%2,a+(i%2)*2),d=Math.min(N-N%2,b+(j%2)*2);M[(j*W+i)*2]=(M[(b*W+a)*2]+M[(b*W+c)*2]+M[(d*W+a)*2]+M[(d*W+c)*2])/4;}}
+function* shaded(map){const {X,Z,W,mask:M}=map,nx=X.length-1,nz=Z.length-1,s=GFX.lite?2:1;for(let j=0;j<=nz;j+=s){for(let i=0;i<=nx;i+=s){const p=pads(X[i],Z[j]);M[(j*W+i)*2]=p&&p.id!=='city'?.26:map.dens(X[i],Z[j]);}yield;}if(s>1)for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++)if(i%2||j%2){const a=i-i%2,b=j-j%2,c=Math.min(nx-nx%2,a+(i%2)*2),d=Math.min(nz-nz%2,b+(j%2)*2);M[(j*W+i)*2]=(M[(b*W+a)*2]+M[(b*W+c)*2]+M[(d*W+a)*2]+M[(d*W+c)*2])/4;}}
 const WD='#7a5c3e',thatch=()=>std('#a08a58',{surf:LAYER.bark,span:.55,grain:1,bump:2.2,flatShading:false});
 // a house on posts under a deep roof of palm leaves; open: no walls. Floor at 1.3
 function hut(scene,ctx,map,x,z,ry,w,d,o={}){const g=new THREE.Group(),y=o.y??meshH(map,x,z),fl=o.fl??1.3,wd=boards(o.c||WD),dk=boards('#5d4530'),th=thatch(),H=2.5;g.position.set(x,y,z);g.rotation.y=ry;

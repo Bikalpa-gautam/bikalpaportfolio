@@ -22,16 +22,18 @@ export function starter(i,k){const p=PLOTS[i],P=PLANS.find(q=>q.id===k)||PLANS[[
   P.make(put,ID);const m=P.door||P.w>>1;for(let z=-3;z>-12;z--)for(const x of [m,m-(P.w%2?0:1)])put(x,0,z,ID.cobble);for(const z of [-5,-9])for(const x of [m-2,m+2]){put(x,1,z,ID.fence);put(x,2,z,ID.lantern);}for(const [x,z] of [[-3,1],[-3,4],[P.w+2,2]])put(x,1,z,ID.plant);return [...L.values()];}
 
 export class Net{
-  constructor(h){this.h=h;this.url=base();this.me=null;this.ws=null;this.on=false;this.seats=[];this.F=new Map();this.homes=new Map();this.chat=[];this.board=[];this.best=[];this.it=-1;this.out=[];this.tP=0;this.last='';this.back=1;this.voice=null;this.tag=document.createElement('div');this.tag.id='names';document.body.append(this.tag);
+  constructor(h){this.h=h;this.url=base();this.me=null;this.ws=null;this.on=false;this.seats=[];this.F=new Map();this.homes=new Map();this.chat=[];this.board=[];this.best=[];this.it=-1;this.out=[];this.held=[];this.tP=0;this.last='';this.back=1;this.voice=null;this.tag=document.createElement('div');this.tag.id='names';document.body.append(this.tag);
     try{this.me=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}if(this.me&&this.url)this.connect();}
   get ready(){return !!this.url;}
+  // what came in while a place was being built
+  flush(){const L=this.held;this.held=[];for(const m of L)this.got(m);}
   async post(path,body,auth){const r=await fetch(this.url+path,{method:'POST',headers:{'content-type':'application/json',...(auth?{authorization:'Bearer '+this.me.t}:{})},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||'offline');return j;}
   keep(){try{this.me?localStorage.setItem(KEY,JSON.stringify(this.me)):localStorage.removeItem(KEY);}catch(e){}}
   async enter(path,body){const j=await this.post(path,body);this.me={t:j.token,name:j.name,seat:j.seat};this.keep();this.connect();return j;}
   leave(){if(this.me)this.post('/logout',{},true).catch(()=>{});this.end();}
   end(){this.talk(false);this.me=null;this.keep();this.on=false;clearTimeout(this.rt);const w=this.ws;this.ws=null;w&&w.close();for(const f of this.F.values())this.drop(f);this.F.clear();this.seats=[];this.homes.clear();this.h.homes();this.h.change();}
   connect(){clearTimeout(this.rt);if(!this.me)return;const w=this.ws=new WebSocket(this.url.replace(/^http/,'ws')+'/live',['street','t.'+this.me.t]);let opened=false;
-    w.onopen=()=>{opened=true;this.back=1;};w.onmessage=e=>{if(this.ws!==w||e.data==='pong')return;let m;try{m=JSON.parse(e.data);}catch(q){return;}this.got(m);};
+    w.onopen=()=>{opened=true;this.back=1;};w.onmessage=e=>{if(this.ws!==w||e.data==='pong')return;let m;try{m=JSON.parse(e.data);}catch(q){return;}if(this.h.busy&&this.h.busy()){this.held.push(m);return;}this.got(m);};
     w.onclose=()=>{if(this.ws!==w)return;this.on=false;for(const f of this.F.values())f.on=false;this.h.change();if(this.gone){this.gone=false;return;}
       // refused before it opened, twice in a row: the session has ended, sign in again
       if(!opened&&(this.no=(this.no||0)+1)>3&&navigator.onLine){this.no=0;this.check();}this.back=Math.min(30,this.back*1.7);this.rt=setTimeout(()=>this.connect(),this.back*1000);};}

@@ -1,3 +1,4 @@
+import {rest} from './slice.js?v=23';
 import * as THREE from 'three';
 import {std as std0,meshH,WIND,ss,mix,add,bake,rbox,GFX} from './common.js?v=23';
 import {Trail} from './fx.js?v=23';
@@ -213,8 +214,8 @@ const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 export class Fleet{
   constructor(h){this.h=h;this.list=[];this.cur=null;this.ride=null;this.zip=null;this.shake=0;this.camMode=0;this.fov=60;this.flash=0;this.dragT=9;this.eye=new Eye(this);this.hand={x:0,y:0,run:false,jump:false};this.board=null;this.behind=false;
     this.beam=new THREE.SpotLight(0xfff0cf,0,75,.52,.65,1.25);this.beam.castShadow=false;}
-  attach(scene,ctx,map){this.scene=scene;this.ctx=ctx;this.map=map;this.list=[];this.cur=null;this.ride=null;this.zip=null;this.board=null;this.eye.start();this.tr=new Trail(scene,1100);scene.add(this.beam,this.beam.target);
-    for(const [k,x,z,yaw,c,o] of ctx.park)this.spawn(k,x,z,yaw,c,o);}
+  async attach(scene,ctx,map){this.scene=scene;this.ctx=ctx;this.map=map;this.list=[];this.cur=null;this.ride=null;this.zip=null;this.board=null;this.eye.start();this.tr=new Trail(scene,1100);scene.add(this.beam,this.beam.target);
+    for(const [k,x,z,yaw,c,o] of ctx.park){this.spawn(k,x,z,yaw,c,o);await rest();}}
   spawn(k,x,z,yaw,c,o={}){const K=KIND[k],M={map:this.map.id,...o},g=new THREE.Group(),b=bake(MODEL[k](c||'#d9633b',M),false);g.add(b);this.scene.add(g);
     const v={k:K,name:k,g,b,M,x,z,y:0,yaw,vx:0,vz:0,vy:0,sp:0,steer:0,pitch:0,roll:0,lean:0,slip:0,rpm:0,load:0,grounded:true,onRoad:false,snd:!!K.engine,home:[x,z,yaw],t:0,wet:0,gas:0,color:c,spin:0,...(o.y!==undefined?{y:o.y}:{})};
     v.y=o.y??(K.type==='boat'?0:this.gh(x,z,1e9));this.list.push(v);this.place(v);return v;}

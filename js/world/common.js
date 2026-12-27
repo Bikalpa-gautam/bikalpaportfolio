@@ -1,3 +1,4 @@
+import {whole} from './slice.js?v=23';
 import * as THREE from 'three';
 import {embody,crew} from './human.js?v=23';
 import {SURF,SURF_GLSL,LAYER,natural} from './surface.js?v=23';
@@ -219,33 +220,37 @@ export function groundMaterial(map){
   mat.customProgramCacheKey=()=>'terrain7'+(GFX.lite?'l':GFX.ultra?'u':'')+(map.wild?'w':'')+(map.runs?'r':'');mat.userData.U=U;
   return mat;
 }
-export function terrainMesh(map){
-  const N=COARSE?Math.round(map.res*.72):map.res,size=map.size,geo=new THREE.PlaneGeometry(size,size,N,N);geo.rotateX(-Math.PI/2);
-  const pos=geo.attributes.position,H=new Float32Array(pos.count),col=new Float32Array(pos.count*3),mask=new Float32Array(pos.count*2),tmp=[0,0,0,0,0],cell=size/N;
-  for(let i=0;i<pos.count;i++){H[i]=map.height(pos.getX(i),pos.getZ(i));pos.setY(i,H[i]);}
-  for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){const k=j*(N+1)+i,h=H[k];
-    const gx=(H[j*(N+1)+Math.min(N,i+1)]-H[j*(N+1)+Math.max(0,i-1)])/(cell*(i>0&&i<N?2:1)),gz=(H[Math.min(N,j+1)*(N+1)+i]-H[Math.max(0,j-1)*(N+1)+i])/(cell*(j>0&&j<N?2:1));
-    tmp[3]=tmp[4]=0;map.color(pos.getX(k),pos.getZ(k),h,Math.hypot(gx,gz),tmp,gx,gz);col[k*3]=lin(tmp[0]);col[k*3+1]=lin(tmp[1]);col[k*3+2]=lin(tmp[2]);mask[k*2]=tmp[3];mask[k*2+1]=tmp[4];}
-  geo.setAttribute('color',new THREE.BufferAttribute(col,3));geo.setAttribute('aMask',new THREE.BufferAttribute(mask,2));geo.computeVertexNormals();
-  map.H=H;map.N=N;map.cell=cell;map.col=col;map.mask=mask;
-  // heights as a texture for the water shader (-8 … 40 m in one byte)
-  const tex=new Uint8Array((N+1)*(N+1)*4);for(let i=0;i<H.length;i++){const v=Math.max(0,Math.min(255,(H[i]+8)/48*255));tex[i*4]=v;tex[i*4+3]=255;}
-  map.depthTex=new THREE.DataTexture(tex,N+1,N+1,THREE.RGBAFormat);map.depthTex.magFilter=map.depthTex.minFilter=THREE.LinearFilter;map.depthTex.needsUpdate=true;
-  const mat=map.groundMat=groundMaterial(map);
+// The ground is a net of squares. All over the same size, or, where a place says so, wider far out than in the middle:
+// span:{x:[[from,to,metres per square],…],z:[…]} from edge to edge.
+function net(seg,size,res){const f=COARSE?.72:1,P=[];if(!seg){const n=Math.round(res*f);for(let i=0;i<=n;i++)P.push(-size/2+i*size/n);return Float64Array.from(P);}
+  for(const [a,b,c] of seg){const n=Math.max(1,Math.round((b-a)/c*f));for(let i=P.length?1:0;i<=n;i++)P.push(a+(b-a)*i/n);}return Float64Array.from(P);}
+// for every metre the square it lies in
+const table=A=>{const n=Math.ceil(A[A.length-1]-A[0])+2,L=new Uint16Array(n);let i=0;for(let m=0;m<n;m++){while(i<A.length-2&&A[i+1]<=A[0]+m)i++;L[m]=i;}return L;};
+export function* ground(map){
+  const X=map.X=net(map.span&&map.span.x,map.size,map.res),Z=map.Z=net(map.span&&map.span.z,map.size,map.res),nx=X.length-1,nz=Z.length-1,W=nx+1,n=W*(nz+1),H=new Float32Array(n),P=new Float32Array(n*3),Nr=new Float32Array(n*3),col=new Float32Array(n*3),mask=new Float32Array(n*2),tmp=[0,0,0,0,0];
+  map.IX=table(X);map.IZ=table(Z);map.W=W;
+  for(let j=0;j<=nz;j++){for(let i=0;i<=nx;i++){const k=j*W+i;P[k*3]=X[i];P[k*3+2]=Z[j];P[k*3+1]=H[k]=map.height(X[i],Z[j]);}yield;}
+  for(let j=0;j<=nz;j++){const j0=Math.max(0,j-1),j1=Math.min(nz,j+1);for(let i=0;i<=nx;i++){const k=j*W+i,i0=Math.max(0,i-1),i1=Math.min(nx,i+1),gx=(H[j*W+i1]-H[j*W+i0])/(X[i1]-X[i0]),gz=(H[j1*W+i]-H[j0*W+i])/(Z[j1]-Z[j0]),l=1/Math.sqrt(1+gx*gx+gz*gz);Nr[k*3]=-gx*l;Nr[k*3+1]=l;Nr[k*3+2]=-gz*l;
+    tmp[3]=tmp[4]=0;map.color(X[i],Z[j],H[k],Math.hypot(gx,gz),tmp,gx,gz);col[k*3]=lin(tmp[0]);col[k*3+1]=lin(tmp[1]);col[k*3+2]=lin(tmp[2]);mask[k*2]=tmp[3];mask[k*2+1]=tmp[4];}yield;}
+  map.H=H;map.col=col;map.mask=mask;map.near=(x,z)=>{const h=map.size/2,q=(A,L,v)=>{if(v<=-h)return 0;if(v>=h)return A.length-1;let i=L[v+h|0];while(A[i+1]<v)i++;return v-A[i]>A[i+1]-v?i+1:i;};return q(Z,map.IZ,z)*W+q(X,map.IX,x);};
+  // heights as a picture for the water shader (-8 … 40 m in one byte)
+  const T=map.depthN=Math.min(COARSE?640:900,Math.round(map.size/(COARSE?8:5.8))),tex=new Uint8Array((T+1)*(T+1)),st=map.size/T;for(let j=0;j<=T;j++){for(let i=0;i<=T;i++)tex[j*(T+1)+i]=Math.max(0,Math.min(255,(meshH(map,-map.size/2+i*st,-map.size/2+j*st)+8)/48*255));if(j%4===0)yield;}
+  const dt=map.depthTex=new THREE.DataTexture(tex,T+1,T+1,THREE.RedFormat);dt.unpackAlignment=1;dt.magFilter=dt.minFilter=THREE.LinearFilter;dt.needsUpdate=true;
+  const mat=map.groundMat=groundMaterial(map),A={position:new THREE.BufferAttribute(P,3),normal:new THREE.BufferAttribute(Nr,3),color:new THREE.BufferAttribute(col,3),aMask:new THREE.BufferAttribute(mask,2)};
   // drawn in tiles that share their corners, so that whatever is out of view costs nothing
-  const T=8,G=new THREE.Group(),q=geo.index.array;for(let a=0;a<T;a++)for(let c=0;c<T;c++){const i0=Math.round(a*N/T),i1=Math.round((a+1)*N/T),j0=Math.round(c*N/T),j1=Math.round((c+1)*N/T),ix=new Uint32Array((i1-i0)*(j1-j0)*6);let n=0,lo=1e9,hi=-1e9;
-    for(let j=j0;j<j1;j++){ix.set(q.subarray((j*N+i0)*6,(j*N+i1)*6),n);n+=(i1-i0)*6;}for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const h=H[j*(N+1)+i];if(h<lo)lo=h;if(h>hi)hi=h;}
-    const t=new THREE.BufferGeometry();for(const k in geo.attributes)t.setAttribute(k,geo.attributes[k]);t.setIndex(new THREE.BufferAttribute(ix,1));const w=(i1-i0)*cell/2,d=(j1-j0)*cell/2,e=(hi-lo)/2;t.boundingSphere=new THREE.Sphere(new THREE.Vector3(-size/2+i0*cell+w,(hi+lo)/2,-size/2+j0*cell+d),Math.hypot(w,d,e)+1);const m=new THREE.Mesh(t,mat);m.receiveShadow=true;G.add(m);}
+  const G=new THREE.Group(),tx=Math.max(1,Math.round(nx/57)),tz=Math.max(1,Math.round(nz/57));for(let a=0;a<tx;a++)for(let c=0;c<tz;c++){const i0=Math.round(a*nx/tx),i1=Math.round((a+1)*nx/tx),j0=Math.round(c*nz/tz),j1=Math.round((c+1)*nz/tz),ix=new Uint32Array((i1-i0)*(j1-j0)*6);let m=0,lo=1e9,hi=-1e9;
+    for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*W+i,h=H[k];if(h<lo)lo=h;if(h>hi)hi=h;if(j<j1&&i<i1){ix[m++]=k;ix[m++]=k+W;ix[m++]=k+1;ix[m++]=k+W;ix[m++]=k+W+1;ix[m++]=k+1;}}
+    const t=new THREE.BufferGeometry();for(const k in A)t.setAttribute(k,A[k]);t.setIndex(new THREE.BufferAttribute(ix,1));const w=(X[i1]-X[i0])/2,d=(Z[j1]-Z[j0])/2,e=(hi-lo)/2;t.boundingSphere=new THREE.Sphere(new THREE.Vector3(X[i0]+w,(hi+lo)/2,Z[j0]+d),Math.hypot(w,d,e)+1);const q=new THREE.Mesh(t,mat);q.receiveShadow=true;G.add(q);yield;}
   return G;
 }
-// height of the drawn triangles (matches PlaneGeometry's split of each cell)
+export const terrainMesh=map=>whole(ground(map));
 // the ground one sees: raised squares lie above the terrain
 export const gnd=(map,x,z)=>{let y=meshH(map,x,z);const q=map.pad?map.pad(x,z):null;if(q!==null&&q>y)y=q;return map.road?Math.max(y,map.road(x,z)):y;};
+// height of the drawn triangles: each square is split from its far left to its near right corner
 export function meshH(map,x,z){
-  const N=map.N,c=map.cell,fx=(x+map.size/2)/c,fz=(z+map.size/2)/c;let i=Math.floor(fx),j=Math.floor(fz);
-  if(i<0||j<0||i>=N||j>=N)return map.height(x,z);const u=fx-i,v=fz-j,W=N+1,H=map.H;
-  const a=H[j*W+i],b=H[(j+1)*W+i],cc=H[(j+1)*W+i+1],d=H[j*W+i+1];
-  return u+v<=1?a+u*(d-a)+v*(b-a):cc+(1-u)*(b-cc)+(1-v)*(d-cc);
+  const X=map.X,h=map.size/2;if(!X||x<-h||z<-h||x>=h||z>=h)return map.height(x,z);const Z=map.Z,W=map.W,H=map.H;let i=map.IX[x+h|0],j=map.IZ[z+h|0];while(X[i+1]<=x)i++;while(Z[j+1]<=z)j++;
+  const u=(x-X[i])/(X[i+1]-X[i]),v=(z-Z[j])/(Z[j+1]-Z[j]),k=j*W+i,a=H[k],b=H[k+W],c=H[k+W+1],d=H[k+1];
+  return u+v<=1?a+u*(d-a)+v*(b-a):c+(1-u)*(b-c)+(1-v)*(d-c);
 }
 
 /* sky colours shared with the water so the lakes can reflect the sky; the app updates them every frame */
@@ -254,7 +259,7 @@ export const SKY={top:{value:new THREE.Color('#6f9fd8')},hor:{value:new THREE.Co
 export function waterMesh(scene,map,upd,o={}){
   const y=o.y||0,wg=o.geo||new THREE.PlaneGeometry(map.size,map.size,COARSE?110:170,COARSE?110:170);if(!o.geo)wg.rotateX(-Math.PI/2);
   const mat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.13,metalness:0,transparent:true,opacity:1,blending:THREE.CustomBlending,blendSrc:THREE.SrcAlphaFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor,envMapIntensity:0});(map.waters??=[]).push(mat);
-  const U={uT:WIND.t,uW:WIND.w,uNz:{value:noise()},uDepth:{value:map.depthTex},uSize:{value:map.size},uN:{value:map.N},uY:{value:y},
+  const U={uT:WIND.t,uW:WIND.w,uNz:{value:noise()},uDepth:{value:map.depthTex},uSize:{value:map.size},uN:{value:map.depthN},uY:{value:y},
     uShallow:{value:C(o.shallow||'#7fc4c4')},uDeep:{value:C(o.deep||'#2f6f93').multiplyScalar(.42)},uAmp:{value:o.amp||(map.id==='naya'?1:.3)},uSkyTop:SKY.top,uSkyHor:SKY.hor,uSun:SKY.sun,uSunCol:SKY.sunCol};
   mat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);
     sh.vertexShader='uniform float uT,uAmp;uniform vec2 uW;varying vec2 vWP;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
