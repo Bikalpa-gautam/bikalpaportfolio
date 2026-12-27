@@ -38,9 +38,9 @@ a{color:inherit}
 .gate-sky{background:linear-gradient(#2a2353,#6b3a72 34%,#b9626a 50%,#e08a62 56%,#a06478 62%,#7d5077)}
 .sky{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .5s}.sky.in{opacity:1}
 [data-first=zurich] .gate-sky,#travel.sea[data-to=zurich]{background:linear-gradient(#35568f,#8aa5cd 44%,#f0d8c0 56%,#8ea2c8 64%,#7488b0)}[data-first=alps] .gate-sky,#travel.sea[data-to=alps]{background:linear-gradient(#173a72,#5f97cd 40%,#dcedf6 56%,#a9c6e4 64%,#7fa6d2)}[data-first=pokhara] .gate-sky,#travel.sea[data-to=pokhara]{background:linear-gradient(#46568f,#c08f98 40%,#ffc98a 56%,#c0857f 64%,#8a6a80)}[data-first=amazon] .gate-sky,#travel.sea[data-to=amazon]{background:linear-gradient(#1f4a48,#76a274 40%,#f4dc90 56%,#7fa883 64%,#4c7a62)}
-#gate:is(.still,.broken) .gate-sky{inset:-4%;background:url(../assets/ui/title.webp?v=23) center/cover #7f86a8;animation:drift 26s ease-in-out infinite alternate}
-@media(max-aspect-ratio:9/10){#gate:is(.still,.broken) .gate-sky{background-image:url(../assets/ui/title-tall.webp?v=23)}}
-[data-first=zurich] #gate:is(.still,.broken) .gate-sky{background-image:url(../assets/ui/zurich.webp?v=23)}[data-first=pokhara] #gate:is(.still,.broken) .gate-sky{background-image:url(../assets/ui/pokhara.webp?v=23)}[data-first=alps] #gate:is(.still,.broken) .gate-sky{background-image:url(../assets/ui/alps.webp?v=23)}[data-first=amazon] #gate:is(.still,.broken) .gate-sky{background-image:url(../assets/ui/amazon.webp?v=23)}
+#gate:is(.still,.broken) .gate-sky{inset:-4%;background:url(../assets/ui/title.webp?v=24) center/cover #7f86a8;animation:drift 26s ease-in-out infinite alternate}
+@media(max-aspect-ratio:9/10){#gate:is(.still,.broken) .gate-sky{background-image:url(../assets/ui/title-tall.webp?v=24)}}
+[data-first=zurich] #gate:is(.still,.broken) .gate-sky{background-image:url(../assets/ui/zurich.webp?v=24)}[data-first=pokhara] #gate:is(.still,.broken) .gate-sky{background-image:url(../assets/ui/pokhara.webp?v=24)}[data-first=alps] #gate:is(.still,.broken) .gate-sky{background-image:url(../assets/ui/alps.webp?v=24)}[data-first=amazon] #gate:is(.still,.broken) .gate-sky{background-image:url(../assets/ui/amazon.webp?v=24)}
 @keyframes drift{from{transform:translate3d(-1.2%,.8%,0)}to{transform:translate3d(1.2%,-.8%,0) scale(1.05)}}
 #gate.still.ready .gate-sky{opacity:0}.thin .sky.in{opacity:0;transition:opacity 1.5s .35s ease-in}#gate.thin .gate-sky{display:none}
 /* the evening darkens towards the edges, so that the name and the buttons stand out from the picture */

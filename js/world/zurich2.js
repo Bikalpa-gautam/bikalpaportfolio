@@ -1,8 +1,8 @@
-import {rest} from './slice.js?v=23';
+import {rest} from './slice.js?v=24';
 import * as THREE from 'three';
-import {GFX,SEASON,ss,mix,hash,fbm,ridge,meshH,lin,paint,paint2,shade,polyDist,lineDist} from './common.js?v=23';
-import {draped} from './nature.js?v=23';
-import {bridges} from './bridges.js?v=23';
+import {GFX,SEASON,ss,mix,hash,fbm,ridge,meshH,lin,paint,paint2,shade,polyDist,lineDist} from './common.js?v=24';
+import {draped} from './nature.js?v=24';
+import {bridges} from './bridges.js?v=24';
 // The land around the first map of Zürich: everything further out than OLD metres. The campus on the Hönggerberg, the new quarter in the
 // west, the airport, the lake of Lucerne with its peak, the viaduct in the mountains and the farmland between them.
 // This file holds the land itself, its roads, woods and villages; what is built there stands in zurich3.js.

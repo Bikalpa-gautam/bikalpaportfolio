@@ -1,16 +1,18 @@
-import {rest,bits} from './slice.js?v=23';
+import {rest,bits} from './slice.js?v=24';
 import * as THREE from 'three';
-import {trafficParts,TRAFFIC,COLOURS} from './cars.js?v=23';
-import {COARSE,mergeSoft,rbox,hipRoof,tiled,std,rnd,reseed,pick,ss,mix,hash,fbm,ridge,ellipse,polyDist,lineDist,nearAny,inst,setInst,add,merge,plant,ground,meshH,gnd,waterMesh,Roads,planting,traffic,trees,clouds,stars,houses,housing,bunting,smoke,birds,sway,hullGeo,SEASON,weathered,ranges,mist,lamps,walkers,paint,paint2,shade,field,WIND} from './common.js?v=23';
-import {lanes,laneList,oldTown} from './town.js?v=23';
-import {quayLevel,quayWalls} from './quay.js?v=23';
-import {LANES,middle,pokhara,pavements} from './lakeside.js?v=23';
-import {bridges} from './bridges.js?v=23';
-import {SIZE,BOUND,OLD,SPAN2,WAYS,SQ,ST,beyond,tint,dry,wide,woods} from './pokhara2.js?v=23';
-import {fuse as bake,herd,boulders,bananas,cards,bushGeo,rockGeo,crags,draped,alpine} from './nature.js?v=23';
-import {ashlar,lime,concrete,boards,brick,rubble,copper,gold,iron,paint as coat,pane,flags,arches,stoneBridge,coach,steamer,dinghy,cascade,foam,sprayMat} from './landmarks.js?v=23';
-import {leafMaterial,leafTint} from './foliage.js?v=23';
-import {LAYER,GFX} from './common.js?v=23';
+import {trafficParts,TRAFFIC,COLOURS} from './cars.js?v=24';
+import {COARSE,mergeSoft,rbox,hipRoof,tiled,std,rnd,reseed,pick,ss,mix,hash,fbm,ridge,ellipse,polyDist,lineDist,nearAny,inst,setInst,add,merge,plant,ground,meshH,gnd,waterMesh,Roads,planting,traffic,trees,clouds,stars,houses,housing,bunting,smoke,birds,sway,hullGeo,SEASON,weathered,ranges,mist,lamps,walkers,paint,paint2,shade,field,WIND} from './common.js?v=24';
+import {lanes,laneList,oldTown} from './town.js?v=24';
+import {quayLevel,quayWalls} from './quay.js?v=24';
+import {LANES,middle,pokhara,pavements} from './lakeside.js?v=24';
+import {bridges} from './bridges.js?v=24';
+import {OLD,land as farLand,tint as farTint,farRoads,woods,homes,frame,HG,AP} from './zurich2.js?v=24';
+import {farBuild} from './zurich3.js?v=24';
+import {SIZE,BOUND,OLD as P_OLD,SPAN2,WAYS,SQ,ST,beyond,tint,dry,wide,woods as P_woods} from './pokhara2.js?v=24';
+import {fuse as bake,herd,boulders,bananas,cards,bushGeo,rockGeo,crags,draped,alpine} from './nature.js?v=24';
+import {ashlar,lime,concrete,boards,brick,rubble,copper,gold,iron,paint as coat,pane,flags,arches,stoneBridge,coach,steamer,dinghy,cascade,foam,sprayMat} from './landmarks.js?v=24';
+import {leafMaterial,leafTint} from './foliage.js?v=24';
+import {LAYER,GFX} from './common.js?v=24';
 // the big buildings of the town that is being built; walls.js makes them solid
 let MASS=[];const mass=(g,step)=>{if(step)g.userData.step=step;MASS.push(g);return g;};
 
@@ -171,7 +173,7 @@ export const ZURICH={
     await rest();const lane=lanes(zRiver,RINGP),walks=laneList(lane).map(([p,w])=>roads.add(p.filter((_,i)=>i%2===0||i===p.length-1),w,'#8d8984',{sett:1})).filter((_,i)=>i<11);
     await rest();for(const [p,d,w] of [[bhf,4.6,3],[bhf,-4.6,3],[lq,3.3,1.8],[RINGP.slice(0,4),3.4,1.7]])roads.add(p.map((a,i)=>{const b=p[Math.max(0,i-1)],c=p[Math.min(p.length-1,i+1)],x=c[0]-b[0],z=c[1]-b[1],l=Math.hypot(x,z);return [a[0]-z/l*d,a[1]+x/l*d];}),w,'#aba394',p===lq?{on:bank.on}:{});
     await rest();roads.add(bank.line(0,7.85),3.45,'#aba394',{on:bank.on,lift:.1});roads.add(bank.line(0,10.7).filter(p=>p[1]>17&&p[1]<33),3.6,'#aba394',{on:bank.on,lift:.08});roads.add(bank.line(1,7.4),2.95,'#aba394',{on:bank.on,lift:.1});roads.add(bank.line(1,13.3),2.9,'#aba394',{on:bank.on,lift:.1});
-    await rest();roads.build(scene);bridges(scene,ctx,this,roads);await rest();const farNet=await farRoads(scene,ctx,this,roads);
+    await rest();await bits(roads.lay(scene));await rest();bridges(scene,ctx,this,roads);await rest();const farNet=await farRoads(scene,ctx,this,roads);
     await rest();for(const c of roads.curves)if(c.on)c.yf=c.on;plat.push({at:bank});this.pad=bank;
     await rest();ctx.surf=roads.grid();ctx.roads=roads;
     await rest();ctx.cars.push({k:'car',list:traffic(scene,upd,this,[lw,le,ring,...country].map(cv=>roads.curves.find(c=>c.curve===cv)),40,carParts(COLOURS),{speed:11,night,honk:ctx.honk}),colors:COLOURS});
@@ -185,7 +187,7 @@ export const ZURICH={
     await rest();for(let i=0;i<6;i++)extra.push({x:CHINA[0]+(rnd()-.5)*26,z:CHINA[1]+(rnd()-.5)*26,c:pick(['#c2663f','#6f9c4c','#8bb35f']),s:1,fixed:1});
     await rest();for(let z=-96;z<20;z+=11)extra.push({x:tx(z)-4.2,z,c:'#7fa857',s:.78,fixed:1,up:1.7},{x:tx(z)+4.2,z:z+5,c:'#7fa857',s:.78,fixed:1,up:1.7});
     await rest();extra.push(...await woods(this));const first=Object.create(this,{height:{value:(x,z)=>this.land(x,z)}});
-    await rest();ctx.trees=trees(scene,first,3800,(x,z,h,sl)=>{const r=wood(x,z,h,sl);return x*x+z*z<OLD*OLD?r:null;},extra);function wood(x,z,h,sl){
+    await rest();ctx.trees=await bits(planting(scene,first,3800,(x,z,h,sl)=>{const r=wood(x,z,h,sl);return x*x+z*z<OLD*OLD?r:null;},extra));function wood(x,z,h,sl){
       if(h<1.6||h>150||sl>1.15)return null;if(Math.hypot(x+5,z+40)<92&&rnd()<.94)return null;if(Math.hypot(x-62,z+44)<44||x>58&&x<94&&z>-78&&z<-10)return null;const pi=piste(x,z);if(pi&&pi[0]<14)return null;
       if(lineDist(x,z,bhf)<6||lineDist(x,z,promW)<5||lineDist(x,z,promE)<5)return null;
       const forest=fbm(x*.012+7,z*.012);if(forest<.5&&rnd()<.88)return null;
@@ -199,7 +201,7 @@ export const ZURICH={
     await rest();const chim=[];V.forEach(([x,z])=>{village(this,list,x,z,14,48,swiss);if(!this.water(x,z)){const [cx,cz]=beside(roads,x+8,z+8,8);church(scene,this,cx,cz,rnd()*6,pick(['#4e7d6e','#8f5a45','#5f6670']));col.push([cx,cz,7]);for(let i=list.length-1;i>=0;i--)if(Math.hypot(list[i].x-cx,list[i].z-cz)<10)list.splice(i,1);chim.push([x,this.height(x,z)+9,z]);}});
     await rest();village(this,list,435,595,26,40,swiss);
     await rest();for(const [x,z,r] of ALPS)village(this,list,x,z,5,r*.6,swiss);
-    await rest();offRoad(list,roads);list.push(...town,...homes(this));houses(scene,this,list,night,col);smoke(scene,upd,chim);for(const r of ctx.trees.rec)if(bank(r.x,r.z)!==null||Math.hypot(r.x-24,r.z-30)<13||town.some(o=>Math.hypot(o.x-r.x,o.z-r.z)<Math.max(o.w,o.d)*.62+.8)||Math.hypot(r.x+5,r.z+40)<95&&laneList(lane).some(([p,w])=>lineDist(r.x,r.z,p)<w/2+.5))ctx.trees.remove(r);
+    await rest();offRoad(list,roads);list.push(...town,...homes(this));await bits(housing(scene,this,list,night,col));await rest();smoke(scene,upd,chim);for(const r of ctx.trees.rec)if(bank(r.x,r.z)!==null||Math.hypot(r.x-24,r.z-30)<13||town.some(o=>Math.hypot(o.x-r.x,o.z-r.z)<Math.max(o.w,o.d)*.62+.8)||Math.hypot(r.x+5,r.z+40)<95&&laneList(lane).some(([p,w])=>lineDist(r.x,r.z,p)<w/2+.5))ctx.trees.remove(r);
     await rest();const bells=[];ctx.bells=bells;
     await rest();herd(scene,upd,this,V.map(([x,z])=>[x+45,z-30,26]),44,['#f4f2ec','#3b3330','#8a5a3c','#f4f2ec','#b07a4a'],{bells,herds:ctx.herds});
     await rest();herd(scene,upd,this,ALPS.map(([x,z,r])=>[x+8,z+6,r*.55]),34,['#8a5a3c','#f4f2ec','#6b4a35','#b07a4a'],{bells,herds:ctx.herds});
@@ -467,7 +469,7 @@ export const POKHARA={
   goto:[['Lakeside',[172,52]],['Sarangkot',[-55,-118]],['Peace Pagoda',[-28,122]],['Bindhyabasini',[248,-140]],['Annapurna Base Camp',[-30,-866]],['Royal square',[958,1026]],['Great stupa',[1195,745]],['Mustang',[-1190,-786]]],
   water(x,z){return this.height(x,z)<-.5;},
   // the old valley up to its edge, the wider country beyond it
-  height(x,z){const f=x*x+z*z;return f>1400*1400?beyond(x,z,0):f>OLD*OLD?beyond(x,z,this.valley(x,z)):this.valley(x,z);},
+  height(x,z){const f=x*x+z*z;return f>1400*1400?beyond(x,z,0):f>P_OLD*P_OLD?beyond(x,z,this.valley(x,z)):this.valley(x,z);},
   valley(x,z){
     let h=4+fbm(x*.008,z*.008)*9;
     h+=ss(350,900,Math.hypot(x-150,z))*40*fbm(x*.003+2,z*.003);
@@ -559,7 +561,7 @@ export const POKHARA={
     await rest();const mids=roads.curves.map(middle),inner=[1,2].map(i=>mids[i].filter(([x])=>x<274&&x>(i<2?185:178))),walk=LANES.map(p=>roads.add(p,3.4,'#9a958b',{flag:1,lift:.1})),street=ctx.bazaar=pavements(this,roads,mids[0],inner);
     // the roads out to the wider country
     const outer=[];for(const w of WAYS){await rest();outer.push(roads.add(w.map(([x,z])=>[x,z]),4,ROAD,{minH:-6}));}
-    await rest();roads.under=[[-60,-125,8.8,72.08]];roads.build(scene);bridges(scene,ctx,this,roads);
+    await rest();roads.under=[[-60,-125,8.8,72.08]];await bits(roads.lay(scene));await rest();bridges(scene,ctx,this,roads);
     await rest();const rc=cv=>roads.curves.find(c=>c.curve===cv);
     await rest();ctx.surf=roads.grid();ctx.roads=roads;
     await rest();ctx.cars.push({k:'bus',list:traffic(scene,upd,this,roads.curves.slice(0,9),16,[{geo:wheels(1.1,[2.6,-2.5],.5,.5),y:.5,colors:['#1d2027']},{geo:rbox(2.4,2.5,8,.22,GFX.lite?1:2),y:1.75,o:{flatShading:false,roughness:.42,surf:-1},colors:['#e94b3c','#2f6fb3','#f2c84b','#3a9a6a','#f08a3c','#9b59b6','#e8a0a0','#3fb0c9']},{geo:mergeSoft([new THREE.BoxGeometry(2.45,.75,7.2),new THREE.BoxGeometry(1.9,.9,8.04).translate(0,.02,0)]),y:2.25,colors:['#1a2027'],o:{roughness:.1,surf:-1}},{geo:mergeSoft([-2.9,-1.75,-.6,.55,1.7,2.85].map(z=>new THREE.BoxGeometry(2.5,.78,.12).translate(0,0,z))),y:2.25,flat:1,colors:['#d9d2c2']},{geo:new THREE.BoxGeometry(2.48,.35,8.05),y:1.3,colors:['#f4efe6','#f2c84b','#f4efe6']},{geo:new THREE.BoxGeometry(2,.4,5),y:3.2,colors:['#6b5440','#3b3330']}],{speed:8,night,lights:[8,2.1,1.1],honk:ctx.honk,stop:14}),colors:['#e94b3c','#2f6fb3','#f2c84b','#3a9a6a','#f08a3c','#9b59b6','#e8a0a0','#3fb0c9']});
@@ -568,14 +570,14 @@ export const POKHARA={
     await rest();ctx.people=walkers(scene,upd,this,[...roads.curves.slice(0,13),...[0,0,1,1,2].map(i=>roads.curves[i]),...walk.map(cv=>({...rc(cv),w:.4}))],150,['#d9453a','#f2c84b','#2f6fb3','#e98b8b','#3a9a6a','#f4efe6','#9b59b6','#f08a3c']);
     /* ---------- trees ---------- */
     await rest();reseed(COARSE?1169940575:1469662394);
-    await rest();const wood=woods(this,roads);
-    await rest();ctx.trees=trees(scene,Object.assign(Object.create(this),{size:2600,height:this.valley,skip:(x,z)=>x*x+z*z>OLD*OLD}),3900,(x,z,h,sl)=>{
+    await rest();const wood=P_woods(this,roads);
+    await rest();ctx.trees=await bits(planting(scene,Object.assign(Object.create(this),{size:2600,height:this.valley,skip:(x,z)=>x*x+z*z>P_OLD*P_OLD}),3900,(x,z,h,sl)=>{
       if(h<1.6||h>190||sl>1.25)return null;if(Math.hypot((x-185)*.8,z-50)<60&&rnd()<.6)return null;if(Math.hypot((x-340)*.75,z-40)<190&&rnd()<.86)return null;
       if(PTERR(x,z)>.3&&rnd()<.94)return null;if(Math.hypot(x+40,z+880)<160)return null;if(lineDist(x,z,lakeside)<5)return null;
       const forest=fbm(x*.012+3,z*.012);if(forest<.46&&rnd()<.8)return null;
       if(h<60&&forest<.5&&rnd()<.2)return {c:pick(['#7fbf52','#93c95a']),s:.7,squash:1.5};
       return h>90?{pine:true,c:pick(['#2f5a3e','#3c6a47','#4c7a55']),s:1.1}:{c:pick(['#3f8a3d','#2f7a37','#56a044','#4a9440','#6aa84a']),s:1.1};
-    },street.tree.map(([x,z],i)=>({x,z,c:['#4f8a3c','#447d38','#5f9a45'][i%3],s:.78+(i*7%5)*.05,fixed:1,up:1.6+(i%3)*.25})).concat(wood));
+    },street.tree.map(([x,z],i)=>({x,z,c:['#4f8a3c','#447d38','#5f9a45'][i%3],s:.78+(i*7%5)*.05,fixed:1,up:1.6+(i%3)*.25})).concat(wood)));
     /* ---------- houses ---------- */
     await rest();const list=[];
     await rest();const town=pokhara(this,{roads,main:mids[0],ways:inner,streets:[...mids.slice(3,8),...[1,2].map(i=>mids[i].filter(([x])=>x>352&&x<606))],lake:pLake,seti,avoid:[[172,52,12],[160,40,7],[440,-40,9],[520,103,8],[470,-120,8],[300,170,8],[600,-60,7],[...BINDHYA,18],[470,-46,18]]});

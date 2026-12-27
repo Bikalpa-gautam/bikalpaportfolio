@@ -1,11 +1,11 @@
-import {rest} from './slice.js?v=23';
+import {rest} from './slice.js?v=24';
 import * as THREE from 'three';
-import {GFX,WIND,LAYER,std,ss,mix,fbm,ridge,hash,lineDist,inst,setInst,meshH,mergeSoft,merge,rbox,glow,sway,add,walkers} from './common.js?v=23';
-import {herd} from './nature.js?v=23';
-import {ashlar,lime,boards,brick,rubble,gold,iron,paint as coat,flags} from './landmarks.js?v=23';
-import {tiled,gableRoof} from './house.js?v=23';
-import {leafMaterial,leafTint,tuftGeo} from './foliage.js?v=23';
-import {paint,paint2,shade} from './common.js?v=23';
+import {GFX,WIND,LAYER,std,ss,mix,fbm,ridge,hash,lineDist,inst,setInst,meshH,mergeSoft,merge,rbox,glow,sway,add,walkers} from './common.js?v=24';
+import {herd} from './nature.js?v=24';
+import {ashlar,lime,boards,brick,rubble,gold,iron,paint as coat,flags} from './landmarks.js?v=24';
+import {tiled,gableRoof} from './house.js?v=24';
+import {leafMaterial,leafTint,tuftGeo} from './foliage.js?v=24';
+import {paint,paint2,shade} from './common.js?v=24';
 // The wider country round Pokhara: the old royal square and the great stupa in the south-east, a ridge town and tea gardens in the hills,
 // the gorge of the Kali Gandaki with its long footbridge, dry Mustang behind the mountains and the grassland of the Terai in the south.
 export const SIZE=4300,BOUND=2050,OLD=1222;

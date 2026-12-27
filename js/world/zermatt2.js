@@ -1,8 +1,8 @@
-import {rest} from './slice.js?v=23';
+import {rest} from './slice.js?v=24';
 import * as THREE from 'three';
-import {std,rnd,ss,mix,fbm,ridge,inst,add,mergeSoft,meshH,GFX,glow,C} from './common.js?v=23';
-import {fuse as bake} from './nature.js?v=23';
-import {boards,iron,ashlar} from './landmarks.js?v=23';
+import {std,rnd,ss,mix,fbm,ridge,inst,add,mergeSoft,meshH,GFX,glow,C} from './common.js?v=24';
+import {fuse as bake} from './nature.js?v=24';
+import {boards,iron,ashlar} from './landmarks.js?v=24';
 // The glacier beside the top station: a tongue of ice with crevasses, blocks of ice where it breaks over a step, and at its
 // foot a cave one can walk through: in at one mouth, round a hall with a crystal, out at the other.
 const {sin,cos,abs,hypot,atan2,PI,min,max,floor,pow}=Math,TAU=PI*2;

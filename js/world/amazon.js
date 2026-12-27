@@ -1,16 +1,16 @@
-import {rest,bits} from './slice.js?v=23';
+import {rest,bits} from './slice.js?v=24';
 import * as THREE from 'three';
-import {std,rnd,reseed,pick,ss,mix,fbm,ridge,inst,add,rbox,mergeSoft,ground,waterMesh,meshH,clouds,stars,birds,paint,paint2,shade,WIND,GFX,LAYER,Solids,smoke,C} from './common.js?v=23';
-import {fuse as bake,ranges,crags,draped,mist,bushGeo} from './nature.js?v=23';
-import {ashlar,boards,iron,paint as coat,flags,cascade,foam,sprayMat,rubble,gold} from './landmarks.js?v=23';
-import {leafMaterial,leafTint,loadWild} from './foliage.js?v=23';
-import {plantGeo,curtainGeo,overgrown} from './jungle.js?v=23';
-import {stranger} from './human.js?v=23';
-import {hullGeo} from './common.js?v=23';
-import {Wood} from './wood.js?v=23';
-import {Fauna} from './fauna.js?v=23';
-import {camps,CAMPS,WAYS} from './camps.js?v=23';
-import {SPAN2,PADS2,WAYS2,PLACES2,shapeFar,isle,farFree,paintFar,TINT2,rimAt,bare,farlands} from './amazon2.js?v=23';
+import {std,rnd,reseed,pick,ss,mix,fbm,ridge,inst,add,rbox,mergeSoft,ground,waterMesh,meshH,clouds,stars,birds,paint,paint2,shade,WIND,GFX,LAYER,Solids,smoke,C} from './common.js?v=24';
+import {fuse as bake,ranges,crags,draped,mist,bushGeo} from './nature.js?v=24';
+import {ashlar,boards,iron,paint as coat,flags,cascade,foam,sprayMat,rubble,gold} from './landmarks.js?v=24';
+import {leafMaterial,leafTint,loadWild} from './foliage.js?v=24';
+import {plantGeo,curtainGeo,overgrown} from './jungle.js?v=24';
+import {stranger} from './human.js?v=24';
+import {hullGeo} from './common.js?v=24';
+import {Wood} from './wood.js?v=24';
+import {Fauna} from './fauna.js?v=24';
+import {camps,CAMPS,WAYS} from './camps.js?v=24';
+import {SPAN2,PADS2,WAYS2,PLACES2,shapeFar,isle,farFree,paintFar,TINT2,rimAt,bare,farlands} from './amazon2.js?v=24';
 // The rainforest: a wide brown river with side arms and lagoons, a table mountain with a waterfall, a research station,
 // a village on stilts, a walkway in the treetops and a stone city that the forest has taken back.
 

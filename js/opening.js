@@ -1,7 +1,7 @@
 // The first thing on the screen, and running long before the world's own code has arrived: a glider over a sea of clouds
 // (js/world/sky-worker.js, in a worker of its own). BGOpen.sky() makes such a sky, also for the journeys between the places.
 (function(){'use strict';
-const O=window.BGOpen=window.BGOpen||{},D=document,SRC='js/world/sky-worker.js?v=23',calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const O=window.BGOpen=window.BGOpen||{},D=document,SRC='js/world/sky-worker.js?v=24',calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 O.want=null;
 O.sky=function(host,ref,o){ // o: pal (colours of a place), trip (a journey), lv (how coarse to begin)
   const S={frames:0,lv:0,ms:0,alive:true,by:'',fail:null,ring:null,first:null},wide=()=>({w:innerWidth,h:innerHeight,dpr:devicePixelRatio||1});let c,w=null,m=null;

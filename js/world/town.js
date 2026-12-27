@@ -1,6 +1,6 @@
-import {rest} from './slice.js?v=23';
-import {lineDist} from './common.js?v=23';
-import {dress} from './house.js?v=23';
+import {rest} from './slice.js?v=24';
+import {lineDist} from './common.js?v=24';
+import {dress} from './house.js?v=24';
 // The old town of Zürich: closed rows of narrow houses that share their walls, along the quay, the lanes behind it and Bahnhofstrasse.
 // Every row keeps its own list of what fits there: how wide, how many floors, which roofs and colours. Nothing here uses rnd().
 const LANE=3.4,ALLEY=2.2;

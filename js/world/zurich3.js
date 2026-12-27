@@ -1,12 +1,12 @@
-import {rest} from './slice.js?v=23';
+import {rest} from './slice.js?v=24';
 import * as THREE from 'three';
-import {GFX,LAYER,SKY,std,ss,mix,fbm,inst,add,rbox,hipRoof,tiled,meshH,mergeSoft,merge} from './common.js?v=23';
-import {fuse as bake,herd,rockGeo} from './nature.js?v=23';
-import {ashlar,lime,concrete,boards,brick,rubble,copper,iron,gold,paint as coat,pane,arches,coach,steamer,stoneBridge} from './landmarks.js?v=23';
-import {church,carParts} from './maps.js?v=23';
-import {traffic} from './common.js?v=23';
-import {COLOURS} from './cars.js?v=23';
-import {HG,ZW,AP,VD,PK,PA,LK,VILL,FARMS,rz,box,net,wet} from './zurich2.js?v=23';
+import {GFX,LAYER,SKY,std,ss,mix,fbm,inst,add,rbox,hipRoof,tiled,meshH,mergeSoft,merge} from './common.js?v=24';
+import {fuse as bake,herd,rockGeo} from './nature.js?v=24';
+import {ashlar,lime,concrete,boards,brick,rubble,copper,iron,gold,paint as coat,pane,arches,coach,steamer,stoneBridge} from './landmarks.js?v=24';
+import {church,carParts} from './maps.js?v=24';
+import {traffic} from './common.js?v=24';
+import {COLOURS} from './cars.js?v=24';
+import {HG,ZW,AP,VD,PK,PA,LK,VILL,FARMS,rz,box,net,wet} from './zurich2.js?v=24';
 // What stands on the new land around Zürich (the land itself: zurich2.js). Straight parts are collected in lists and drawn as copies of one box.
 const V=new THREE.Vector3(),V2=new THREE.Vector3(),BOX=new THREE.BoxGeometry(1,1,1),own=s=>()=>(s=(s*16807)%2147483647)/2147483647;
 class Kit{constructor(root,ctx){this.g=root;this.c=ctx;this.L={};this.w=ctx.walls3??=[];}

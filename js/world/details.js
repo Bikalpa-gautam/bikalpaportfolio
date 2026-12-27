@@ -1,13 +1,13 @@
-import {rest} from './slice.js?v=23';
+import {rest} from './slice.js?v=24';
 import * as THREE from 'three';
-import {weathered,GFX,COARSE,EYE,carSet,LAYER,tiles,std,add,inst,setInst,merge,mergeSoft,rbox,meshH,gnd,rnd,reseed,pick,mix,ss,WIND,SEASON,sway,hullGeo} from './common.js?v=23';
-import {bazaar} from './bazaar.js?v=23';
-import {floors,bays,frontage,gableRoof,roofY,tiled,shopGlass} from './house.js?v=23';
-import {fuse as bake,bushGeo,cards} from './nature.js?v=23';
-import {ashlar,lime,concrete,boards,copper,gold,iron,rubble,paint,pane} from './landmarks.js?v=23';
-import {crown,trunk,leafMaterial,leafTint} from './foliage.js?v=23';
-import {shore,tx,zRiver,HB,LIND,CHINA,ALPS,seti,BINDHYA,carParts} from './maps.js?v=23';
-import {spot} from './extras.js?v=23';
+import {weathered,GFX,COARSE,EYE,carSet,LAYER,tiles,std,add,inst,setInst,merge,mergeSoft,rbox,meshH,gnd,rnd,reseed,pick,mix,ss,WIND,SEASON,sway,hullGeo} from './common.js?v=24';
+import {bazaar} from './bazaar.js?v=24';
+import {floors,bays,frontage,gableRoof,roofY,tiled,shopGlass} from './house.js?v=24';
+import {fuse as bake,bushGeo,cards} from './nature.js?v=24';
+import {ashlar,lime,concrete,boards,copper,gold,iron,rubble,paint,pane} from './landmarks.js?v=24';
+import {crown,trunk,leafMaterial,leafTint} from './foliage.js?v=24';
+import {shore,tx,zRiver,HB,LIND,CHINA,ALPS,seti,BINDHYA,carParts} from './maps.js?v=24';
+import {spot} from './extras.js?v=24';
 // The small things at street level: shop fronts, doors, chimneys, balconies, markings on the road, power lines, benches,
 // fountains, tea stalls, pigeons, and grass that grows around whoever is walking. Everything is instanced.
 const box=(w=1,h=1,d=1)=>new THREE.BoxGeometry(w,h,d),cyl=(a,b,h,n=8)=>new THREE.CylinderGeometry(a,b,h,n);

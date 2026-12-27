@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {GFX,WIND} from './common.js?v=23';
+import {GFX,WIND} from './common.js?v=24';
 // The monsoon that closes in on the match: a wall of rain and cloud around a circle that gets smaller, with lightning in it.
 // Also the plane, the parachutes and the bamboo walls.
 export class Storm{

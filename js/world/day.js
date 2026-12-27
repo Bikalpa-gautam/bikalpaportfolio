@@ -1,9 +1,9 @@
 import * as THREE from 'three';
-import {SEASON,SKY,ss,mix} from './common.js?v=23';
-import {skyMaterial,envMaterial,cloudscape,skyAt} from './sky.js?v=23';
-import {HAZE} from './haze.js?v=23';
-import {loadSurfaces} from './surface.js?v=23';
-import {loadLeaves} from './foliage.js?v=23';
+import {SEASON,SKY,ss,mix} from './common.js?v=24';
+import {skyMaterial,envMaterial,cloudscape,skyAt} from './sky.js?v=24';
+import {HAZE} from './haze.js?v=24';
+import {loadSurfaces} from './surface.js?v=24';
+import {loadLeaves} from './foliage.js?v=24';
 // Sky, sun, air and photographed surfaces for the pages beside the open world, with the same numbers as lightAt() in app.js,
 // so that going from one to the other feels like one place. Call haze() before the first material is made.
 const show=(r,g,b)=>new THREE.Color(r,g,b),NIGHT=new THREE.Color('#0c1026').convertLinearToSRGB(),GLOW=show(.235,.165,.20),T=new THREE.Color();

@@ -1,9 +1,9 @@
-import {rest} from './slice.js?v=23';
+import {rest} from './slice.js?v=24';
 import * as THREE from 'three';
-import {std,rnd,pick,ss,mix,fbm,ridge,ellipse,lineDist,inst,setInst,add,bake,rbox,mergeSoft,meshH,Roads,tiles,paint,paint2,shade,WIND,GFX,COARSE,glow,C} from './common.js?v=23';
-import {Kit,palms} from './city.js?v=23';
-import {leafMaterial,leafTint,crown,trunk} from './foliage.js?v=23';
-import {ashlar,lime,concrete,boards,rubble,iron,paint as gloss,pane,arches} from './landmarks.js?v=23';
+import {std,rnd,pick,ss,mix,fbm,ridge,ellipse,lineDist,inst,setInst,add,bake,rbox,mergeSoft,meshH,Roads,tiles,paint,paint2,shade,WIND,GFX,COARSE,glow,C} from './common.js?v=24';
+import {Kit,palms} from './city.js?v=24';
+import {leafMaterial,leafTint,crown,trunk} from './foliage.js?v=24';
+import {ashlar,lime,concrete,boards,rubble,iron,paint as gloss,pane,arches} from './landmarks.js?v=24';
 // The islands round Naya Bay: a volcano with a road up to its rim, a motor circuit behind the airstrip, a fun fair off the beach,
 // a village on stilts in a lagoon, a fishing town on a steep coast, and out at sea wind turbines, a platform, a wreck and an arch of rock.
 const {sin,cos,abs,hypot,atan2,PI,min,max,floor,round,pow}=Math,TAU=PI*2;

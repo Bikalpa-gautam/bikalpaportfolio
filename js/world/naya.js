@@ -1,13 +1,13 @@
-import {rest,bits} from './slice.js?v=23';
+import {rest,bits} from './slice.js?v=24';
 import * as THREE from 'three';
-import {std,rnd,reseed,pick,ss,mix,fbm,ridge,ellipse,inst,add,bake,rbox,mergeSoft,ground,meshH,waterMesh,Roads,planting,Solids,traffic,trees,clouds,stars,birds,ranges,lamps,walkers,boulders,paint,paint2,shade,WIND,GFX,COARSE,hullGeo,glow,crownGeo,C} from './common.js?v=23';
-import {Kit,palms} from './city.js?v=23';
-import {SURF,SURF_GLSL} from './surface.js?v=23';
-import {tuftGeo,leafMaterial,leafTint,trunk} from './foliage.js?v=23';
-import {streetLife,trafficLights,lightState,lampPosts,cafe,spread} from './street.js?v=23';
-import {trafficParts,TRAFFIC,COLOURS} from './cars.js?v=23';
-import {crew,stranger} from './human.js?v=23';
-import {SX,SZ,isles,isleHue,seaTo,around,THERMALS2,PLACES2} from './naya2.js?v=23';
+import {std,rnd,reseed,pick,ss,mix,fbm,ridge,ellipse,inst,add,bake,rbox,mergeSoft,ground,meshH,waterMesh,Roads,planting,Solids,traffic,trees,clouds,stars,birds,ranges,lamps,walkers,boulders,paint,paint2,shade,WIND,GFX,COARSE,hullGeo,glow,crownGeo,C} from './common.js?v=24';
+import {Kit,palms} from './city.js?v=24';
+import {SURF,SURF_GLSL} from './surface.js?v=24';
+import {tuftGeo,leafMaterial,leafTint,trunk} from './foliage.js?v=24';
+import {streetLife,trafficLights,lightState,lampPosts,cafe,spread} from './street.js?v=24';
+import {trafficParts,TRAFFIC,COLOURS} from './cars.js?v=24';
+import {crew,stranger} from './human.js?v=24';
+import {SX,SZ,isles,isleHue,seaTo,around,THERMALS2,PLACES2} from './naya2.js?v=24';
 // Naya Bay: an island city of our own. Beach boulevard, glass towers, a harbour, an airstrip across the bridge, green cliffs in the
 // north, and in the south a quiet street where six friends live next door to each other.
 const LV=3.2,SIDE=3.42,XS=[-180,-110,-40,30,100,170],ZS=[-320,-250,-180,-110,-40,30,100,170,240];
@@ -188,7 +188,7 @@ export const NAYA={
     await rest();for(const [x,z,ry,w,h] of QP){const g=new THREE.Group(),L=h*2,s=Math.sin(ry),c=Math.cos(ry);g.position.set(x,Y,z);g.rotation.y=ry;const sh=new THREE.Shape();sh.moveTo(L/2,0);for(let i=0;i<=8;i++){const a=i/8*Math.PI/2*.86;sh.lineTo(L/2-Math.sin(a)*L*.98,h*(1-Math.cos(a))/(1-Math.cos(Math.PI/2*.86)));}sh.lineTo(-L/2-1.2,h);sh.lineTo(-L/2-1.2,0);const geo=new THREE.ExtrudeGeometry(sh,{depth:w,bevelEnabled:false});geo.translate(0,0,-w/2);geo.rotateY(-Math.PI/2);add(g,geo,std('#d6d3d8',{side:THREE.DoubleSide}),0,0,0);scene.add(g);
       plat.push({seg:[x-s*(L/2+1.2),z-c*(L/2+1.2),x+s*L/2,z+c*L/2],w,yf:(a,b)=>{const q=((a-x)*s+(b-z)*c)/L+.5,t=Math.max(0,Math.min(1,1-q));return Y+h*Math.pow(t,1.9);}});}
     /* ---------- green ---------- */
-    await rest();ctx.trees=trees(scene,Object.assign(Object.create(this),{size:2600,height:this.old}),COARSE?520:900,(x,z,h,sl)=>{if(h<4.6||sl>1.5||z>-338&&x>-330||x<-480&&h<4)return null;if(Math.hypot(x+25,z+474)<17||Math.hypot(x-62,z+604)<9||Math.hypot(x+62,z+505)<5)return null;const f=fbm(x*.02,z*.02+4);if(f<.42)return null;return {c:pick(['#3f8a45','#57a04a','#6fb052','#2f7a48','#8abf4e']),s:.95,squash:.9};},tree.map(([x,z],i)=>({x,z,c:['#3f8a45','#57a04a','#e88fb0','#6fb052','#8abf4e'][i%5],s:1,squash:.95})));
+    await rest();ctx.trees=await bits(planting(scene,Object.assign(Object.create(this),{size:2600,height:this.old}),COARSE?520:900,(x,z,h,sl)=>{if(h<4.6||sl>1.5||z>-338&&x>-330||x<-480&&h<4)return null;if(Math.hypot(x+25,z+474)<17||Math.hypot(x-62,z+604)<9||Math.hypot(x+62,z+505)<5)return null;const f=fbm(x*.02,z*.02+4);if(f<.42)return null;return {c:pick(['#3f8a45','#57a04a','#6fb052','#2f7a48','#8abf4e']),s:.95,squash:.9};},tree.map(([x,z],i)=>({x,z,c:['#3f8a45','#57a04a','#e88fb0','#6fb052','#8abf4e'][i%5],s:1,squash:.95}))));
     await rest();for(let k=0,q=0;k<(COARSE?130:270)&&q<9000;q++){const a=rnd()*4,x=a<1?KEY[0]+(rnd()-.5)*170:a<2?10+(rnd()-.5)*200:a<3?-640+(rnd()-.5)*330:20+(rnd()-.5)*360,z=a<1?KEY[1]+(rnd()-.5)*160:a<2?455+(rnd()-.5)*240:a<3?20+(rnd()-.5)*600:-470+(rnd()-.5)*320,h=meshH(map,x,z);if(h<1.5||h>9||x<-760&&this.old(x,z)<1.5)continue;if(!roads.clear(x,z,2.5)||S.inside(x,h+1,z,2)||plotAt(x+1,z+1)||plotAt(x-1,z-1)||Math.abs(x+640)<30||Math.hypot(x-10,z-520)<13||Math.abs(x-10)<4&&z>500||PALM.some(p=>Math.abs(p.x-x)<4&&Math.abs(p.z-z)<4))continue;PALM.push({x,y:h,z,s:.85+rnd()*.4});k++;}
     await rest();palms(scene,PALM,upd);for(const p of PALM)col.push([p.x,p.z,.22]);boulders(scene,this,[[ROCK[0],ROCK[1],110,46],[62,-616,50,16],[-150,-430,60,18],[KEY[0]+40,KEY[1],60,8]]);
     await rest();lawn(scene,upd,map,[gx0,gz0,gx1,gz1],pc);for(const q of umb)if(!q[4]&&Math.abs(q[2]+290)<7)q[1]=-60;beach(scene,umb.filter(q=>!q[4]),lite);pools(scene,POOL);

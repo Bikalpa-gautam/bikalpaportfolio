@@ -1,9 +1,9 @@
-import {whole} from './slice.js?v=23';
+import {whole} from './slice.js?v=24';
 import * as THREE from 'three';
-import {embody,crew} from './human.js?v=23';
-import {SURF,SURF_GLSL,LAYER,natural} from './surface.js?v=23';
-import {crown,trunk,leafMaterial,leafTint} from './foliage.js?v=23';
-import {lamplit,lampMap} from './lamp.js?v=23';
+import {embody,crew} from './human.js?v=24';
+import {SURF,SURF_GLSL,LAYER,natural} from './surface.js?v=24';
+import {crown,trunk,leafMaterial,leafTint} from './foliage.js?v=24';
+import {lamplit,lampMap} from './lamp.js?v=24';
 export {LAYER};
 // Shared building blocks for both places.
 export const C=h=>h&&h.isColor?h.clone():natural(new THREE.Color(h));
@@ -393,7 +393,8 @@ export function traffic(scene,upd,map,curves,n,parts,o={}){
 
 /* ---------- trees ---------- */
 // kinds: round, pine, tall (poplar), palm-ish bushes are just low rounds
-export function trees(scene,map,n,pickFn,extra=[]){
+export const trees=(...a)=>whole(planting(...a));
+export function* planting(scene,map,n,pickFn,extra=[]){
   const pines=[],round=[],tall=[],trunks=[],rec=[];let gone=0;const TN=(c,x,z)=>leafTint(c||'#5f8f45',.86+.3*hash(x,z));
   const put=(x,z,h,r)=>{const s=(r.fixed?1:(.8+rnd()))*(r.s||1);
     if(!r.fixed&&map.skip&&map.skip(x,z)){gone++;return;}
@@ -492,7 +493,7 @@ export function stars(scene,night){
 }
 
 /* ---------- houses ---------- */
-export {houses,housing,tiled,hipGeo,hipRoof} from './house.js?v=23';
+export {houses,housing,tiled,hipGeo,hipRoof} from './house.js?v=24';
 
 /* ---------- small things ---------- */
 // a line of little flags that flutter in the wind
@@ -564,7 +565,7 @@ export function hullGeo(L=4.4,W=1.1,H=.55){
 }
 
 /* ---------- atmosphere ---------- */
-export {ranges,mist} from './nature.js?v=23';
+export {ranges,mist} from './nature.js?v=24';
 
 // boulders and scree
 export function boulders(scene,map,spots,color='#8d8780'){
