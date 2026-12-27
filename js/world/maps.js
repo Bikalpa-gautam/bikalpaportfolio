@@ -79,7 +79,7 @@ export const ZURICH={
   span:{x:[[-2150,-1780,12.4],[-1780,-1300,9],[-1300,1300,2600/452],[1300,2150,12.4]],z:[[-2150,-1300,12.4],[-1300,1300,2600/452],[1300,2150,12.4]]},fieldPal:ZFIELD,hedge:'#55793b',
   spawn:[52,-40],yaw:-.62,lat:47.4,windDir:.15,windBase:4.5,
   pool:(x,z)=>x>FALLS-2&&x<2150&&Math.abs(z-rhineZ(x))<16?17.4:0,
-  goto:[['ETH',[52,-40]],['Hauptbahnhof',[-60,-104]],['Chinagarten',[CHINA[0]+8,CHINA[1]-6]],['Uetliberg',[-198,-34]],['Rapperswil',[425,592]],['Rhine Falls',[-172,-832]],['Glärnisch',[176,872]],['Hönggerberg',[HG[0]+34,HG[1]+38]],['Airport',[AP[0]-206,AP[1]+18]]],
+  goto:[['ETH',[52,-40]],['Hauptbahnhof',[-60,-104]],['Uetliberg',[-198,-34]],['Rapperswil',[425,592]],['Rhine Falls',[-172,-832]],['Glärnisch',[176,872]],['Hönggerberg',[HG[0]+34,HG[1]+38]],['Airport',[AP[0]-206,AP[1]+18]]],
   // the Limmat carries swimmers out of the lake, towards the station
   current(x,z,o){const d=Math.abs(x-zRiver(z));if(z<34&&d<9){o[0]=-Math.sin(Math.atan(.35))*2.6;o[1]=-2.6;}else o[0]=o[1]=0;},
   water(x,z){return this.height(x,z)<-.5;},
