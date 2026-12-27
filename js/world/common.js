@@ -400,7 +400,7 @@ export function trees(scene,map,n,pickFn,extra=[]){
     // up: a street tree, pruned so that one can walk under it
     const k=s+(r.up||0)/2.3;trunks.push({x,y:h-s*.1+k*.9,z,s,sy:k});};
   for(let k=0;k<n*6&&pines.length+round.length+tall.length<n;k++){
-    const x=(rnd()-.5)*map.size*.96,z=(rnd()-.5)*map.size*.96,h=map.height(x,z);
+    const x=(rnd()-.5)*(map.wood||map.size)*.96,z=(rnd()-.5)*(map.wood||map.size)*.96,h=map.height(x,z);
     const sl=Math.hypot(map.height(x+3,z)-h,map.height(x,z+3)-h)/3;
     const r=pickFn(x,z,h,sl);if(r)put(x,z,h,r);
   }
