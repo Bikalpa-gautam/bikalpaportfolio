@@ -83,7 +83,7 @@ export const AMAZON={
     await rest();const who=new THREE.Vector3();upd.push((t,dt,pl,env,cam)=>{if(!cam)return;if(pl){who.copy(pl.pos);who.y+=1.1;}W.update(cam,pl&&pl.mode!=='fly'&&cam.position.distanceTo(who)<26?who:null);// eyes get used to the shade
       const under=this.dens(cam.position.x,cam.position.z)>.3&&cam.position.y-meshH(this,cam.position.x,cam.position.z)<17?1:0;map.shade_=(map.shade_||0)+(under-(map.shade_||0))*Math.min(1,dt*1.1);});
     /* ---------- trails ---------- */
-    await rest();const roads=draped(this);for(const l of PATH.L)roads.add(l.p,l.w*1.35,'#57452b');roads.build(scene);ctx.roads=roads;ctx.surf=()=>0;
+    await rest();const roads=draped(this);for(const l of PATH.L)roads.add(l.p,l.w*1.35,'#57452b');await bits(roads.lay(scene));ctx.roads=roads;ctx.surf=()=>0;
     /* ---------- places ---------- */
     await rest();const F=ctx.fires=[];station(scene,ctx,this,F);village(scene,ctx,this,F);treetops(scene,ctx,this);falls(scene,ctx,this,F);city(scene,ctx,this);lilies(scene,this);
     await rest();fires(scene,ctx,F);

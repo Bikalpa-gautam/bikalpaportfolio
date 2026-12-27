@@ -2,7 +2,7 @@ import {rest,bits} from './slice.js?v=23';
 import * as THREE from 'three';
 import {std,rnd,reseed,pick,ss,mix,fbm,ridge,inst,setInst,add,merge,mergeSoft,rbox,ground,meshH,trees,clouds,stars,birds,lamps,walkers,paint,paint2,shade,WIND,GFX,LAYER,EYE,C,bunting,smoke,noise} from './common.js?v=23';
 import {fuse as bake,ranges,crags,draped,alpine} from './nature.js?v=23';
-import {houses,hipRoof,tiled,gableRoof} from './house.js?v=23';
+import {houses,housing,hipRoof,tiled,gableRoof} from './house.js?v=23';
 import {ashlar,lime,concrete,boards,iron,paint as coat,pane,gold,arches} from './landmarks.js?v=23';
 import {church} from './maps.js?v=23';
 // A ski area below a peak like a tooth: village, two lifts, six runs and a park with jumps.
@@ -53,16 +53,16 @@ export const ZERMATT={
     await rest();reseed(911);const {upd,night,col,plat}=ctx,map=this,lite=GFX.lite;ctx.cars=[];
     await rest();scene.add(await bits(ground(this)));crags(this,470,{high:560,size:34});await rest();groomed(scene,map);
     /* ---------- village street, chalets, church ---------- */
-    await rest();const roads=draped(this);roads.add([[-60,742],[0,722],[60,716],[130,726],[190,752]],5,'#8c8780');roads.add([[60,716],[70,692],[84,680]],4,'#8c8780');roads.build(scene);ctx.roads=roads;ctx.surf=()=>0;
+    await rest();const roads=draped(this);roads.add([[-60,742],[0,722],[60,716],[130,726],[190,752]],5,'#8c8780');roads.add([[60,716],[70,692],[84,680]],4,'#8c8780');await bits(roads.lay(scene));ctx.roads=roads;ctx.surf=()=>0;
     await rest();const list=[],keep=(x,z,r)=>{const q=run(x,z);return !(q&&q.e<r+4)&&!LIFTS.some(l=>seg(x,z,l.a,l.b)<r+7);};
     await rest();for(let k=0;k<900&&list.length<34;k++){const a=rnd()*6.28,d=22+rnd()*92,x=ALP[0]+Math.cos(a)*d*1.25,z=ALP[1]+14+Math.sin(a)*d*.8;if(this.height(x,z)>62||!keep(x,z,7)||!roads.clear(x,z,6)||list.some(b=>Math.hypot(b.x-x,b.z-z)<13)||Math.hypot(x-34,z-748)<17)continue;const w=6+rnd()*3.4;list.push({x,z,w,d:w*1.15,h:4.4+rnd()*3.6,ry:Math.atan2(60-x,690-z)+(rnd()-.5)*.5,type:'chalet',body:pick(['#80573b','#6d4833','#8f6848','#5f4230']),roof:pick(['#6a6460','#5c5753','#6e584a'])});}
     await rest();list.push({x:-34,z:-34,w:11,d:13,h:6.2,ry:.5,type:'chalet',body:'#7a5236',roof:'#5c5753'},{x:15,z:-597,w:9,d:10,h:5,ry:-.3,type:'chalet',body:'#6d4833',roof:'#6a6460'});
-    await rest();houses(scene,this,list,night,col);smoke(scene,upd,list.filter((_,i)=>i%4===0).map(o=>[o.x,this.height(o.x,o.z)+o.h+4,o.z]));church(scene,this,34,748,2.9,'#5f6670');
+    await rest();await bits(housing(scene,this,list,night,col));smoke(scene,upd,list.filter((_,i)=>i%4===0).map(o=>[o.x,this.height(o.x,o.z)+o.h+4,o.z]));church(scene,this,34,748,2.9,'#5f6670');
     /* ---------- the peak ---------- */
     await rest();horn(scene);
     await rest();ranges(scene,upd,[{r:2300,f:3,seed:41,haze:.5,hazeY:200,snowY:200,rock:'#6d7684',dark:'#59626f',snow:'#f1f4f8',amp:a=>260+330*Math.max(0,Math.sin(a*2.3+.6))},{r:3000,f:5,seed:12,haze:.68,hazeY:260,snowY:260,rock:'#8792a1',dark:'#76818f',snow:'#eef2f7',amp:a=>420+360*Math.max(0,Math.sin(a*1.7+2.2))}]);
     /* ---------- forest below the tree line, never on a run ---------- */
-    await rest();ctx.trees=trees(scene,this,lite?2700:5600,(x,z,h,sl)=>{if(h>330+40*fbm(x*.02,z*.02)||sl>1.1)return null;if(Math.hypot(x,z)<66||Math.hypot((x-60)*.8,z-712)<92||!keep(x,z,1.5))return null;const f=fbm(x*.009+3,z*.009);if(f<.4||f<.52&&rnd()<.6)return null;return {pine:true,c:pick(['#2f5a3e','#345f45','#2b4f38','#3f6a4a']),s:1.5+rnd()*.75};},[]);
+    await rest();ctx.trees=await bits(planting(scene,this,lite?2700:5600,(x,z,h,sl)=>{if(h>330+40*fbm(x*.02,z*.02)||sl>1.1)return null;if(Math.hypot(x,z)<66||Math.hypot((x-60)*.8,z-712)<92||!keep(x,z,1.5))return null;const f=fbm(x*.009+3,z*.009);if(f<.4||f<.52&&rnd()<.6)return null;return {pine:true,c:pick(['#2f5a3e','#345f45','#2b4f38','#3f6a4a']),s:1.5+rnd()*.75};},[]));
     /* ---------- lifts ---------- */
     await rest();ctx.lifts=LIFTS.map(l=>lift(scene,ctx,map,l));
     /* ---------- marks along the runs, jumps, gates of the race ---------- */

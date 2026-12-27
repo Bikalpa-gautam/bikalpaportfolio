@@ -36,6 +36,7 @@ import {mountGate} from './gate.js?v=23';
 import {people} from './people.js?v=23';
 import {loadPeople,staff,stranger} from './human.js?v=23';
 import {JOB,rest,bits,start,end} from './slice.js?v=23';
+import {carsSoon} from './cars.js?v=23';
 import {mountBot} from '../bot.js?v=23';
 import {Action,JOBS} from './action.js?v=23';
 import {Phone} from './phone.js?v=23';
@@ -161,7 +162,7 @@ async function load(id,step){
   if(scene){scene.remove(player.group,fleet.beam,fleet.beam.target);dispose(scene);map&&map.depthTex&&map.depthTex.dispose();folk.stop();}
   lampsOff();map=MAPS[id];scene=new THREE.Scene();scene.fog=fog;scene.add(sky,rays,hemi,sun,sun.target,player.group,player.light);
   calm(5);ctx={cut:[],upd:[],night:[],col:[],plat:[],cars:[],rides:[],herds:[],honk:v=>{const d=Math.hypot(v.x-player.pos.x,v.z-player.pos.z);if(d<60)sfx.honk('car',.6*(1-d/60));},thermals:map.thermals.map(([x,z])=>({x,z,y:map.height(x,z)}))};
-  map.houses=[];map.waters=[];map.rocks=[];ctx.h=HOOK;const crew=ctx.crew=staff(scene);await map.build(scene,ctx);await rest();player.setMap(map,ctx);if(crew&&!player.fig)player.embody(crew,lookOf(outfit()));else player.restyle(lookOf(outfit()));puffs=new Puffs(scene);fleet.map=map;fleet.ctx=ctx;wx.attach(scene,map);await rest();
+  map.houses=[];map.waters=[];map.rocks=[];ctx.h=HOOK;const crew=ctx.crew=staff(scene);if(!map.own||map.town)await carsSoon(map.id==='naya'?['sedan','suv','van','muscle','super','cabrio']:['sedan','suv','van','muscle']);await map.build(scene,ctx);await rest();player.setMap(map,ctx);if(crew&&!player.fig)player.embody(crew,lookOf(outfit()));else player.restyle(lookOf(outfit()));puffs=new Puffs(scene);fleet.map=map;fleet.ctx=ctx;wx.attach(scene,map);await rest();
   if(!map.own)await furnish(scene,ctx,map,{gh:(x,z)=>fleet.gh(x,z,1e9),model,wing:canopy});await rest();if(id==='zurich'){hall=ctx.hall=await eth(scene,ctx,map,{img:w=>`assets/${w.img}.webp`,work:i=>openWork(i),cv:()=>visitPage('cv.html'),sfx,puffs:()=>puffs,sun:()=>sunDir});}else hall=null;player.walls=hall?p=>hall.walls(p):null;player.room=null;
   await rest();if(!map.own)await details(scene,ctx,map,{model,puffs:()=>puffs,flap:d=>sfx.flap(d)});await rest();
   if(!map.own||map.town){await bits(solidify(ctx,map));if(ctx.trees)for(const r of [...ctx.trees.rec])if(ctx.solids.inside(r.x,meshH(map,r.x,r.z)+1.4,r.z,.1))ctx.trees.remove(r);await rest();for(const o of ctx.cut.list||[])if(ctx.solids.inside(o.x,o.y+1,o.z,.3)||map.road&&map.road(o.x,o.z)>-1e8||(ctx.park||[]).some(p=>Math.hypot(p[1]-o.x,p[2]-o.z)<3.6))ctx.cut.forEach(f=>f(o.x,o.z));player.solids=ctx.solids;player.col=ctx.col;player.teleport(map.spawn[0],map.spawn[1],map.yaw);}else{low(ctx,map,ctx.boxes);await rest();ctx.col.push(...stones(ctx,map));}

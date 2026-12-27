@@ -1,3 +1,4 @@
+import {rest} from './slice.js?v=23';
 import {lineDist} from './common.js?v=23';
 import {dress} from './house.js?v=23';
 // The old town of Zürich: closed rows of narrow houses that share their walls, along the quay, the lanes behind it and Bahnhofstrasse.
@@ -33,20 +34,20 @@ export function rows({R,free,dressing,list,boxes}){
       // where two houses touch there is no window; above a lower neighbour one sees a plain fire wall
       if(prev){e.blank|=1<<side(e,false);prev.o.blank|=1<<side(prev.o,true);}
       list.push(e);b.o=e;boxes.push(b);prev=b;last=[e.body,...last].slice(0,3);u+=w+.01;if(o.gap&&R()<o.gap){u+=2.4+R()*5;prev=null;}}};}
-export function oldTown(map,{zr,roads,l,bhf,lq,poly,uet,avoid,quays}){let sd=90125;const R=()=>(sd=(sd*16807)%2147483647)/2147483647;const list=[],boxes=[],thin=laneList(l);
-  const free=(q,row)=>{for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const x=q.x+q.ux*q.a*i-q.uz*q.b*j,z=q.z+q.uz*q.a*i+q.ux*q.b*j,h=map.height(x,z);if(h<1.5||h>row.top||z<35&&Math.abs(x-zr(z))<12.4)return false;if(avoid.some(([a,b,r])=>Math.hypot(x-a,z-b)<r)||!roads.clear(x,z,.4,3.45)||thin.some(([p,w])=>lineDist(x,z,p)<w/2+.12)||quays.some(p=>lineDist(x,z,p)<2.6)||lineDist(x,z,poly)<4)return false;}
+export async function oldTown(map,{zr,roads,l,bhf,lq,poly,uet,avoid,quays}){let sd=90125;const R=()=>(sd=(sd*16807)%2147483647)/2147483647;const list=[],boxes=[],thin=laneList(l);
+  await rest();const free=(q,row)=>{for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const x=q.x+q.ux*q.a*i-q.uz*q.b*j,z=q.z+q.uz*q.a*i+q.ux*q.b*j,h=map.height(x,z);if(h<1.5||h>row.top||z<35&&Math.abs(x-zr(z))<12.4)return false;if(avoid.some(([a,b,r])=>Math.hypot(x-a,z-b)<r)||!roads.clear(x,z,.4,3.45)||thin.some(([p,w])=>lineDist(x,z,p)<w/2+.12)||quays.some(p=>lineDist(x,z,p)<2.6)||lineDist(x,z,poly)<4)return false;}
     // no street lamp may end up inside
     return !(map.lampPos||[]).some(p=>{const dx=p.x-q.x,dz=p.z-q.z;return Math.abs(dx*q.ux+dz*q.uz)<q.a+.3&&Math.abs(dz*q.ux-dx*q.uz)<q.b+.3;});};
-  const row=rows({R,free,dressing:dress,list,boxes});
-  const both=(k,o,p={})=>{const c=LANE/2+.36;row(l[k],1,c,{...o,...p});row(l[k],-1,c,{...o,...p});};
-  const S=dense(lq),B=dense(bhf),P=dense(poly),U=soft(uet.slice(0,3),4);
-  row(S,1,4.35,{zone:'quay',nf:[4,6]});
-  row(B,-1,6.3,{zone:'grand',nf:[5,6],deep:[6.2,6.8]});row(B,1,6.3,{zone:'quay',nf:[3,5],deep:[4.4,5]});
-  row(l.ring,1,4.5,{zone:'quay',nf:[4,5],top:13});row(l.ring,-1,4.5,{zone:'grand',nf:[4,6],top:14});
-  row(P,-1,5.2,{zone:'lane',nf:[3,5]});row(P,1,5.2,{zone:'lane',nf:[3,5]});
-  both('nieder',{zone:'lane',nf:[4,5],shops:.85});both('ober',{zone:'lane',nf:[3,4],shops:.45});both('hill',{zone:'lane',nf:[2,3],shops:.15});
-  both('south',{zone:'lane',nf:[3,5],shops:.5});both('east',{zone:'lane',nf:[3,4],shops:.3,top:13});both('rim',{zone:'lane',nf:[3,4],shops:.2,top:14});
-  both('rennweg',{zone:'lane',nf:[4,5],shops:.8});both('west',{zone:'lane',nf:[3,5],shops:.4});both('far',{zone:'lane',nf:[3,4],shops:.2});
-  row(U,1,3.7,{zone:'lane',nf:[3,4],shops:.4});row(U,-1,3.7,{zone:'lane',nf:[3,4],shops:.4});
-  both('spital',{zone:'lane',nf:[3,5],shops:.45,top:15});both('stamp',{zone:'lane',nf:[3,5],shops:.3,top:15});
-  return list;}
+  await rest();const row=rows({R,free,dressing:dress,list,boxes});
+  await rest();const both=(k,o,p={})=>{const c=LANE/2+.36;row(l[k],1,c,{...o,...p});row(l[k],-1,c,{...o,...p});};
+  await rest();const S=dense(lq),B=dense(bhf),P=dense(poly),U=soft(uet.slice(0,3),4);
+  await rest();row(S,1,4.35,{zone:'quay',nf:[4,6]});
+  await rest();row(B,-1,6.3,{zone:'grand',nf:[5,6],deep:[6.2,6.8]});row(B,1,6.3,{zone:'quay',nf:[3,5],deep:[4.4,5]});
+  await rest();row(l.ring,1,4.5,{zone:'quay',nf:[4,5],top:13});row(l.ring,-1,4.5,{zone:'grand',nf:[4,6],top:14});
+  await rest();row(P,-1,5.2,{zone:'lane',nf:[3,5]});row(P,1,5.2,{zone:'lane',nf:[3,5]});
+  await rest();both('nieder',{zone:'lane',nf:[4,5],shops:.85});both('ober',{zone:'lane',nf:[3,4],shops:.45});both('hill',{zone:'lane',nf:[2,3],shops:.15});
+  await rest();both('south',{zone:'lane',nf:[3,5],shops:.5});both('east',{zone:'lane',nf:[3,4],shops:.3,top:13});both('rim',{zone:'lane',nf:[3,4],shops:.2,top:14});
+  await rest();both('rennweg',{zone:'lane',nf:[4,5],shops:.8});both('west',{zone:'lane',nf:[3,5],shops:.4});both('far',{zone:'lane',nf:[3,4],shops:.2});
+  await rest();row(U,1,3.7,{zone:'lane',nf:[3,4],shops:.4});row(U,-1,3.7,{zone:'lane',nf:[3,4],shops:.4});
+  await rest();both('spital',{zone:'lane',nf:[3,5],shops:.45,top:15});both('stamp',{zone:'lane',nf:[3,5],shops:.3,top:15});
+  await rest();return list;}

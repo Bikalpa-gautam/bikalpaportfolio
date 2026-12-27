@@ -53,7 +53,7 @@ export async function furnish(scene,ctx,map,H){
   /* ---------- a dog that would like to come along ---------- */
   await rest();for(const [s,c] of Z?[[P(41,-26,.6),'#b98c5a']]:[[P(162,52,.6),'#c08a4e'],[P(-40,-88,.6),'#3b3330']])ctx.dogs.push(dog(scene,map,s,c,H));
   /* ---------- balloons far off ---------- */
-  await rest();const far=[];for(let i=0;i<(Z?4:3);i++){const g=H.model('balloon',['#d9633b','#3a9a6a','#f2c84b','#9b59b6'][i]);scene.add(g.g);far.push({g:g.g,em:g.M.env,x:(Z?[-260,320,-420,560]:[260,-220,560])[i],z:(Z?[180,260,-300,120]:[-240,330,180])[i],y:120+i*34,p:i*2});}
+  await rest();const far=[];for(let i=0;i<(Z?4:3);i++){const g=H.model('balloon',['#d9633b','#3a9a6a','#f2c84b','#9b59b6'][i]);scene.add(g.g);await rest();far.push({g:g.g,em:g.M.env,x:(Z?[-260,320,-420,560]:[260,-220,560])[i],z:(Z?[180,260,-300,120]:[-240,330,180])[i],y:120+i*34,p:i*2});}
   await rest();upd.push((t,dt,pl,env)=>far.forEach(b=>{b.g.position.set(b.x+Math.sin(t*.011+b.p)*140,b.y+Math.sin(t*.05+b.p)*18,b.z+Math.cos(t*.009+b.p)*120);b.em.emissiveIntensity=env.night*(.3+.55*Math.max(0,Math.sin(t*.9+b.p*3)));}));
   /* ---------- little lights on the lake after dark ---------- */
   await rest();if(!Z){const L=[];for(let i=0;i<260;i++){const a=rnd()*6.283,r=.3+rnd()*.62,x=Math.cos(a)*145*r,z=40+Math.sin(a)*58*r;if(meshH(map,x,z)<-1)L.push([x,.28,z,'#ffb45e']);}const b=bulbs(scene,[],L,1.15);night.push(k=>{b.material.uniforms.uK.value=ss(.35,.9,k)*1.15;b.visible=k>.35;b.material.uniforms.uH.value=innerHeight*1.1;});}

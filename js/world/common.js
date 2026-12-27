@@ -336,13 +336,14 @@ export class Roads{
         for(let u=Math.floor(Math.min(ax,bx,cx)/3);u<=Math.floor(Math.max(ax,bx,cx)/3);u++)for(let v=Math.floor(Math.min(az,bz,cz)/3);v<=Math.floor(Math.max(az,bz,cz)/3);v++)put((u+4096)*8192+v+4096,n);}}
     const T=new Float32Array(A);for(const [k,l] of H)H.set(k,Int32Array.from(l));return (x,z)=>{const l=H.get((Math.floor(x/3)+4096)*8192+Math.floor(z/3)+4096);let y=-1e9;if(l)for(let q=0;q<l.length;q++){const i=l[q],dx=x-T[i+4],dz=z-T[i+5],u=T[i]*dx+T[i+1]*dz,v=T[i+2]*dx+T[i+3]*dz;if(u<-1e-4||v<-1e-4||u+v>1.0001)continue;const h=u*T[i+6]+v*T[i+7]+(1-u-v)*T[i+8];if(h>y)y=h;}return y;};}
   // wherever the ground would come up through a piece of road, that piece is lifted over it
-  lift(){const Q=[[.334,.333,.333],[.5,.5,0],[0,.5,.5],[.5,0,.5],[.7,.15,.15],[.15,.7,.15],[.15,.15,.7],[.75,.25,0],[.25,.75,0],[0,.75,.25],[0,.25,.75],[.75,0,.25],[.25,0,.75]];for(const s of this.sets.values()){const p=s.pos;for(let r=0;r<3;r++){const up=new Map();for(let i=0;i<s.idx.length;i+=3){const a=s.idx[i]*3,b=s.idx[i+1]*3,c=s.idx[i+2]*3;let d=0;for(const [u,v,w] of Q)d=Math.max(d,meshH(this.map,p[a]*u+p[b]*v+p[c]*w,p[a+2]*u+p[b+2]*v+p[c+2]*w)+.03-(p[a+1]*u+p[b+1]*v+p[c+1]*w));if(d>0)for(const k of [a,b,c])up.set(k,Math.max(up.get(k)||0,d));}if(!up.size)break;for(const [k,d] of up)p[k+1]+=d;}}}
-  build(scene){this.lift();
+  *lift(){const Q=[[.334,.333,.333],[.5,.5,0],[0,.5,.5],[.5,0,.5],[.7,.15,.15],[.15,.7,.15],[.15,.15,.7],[.75,.25,0],[.25,.75,0],[0,.75,.25],[0,.25,.75],[.75,0,.25],[.25,0,.75]];for(const s of this.sets.values()){const p=s.pos;for(let r=0;r<3;r++){const up=new Map();for(let i=0;i<s.idx.length;i+=3){const a=s.idx[i]*3,b=s.idx[i+1]*3,c=s.idx[i+2]*3;let d=0;for(const [u,v,w] of Q)d=Math.max(d,meshH(this.map,p[a]*u+p[b]*v+p[c]*w,p[a+2]*u+p[b+2]*v+p[c+2]*w)+.03-(p[a+1]*u+p[b+1]*v+p[c+1]*w));if(d>0)for(const k of [a,b,c])up.set(k,Math.max(up.get(k)||0,d));if(i%1800===0)yield;}if(!up.size)break;for(const [k,d] of up)p[k+1]+=d;}}}
+  build(scene){whole(this.lay(scene));}
+  *lay(scene){yield* this.lift();yield;
     // under a paved square the road ends below the slabs: [x,z,radius,height]
     for(const [a,b,r,y] of this.under||[])for(const s of this.sets.values())for(let i=0;i<s.pos.length;i+=3)if(Math.hypot(s.pos[i]-a,s.pos[i+2]-b)<r)s.pos[i+1]=Math.min(s.pos[i+1],y);
     this.map.road=this.top();
     for(const [kc,s] of this.sets){if(!s.idx.length)continue;const c=s.path?kc.split('|')[0]:'#5d5b59',g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(s.pos,3));g.setAttribute('aR',new THREE.Float32BufferAttribute(s.ar,2));g.setIndex(s.idx);g.computeVertexNormals();
-      const m=new THREE.Mesh(g,asphalt(new THREE.MeshStandardMaterial({color:c,roughness:.95,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}),s.path,s.sett));m.receiveShadow=true;scene.add(m);}
+      const m=new THREE.Mesh(g,asphalt(new THREE.MeshStandardMaterial({color:c,roughness:.95,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}),s.path,s.sett));m.receiveShadow=true;scene.add(m);yield;}
   }
 }
 // where the picture is taken from; set once per frame
@@ -392,7 +393,8 @@ export function traffic(scene,upd,map,curves,n,parts,o={}){
 
 /* ---------- trees ---------- */
 // kinds: round, pine, tall (poplar), palm-ish bushes are just low rounds
-export function trees(scene,map,n,pickFn,extra=[]){
+export const trees=(...a)=>whole(planting(...a));
+export function* planting(scene,map,n,pickFn,extra=[]){
   const pines=[],round=[],tall=[],trunks=[],rec=[];const TN=(c,x,z)=>leafTint(c||'#5f8f45',.86+.3*hash(x,z));
   const put=(x,z,h,r)=>{const s=(r.fixed?1:(.8+rnd()))*(r.s||1);
     const c=TN(r.c,x,z);if(r.pine)pines.push({x,y:h+s*2.2,z,s,c});else if(r.tall)tall.push({x,y:h+s*3.2,z,s,sy:s*1.1,c});else round.push({x,y:h+s*2.6+(r.up||0),z,s,sy:s*(r.squash||1),c});
@@ -402,11 +404,11 @@ export function trees(scene,map,n,pickFn,extra=[]){
   for(let k=0;k<n*6&&pines.length+round.length+tall.length<n;k++){
     const x=(rnd()-.5)*map.size*.96,z=(rnd()-.5)*map.size*.96,h=map.height(x,z);
     const sl=Math.hypot(map.height(x+3,z)-h,map.height(x,z+3)-h)/3;
-    const r=pickFn(x,z,h,sl);if(r)put(x,z,h,r);
+    const r=pickFn(x,z,h,sl);if(r)put(x,z,h,r);if(k%64===0)yield;
   }
   for(const e of extra)put(e.x,e.z,e.y??map.height(e.x,e.z),e);
-  const far=(g,m,l)=>l.length?tiles(scene,g,m,l,map.size,5,GFX.ultra):null,[fp,ft,fr]=farShapes(),fm=()=>leafMaterial(.2),mp=far(fp,fm(),pines),mr=far(fr,fm(),round),mt=far(ft,fm(),tall),mk=far(new THREE.CylinderGeometry(.12,.25,2.3,GFX.lite?4:5,1,true).translate(0,.25,0),std('#6a5a4c',{surf:-1}),trunks);
-  const NEAR=GFX.lite?44:GFX.ultra?700:170,near=(g,m)=>{const q=inst(g,m,Array.from({length:NEAR},()=>({x:0,y:-999,z:0,c:'#ffffff'})));q.frustumCulled=false;scene.add(q);return q;};
+  yield;const far=(g,m,l)=>l.length?tiles(scene,g,m,l,map.size,Math.max(5,Math.round(map.size/540)),GFX.ultra):null,[fp,ft,fr]=farShapes(),fm=()=>leafMaterial(.2),mp=far(fp,fm(),pines),mr=far(fr,fm(),round),mt=far(ft,fm(),tall),mk=far(new THREE.CylinderGeometry(.12,.25,2.3,GFX.lite?4:5,1,true).translate(0,.25,0),std('#6a5a4c',{surf:-1}),trunks);
+  yield;const NEAR=GFX.lite?44:GFX.ultra?700:170,near=(g,m)=>{const q=inst(g,m,Array.from({length:NEAR},()=>({x:0,y:-999,z:0,c:'#ffffff'})));q.frustumCulled=false;scene.add(q);return q;};
   const [gp,gt,gr]=treeShapes(),g=new Grove(rec,[[mp,pines],[mt,tall],[mr,round]],[mk,trunks]);g.near2([near(gp,leafMaterial(.2)),near(gt,leafMaterial(.2)),near(gr,leafMaterial(.2))],near(trunkShape(),barkMat()),NEAR);return g;
 }
 // far away a dozen large cards do
@@ -490,7 +492,7 @@ export function stars(scene,night){
 }
 
 /* ---------- houses ---------- */
-export {houses,tiled,hipGeo,hipRoof} from './house.js?v=23';
+export {houses,housing,tiled,hipGeo,hipRoof} from './house.js?v=23';
 
 /* ---------- small things ---------- */
 // a line of little flags that flutter in the wind
