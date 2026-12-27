@@ -52,7 +52,7 @@ void main(){vec3 d=normalize(uM*vec3((v*2.-1.)*uF,1.));vec3 a=air(d),c=a;float s
     vec3 k=mix(uC[6],uC[5],smoothstep(.05,.8,up*.45+cav*.5+(n-.42)*.42));k=mix(k,uC[4]*.93,lit*(.42+.58*uP));k*=.68+.3*uP;
     float sc=max(dot(normalize(d.xz),sd),0.);k+=uC[3]*lit*(pow(sc,18.)*.2+.03)*(.3+.7*uP);
     // its soft shadow with a faint ring of colours around it
-    vec2 e=(p.xz-uGl.xz-vec2(0.,66.))*vec2(1.,.55);float r=length(e);k*=1.-.22*smoothstep(8.,1.5,r)*smoothstep(3500.,300.,t);float rb=r-13.;k+=(vec3(1.,.55,.3)*exp(-pow(rb-2.4,2.)*.16)+vec3(.35,.8,.5)*exp(-rb*rb*.2)+vec3(.3,.4,1.)*exp(-pow(rb+2.4,2.)*.2))*.035;
+    vec2 e=(p.xz-uGl.xz-vec2(0.,66.))*vec2(1.,.55);float r=length(e);k*=1.-.16*smoothstep(8.,1.5,r)*smoothstep(3500.,300.,t);float rb=r-13.;k+=(vec3(1.,.55,.3)*exp(-pow(rb-2.4,2.)*.16)+vec3(.35,.8,.5)*exp(-rb*rb*.2)+vec3(.3,.4,1.)*exp(-pow(rb+2.4,2.)*.2))*.035;
     float fg=1.-exp(-t/2700.);vec3 hz=air(normalize(vec3(d.x,.008,d.z)));c=mix(k,hz,fg*fg*.35+fg*.65);far=log2(1.+t/20.)/9.;
     c=mix(c,a,smoothstep(-.006,-.002,d.y));}
   o=vec4(c,far);}`,
@@ -61,12 +61,12 @@ COPY=HEAD+`in vec2 v;out vec4 o;uniform sampler2D S;uniform float uSat;void main
 MV=HEAD+`layout(location=0) in vec3 p;layout(location=1) in vec3 n;layout(location=2) in vec4 c;uniform mat4 uW,uV;uniform vec3 uCam;out vec3 vn,vp;out vec4 vc;out float vd;out vec3 vl;void main(){vec4 w=uW*vec4(p,1.);vl=p;vp=w.xyz;vn=mat3(uW)*n;vc=c;vd=distance(w.xyz,uCam);gl_Position=uV*w;}`,
 MF=HEAD+COL+`in vec3 vn,vp;in vec4 vc;in float vd;in vec3 vl;out vec4 o;uniform sampler2D N,S;uniform vec2 uRes;uniform vec3 uCam;uniform float uKind,uGlow;void main(){
   vec3 n=normalize(vn),d=normalize(vp-uCam);if(uKind>1.5&&dot(n,d)>0.)n=-n;vec3 L=normalize(vec3(.72,.42,.35)),alb=vc.rgb;float em=0.;
-  if(uKind<.5){vec2 u=vl.xz*.0085+vl.y*vec2(.0031,-.0024);float q0=texture(N,u).b,q=texture(N,u*3.1).g*.5+q0*.5;n=normalize(n+vec3(q0-texture(N,u+vec2(.012,0.)).b,0.,q0-texture(N,u+vec2(0.,.012)).b)*1.5);float sn=smoothstep(.4,.6,n.y*.8+q*.34-.06+(vl.y-120.)*.0004);alb=mix(uC[7]*(.35+q*.8),mix(uC[4],vec3(1.),.45),sn);}
+  if(uKind<.5){vec2 u=vl.xz*.0105+vl.y*vec2(.0021,-.0017);float qa=texture(N,u).b,qb=texture(N,u*2.7+.2).b,q=texture(N,u*4.3).g*.45+qa*.3+qb*.25;n=normalize(n+vec3(qa+qb-texture(N,u+vec2(.012,0.)).b-texture(N,u*2.7+vec2(.225,.2)).b,0.,qa+qb-texture(N,u+vec2(0.,.012)).b-texture(N,u*2.7+vec2(.2,.225)).b)*1.1);float sn=smoothstep(.44,.56,n.y*.86+q*.42-.13+(vl.y-120.)*.0005);alb=mix(uC[7]*(.3+q*.85),mix(uC[4],vec3(1.),.5),sn);}
   float li=max(dot(n,L),0.),b=max(dot(n,normalize(vec3(uSun.x,.15,uSun.z))),0.);
   vec3 c=alb*(mix(uC[5],uC[1],.4)*.95+uC[0]*.35)*(.75+.25*uP)+alb*uC[3]*li*(.28+.72*uP)*.95+uC[3]*pow(1.-abs(dot(n,d)),3.)*(.12+b*.5)*uP*(uKind>1.5?.35:.5);
   if(uKind>1.5){c=alb*(.5+.34*uP)*(mix(uC[4],vec3(1.),.4)*.62+uC[3]*(li*.75+.12))+alb*uC[3]*vc.a*.42*(.4+.6*uP);c+=uC[3]*uGlow*.35;}
   float fg=1.-exp(-vd/(uKind<.5?2100.:2600.));float sd=max(dot(d,uSun),0.);vec3 hz=mix(uC[2],uC[1],smoothstep(0.,.21,max(d.y,0.)))*(.72+.28*uP)+uC[3]*(pow(sd,4.)*.1+pow(sd,16.)*.17)*(.35+.65*uP);c=mix(c,hz,fg);
-  float a=1.;if(uKind<1.5){float f=20.*(exp2(texture(S,gl_FragCoord.xy/uRes).a*9.)-1.),w=22.+vd*.085;a=smoothstep(-w*.35,w,f-vd);a*=smoothstep(4.,60.,vp.y)*smoothstep(5200.,4300.,vd);}
+  float a=1.;if(uKind<1.5){vec2 e=1.3/vec2(textureSize(S,0)),u=gl_FragCoord.xy/uRes;float f=(texture(S,u+e).a+texture(S,u-e).a+texture(S,u+vec2(e.x,-e.y)).a+texture(S,u+vec2(-e.x,e.y)).a)*.25;f=20.*(exp2(f*9.)-1.);float w=30.+vd*.1;a=smoothstep(-w*.25,w,f-vd);a*=smoothstep(4.,60.,vp.y)*smoothstep(5200.,4300.,vd);}
   o=vec4(c,1.)*a;}`,
 // lights: lanterns, rings, sparks, birds
 SV=HEAD+`layout(location=0) in vec4 p;layout(location=1) in vec4 c;layout(location=2) in vec2 k;uniform mat4 uV;uniform mat3 uM;uniform vec3 uCam;out vec2 q;out vec4 vc;out vec2 vk;out float vd;void main(){q=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;vec3 r=k.x>.5&&k.x<1.5?vec3(q,0.):uM*vec3(q,0.);vec3 w=p.xyz+r*p.w;vd=distance(w,uCam);vc=c;vk=k;gl_Position=uV*vec4(w,1.);}`,
@@ -80,9 +80,10 @@ SF=HEAD+`in vec2 q;in vec4 vc;in vec2 vk;in float vd;out vec4 o;uniform sampler2
   else { // a bird: two bent wings
     float x=abs(q.x),y=q.y-vk.y*(x*1.1-x*x*.55)*.9+.1,w=(.13*(1.-x)+.012)*step(x,.97);float b=smoothstep(w+.05,w,abs(y))+smoothstep(.13,.07,length(vec2(q.x*1.,y*1.2)));o=vec4(vc.rgb,1.)*min(b,1.)*vc.a*a;}}`,
 // the place that waits behind the clouds, the mist one flies through, and its opening
-HOLE=HEAD+COL+`in vec2 v;out vec4 o;uniform sampler2D N;uniform float uA,uT,uH;uniform vec2 uAt;float n(vec2 p){return texture(N,p).r*.6+texture(N,p*2.7+.3).a*.4;}void main(){vec2 q=(v-uAt)*vec2(uA,1.)*vec2(.8,1.18);float r=length(q),w=n(vec2(atan(q.x,q.y)*.1592+.5,r*.5-uT*.02))*.5+n(q*.42+vec2(uT*.006,0.))*.5;float e=uH-(w-.32)*(.2+uH*.42),x=e-r;o=vec4(uC[4]*(smoothstep(-.13,.0,x)*smoothstep(.11,.0,x))*.55*step(.001,uH),1.-smoothstep(-.035,.05,x)*step(.001,uH));}`,
-MIST=HEAD+`in vec2 v;out vec4 o;uniform sampler2D N;uniform vec3 uA,uB;uniform vec2 uAt;uniform float uAs,uT,uK,uClear;void main(){vec2 q=(v-uAt)*vec2(uAs,1.);float r=length(q)+.02,z=.16/r;vec2 d=q/r;
-  float a=texture(N,d*.21+vec2(z*.5+uT*.55)).r*.55+texture(N,q*.55+uT*.05).g*.45,b=texture(N,q*(1.1-uClear*.35)+.4).g*.62+texture(N,d*.3+z+uT*.5).a*.38;
+HOLE=HEAD+COL+`in vec2 v;out vec4 o;uniform sampler2D N;uniform float uA,uT,uH,uRim;uniform vec2 uAt;void main(){vec2 q=(v-uAt)*vec2(uA,1.)*vec2(.8,1.18);float r=length(q),w=texture(N,q*.36+vec2(uT*.004,.1)).r*.5+texture(N,q*.8+vec2(.3,uT*.006)).r*.3+texture(N,q*1.9-uT*.004).a*.2,x=uH*1.12-w*(.1+uH*.4)-r+.01,on=smoothstep(.0,.05,uH);
+  float h=smoothstep(-.05,.09,x)*on;if(uRim<.5)o=vec4(0.,0.,0.,1.-h);else{float a=smoothstep(-.2,.0,x)*smoothstep(.16,.02,x)*on*.8;o=vec4(mix(uC[5],uC[4],smoothstep(.1,.75,w+x*1.2))*(.7+.3*uP),1.)*a;}}`,
+MIST=HEAD+`in vec2 v;out vec4 o;uniform sampler2D N;uniform vec3 uA,uB;uniform vec2 uAt;uniform float uAs,uT,uK,uClear;void main(){vec2 q=(v-uAt)*vec2(uAs,1.);float r=length(q)+.02,z=-.13*log(r);vec2 d=q/r;
+  float a=texture(N,d*.21+vec2(z*.5+uT*.55)).r*.55+texture(N,q*.55+uT*.05).g*.45,b=mix(texture(N,q*(1.1-uClear*.35)+.4).g*.62+texture(N,d*.3+z+uT*.5).a*.38,texture(N,q*(.62-uClear*.2)+.4).g*.66+texture(N,q*(1.5-uClear*.5)+.2).r*.34,step(.0001,uClear));
   float m=smoothstep(1.05-uK*1.35,1.5-uK*1.5+.02,a+r*.12);vec3 c=mix(uB,uA,clamp(.35+b*.8-r*.25,0.,1.));float t=1.-smoothstep(uClear*1.75-.5,uClear*1.75-.02,b+r*.18+.02);o=vec4(c,1.)*m*(uClear>0.?1.-t:1.);}`;
 // ---------- shapes ----------
 const VN=new Float32Array(4096).map(rnd),vn=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),u=x-i,v=y-j,a=u*u*(3-2*u),b=v*v*(3-2*v),q=(m,n)=>VN[((n&63)<<6)|(m&63)];return mix(mix(q(i,j),q(i+1,j),a),mix(q(i,j+1),q(i+1,j+1),a),b);};
@@ -146,7 +147,7 @@ root.BGSky=function(canvas,post){
     const M=new Float32Array([...X2,...Y2,...F]),C=[cam.x,cam.y,cz],e=-.018+.132*ss(0,1,p),az=as<.9?.13:.24,q=1/Math.hypot(az,e,1),sun=[az*q,e*q,q];
     const d3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],nr=1,fr=7000,VP=mul(new Float32Array([1/(tn*as),0,0,0,0,1/tn,0,0,0,0,(fr+nr)/(fr-nr),1,0,0,-2*fr*nr/(fr-nr),0]),new Float32Array([X2[0],Y2[0],F[0],0,X2[1],Y2[1],F[1],0,X2[2],Y2[2],F[2],0,-d3(X2,C),-d3(Y2,C),-d3(F,C),1]));
     const pc=new Float32Array(pal.flat()),use=P=>{gl.useProgram(P);gl.uniform3fv(U(P,'uC'),pc);gl.uniform3fv(U(P,'uSun'),sun);gl.uniform1f(U(P,'uP'),ss(0,1,p));gl.uniform3fv(U(P,'uCam'),C);gl.uniform1f(U(P,'uT'),t);gl.uniform1i(U(P,'N'),0);gl.uniform1i(U(P,P===G.scene?'R':'S'),1);gl.uniform2f(U(P,'uRes'),canvas.width,canvas.height);gl.uniformMatrix4fv(U(P,'uV'),false,VP);gl.uniformMatrix3fv(U(P,'uM'),false,M);},full=()=>{gl.bindVertexArray(empty);gl.drawArrays(gl.TRIANGLES,0,3);};
-    const mist=()=>{const m=dive?ss(.18,.98,(t-dive)/1.15):0,c=clear?cl((t-clear)/(trip?1.3:1.7),0,1):0;if(m<=0||c>=1)return;gl.disable(gl.DEPTH_TEST);use(G.mist);const A=pal[4],D=pal[3];gl.uniform3f(U(G.mist,'uA'),mix(A[0],1,.55),mix(A[1],1,.55),mix(A[2],1,.5));gl.uniform3f(U(G.mist,'uB'),mix(D[0],A[0],.4),mix(D[1],A[1],.4),mix(D[2],A[2],.4));gl.uniform2f(U(G.mist,'uAt'),.5,.44);gl.uniform1f(U(G.mist,'uAs'),as);gl.uniform1f(U(G.mist,'uK'),clear?1:m);gl.uniform1f(U(G.mist,'uClear'),c);full();};
+    const mist=()=>{const m=dive?ss(.18,.98,(t-dive)/1.15):0,c=clear?1-Math.pow(1-cl((t-clear)/(trip?1.3:1.7),0,1),1.5):0;if(m<=0||c>=1)return;gl.disable(gl.DEPTH_TEST);use(G.mist);const A=pal[4],D=pal[3];gl.uniform3f(U(G.mist,'uA'),mix(A[0],1,.55),mix(A[1],1,.55),mix(A[2],1,.5));gl.uniform3f(U(G.mist,'uB'),mix(D[0],A[0],.4),mix(D[1],A[1],.4),mix(D[2],A[2],.4));gl.uniform2f(U(G.mist,'uAt'),.5,.44);gl.uniform1f(U(G.mist,'uAs'),as);gl.uniform1f(U(G.mist,'uK'),clear?1:m);gl.uniform1f(U(G.mist,'uClear'),c);full();};
     gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,N);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,R);gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST);
     // the mist clears: only the mist is left of the picture, and the real world shows through it
     if(clear){gl.bindTexture(gl.TEXTURE_2D,S);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);mist();return;}
@@ -155,7 +156,7 @@ root.BGSky=function(canvas,post){
     use(G.copy);full();gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.enable(gl.DEPTH_TEST);
     const put=(m,w,kind)=>{gl.uniformMatrix4fv(U(G.mesh,'uW'),false,w);gl.uniform1f(U(G.mesh,'uKind'),kind);gl.uniform1f(U(G.mesh,'uGlow'),glow);gl.bindVertexArray(m.v);gl.drawElements(gl.TRIANGLES,m.n,gl.UNSIGNED_SHORT,0);if(m.l)gl.drawArrays(gl.LINES,m.l0,m.l);};
     use(G.mesh);for(const k of [...peaks].sort((a,b)=>b.z-a.z))if(k.z>g.z-60)put(PK[k.k],model(k.x,k.y,k.z,k.s,k.a),0);put(BR,model(-118,0,brZ,1,.05),1);
-    const L=trip?mix(.1,.42,ss(0,1,p)):0;if(L){gl.disable(gl.DEPTH_TEST);gl.blendFuncSeparate(gl.ONE,gl.SRC_ALPHA,gl.ZERO,gl.SRC_ALPHA);use(G.hole);gl.uniform1f(U(G.hole,'uA'),as);gl.uniform1f(U(G.hole,'uH'),L*(as<.9?.72:1)*ss(0,1.2,t));gl.uniform2f(U(G.hole,'uAt'),.5,.66);full();gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.enable(gl.DEPTH_TEST);use(G.mesh);}
+    const L=trip?mix(.1,.42,ss(0,1,p)):0;if(L){gl.disable(gl.DEPTH_TEST);gl.blendFunc(gl.ZERO,gl.SRC_ALPHA);use(G.hole);gl.uniform1f(U(G.hole,'uA'),as);gl.uniform1f(U(G.hole,'uH'),L*(as<.9?.72:1)*ss(0,1.2,t));gl.uniform2f(U(G.hole,'uAt'),.5,.66);gl.uniform1f(U(G.hole,'uRim'),0);full();gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.uniform1f(U(G.hole,'uRim'),1);full();gl.enable(gl.DEPTH_TEST);use(G.mesh);}
     // lights, far ones first
     let n=0;const B=[];const add=(x,y,z,s,r,gg,b,a,k,o=0)=>B.push([x,y,z,s,r,gg,b,a,k,o]);
     for(const l of lamps){const d=l.z-cz,a=ss(40,110,d)*ss(1050,800,d)*(.8+.2*Math.sin(t*2.1+l.s));add(l.x+Math.sin(t*.4+l.s)*4,l.y,l.z,d>300?4.2:3.2,1,.66,.32,a,2);}
@@ -171,7 +172,7 @@ root.BGSky=function(canvas,post){
   function loop(now){raf=0;if(!alive)return;const real=Math.min(400,now-(last||now-16));last=now;let dt=real/1000;t+=dt;while(dt>0){const s=Math.min(.034,dt);fly(s);dt-=s;}
     draw();frames++;if(first){first=false;post({t:'first'});}if(frames%10===0)post({t:'n',n:frames,lv,ms:Math.round(slow)});
     // slower than the screen: draw the clouds smaller; fast for long: one step larger again, but only once
-    slow+=(Math.min(real,250)-slow)*.12;if(++cool>14){if(slow>23&&lv<LV.length-1){lv+=slow>60?2:1;lv=Math.min(lv,LV.length-1);cool=0;slow=17;size();}else if(slow<17.6&&lv>0&&cool>260&&ups<1){ups++;lv--;cool=0;size();}}
+    slow+=(Math.min(real,250)-slow)*(real>70?.4:.12);if(++cool>(real>70?3:14)&&frames>2){if(slow>23&&lv<LV.length-1){lv+=slow>110?3:slow>60?2:1;lv=Math.min(lv,LV.length-1);cool=0;slow=17;size();}else if(slow<17.6&&lv>0&&cool>260&&ups<1){ups++;lv--;cool=0;size();}}
     if(clear&&t-clear>2)return stop();raf=next(loop);}
   function stop(){if(!alive)return;alive=false;const x=gl.getExtension('WEBGL_lose_context');if(x)x.loseContext();post({t:'end'});}
   canvas.addEventListener&&canvas.addEventListener('webglcontextlost',e=>{e.preventDefault&&e.preventDefault();if(alive){alive=false;post({t:'fail',m:'lost'});}});
