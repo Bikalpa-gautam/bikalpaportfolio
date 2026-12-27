@@ -60,7 +60,7 @@ const bank=e=>e>=0?Math.min(2.6,.10*e+.03):Math.max(-5.4,.28*e);
 // points along a river, swinging from side to side
 export const riverLine=(id,x0,x1,step,side)=>{const l=RIV.L.find(q=>q.id===id).P.filter(p=>Math.min(x0,x1)<p[0]&&p[0]<Math.max(x0,x1));if(x1<x0)l.reverse();const o=[],k=Math.max(1,Math.round(step/14));for(let i=0;i<l.length;i+=k){const a=l[Math.max(0,i-1)],b=l[Math.min(l.length-1,i+1)],m=Math.hypot(b[0]-a[0],b[1]-a[1])||1,q=(o.length%2?1:-1)*side*(o.length?1:0);o.push([l[i][0]-(b[1]-a[1])/m*q,l[i][1]+(b[0]-a[0])/m*q]);}return o;};
 export const AMAZON={
-  id:'amazon',name:'Amazon',size:4900,res:520,bound:2300,span:SPAN2,apron:950,own:true,wild:true,hedge:'#3f5a2a',lat:3,windDir:2.2,windBase:1.1,cloud:.55,
+  id:'amazon',name:'Amazon',size:4900,res:520,bound:2300,span:SPAN2,apron:3200,own:true,wild:true,hedge:'#3f5a2a',lat:3,windDir:2.2,windBase:1.1,cloud:.55,
   spawn:[196,-60],yaw:.15,rivers:RIV.L.map(r=>({P:r.P,id:r.id})),trails:PATH.L.map(r=>r.P),fallAt:POOL,
   goto:[['River station',[196,-60]],['Village',[58,732]],['Treetop walk',[-60,-494]],['Waterfall',[664,-650]],['Table mountain',[800,-850]],['Stone city',[-752,-722]],['Floating village',[-2036,575]],['Steamship',[-1384,-1096]]],
   rim(x,z){return rimAt(this,x,z);},river:(x,z)=>RIV.near(x,z),open:(x,z)=>!!pads(x,z)||(PATH.near(x,z)||{e:9}).e<3,
