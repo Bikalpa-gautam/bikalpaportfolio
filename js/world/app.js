@@ -150,12 +150,15 @@ const outfit=()=>({skin:'#c08a62',hair:'#1d1713',shirt:'#d9633b',pants:'#2b3346'
 // all shaders are made side by side while the loading or travel screen still stands, instead of one after the other in the first picture
 let brewing=false;const told=k=>gate.progress?gate.progress(k):0;
 async function brew(step){if(window.__fast)return;brewing=true;try{
-  if(renderer.extensions.has('KHR_parallel_shader_compile')){renderer.debug.checkShaderErrors=/[?&]debug/.test(location.search);const t0=performance.now(),id=step&&setInterval(()=>step(.5*(1-Math.exp((t0-performance.now())/2500))),60);await Promise.race([renderer.compileAsync(scene,camera),new Promise(q=>setTimeout(q,20000))]);clearInterval(id);}
+  if(renderer.extensions.has('KHR_parallel_shader_compile')){renderer.debug.checkShaderErrors=/[?&]debug/.test(location.search);const t0=performance.now(),had=new Set();
+    // a few materials at a time: only writing the shaders down already takes a while. What carries lamps comes last, with everything together
+    for(const o of [...scene.children]){let neu=0,lamp=0;o.traverse(m=>{if(m.isLight)lamp=1;for(const q of m.material?[].concat(m.material):[])if(!had.has(q)){had.add(q);neu=1;}});if(neu&&!lamp&&o.visible){renderer.compile(o,camera,scene);await rest();}}
+    const id=step&&setInterval(()=>step(.5*(1-Math.exp((t0-performance.now())/2500))),60);await Promise.race([renderer.compileAsync(scene,camera),new Promise(q=>setTimeout(q,20000))]);clearInterval(id);}
   await warm(step);}catch(e){console.warn(e);}brewing=false;}
 // Pictures and shapes go to the graphics card one after the other, then the scene is drawn in portions: the first real picture finds everything ready
 async function warm(step){const T=new Set(),hid=[],say=k=>step&&step(.5+.5*k);scene.traverse(o=>{const m=o.material;if(m)for(const q of Array.isArray(m)?m:[m]){for(const k in q){const t=q[k];if(t&&t.isTexture&&!t.isRenderTargetTexture)T.add(t);}if(q.uniforms)for(const k in q.uniforms){const t=q.uniforms[k].value;if(t&&t.isTexture&&!t.isRenderTargetTexture)T.add(t);}}});
-  let n=0;for(const t of T){if(t.image&&(t.image.width||t.image.data||t.image.complete))renderer.initTexture(t);say(.3*++n/T.size);await rest(1);}
-  const C=scene.children.filter(o=>o.visible&&!o.isLight),K=24,fs=fx.scale,su=renderer.shadowMap.autoUpdate;for(const o of C)o.visible=false;fx.scale=.12;renderer.shadowMap.autoUpdate=false;try{for(let i=0;i<C.length;i+=K){const P=C.slice(i,i+K);for(const o of P)o.visible=true;draw();for(const o of P)o.visible=false;say(.3+.7*(i+K)/C.length);await rest(1);}}finally{for(const o of C)o.visible=true;renderer.shadowMap.autoUpdate=su;draw();fx.scale=fs;}void hid;}
+  const t1=performance.now();let n=0;for(const t of T){if(performance.now()-t1>5000)break;if(t.image&&(t.image.width||t.image.data||t.image.complete))renderer.initTexture(t);say(.3*++n/T.size);await rest(n%6===0);}
+  const C=scene.children.filter(o=>o.visible&&!o.isLight),K=Math.max(24,Math.ceil(C.length/22)),fs=fx.scale,su=renderer.shadowMap.autoUpdate;for(const o of C)o.visible=false;fx.scale=.12;renderer.shadowMap.autoUpdate=false;try{for(let i=0;i<C.length&&performance.now()-t1<9000;i+=K){const P=C.slice(i,i+K);for(const o of P)o.visible=true;draw();for(const o of P)o.visible=false;say(.3+.7*(i+K)/C.length);await rest(1);}}finally{for(const o of C)o.visible=true;renderer.shadowMap.autoUpdate=su;draw();fx.scale=fs;}void hid;}
 let building=false;// how many portions a place has: known from the last visit, or roughly
 const PARTS={naya:2400,zurich:4600,alps:1700,pokhara:4200,amazon:2600},partsOf=id=>{try{return +localStorage.getItem('bg-parts-'+id)||0;}catch(e){return 0;}};
 async function load(id,step){
