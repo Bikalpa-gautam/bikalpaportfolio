@@ -1,13 +1,14 @@
 import * as THREE from 'three';
-import {std,rnd,reseed,pick,ss,mix,fbm,ridge,inst,add,rbox,mergeSoft,terrainMesh,waterMesh,meshH,clouds,stars,birds,paint,paint2,shade,WIND,GFX,LAYER,Solids,smoke,C} from './common.js?v=21';
-import {fuse as bake,ranges,crags,draped,mist,bushGeo} from './nature.js?v=21';
-import {ashlar,boards,iron,paint as coat,flags,cascade,foam,sprayMat,rubble,gold} from './landmarks.js?v=21';
-import {leafMaterial,leafTint,loadWild} from './foliage.js?v=21';
-import {plantGeo,curtainGeo,overgrown} from './jungle.js?v=21';
-import {stranger} from './human.js?v=21';
-import {hullGeo} from './common.js?v=21';
-import {Wood} from './wood.js?v=21';
-import {Fauna} from './fauna.js?v=21';
+import {std,rnd,reseed,pick,ss,mix,fbm,ridge,inst,add,rbox,mergeSoft,terrainMesh,waterMesh,meshH,clouds,stars,birds,paint,paint2,shade,WIND,GFX,LAYER,Solids,smoke,C} from './common.js?v=22';
+import {fuse as bake,ranges,crags,draped,mist,bushGeo} from './nature.js?v=22';
+import {ashlar,boards,iron,paint as coat,flags,cascade,foam,sprayMat,rubble,gold} from './landmarks.js?v=22';
+import {leafMaterial,leafTint,loadWild} from './foliage.js?v=22';
+import {plantGeo,curtainGeo,overgrown} from './jungle.js?v=22';
+import {stranger} from './human.js?v=22';
+import {hullGeo} from './common.js?v=22';
+import {Wood} from './wood.js?v=22';
+import {Fauna} from './fauna.js?v=22';
+import {camps,CAMPS,WAYS} from './camps.js?v=22';
 // The rainforest: a wide brown river with side arms and lagoons, a table mountain with a waterfall, a research station,
 // a village on stilts, a walkway in the treetops and a stone city that the forest has taken back.
 
@@ -30,13 +31,14 @@ const RIV=new Lines([
 ],14,64);
 const TR=[[-76,-481],[-99,-465],[-121,-450],[-179,-410],[-201,-395],[-226,-378]];
 // clearings: middle, radius, height
-export const PADS=[{id:'station',x:192,z:-62,r:30,y:3.1},{id:'village',x:58,z:742,r:30,y:2.2},{id:'tree',x:-60,z:-494,r:13,y:4.2},{id:'falls',x:664,z:-650,r:17,y:3.4},{id:'city',x:-820,z:-770,r:98,y:11}];
+export const PADS=[{id:'station',x:192,z:-62,r:30,y:3.1},{id:'village',x:58,z:742,r:30,y:2.2},{id:'tree',x:-60,z:-494,r:13,y:4.2},{id:'falls',x:664,z:-650,r:17,y:3.4},{id:'city',x:-820,z:-770,r:98,y:11},...CAMPS];
 const PATH=new Lines([
   {id:'a',w:1.3,p:[[180,-78],[120,-180],[20,-330],[-50,-478]]},
   {id:'b',w:1.2,p:[[-236,-368],[-400,-470],[-590,-600],[-716,-706],[-770,-738]]},
   {id:'c',w:1.3,p:[[206,-84],[330,-190],[440,-360],[530,-530],[652,-644]]},
   {id:'d',w:1.2,p:[[214,140],[160,300],[120,480],[80,640],[64,722]]},
-  {id:'e',w:1.1,p:[[-160,110],[-300,40],[-430,20],[-470,40]]}
+  {id:'e',w:1.1,p:[[-160,110],[-300,40],[-430,20],[-470,40]]},
+  ...WAYS.map((p,i)=>({id:'w'+i,w:1.15,p}))
 ],10,14);
 const pads=(x,z)=>{for(const p of PADS)if(Math.hypot(x-p.x,z-p.z)<p.r)return p;return null;};
 const CITY=PADS[4],CS=Math.sin(.6),CC=Math.cos(.6),toC=(x,z)=>{const dx=x-CITY.x,dz=z-CITY.z;return [dx*CC-dz*CS,dx*CS+dz*CC];},fromC=(u,v)=>[CITY.x+u*CC+v*CS,CITY.z-u*CS+v*CC];
@@ -69,7 +71,7 @@ export const AMAZON={
     const p=pads(x,z);if(p&&p.id!=='city')paint2(o,'#8f7a50','#6f8040',ss(.42,.6,n),ss(p.r+3,p.r-7,Math.hypot(x-p.x,z-p.z))*.9);if(p&&p.id==='city')paint2(o,'#5d6340','#71725a',n,.75);
     if(h>14&&sl>.55){const k=ss(.6,1.3,sl)*ss(14,40,h),st=.5+.5*Math.sin(h*.21+fbm(x*.03,z*.03)*7);paint2(o,'#8d7a6b','#b89a80',st*.7+.3*n,k);paint2(o,'#4f4a48','#3d3a3b',n,k*ss(.55,.75,fbm(x*.06,h*.012))*.85);}else if(h>170)paint2(o,'#7b7658','#8f8670',n,.55);
     shade(o,.80+.34*fbm(x*.17,z*.17));void gx;void gz;},
-  places:[{id:'station',name:'River station',pos:[192,-62]},{id:'stilts',name:'Village',pos:[58,742]},{id:'treetop',name:'Treetop walk',pos:[-150,-430]},{id:'falls',name:'Waterfall',pos:POOL},{id:'city',name:'Stone city',pos:[CITY.x,CITY.z]},{id:'oxbow',name:'Caiman lagoon',pos:[-650,-120]}],
+  places:[{id:'station',name:'River station',pos:[192,-62]},{id:'stilts',name:'Village',pos:[58,742]},{id:'treetop',name:'Treetop walk',pos:[-150,-430]},{id:'falls',name:'Waterfall',pos:POOL},{id:'city',name:'Stone city',pos:[CITY.x,CITY.z]},{id:'oxbow',name:'Caiman lagoon',pos:[-650,-120]},...CAMPS.filter(c=>c.name).map(c=>({id:c.id,name:c.name,pos:[c.x,c.z]}))],
   thermals:[[320,-420],[-420,-260],[900,-1010],[-300,620],[560,620],[-1000,120],[1100,-320]],
   build(scene,ctx){
     reseed(4711);loadWild(lite_()?2:6).catch(()=>{});const {upd,night,plat}=ctx,map=this,lite=GFX.lite;ctx.cars=[];const S=ctx.solids=new Solids(12);
@@ -90,7 +92,7 @@ export const AMAZON={
     ctx.park=[['boat',188,4,1.5,'#d9633b'],['boat',198,9,1.5,'#f4f2ec'],['jetski',178,1,1.4,'#3fb6a8'],['jetski',173,3,1.4,'#e2b13c'],['heli',214,-74,2.4,'#d7332a'],['boat',98,742,.4,'#3f6a8a'],['boat',690,-628,2.2,'#d9633b'],['boat',-168,136,.3,'#f4f2ec']];
     ctx.zips=[];ctx.radars=[];ctx.buskers=[];ctx.taken=[];ctx.dogs=[];ctx.bells=[];
     birds(scene,upd,ctx.thermals,{per:lite?2:4,flocks:lite?2:4});clouds(scene,upd,this.size,ctx.thermals);stars(scene,night);
-    beams(scene,ctx,this);butterflies(scene,ctx,this);ctx.fauna=new Fauna(scene,ctx,this,W);void plat;void S;
+    camps(scene,ctx,this,{hut,pier,log,hearth});beams(scene,ctx,this);butterflies(scene,ctx,this);ctx.fauna=new Fauna(scene,ctx,this,W);void plat;void S;
   }
 };
 /* ---------- parts ---------- */
@@ -103,7 +105,9 @@ function hut(scene,ctx,map,x,z,ry,w,d,o={}){const g=new THREE.Group(),y=o.y??mes
   for(const a of [-1,0,1])for(const b of [-1,0,1])if(a||b||!o.open)add(g,new THREE.CylinderGeometry(.12,.15,fl+(o.deep||1)+(a&&b?H:0),7),dk,a*(w/2-.2),(fl-(o.deep||1)+(a&&b?H:0))/2,b*(d/2-.2));
   add(g,new THREE.BoxGeometry(w+.3,.14,d+.3),wd,0,fl,0);for(let i=0;i<w/.42;i++)add(g,new THREE.BoxGeometry(.38,.05,d+.36),wd,-w/2+.2+i*.42,fl+.09,0);
   if(!o.open){const wl=boards(o.wall||'#8d6b48');add(g,new THREE.BoxGeometry(w,H,.1),wl,0,fl+H/2,-d/2+.05);for(const s of [-1,1])add(g,new THREE.BoxGeometry(.1,H,d*.62),wl,s*(w/2-.05),fl+H/2,-d*.19);add(g,new THREE.BoxGeometry(w*.34,H,.1),wl,-w*.33,fl+H/2,d*.12);add(g,new THREE.BoxGeometry(w*.34,H,.1),wl,w*.33,fl+H/2,d*.12);add(g,new THREE.BoxGeometry(w,.5,.1),wl,0,fl+H-.25,d*.12);
-    add(g,new THREE.BoxGeometry(1.2,.9,.14),std('#1c2126',{roughness:.3}),-w*.33,fl+1.35,d*.12);add(g,new THREE.BoxGeometry(1.2,.9,.14),std('#1c2126',{roughness:.3}),w*.33,fl+1.35,d*.12);const R=[g.position.x,g.position.z],L=(a,b)=>[x+a*Math.cos(ry)+b*Math.sin(ry),z-a*Math.sin(ry)+b*Math.cos(ry)];void R;ctx.solids.add(...L(0,-d*.19),w/2,d*.31,ry,y+fl-.2,y+fl+H+2);}
+    add(g,new THREE.BoxGeometry(1.2,.9,.14),std('#1c2126',{roughness:.3}),-w*.33,fl+1.35,d*.12);add(g,new THREE.BoxGeometry(1.2,.9,.14),std('#1c2126',{roughness:.3}),w*.33,fl+1.35,d*.12);const R=[g.position.x,g.position.z],L=(a,b)=>[x+a*Math.cos(ry)+b*Math.sin(ry),z-a*Math.sin(ry)+b*Math.cos(ry)];void R;
+    // walls one can walk between: back, sides, and the front beside the doorway
+    const W=(a,b,hw,hd)=>ctx.solids.add(...L(a,b),hw,hd,ry,y+fl-.2,y+fl+H);W(0,-d/2+.05,w/2,.07);for(const s of [-1,1]){W(s*(w/2-.05),-d*.19,.07,d*.31);W(s*w*.33,d*.12,w*.17,.07);}ctx.solids.add(...L(0,0),w/2+.6,d/2+.6,ry,y+fl+H,y+fl+H+.02,{rf:u=>w*.42*Math.max(0,1-Math.abs(u)/(w/2+.9))+.1});}
   // rail
   for(const [a,b,l,r] of [[-w/2,d*.31,d*.38,0],[w/2,d*.31,d*.38,0]])add(g,new THREE.BoxGeometry(.07,.07,l),dk,a,fl+.95,b,r);
   // roof: courses of leaves, each a little over the one below
