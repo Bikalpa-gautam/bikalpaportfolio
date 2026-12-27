@@ -16,7 +16,9 @@ export const wet=(x,z)=>{if(x>-1360||z<120||z>1200)return 999;const L=polyDist(x
 const LOBBY=[[-1601,290],[-1722,322]];
 export function land(x,z,h){const R2=x*x+z*z;if(R2<OLD*OLD)return h;const R=Math.sqrt(R2),far=Math.max(Math.abs(x),Math.abs(z)),w=ss(OLD,OLD+80,R),rh=ss(44,130,Math.abs(z-rz(x)))*(z<-700?ss(18,110,Math.abs(x-toess(z))):1);
   // rolling farmland, and a rim of higher wooded hills at the edge of the world
-  if(z<700){const k=ss(OLD,1500,R)*ss(700,480,z)*rh;h+=k*(fbm(x*.0046+11,z*.0046-3)*46-13+ss(1780,2150,far)*(34+fbm(x*.006+2,z*.006+8)*90));h=mix(h,Math.max(h,4.5),k);}
+  if(z<700){const k=ss(OLD,1500,R)*ss(700,480,z)*rh;h+=k*(fbm(x*.0046+11,z*.0046-3)*46-13+ss(1780,2150,far)*(34+fbm(x*.006+2,z*.006+8)*90));h=mix(h,Math.max(h,4.5),k);
+    // the small river in the north runs in a shallow valley
+    if(z<-920){const q=Math.abs(x-toess(z));if(q<150)h=mix(h,Math.min(h,2.8+Math.max(0,q-15)*.17),w*ss(-920,-990,z)*ss(150,90,q));}}
   let d;
   if(z<-250&&x<-1150){d=box(x,z,HG[0],HG[1],168,125);if(d<150)h=mix(h,HG[2],ss(150,4,d)*w);}
   if(z>-380&&z<250&&x<-1200){d=box(x,z,ZW[0],ZW[1],128,182);if(d<85)h=mix(h,ZW[2],ss(85,4,d)*w);}
@@ -25,7 +27,7 @@ export function land(x,z,h){const R2=x*x+z*z;if(R2<OLD*OLD)return h;const R=Math
     // the peak above the lake, and the ramp of the rack railway cut into it
     const p=Math.hypot(x-PK[0],z-PK[1]);if(p<270){const q=Math.max(0,1-p/270);h=Math.max(h,8+PK[2]*Math.pow(q,1.12)*(.66+.62*ridge(x*.013,z*.013,4)));h=mix(h,PK[2]-.4,ss(34,15,p));}
     if(d<240){h=mix(Math.min(h,2.4+Math.max(0,d-9)*.34),h,ss(26,240,d));if(d<9)h=mix(h,-6,ss(1.5,-13,d));}
-    const T=box(x,z,-1650,232,112,30);if(T<60&&d>1)h=mix(h,2.9,ss(60,3,T)*ss(1,7,d));
+    const T=box(x,z,-1650,232,112,30);if(T<120&&d>1)h=mix(h,2.9,ss(120,3,T)*ss(1,7,d));
     for(const [a,b] of LOBBY){const q=Math.hypot(x-a,z-b);if(q<16&&d>-2)h=mix(h,2.5,ss(16,6,q));}
     const dx=PK[0]-PA[0],dz=PK[1]-PA[1],l2=dx*dx+dz*dz,t=((x-PA[0])*dx+(z-PA[1])*dz)/l2;if(t>-.05&&t<1){const q=Math.abs((x-PA[0])*dz-(z-PA[1])*dx)/Math.sqrt(l2);h=Math.max(h,mix(PA[2],PK[2],Math.max(0,t))-1.2-Math.max(0,q-6)*(.72+.5*fbm(x*.03,z*.03))-Math.max(0,q-90)*.8);if(q<30)h=mix(h,mix(PA[2],PK[2],Math.max(0,t))-.9,ss(30,7,q));}}
   if(x>-1440&&x<-960&&z>560&&z<1040){const u=x-VD[0],v=z-VD[1],r=Math.hypot(u,v*.85);if(r<205){const p=33+fbm(x*.03,z*.03)*5+48*ss(-58,-114,u)+40*ss(-118,-138,u)+96*ss(79,95,u)*(.82+.4*ridge(x*.02,z*.02,3));h=mix(h,p,ss(205,140,r)*w);}}
@@ -56,12 +58,12 @@ export async function farRoads(scene,ctx,map,roads){const r=R2=draped(map),W=5,G
   await A([[-700,380],[-900,410],[-1130,400],[-1330,310],[-1480,232],[-1560,222],[-1700,222],[-1766,222],[-1772,340],[-1756,400],[-1738,452]]);
   await A([[-1766,222],[-1850,130],[-1860,-60],[-1740,-120],[-1572,-160]]);await A([[-1130,400],[-1190,520],[-1235,650],[-1215,760],[-1212,880]],4);
   await A([[-1500,-660],[-1620,-760],[-1700,-810],[-1740,-900],[-1760,-1150],[-1500,-1290],[-1200,-1370],[-950,-1340]],4);
-  await A([[-1420,-40],[-1420,112]],4.4);await A([[-1412,-560],[-1500,-560]],4);
+  await A([[-1420,-40],[-1420,112]],4.4);await A([[-1441,-573],[-1500,-573]],4);
   const old=map.road;r.build(scene);await rest();bridges(scene,ctx,map,r);const add=map.road;map.road=(x,z)=>x*x+z*z<360000?old(x,z):Math.max(old(x,z),add(x,z));for(const c of r.curves)if(c.on)c.yf=c.on;
   roads.curves.push(...r.curves);return C;}
 /* ---------- woods, orchards, parks ---------- */
 export const FARMS=[];
-const shut=(x,z)=>box(x,z,HG[0],HG[1],160,118)<6||box(x,z,ZW[0],ZW[1],130,182)<6||box(x,z,AP[0],AP[1],216,522)<14||wet(x,z)<8||box(x,z,-1650,238,112,36)<4||Math.hypot(x-PK[0],z-PK[1])<34||Math.hypot(x-VD[0],z-VD[1])<118;
+const shut=(x,z)=>box(x,z,HG[0],HG[1],160,118)<6||box(x,z,ZW[0],ZW[1],130,182)<6||box(x,z,AP[0],AP[1],216,522)<14||wet(x,z)<8||box(x,z,-1650,238,112,36)<4||box(x,z,-1420,-160,150,9)<2||Math.hypot(x-PK[0],z-PK[1])<34||Math.hypot(x-VD[0],z-VD[1])<118;
 const track=(x,z)=>x<-1690&&lineDist(x,z,[[PA[0],PA[1]],[PK[0],PK[1]]])<9;
 export async function woods(map){const D=own(60271),out=[],lite=GFX.lite,N=lite?1300:3400,S=map.size*.985,P=['#2f5a3e','#3c6a47','#4c7a55','#2b4f38'],B=['#7da557','#6a9850','#8cb262','#9fb85a','#5f8f45'],put=(x,z,o)=>out.push({x,z,y:meshH(map,x,z)-.1,fixed:1,...o});
   // farms: the house, its orchard in rows, a lime tree by the door
