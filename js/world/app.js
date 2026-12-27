@@ -156,9 +156,10 @@ async function brew(step){if(window.__fast)return;brewing=true;try{
 async function warm(step){const T=new Set(),hid=[],say=k=>step&&step(.5+.5*k);scene.traverse(o=>{const m=o.material;if(m)for(const q of Array.isArray(m)?m:[m]){for(const k in q){const t=q[k];if(t&&t.isTexture&&!t.isRenderTargetTexture)T.add(t);}if(q.uniforms)for(const k in q.uniforms){const t=q.uniforms[k].value;if(t&&t.isTexture&&!t.isRenderTargetTexture)T.add(t);}}});
   let n=0;for(const t of T){if(t.image&&(t.image.width||t.image.data||t.image.complete))renderer.initTexture(t);say(.3*++n/T.size);await rest(1);}
   const C=scene.children.filter(o=>o.visible&&!o.isLight),K=24,fs=fx.scale,su=renderer.shadowMap.autoUpdate;for(const o of C)o.visible=false;fx.scale=.12;renderer.shadowMap.autoUpdate=false;try{for(let i=0;i<C.length;i+=K){const P=C.slice(i,i+K);for(const o of P)o.visible=true;draw();for(const o of P)o.visible=false;say(.3+.7*(i+K)/C.length);await rest(1);}}finally{for(const o of C)o.visible=true;renderer.shadowMap.autoUpdate=su;draw();fx.scale=fs;}void hid;}
-let building=false;const STEPS_={};
+let building=false;// how many portions a place has: known from the last visit, or roughly
+const PARTS={naya:2400,zurich:4600,alps:1700,pokhara:4200,amazon:2600},partsOf=id=>{try{return +localStorage.getItem('bg-parts-'+id)||0;}catch(e){return 0;}};
 async function load(id,step){
-  building=true;start(STEPS_[id]||900,step);
+  building=true;start(partsOf(id)||PARTS[id]*(GFX.lite?.8:1),step);
   if(scene){scene.remove(player.group,fleet.beam,fleet.beam.target);dispose(scene);map&&map.depthTex&&map.depthTex.dispose();folk.stop();}
   lampsOff();map=MAPS[id];scene=new THREE.Scene();scene.fog=fog;scene.add(sky,rays,hemi,sun,sun.target,player.group,player.light);
   calm(5);ctx={cut:[],upd:[],night:[],col:[],plat:[],cars:[],rides:[],herds:[],honk:v=>{const d=Math.hypot(v.x-player.pos.x,v.z-player.pos.z);if(d<60)sfx.honk('car',.6*(1-d/60));},thermals:map.thermals.map(([x,z])=>({x,z,y:map.height(x,z)}))};
@@ -170,7 +171,7 @@ async function load(id,step){
   {const cold=map.cold||id==='zurich'&&winter();player.wear(id==='pokhara'?'topi':cold?'beanie':'hair');player.scarf.visible=cold;}player.group.visible=true;
   await bits(drawMinimap());buildGoto();lightAt(hour);nearName='';syncDash();
   document.body.dataset.place=id;camera.position.copy(player.pos).add(new THREE.Vector3(0,160,40));intro=1;
-  const n=end();if(/[?&]debug/.test(location.search))console.info(id,n,'portions');building=false;net.flush();
+  const n=end();try{localStorage.setItem('bg-parts-'+id,n);}catch(e){}if(/[?&]debug/.test(location.search))console.info(id,n,'portions');building=false;net.flush();
 }
 const cGlow=new THREE.Color(.175,.142,.150),cSun=new THREE.Color();
 const G1=new THREE.Color(.70,.745,.785),G2=new THREE.Color(.86,.88,.895),SR=h=>{const c=new THREE.Color(h);return c.convertLinearToSRGB();},NIGHT=SR('#0c1026');
