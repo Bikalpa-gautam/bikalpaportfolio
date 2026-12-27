@@ -38,7 +38,7 @@ export const NAYA={
   height(x,z){return isles(x,z,this.old(x,z));},
   // the city and what has always been round it; the new islands further out are added by isles()
   old(x,z){
-    let h=-9.5+fbm(x*.006+3,z*.006)*4;const n=(fbm(x*.011+3,z*.011+9)-.5)*.34;
+    let h=-9.5+fbm(x*.006+3,z*.006)*4;if(x<-1300||x>1300||z<-1300||z>1300)return h;const n=(fbm(x*.011+3,z*.011+9)-.5)*.34;
     // the main island, the green north, the cove in the south
     const m=Math.min(ellipse(x,z,-10,-40,258,395,0),ellipse(x,z,20,-480,180,168,0))+n*.5;h=mix(h,LV,ss(1.14,.95,m));
     const bz=ss(-385,-335,z)*ss(330,280,z);if(x>150)h=mix(h,Math.max(-9.5,Math.min(LV,LV-(x-207)*.082)),bz*ss(170,200,x));
