@@ -42,7 +42,7 @@ function land(x,z,r){const n=fbm(x*.0042+11,z*.0042-5),q=ridge(x*.0052+7,z*.0052
 // h: the height of the old valley here (it goes on for a while beyond its edge)
 export function beyond(x,z,h){const r=Math.hypot(x,z),k=ss(OLD,1400,r),m=out(r);if(k<1)h=k>0?mix(h,land(x,z,r),k):h;else h=land(x,z,r);if(m<=0)return h;const h0=h;
   // Mustang: a flat bed of gravel, a terrace on this side, fluted cliffs on the other
-  if(z<-430&&x<-900){const w=ss(-440,-620,z),d=x-kx(z),f=floorM(z);if(d>0){let y=f+(100-f)*ss(84,112,d);if(z<-1000){const c=cliffZ(x);y+=74*ss(c-1,c-13,z)*ss(100,134,d);y+=ss(-1300,-1500,z)*30*ss(112,300,d);}h=mix(h,mix(y,h,ss(312,470,d)),w);}
+  if(z<-430&&x<-900){const w=ss(-440,-620,z),d=x-kx(z),f=floorM(z);if(d>0){let y=f+(100-f)*ss(84,112,d);if(z<-1000){const c=cliffZ(x);y+=74*ss(c-1,c-13,z)*ss(100,134,d);y+=ss(-1300,-1500,z)*30*ss(112,300,d);}h=mix(h,mix(y,h,ss(316,575,d)),w);}
     else{const e=-d+14*Math.sin(z*.055)*Math.sin(z*.021+1)+10*ridge(z*.045,x*.01);h=mix(h,mix(f+92*Math.pow(ss(92,128,e),.8)+22*ss(150,330,e),h,ss(260,520,-d)),w);}}
   // plain of the Terai
   if(z>1300&&x>-900&&x<720){const t=ss(1335,1450,z)*ss(-860,-690,x)*ss(700,520,x);if(t>0)h=mix(h,2.9+fbm(x*.018,z*.018)*1.7,t);}
@@ -316,7 +316,7 @@ export async function terai(scene,ctx,map){const [X,Z]=VIL,K=new Kit(scene,ctx,X
   // high grass that moves with the wind
   const T=[],N=l?2600:8200;for(let k=0;k<N*4&&T.length<N;k++){const x=-430+R()*900,z=1385+R()*520;if(fbm(x*.02+3,z*.02)<.4||Math.hypot(x-VIL[0],(z-VIL[1])*1.2)<74||mustard(x,z)||Math.hypot(x-112,z-1584)<7||!ctx.roads.clear(x,z,1.5,1))continue;const y=gy(x,z);if(y<1.1||y>7)continue;const s=1.7+R()*1.5;T.push({x,y:y-.1,z,s:s*.72,sy:s*2.1,ry:R()*6,c:leafTint(['#c9bd62','#d6c46c','#b0b85c','#dccb80','#a3b257'][R()*5|0],1.5)});}
   await rest();const gr=new THREE.Group();scene.add(gr);gr.userData.lod=[40,1620,760];const tm=leafMaterial(.3);for(let a=0;a<3;a++)for(let b=0;b<2;b++){const q=T.filter(o=>Math.min(2,Math.floor((o.x+430)/300))===a&&(o.z>1645?1:0)===b);if(!q.length)continue;const m=inst(tuftGeo(),tm,q,false);gr.add(m);await rest();}
-  const M=[];for(let k=0;k<(l?900:2600);k++){const x=-330+R()*660,z=1455+R()*106;if(mustard(x,z)!==1)continue;M.push({x,y:gy(x,z)-.12,z,s:.85,sy:1.9+R()*.6,ry:R()*6,c:leafTint(R()<.7?'#f0cf2e':'#b9c840',1.6)});}{const m=inst(tuftGeo(),tm,M,false);gr.add(m);}
+  const M=[];for(let k=0;k<(l?900:2600);k++){const x=-330+R()*660,z=1455+R()*106;if(mustard(x,z)!==1)continue;M.push({x,y:gy(x,z)-.12,z,s:.85,sy:1.9+R()*.6,ry:R()*6,c:R()<.72?new THREE.Color(1.5,1.08,.1):new THREE.Color(.9,1.05,.25)});}{const m=inst(tuftGeo(),tm,M,false);gr.add(m);}
   ctx.upd.push((t,dt,pl,env,cam)=>{if(cam)gr.visible=Math.min(Math.hypot(cam.position.x-40,cam.position.z-1620),pl?Math.hypot(pl.pos.x-40,pl.pos.z-1620):1e9)<760;});await K.build();}
 
 /* =====================================================================
