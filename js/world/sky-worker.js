@@ -138,7 +138,7 @@ root.BGSky=function(canvas,post){
     glow*=Math.exp(-dt*1.9);for(let i=sparks.length-1;i>=0;i--){const s=sparks[i];s.a-=dt/s.t;if(s.a<=0){sparks.splice(i,1);continue;}s.x+=s.vx*dt;s.y+=s.vy*dt;s.z+=s.vz*dt;s.vx*=.985;s.vy=s.vy*.985-3.5*dt;}
     for(const l of lamps){l.y+=l.v*dt;if(l.z<g.z-20||l.y>235){l.z=l.y>235?g.z+100+rnd()*800:g.z+700+rnd()*300;l.y=50+rnd()*70;l.x=g.x+(rnd()-.5)*(l.z-g.z<300?340:700);}}
     flock.z+=(sp-5)*dt;flock.x+=6*dt;flock.y+=Math.sin(t*.3)*dt;if(flock.z<g.z+50||flock.x>g.x+260){flock.z=g.z+420;flock.x=g.x-240;flock.y=128+rnd()*24;}
-    for(const q of peaks)if(q.z<g.z-150)putPeak(q,g.z+3900+rnd()*300);if(brZ+900<g.z)brZ=g.z+2200;
+    for(const q of peaks)if(q.z<g.z-150)putPeak(q,g.z+5000+rnd()*300);if(brZ+900<g.z)brZ=g.z+5100;
   }
   const mul=(a,b)=>{const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o;};
   const model=(x,y,z,s,ry,rx=0,rz=0)=>{const a=Math.cos(ry),b=Math.sin(ry),c=Math.cos(rx),d=Math.sin(rx),e=Math.cos(rz),f=Math.sin(rz);return new Float32Array([s*(a*e+b*d*f),s*c*f,s*(-b*e+a*d*f),0,s*(-a*f+b*d*e),s*c*e,s*(b*f+a*d*e),0,s*b*c,-s*d,s*a*c,0,x,y,z,1]);};
