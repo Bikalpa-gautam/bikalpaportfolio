@@ -10,7 +10,7 @@ import {hullGeo} from './common.js?v=23';
 import {Wood} from './wood.js?v=23';
 import {Fauna} from './fauna.js?v=23';
 import {camps,CAMPS,WAYS} from './camps.js?v=23';
-import {SPAN2,PADS2,WAYS2,PLACES2,shapeFar,isle,farFree,paintFar,TINT2,rimAt,farlands} from './amazon2.js?v=23';
+import {SPAN2,PADS2,WAYS2,PLACES2,shapeFar,isle,farFree,paintFar,TINT2,rimAt,bare,farlands} from './amazon2.js?v=23';
 // The rainforest: a wide brown river with side arms and lagoons, a table mountain with a waterfall, a research station,
 // a village on stilts, a walkway in the treetops and a stone city that the forest has taken back.
 
@@ -63,7 +63,7 @@ export const AMAZON={
   id:'amazon',name:'Amazon',size:4900,res:520,bound:2300,span:SPAN2,apron:3200,own:true,wild:true,hedge:'#3f5a2a',lat:3,windDir:2.2,windBase:1.1,cloud:.55,
   spawn:[196,-60],yaw:.15,rivers:RIV.L.map(r=>({P:r.P,id:r.id})),trails:PATH.L.map(r=>r.P),fallAt:POOL,
   goto:[['River station',[196,-60]],['Village',[58,732]],['Treetop walk',[-60,-494]],['Waterfall',[664,-650]],['Table mountain',[800,-850]],['Stone city',[-752,-722]],['Floating village',[-2036,575]],['Steamship',[-1384,-1096]]],
-  rim(x,z){return rimAt(this,x,z);},river:(x,z)=>RIV.near(x,z),open:(x,z)=>!!pads(x,z)||(PATH.near(x,z)||{e:9}).e<3,
+  rim(x,z){return rimAt(this,x,z);},bare,river:(x,z)=>RIV.near(x,z),open:(x,z)=>!!pads(x,z)||(PATH.near(x,z)||{e:9}).e<3,
   water(x,z){return this.height(x,z)<-.1;},
   current(x,z,o){const r=RIV.near(x,z);if(r&&r.e<0){const v=RIV.L[r.k].v*ss(0,-8,r.e);o[0]=r.tx*v;o[1]=r.tz*v;}else o[0]=o[1]=0;},
   height(x,z){let h=3+(fbm(x*.0042,z*.0042)-.4)*11+(fbm(x*.021+5,z*.021)-.5)*3.6;h+=24*ss(.52,.78,fbm(x*.0021+9,z*.0021+4));h=Math.max(h,.9+h*.12);
