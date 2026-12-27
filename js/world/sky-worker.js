@@ -116,7 +116,7 @@ root.BGSky=function(canvas,post){
   const empty=gl.createVertexArray(),PK=[0,1,2].map(k=>mesh(peak(k))),BR=mesh(bridge()),GL=mesh(glider());
   const MAXS=240,SD=new Float32Array(MAXS*10),sv=gl.createVertexArray(),sb=gl.createBuffer();gl.bindVertexArray(sv);gl.bindBuffer(gl.ARRAY_BUFFER,sb);gl.bufferData(gl.ARRAY_BUFFER,SD.byteLength,gl.DYNAMIC_DRAW);[4,4,2].reduce((o,n,i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,40,o);gl.vertexAttribDivisor(i,1);return o+n*4;},0);gl.bindVertexArray(null);
   // state of the flight
-  let W=2,H=2,dpr=1,lv=0,alive=true,frames=0,raf=0,last=0,t=0,slow=16,cool=0,ups=0,pal=PAL.naya.map(lin),trip=false,p=0,pt=0,dive=0,clear=0,first=true,glow=0;
+  let W=2,H=2,dpr=1,lv=0,alive=true,frames=0,raf=0,last=0,t=0,slow=16,cool=0,ups=0,pal=PAL.naya.map(lin),trip=false,p=0,pt=0,dive=0,clear=0,first=true,white=false,glow=0;
   const LV=[[.75,2],[.6,1.5],[.5,1.25],[.42,1],[.34,1],[.26,.8],[.2,.66]],g={x:0,y:112,z:0,vx:0,vy:0,roll:0,sw:0},cam={x:0,y:117,roll:0,pitch:0},inp={x:0,y:0,at:-9};
   const rings=[],sparks=[],lamps=[],birds=[],peaks=[];let ringZ=150,ringX=0,brZ=420;
   for(let i=0;i<46;i++)lamps.push({x:(rnd()-.5)*620,y:60+rnd()*150,z:60+rnd()*900,s:rnd()*6.28,v:1.6+rnd()*2.6});
@@ -124,13 +124,13 @@ root.BGSky=function(canvas,post){
   const putPeak=(q,z)=>{const s=rnd()<.5?-1:1;q.k=rnd()*3|0;q.s=.62+rnd()*.95;q.x=g.x+s*(250*q.s*.75+70+rnd()*rnd()*1100);q.z=z;q.y=-75-rnd()*45;q.a=rnd()*6.28;};
   for(let i=0;i<9;i++){peaks.push({});putPeak(peaks[i],620+i*430);}Object.assign(peaks[0],{k:0,s:1.1,x:430,z:1150,y:-60,a:.6});Object.assign(peaks[1],{k:2,s:1.45,x:-560,z:2100,y:-70,a:2.2});Object.assign(peaks[2],{k:1,s:.8,x:215,z:820,y:-95,a:4});
   const lvl=()=>LV[Math.min(lv,LV.length-1)];
-  function size(){const [s,c]=lvl(),k=Math.min(dpr,c);canvas.width=Math.max(2,Math.round(W*k));canvas.height=Math.max(2,Math.round(H*k));S.w=Math.max(2,Math.round(W*s*(W<H?1.15:1)));S.h=Math.max(2,Math.round(H*s*(W<H?1.15:1)));gl.bindTexture(gl.TEXTURE_2D,S);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,S.w,S.h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,S,0);gl.bindFramebuffer(gl.FRAMEBUFFER,null);}
+  function size(){let [s,c]=lvl();s*=W<H?1.15:1;s*=Math.min(1,Math.sqrt(48e4/(W*H*s*s)));const k=Math.min(dpr,c,Math.sqrt(24e5/(W*H)));canvas.width=Math.max(2,Math.round(W*k));canvas.height=Math.max(2,Math.round(H*k));S.w=Math.max(2,Math.round(W*s));S.h=Math.max(2,Math.round(H*s));gl.bindTexture(gl.TEXTURE_2D,S);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,S.w,S.h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,S,0);gl.bindFramebuffer(gl.FRAMEBUFFER,null);}
   function fly(dt){
     p+=(pt-p)*(1-Math.exp(-dt*1.6));const w=t-inp.at<3.5&&!dive,dv=dive?Math.min(1,(t-dive)/1.15):0,sp=(trip?46:33)*(1+dv*dv*3.2);
     // steered by hand, or by itself towards the next ring
     let n=rings.find(r=>r.z>g.z+4&&!r.hit),sx=0,sy=0;if(w){sx=inp.x;sy=inp.y;}else if(!dive){const eta=n?Math.max(.8,(n.z-g.z)/sp):1;sx=n?cl((n.x-g.x)/eta/22,-.8,.8):0;sx+=Math.sin(t*.5)*.07;sy=n?cl((n.y+3.2-g.y)/eta/9,-.7,.7):Math.sin(t*.4)*.3;}
     g.vx+=(sx*24-g.vx)*(1-Math.exp(-dt*1.9));g.vy+=(sy*10-g.vy)*(1-Math.exp(-dt*1.7));g.x+=g.vx*dt;g.y=dive?g.y-dv*62*dt:cl(g.y+g.vy*dt,102,133);g.z+=sp*dt;g.roll+=(-g.vx*.031-g.roll)*(1-Math.exp(-dt*3));g.sw=Math.sin(t*1.3)*.025-g.vx*.004;
-    const f=1-Math.exp(-dt*2.2);cam.x+=(g.x*1-cam.x)*f;cam.y+=(g.y+4.6-cam.y)*(1-Math.exp(-dt*(dive?6:1.8)));cam.roll+=(g.roll*.16-cam.roll)*f;cam.pitch=(.052+Math.sin(t*.21)*.006)*(1-dv)-dv*.3;
+    const f=1-Math.exp(-dt*(W<H?4.2:2.4));cam.x+=(g.x*1-cam.x)*f;cam.y+=(g.y+4.6-cam.y)*(1-Math.exp(-dt*(dive?6:1.8)));cam.roll+=(g.roll*.16-cam.roll)*f;cam.pitch=(.052+Math.sin(t*.21)*.006)*(1-dv)-dv*.3;
     while(ringZ<g.z+620){ringZ+=trip?150:118;ringX=cl(ringX+(rnd()-.5)*62,g.x-60,g.x+60);rings.push({x:ringX,y:106+rnd()*17,z:ringZ,hit:0});}
     while(rings.length&&rings[0].z<g.z-60)rings.shift();
     for(const r of rings)if(!r.hit&&!r.past&&r.z<g.z){r.past=1;if(Math.hypot(r.x-g.x,r.y+3.2-g.y)<8.5){r.hit=t;glow=1;post({t:'ring'});for(let i=0;i<34;i++){const a=rnd()*6.28,q=5+rnd()*13;sparks.push({x:r.x+Math.cos(a)*6.5,y:r.y+Math.sin(a)*6.5,z:r.z+4,vx:Math.cos(a)*q,vy:Math.sin(a)*q+3,vz:sp*(.86+rnd()*.5),t:.7+rnd()*.9,a:1});}}}
@@ -147,7 +147,7 @@ root.BGSky=function(canvas,post){
     const M=new Float32Array([...X2,...Y2,...F]),C=[cam.x,cam.y,cz],e=-.018+.132*ss(0,1,p),az=as<.9?.13:.24,q=1/Math.hypot(az,e,1),sun=[az*q,e*q,q];
     const d3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],nr=1,fr=7000,VP=mul(new Float32Array([1/(tn*as),0,0,0,0,1/tn,0,0,0,0,(fr+nr)/(fr-nr),1,0,0,-2*fr*nr/(fr-nr),0]),new Float32Array([X2[0],Y2[0],F[0],0,X2[1],Y2[1],F[1],0,X2[2],Y2[2],F[2],0,-d3(X2,C),-d3(Y2,C),-d3(F,C),1]));
     const pc=new Float32Array(pal.flat()),use=P=>{gl.useProgram(P);gl.uniform3fv(U(P,'uC'),pc);gl.uniform3fv(U(P,'uSun'),sun);gl.uniform1f(U(P,'uP'),ss(0,1,p));gl.uniform3fv(U(P,'uCam'),C);gl.uniform1f(U(P,'uT'),t);gl.uniform1i(U(P,'N'),0);gl.uniform1i(U(P,P===G.scene?'R':'S'),1);gl.uniform2f(U(P,'uRes'),canvas.width,canvas.height);gl.uniformMatrix4fv(U(P,'uV'),false,VP);gl.uniformMatrix3fv(U(P,'uM'),false,M);},full=()=>{gl.bindVertexArray(empty);gl.drawArrays(gl.TRIANGLES,0,3);};
-    const mist=()=>{const m=dive?ss(.18,.98,(t-dive)/1.15):0,c=clear?1-Math.pow(1-cl((t-clear)/(trip?1.3:1.7),0,1),1.5):0;if(m<=0||c>=1)return;gl.disable(gl.DEPTH_TEST);use(G.mist);const A=pal[4],D=pal[3];gl.uniform3f(U(G.mist,'uA'),mix(A[0],1,.55),mix(A[1],1,.55),mix(A[2],1,.5));gl.uniform3f(U(G.mist,'uB'),mix(D[0],A[0],.4),mix(D[1],A[1],.4),mix(D[2],A[2],.4));gl.uniform2f(U(G.mist,'uAt'),.5,.44);gl.uniform1f(U(G.mist,'uAs'),as);gl.uniform1f(U(G.mist,'uK'),clear?1:m);gl.uniform1f(U(G.mist,'uClear'),c);full();};
+    const mist=()=>{const m=dive?ss(.18,.98,(t-dive)/1.15):0,c=clear>0?1-Math.pow(1-cl((t-clear)/(trip?1.3:1.7),0,1),1.5):0;if(m<=0||c>=1)return;gl.disable(gl.DEPTH_TEST);use(G.mist);const A=pal[4],D=pal[3];gl.uniform3f(U(G.mist,'uA'),mix(A[0],1,.55),mix(A[1],1,.55),mix(A[2],1,.5));gl.uniform3f(U(G.mist,'uB'),mix(D[0],A[0],.4),mix(D[1],A[1],.4),mix(D[2],A[2],.4));gl.uniform2f(U(G.mist,'uAt'),.5,.44);gl.uniform1f(U(G.mist,'uAs'),as);gl.uniform1f(U(G.mist,'uK'),clear?1:m);gl.uniform1f(U(G.mist,'uClear'),c);full();};
     gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,N);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,R);gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST);
     // the mist clears: only the mist is left of the picture, and the real world shows through it
     if(clear){gl.bindTexture(gl.TEXTURE_2D,S);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);mist();return;}
@@ -160,7 +160,7 @@ root.BGSky=function(canvas,post){
     // lights, far ones first
     let n=0;const B=[];const add=(x,y,z,s,r,gg,b,a,k,o=0)=>B.push([x,y,z,s,r,gg,b,a,k,o]);
     for(const l of lamps){const d=l.z-cz,a=ss(40,110,d)*ss(1050,800,d)*(.8+.2*Math.sin(t*2.1+l.s));add(l.x+Math.sin(t*.4+l.s)*4,l.y,l.z,d>300?4.2:3.2,1,.66,.32,a,2);}
-    for(const r of rings){const d=r.z-g.z,h=r.hit?t-r.hit:0,a=r.hit?Math.max(0,1-h*1.5):ss(-14,0,d)*ss(600,380,d);if(a>0)add(r.x,r.y,r.hit?r.z+h*30:r.z,(r.hit?9.5+h*16:9.5),1,.76,.46,a*(r.hit?1.5:1),1,r.hit?Math.max(0,.9-h*2):0);}
+    for(const r of rings){const d=r.z-g.z,h=r.hit?t-r.hit:0,a=r.hit?Math.max(0,1-h*1.7):ss(-14,0,d)*ss(600,380,d);if(a>0)add(r.x,r.y,r.hit?r.z+h*30:r.z,(r.hit?9.5+h*16:9.5),1,.76,.46,a,1,r.hit?Math.max(0,.6-h*1.5):0);}
     for(const b of birds)add(flock.x+b.x,flock.y+b.y,flock.z+b.z,2.5,pal[6][0]*.7,pal[6][1]*.7,pal[6][2]*.8,.85*ss(420,330,flock.z-g.z),3,Math.sin(t*5.5+b.p)*.8*(Math.sin(t*.5+b.p*.3)>-.2?1:.25)+.35);
     if(brZ-200<g.z+1500)for(let i=0;i<16;i++)for(const s of [-1,1]){const z=brZ-150+i*60;if(z>cz+8)add(-118+s*6.4+(z-brZ)*.05,113.5,z,2.6,1,.78,.45,.8*ss(1500,900,z-cz),0);}
     for(const s of sparks)add(s.x,s.y,s.z,.75,1,.8,.48,s.a*1.3,0);B.sort((a,b)=>b[2]-a[2]);
@@ -169,15 +169,15 @@ root.BGSky=function(canvas,post){
     mist();
   }
   const next=root.requestAnimationFrame?f=>root.requestAnimationFrame(f):f=>setTimeout(()=>f(performance.now()),16);
-  function loop(now){raf=0;if(!alive)return;const real=Math.min(400,now-(last||now-16));last=now;let dt=real/1000;t+=dt;while(dt>0){const s=Math.min(.034,dt);fly(s);dt-=s;}
-    draw();frames++;if(first){first=false;post({t:'first'});}if(frames%10===0)post({t:'n',n:frames,lv,ms:Math.round(slow)});
+  function loop(now){raf=0;if(!alive)return;const real=Math.min(1500,now-(last||now-16));last=now;let dt=real/1000;t+=dt;if(clear===-1)clear=t;while(dt>0){const s=Math.min(.034,dt);fly(s);dt-=s;}
+    draw();frames++;if(dive&&!white&&t-dive>1.12){white=true;post({t:'white'});}if(first){first=false;post({t:'first'});}if(frames%10===0)post({t:'n',n:frames,lv,ms:Math.round(slow)});
     // slower than the screen: draw the clouds smaller; fast for long: one step larger again, but only once
     slow+=(Math.min(real,250)-slow)*(real>70?.4:.12);if(++cool>(real>70?3:14)&&frames>2){if(slow>23&&lv<LV.length-1){lv+=slow>110?3:slow>60?2:1;lv=Math.min(lv,LV.length-1);cool=0;slow=17;size();}else if(slow<17.6&&lv>0&&cool>260&&ups<1){ups++;lv--;cool=0;size();}}
-    if(clear&&t-clear>2)return stop();raf=next(loop);}
+    if(clear>0&&t-clear>2)return stop();raf=next(loop);}
   function stop(){if(!alive)return;alive=false;const x=gl.getExtension('WEBGL_lose_context');if(x)x.loseContext();post({t:'end'});}
   canvas.addEventListener&&canvas.addEventListener('webglcontextlost',e=>{e.preventDefault&&e.preventDefault();if(alive){alive=false;post({t:'fail',m:'lost'});}});
   return {msg(m){switch(m.t){case 'go':W=m.w;H=m.h;dpr=m.dpr;pal=(PAL[m.pal]||PAL.naya).map(lin);trip=!!m.trip;lv=m.lv||0;if(trip){pt=0;brZ=1e5;}size();loop(performance.now());break;
-    case 'size':W=m.w;H=m.h;dpr=m.dpr;size();break;case 'in':inp.x=m.x;inp.y=m.y;inp.at=t;break;case 'p':pt=Math.max(pt,m.k);break;case 'set':p=pt=m.k;for(let i=0;i<(m.s||0)*30;i++){t+=1/30;fly(1/30);}break;case 'dive':if(!dive){dive=t||.001;pt=1;}break;case 'clear':if(!clear){dive=dive||t-9;clear=t;}break;case 'stop':stop();}}};
+    case 'size':W=m.w;H=m.h;dpr=m.dpr;size();break;case 'in':inp.x=m.x;inp.y=m.y;inp.at=t;break;case 'p':pt=Math.max(pt,m.k);break;case 'set':p=pt=m.k;if(clear===-1)clear=t;for(let i=0;i<(m.s||0)*30;i++){t+=1/30;fly(1/30);}break;case 'dive':if(!dive){dive=t||.001;pt=1;}break;case 'clear':if(!clear){dive=dive||t-9;clear=-1;}break;case 'stop':stop();}}};
 };
 if(typeof document==='undefined'){let s=null;root.onmessage=e=>{const m=e.data;if(m.t==='go'){try{s=root.BGSky(m.canvas,x=>root.postMessage(x));}catch(x){root.postMessage({t:'fail',m:String(x)});return;}if(!s){root.postMessage({t:'fail',m:'no webgl'});return;}}s&&s.msg(m);};}
 })(self);

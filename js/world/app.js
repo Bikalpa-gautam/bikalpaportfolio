@@ -339,10 +339,10 @@ let going=false;
 function travel(id,after){
   if(building||brewing||going)return;going=true;if(match.on)match.leave(true);leave();{const e=$('#travel-pic'),m=new Image(),u=`assets/ui/${id}.webp?v=23`;e.classList.remove('in');m.onload=()=>{e.style.backgroundImage=`url(${u})`;e.classList.add('in');};m.src=u;}
   const t=$('#travel'),from=map.id,O=window.BGOpen,S=O&&O.sky&&!O.none&&O.sky(t,$('#travel-map'),{pal:id,trip:1,lv:O.lv});$('#travel-from').textContent=map.name;$('#travel-to').textContent=MAPS[id].name;$('#travel-km').textContent=Math.round(hav([...LL[map.id]].reverse(),[...LL[id]].reverse())).toLocaleString('en').replace(',',' ')+' km';
-  const plain=()=>{t.classList.remove('sea');routeMap(from,id,1500);};t.classList.remove('thin');t.classList.toggle('sea',!!S);t.classList.add('on');if(S)S.fail=()=>{O.none=1;plain();};else plain();const live=()=>S&&S.alive,say=k=>live()&&S.p(k);
+  const bar=$('#travel i b'),plain=()=>{t.classList.remove('sea');bar.style.transform='';routeMap(from,id,1500);};t.classList.remove('thin');t.classList.toggle('sea',!!S);t.dataset.to=id;bar.style.transform=S?'scaleX(0)':'';t.classList.add('on');if(S)S.fail=()=>{O.none=1;plain();};else plain();const live=()=>S&&S.alive,say=k=>{if(live()){S.p(k);bar.style.transform=`scaleX(${Math.min(1,k*1.04)})`;}};
   setTimeout(async()=>{try{await load(id,k=>say(.04+.72*k));}finally{going=false;}cloud();if(!after&&!still){titleT=0;title(0);if(id==='naya'){hour=SHOTS.naya.h;hourTarget=null;}dive(id==='naya'?17.1:undefined);}else if(id==='naya'&&!after){hour=17.1;hourTarget=null;}after&&after();going=true;
     brew(k=>say(.76+.24*k)).then(()=>{if(!live()){going=false;setTimeout(()=>t.classList.remove('on'),400);return;}
-      S.dive();setTimeout(()=>{S.clear();t.classList.add('thin');t.classList.remove('on');if(swoop)swoop.t=0;going=false;setTimeout(()=>{S.stop();if(t.classList.contains('on'))return;t.style.transition='none';t.classList.remove('thin','sea','flying');void t.offsetWidth;t.style.transition='';},1400);},1150);});},850);
+      S.dive(()=>{S.clear();t.classList.add('thin');t.classList.remove('on');if(swoop)swoop.t=0;going=false;setTimeout(()=>{S.stop();if(t.classList.contains('on'))return;t.style.transition='none';t.classList.remove('thin','sea','flying');void t.offsetWidth;t.style.transition='';},1600);});});},850);
 }
 function fade(fn,stay){const f=$('#fade');f.classList.add('on');setTimeout(async()=>{await fn();setTimeout(()=>f.classList.remove('on'),stay?4000:250);},350);}
 
@@ -599,9 +599,9 @@ if(/[?&]debug/.test(location.search))window.__w={match,bodies,survive,loot,hunt,
 const O=window.BGOpen=window.BGOpen||{};O.app=1;let ready=false,diving=false;const flying=()=>!!(O.gate&&O.gate.alive);
 function press(s){if(started||diving)return;if(O.hold)O.hold(s);O.want=s;if(s!==sfx.on)try{sfx.toggle(s);}catch(e){console.warn(e);}if(ready)enter(s);}
 function enter(s,quick){if(started||diving)return;diving=true;if(!flying()){begin(s,quick);return;}
-  const g=$('#gate');g.classList.add('gone');if(!quick){gate.burst();if(s)sfx.whoosh();}O.gate.dive();frame();setTimeout(()=>{O.gate&&O.gate.clear();g.classList.add('thin');begin(s,quick);},1150);}
+  const g=$('#gate');g.classList.add('gone');if(!quick){gate.burst();if(s)sfx.whoosh();}frame();O.gate.dive(()=>{O.gate&&O.gate.clear();g.classList.add('thin');begin(s,quick);});}
 function begin(sound,quick){
-  if(started)return;started=true;watch();if(quick)gate.stop();else{if(!flying())gate.burst();if(!still)dive(17.1);else{intro=0;hour=17.1;}}document.body.classList.add('started');$('#gate').classList.add(quick?'off':'gone');setTimeout(()=>{if(O.gate)O.gate.stop();$('#gate').remove();},flying()?1900:1700);
+  if(started)return;started=true;watch();if(quick)gate.stop();else{if(!flying())gate.burst();if(!still)dive(17.1);else{intro=0;hour=17.1;}}document.body.classList.add('started');$('#gate').classList.add(quick?'off':'gone');setTimeout(()=>{if(O.gate)O.gate.stop();$('#gate').remove();},flying()?2100:1700);
   if(sound){sfx.toggle(true);if(!quick){sfx.whoosh();sfx.chime(-5);}}if(touch)document.body.classList.add('touch');else if(!quick&&still)cue('walk');
   // sound may only start with a touch or a key: if the browser held it back, the next one lets it go
   {const wake=()=>{if(sfx.on)sfx.toggle(true);};for(const k of ['pointerdown','keydown'])addEventListener(k,wake,{once:true});}setTimeout(pics,2600);

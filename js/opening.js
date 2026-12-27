@@ -6,8 +6,8 @@ O.want=null;
 O.sky=function(host,ref,o){ // o: pal (colours of a place), trip (a journey), lv (how coarse to begin)
   const S={frames:0,lv:0,ms:0,alive:true,by:'',fail:null,ring:null,first:null},wide=()=>({w:host.clientWidth||innerWidth,h:host.clientHeight||innerHeight,dpr:devicePixelRatio||1});let c,w=null,m=null;
   const sheet=()=>{if(c)c.remove();c=S.canvas=D.createElement('canvas');c.className='sky';c.setAttribute('aria-hidden','true');host.insertBefore(c,ref);};
-  const hear=e=>{if(e.t==='n'){S.frames=e.n;S.lv=e.lv;S.ms=e.ms;O.lv=e.lv;}else if(e.t==='first'){S.frames=1;c.classList.add('in');host.classList.add('flying');S.first&&S.first();}else if(e.t==='ring')S.ring&&S.ring();else if(e.t==='fail'){if(S.alive&&S.by==='worker')here(e.m);else lost(e.m);}else if(e.t==='end'){if(w)w.terminate();w=null;}};
-  const go=()=>({t:'go',pal:o.pal,trip:o.trip,lv:o.lv||0,...wide()});
+  const hear=e=>{if(e.t==='n'){S.frames=e.n;S.lv=e.lv;S.ms=e.ms;O.lv=e.lv;}else if(e.t==='first'){S.frames=1;c.classList.add('in');host.classList.add('flying');S.first&&S.first();}else if(e.t==='white'){S.white&&S.white();}else if(e.t==='ring')S.ring&&S.ring();else if(e.t==='fail'){if(S.alive&&S.by==='worker')here(e.m);else lost(e.m);}else if(e.t==='end'){if(w)w.terminate();w=null;}};
+  const go=()=>({t:'go',pal:o.pal,trip:o.trip,lv:o.lv||(matchMedia('(pointer: coarse)').matches?2:0),...wide()});
   const lost=why=>{if(!S.alive)return;console.info('sky:',why);close();host.classList.remove('flying');S.fail&&S.fail();};
   // no drawing in workers here: the same scene on the page itself
   function here(why){if(w)w.terminate();w=null;S.by='page';sheet();const run=()=>{if(!S.alive)return;try{m=window.BGSky(c,hear);}catch(e){why=e;}if(!m)return lost(why||'no webgl');m.msg(go());for(const q of late)m.msg(q);late=[];};
@@ -19,7 +19,9 @@ O.sky=function(host,ref,o){ // o: pal (colours of a place), trip (a journey), lv
   const kd=e=>{const k=e.key&&e.key.toLowerCase();if(K[k]&&!held.has(k)){held.add(k);push();if(!kt)kt=setInterval(()=>held.size&&push(),200);}},ku=e=>{const k=e.key&&e.key.toLowerCase();if(held.delete(k))push();},sz=()=>say({t:'size',...wide()});
   addEventListener('pointermove',pt,{passive:true});addEventListener('pointerdown',pt,{passive:true});addEventListener('keydown',kd);addEventListener('keyup',ku);addEventListener('resize',sz);
   function close(){S.alive=false;clearInterval(kt);removeEventListener('pointermove',pt);removeEventListener('pointerdown',pt);removeEventListener('keydown',kd);removeEventListener('keyup',ku);removeEventListener('resize',sz);const v=w,k=c;if(v){v.postMessage({t:'stop'});setTimeout(()=>v.terminate(),800);}else if(m)m.msg({t:'stop'});w=m=null;if(k)k.remove();}
-  S.p=k=>say({t:'p',k});S.dive=()=>say({t:'dive'});S.clear=()=>say({t:'clear'});S.stop=()=>{if(S.alive)close();};
+  S.p=k=>say({t:'p',k});S.clear=()=>say({t:'clear'});
+  // into the cloud; then() comes when there is nothing but mist (or after a while in any case)
+  S.dive=then=>{let done=0;const go=()=>{if(!done){done=1;then();}};S.white=go;say({t:'dive'});setTimeout(go,S.alive?2800:0);};S.stop=()=>{if(S.alive)close();};
   if(calm){S.alive=false;return null;}
   sheet();try{if(!c.transferControlToOffscreen||!window.Worker||/[?&]page/.test(location.search))throw 0;w=new Worker(SRC);S.by='worker';w.onmessage=e=>hear(e.data);w.onerror=e=>{e.preventDefault&&e.preventDefault();if(S.alive&&S.by==='worker')here('worker');};const f=c.transferControlToOffscreen();w.postMessage({...go(),canvas:f},[f]);}catch(e){here('');}
   return S;

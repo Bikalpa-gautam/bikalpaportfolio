@@ -37,12 +37,12 @@ a{color:inherit}
 /* the sky of the opening (js/opening.js) flies over this evening; without it the picture of the bay stands there and drifts a little */
 .gate-sky{background:linear-gradient(#2a2353,#6b3a72 34%,#b9626a 50%,#e08a62 56%,#a06478 62%,#7d5077)}
 .sky{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .5s}.sky.in{opacity:1}
-[data-first=zurich] .gate-sky{background:linear-gradient(#35568f,#8aa5cd 44%,#f0d8c0 56%,#8ea2c8 64%,#7488b0)}[data-first=alps] .gate-sky{background:linear-gradient(#173a72,#5f97cd 40%,#dcedf6 56%,#a9c6e4 64%,#7fa6d2)}[data-first=pokhara] .gate-sky{background:linear-gradient(#46568f,#c08f98 40%,#ffc98a 56%,#c0857f 64%,#8a6a80)}[data-first=amazon] .gate-sky{background:linear-gradient(#1f4a48,#76a274 40%,#f4dc90 56%,#7fa883 64%,#4c7a62)}
+[data-first=zurich] .gate-sky,#travel.sea[data-to=zurich]{background:linear-gradient(#35568f,#8aa5cd 44%,#f0d8c0 56%,#8ea2c8 64%,#7488b0)}[data-first=alps] .gate-sky,#travel.sea[data-to=alps]{background:linear-gradient(#173a72,#5f97cd 40%,#dcedf6 56%,#a9c6e4 64%,#7fa6d2)}[data-first=pokhara] .gate-sky,#travel.sea[data-to=pokhara]{background:linear-gradient(#46568f,#c08f98 40%,#ffc98a 56%,#c0857f 64%,#8a6a80)}[data-first=amazon] .gate-sky,#travel.sea[data-to=amazon]{background:linear-gradient(#1f4a48,#76a274 40%,#f4dc90 56%,#7fa883 64%,#4c7a62)}
 #gate:is(.still,.broken) .gate-sky{inset:-4%;background:url(../assets/ui/title.webp?v=23) center/cover #7f86a8;animation:drift 26s ease-in-out infinite alternate}
 @media(max-aspect-ratio:9/10){#gate:is(.still,.broken) .gate-sky{background-image:url(../assets/ui/title-tall.webp?v=23)}}
 [data-first=zurich] #gate:is(.still,.broken) .gate-sky{background-image:url(../assets/ui/zurich.webp?v=23)}[data-first=pokhara] #gate:is(.still,.broken) .gate-sky{background-image:url(../assets/ui/pokhara.webp?v=23)}[data-first=alps] #gate:is(.still,.broken) .gate-sky{background-image:url(../assets/ui/alps.webp?v=23)}[data-first=amazon] #gate:is(.still,.broken) .gate-sky{background-image:url(../assets/ui/amazon.webp?v=23)}
 @keyframes drift{from{transform:translate3d(-1.2%,.8%,0)}to{transform:translate3d(1.2%,-.8%,0) scale(1.05)}}
-#gate.still.ready .gate-sky{opacity:0}#gate.thin .gate-sky{display:none}
+#gate.still.ready .gate-sky{opacity:0}.thin .sky.in{opacity:0;transition:opacity 1.5s .35s ease-in}#gate.thin .gate-sky{display:none}
 /* the evening darkens towards the edges, so that the name and the buttons stand out from the picture */
 .gate-shade{pointer-events:none;background:radial-gradient(96% 40% at 50% 30%,rgba(38,24,74,.55) 0%,rgba(38,24,74,.3) 50%,rgba(38,24,74,0) 100%),linear-gradient(rgba(30,20,62,.34),rgba(30,20,62,0) 46%,rgba(30,20,62,0) 72%,rgba(30,20,62,.5))}
 #gate-canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;opacity:0;transition:opacity .8s}
@@ -179,14 +179,15 @@ kbd.wide{min-width:100px}
 #travel-pic{position:absolute;inset:0;background-position:center;background-size:cover;opacity:0;transform:scale(1.12);transition:opacity .7s,transform 5s cubic-bezier(.2,.6,.3,1)}#travel.on #travel-pic.in{opacity:1;transform:none}
 #travel:before{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(rgba(38,24,74,.62),rgba(38,24,74,.22) 48%,rgba(38,24,74,.86))}#travel>canvas{z-index:1}#travel>div,#travel>em{z-index:3}
 /* over the clouds: the place shows through an opening in the sky, which grows on the way there */
-#travel.sea #travel-pic{inset:auto;left:50%;top:34%;width:max(100vh,64vw);height:78vh;margin:-39vh 0 0 calc(max(100vh,64vw)*-.5)}#travel.sea #travel-map{display:none}#travel.sea:before{background:linear-gradient(rgba(38,24,74,0) 58%,rgba(38,24,74,.6))}
-#travel.thin{clip-path:inset(0);transition:none;background:none;pointer-events:none}#travel.thin #travel-pic{display:none}#travel.thin:before,#travel.thin>div,#travel.thin>em{opacity:0}#travel:before{transition:opacity .5s}
-@media(max-aspect-ratio:9/10){#travel.sea #travel-pic{width:150vw;height:62vh;margin:-31vh 0 0 -75vw}}
+#travel.sea #travel-pic{inset:auto;left:50%;top:34%;width:max(100vh,64vw);height:78vh;margin:-39vh 0 0 calc(max(100vh,64vw)*-.5)}#travel.sea #travel-map{display:none}#travel.sea{padding-bottom:5.5vh;gap:4px}#travel.sea:before{background:linear-gradient(rgba(38,24,74,0) 52%,rgba(38,24,74,.3) 70%,rgba(38,24,74,.66))}
+#travel.sea:not(.flying) #travel-pic{opacity:0}#travel.thin{clip-path:inset(0);transition:none;background:none!important;pointer-events:none}#travel.thin #travel-pic{display:none}#travel.thin:before,#travel.thin>div,#travel.thin>em{opacity:0}#travel:before{transition:opacity .5s}
+@media(max-aspect-ratio:9/10){#travel.sea{padding-bottom:12vh}#travel.sea #travel-pic{width:150vw;height:62vh;margin:-31vh 0 0 -75vw}}
 #travel.on{clip-path:inset(0 0 0 0)}
 #travel div{display:flex;align-items:center;gap:22px;font:400 clamp(44px,7.5vw,110px) var(--serif)}
 #travel i{display:block;width:clamp(60px,14vw,220px);height:2px;background:rgba(244,239,230,.3);position:relative;overflow:hidden}
 #travel i b{position:absolute;inset:0;background:var(--hot);transform:scaleX(0);transform-origin:left}
 #travel.on i b{animation:fly 1.5s var(--ease) forwards}
+#travel.sea i b{animation:none;transition:transform .5s linear}
 @keyframes fly{to{transform:scaleX(1)}}
 #travel em{font:italic 400 30px var(--serif);color:#f3dfd2}
 #fade{position:fixed;inset:0;z-index:54;background:linear-gradient(#3a2f74,#8d4577 56%,#d9775c);opacity:0;pointer-events:none;transition:opacity .35s}
