@@ -534,7 +534,12 @@ function hud(dt){
   if(target&&!uiOpen){v3.set(target.x,target.y,target.z).project(camera);if(v3.z<1&&Math.abs(v3.x)<1.05&&Math.abs(v3.y)<1.05){on=true;const x=Math.max(34,Math.min(innerWidth-34,(v3.x*.5+.5)*innerWidth)),y=Math.max(74,(-v3.y*.5+.5)*innerHeight);chip.style.transform=`translate(${x}px,${y}px)`;}}
   const inn=touch&&!!(fleet.cur||fleet.ride)&&!on;chip.classList.toggle('on',on||inn);if(inn)chip.style.transform='';chip.classList.toggle('dock',inn);
 }
+// Whatever would be smaller than a few pixels is not drawn at all. Looked at three times a second, and at once when the view is zoomed
+let thinT=-1,thinF=0;const TS=new THREE.Sphere();
+function thin(){if(Math.abs(simT-thinT)<.35&&Math.abs(camera.fov/thinF-1)<.08)return;thinT=simT;thinF=camera.fov;const px=renderer.domElement.height*fx.scale*.5/Math.tan(camera.fov*Math.PI/360),lim=GFX.ultra?1:GFX.lite?2.4:1.7,p=camera.position;
+  scene.traverseVisible(o=>{if(!o.isMesh||!o.frustumCulled||o.isSkinnedMesh||o.layers.mask>1)return;const s=o.boundingSphere||o.geometry.boundingSphere;if(!s||!(s.radius>0))return;TS.copy(s).applyMatrix4(o.matrixWorld);const d=TS.center.distanceTo(p);o.layers.mask=d>60&&TS.radius/d*px<lim?0:1;});}
 function draw(){
+  if(!brewing)thin();
   sky.position.copy(camera.position);
   const W=wx.W;rayMat.uniforms.uK.value=ss(-3,2,env.el)*(1-ss(6,16,env.el))*.3*(1-W.grey);rays.visible=rayMat.uniforms.uK.value>.005;
   if(rays.visible){rays.position.copy(camera.position).addScaledVector(sunDir,2600);rays.quaternion.copy(camera.quaternion);rays.scale.setScalar(3400);rayMat.uniforms.uCol.value.set('#ffc890');rayMat.uniforms.uT.value=simT;}
