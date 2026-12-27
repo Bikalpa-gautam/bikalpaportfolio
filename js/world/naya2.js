@@ -9,7 +9,7 @@ import {ashlar,lime,concrete,boards,rubble,iron,paint as gloss,pane,arches} from
 const {sin,cos,abs,hypot,atan2,PI,min,max,floor,round,pow}=Math,TAU=PI*2;
 // ground squares: inside ±1300 m they are the ones of the old map; the volcano and the fishing coast get 8–9 m, the open sea 25–30 m
 export const SX=[[-2300,-1860,27.5],[-1860,-1300,8],[-1300,1300,2600/452],[1300,2300,27]],SZ=[[-2300,-1720,29],[-1720,-1300,9],[-1300,1300,2600/452],[1300,2300,27]];
-const VO=[-1430,720],VR=395,RIM=64,LAVA=216,CI=[-1180,-150],FF=[430,-290],LG=[880,980],FI=[230,-1420],PF=[1290,-420],WR=[820,-1160],SA=[-620,-800],SB=[860,60];
+const VO=[-1430,720],VR=395,RIM=64,LAVA=243,CI=[-1180,-150],FF=[430,-290],LG=[880,980],FI=[230,-1420],PF=[1290,-420],WR=[820,-1160],SA=[-620,-800],SB=[860,60];
 /* ---------- the road up the volcano: the same climb all the way, so the turns get tighter towards the top ---------- */
 const cone=r=>{const t=max(0,min(1,(VR-r)/(VR-RIM)));return 2.4+278*pow(t,1.7);},radius=y=>VR-(VR-RIM)*pow(max(0,(y-2.4)/278),1/1.7),A0=-.62,DA=.02;
 const UP=[];{let y=4.4,a=0;while(y<264&&UP.length<2000){const r=radius(y);UP.push([r,y]);a+=DA;y+=.128*r*DA*(1+.0*a);}}
@@ -17,7 +17,7 @@ const TOPA=A0+UP.length*DA,TOP=[VO[0]+cos(TOPA+.1)*71,VO[1]+sin(TOPA+.1)*71,264.
 const upAt=k=>{const r=UP[min(UP.length-1,k)][0],a=A0+k*DA;return [VO[0]+cos(a)*r,VO[1]+sin(a)*r];};
 function volcano(x,z,h){const dx=x-VO[0],dz=z-VO[1],r=hypot(dx,dz);if(r>VR+95)return h;const a=atan2(dz,dx),n=fbm(x*.012+5,z*.012)-.5,rr=r+n*52*ss(130,300,r),t=max(0,min(1,(VR-rr)/(VR-RIM)));
   let y=cone(rr);const f=abs(sin(a*11+n*4+sin(a*5)*.8));y-=(17*pow(1-f,1.4)+(fbm(x*.05,z*.05)-.5)*7)*ss(.1,.42,t)*ss(1,.84,t);if(r<RIM+22)y+=(5*sin(a*3+1)+4*sin(a*7))*ss(RIM+22,RIM,r);
-  if(r<RIM)y=min(y,mix(y,209,ss(RIM,31,r))+(fbm(x*.09,z*.09)-.5)*7*ss(RIM,50,r)*ss(30,42,r));
+  if(r<RIM)y=min(y,mix(y,235,ss(RIM,33,r))+(fbm(x*.09,z*.09)-.5)*6*ss(RIM,54,r)*ss(38,48,r));
   if(rr>VR-8)y=mix(y,h,ss(VR-4,VR+58,rr));
   {let b=1e9,by=0,w=(a-A0)%TAU;if(w<0)w+=TAU;for(;w<UP.length*DA;w+=TAU){const u=UP[floor(w/DA)],d=abs(r-u[0]);if(d<b){b=d;by=u[1];}}const d0=hypot(x-upAt(0)[0],z-upAt(0)[1]);if(d0<b){b=d0;by=UP[0][1];}if(b<27)y=mix(by,y,ss(8,27,b));}
   const dt=hypot(x-TOP[0],z-TOP[1]);if(dt<30)y=mix(TOP[2],y,ss(14,30,dt));
@@ -96,19 +96,19 @@ async function fireMountain({scene,ctx,map,palm,R2}){const {upd,night,plat,col}=
     float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+1.),f.x),f.y);}
     // plates of dark crust that drift and break; the cracks between them glow
     void main(){vec2 p=v*.085+vec2(uT*.018,uT*.011);p+=.5*vec2(n(v*.05+uT*.03),n(v*.05-uT*.024+7.));vec2 g=floor(p),f=fract(p);float a=9.,b=9.;for(int i=-1;i<2;i++)for(int j=-1;j<2;j++){vec2 o=vec2(float(i),float(j)),q=o+.5+.42*sin(vec2(h(g+o),h(g+o+3.7))*6.28+uT*.12)-f;float d=dot(q,q);if(d<a){b=a;a=d;}else if(d<b)b=d;}
-      float e=sqrt(b)-sqrt(a),k=exp(-e*13.),r=length(v)/38.,hot=smoothstep(.62,.8,n(v*.06+vec2(uT*.02,-uT*.05)));k=max(k,hot*.9);k=max(k,smoothstep(.84,1.,r)*.8);float fl=.85+.15*sin(uT*2.3+v.x*.3);
+      float e=sqrt(b)-sqrt(a),k=exp(-e*13.),r=length(v)/42.,hot=smoothstep(.62,.8,n(v*.06+vec2(uT*.02,-uT*.05)));k=max(k,hot*.9);k=max(k,smoothstep(.84,1.,r)*.8);float fl=.85+.15*sin(uT*2.3+v.x*.3);
       vec3 c=mix(vec3(.055,.035,.03)*(1.+n(v*.9)),mix(vec3(1.5,.16,.01),vec3(2.6,1.15,.22),k),smoothstep(.04,.75,k)*fl);c*=mix(1.,1.5,uK);gl_FragColor=vec4(c,1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
     }`});
-  const lake=new THREE.Mesh(new THREE.CircleGeometry(42,lite?28:56).rotateX(-PI/2),lm);lake.position.set(cx,LAVA,cz);scene.add(lake);night.push(k=>{lm.uniforms.uK.value=k;});
+  const lake=new THREE.Mesh(new THREE.CircleGeometry(50,lite?28:56).rotateX(-PI/2),lm);lake.position.set(cx,LAVA,cz);scene.add(lake);night.push(k=>{lm.uniforms.uK.value=k;});
   // light on the crater walls and in the smoke
-  const gp=new THREE.BufferGeometry();gp.setAttribute('position',new THREE.Float32BufferAttribute([0,1,2,3,4,5].flatMap(i=>[cx+cos(i*1.05)*20*(i?1:0),LAVA+(i?26:62),cz+sin(i*1.05)*20*(i?1:0)]),3));const gm=new THREE.PointsMaterial({map:glow(),size:165,color:0xff5a1c,transparent:true,opacity:.06,depthWrite:false,blending:THREE.AdditiveBlending});scene.add(new THREE.Points(gp,gm));night.push(k=>{gm.opacity=.06+.5*k;});
+  const gp=new THREE.BufferGeometry();gp.setAttribute('position',new THREE.Float32BufferAttribute([0,1,2,3,4,5].flatMap(i=>[cx+cos(i*1.05)*20*(i?1:0),LAVA+(i?12:42),cz+sin(i*1.05)*20*(i?1:0)]),3));const gm=new THREE.PointsMaterial({map:glow(),size:165,color:0xff5a1c,transparent:true,opacity:.06,depthWrite:false,blending:THREE.AdditiveBlending});scene.add(new THREE.Points(gp,gm));night.push(k=>{gm.opacity=.06+.5*k;});
   const N=lite?16:34,pos=new Float32Array(N*3),sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(pos,3));const sm=new THREE.PointsMaterial({map:puff(),size:64,color:0xd6d0ca,transparent:true,opacity:.15,depthWrite:false}),so=new THREE.Points(sg,sm);so.frustumCulled=false;scene.add(so);night.push(k=>{sm.color.setRGB(mix(.72,.62,k),mix(.69,.20,k),mix(.67,.10,k));sm.opacity=mix(.15,.2,k);});
   upd.push(t=>{for(let i=0;i<N;i++){const u=(t*.018+i/N)%1,q=u*u;pos[i*3]=cx+sin(i*7.3)*17*(1+u*2.2)+WIND.x*WIND.speed*u*46;pos[i*3+1]=LAVA+22+u*230;pos[i*3+2]=cz+cos(i*5.1)*17*(1+u*2.2)+WIND.z*WIND.speed*u*46;void q;}sg.attributes.position.needsUpdate=true;});
   await rest();
   // the look-out on the rim: a low wall of lava stones towards the crater, a bench, a cairn
-  const g=new THREE.Group(),st=rubble('#5b514b'),wd=boards('#7a5a40'),[tx,tz,ty]=TOP,ia=atan2(cz-tz,cx-tx);for(let i=-4;i<=4;i++){const a=ia+i*.24,x=tx+cos(a)*12.4,z=tz+sin(a)*12.4,y=meshH(map,x,z);add(g,new THREE.BoxGeometry(3.1,1.5,.6),st,x,y+.1,z,-a+PI/2).rotation.z=(i%2)*.02;ctx.solids.add(x,z,1.55,.3,-a+PI/2,y-1,y+.85);}
+  const g=new THREE.Group(),st=rubble('#5b514b'),wd=boards('#7a5a40'),[tx,tz,ty]=TOP,ia=atan2(cz-tz,cx-tx);for(let i=-4;i<=4;i++){const a=ia+i*.24,x=tx+cos(a)*12.4,z=tz+sin(a)*12.4,y=meshH(map,x,z);add(g,new THREE.BoxGeometry(3.1,1.5,.6),st,x,y-.05,z,-a+PI/2).rotation.z=(i%2)*.02;ctx.solids.add(x,z,1.55,.3,-a+PI/2,y-1,y+.7);}
   for(const s of [-1,1]){const a=ia+s*.5,x=tx+cos(a)*8.6,z=tz+sin(a)*8.6,y=meshH(map,x,z);add(g,new THREE.BoxGeometry(2,.09,.5),wd,x,y+.46,z,-a+PI/2);for(const e of [-.7,.7])add(g,new THREE.BoxGeometry(.16,.46,.42),st,x-sin(a)*e,y+.23,z+cos(a)*e,-a+PI/2);}
   for(let k=0;k<5;k++)add(g,new THREE.DodecahedronGeometry(.75-k*.12,0),st,tx-cos(ia+1.2)*11,ty+.4+k*.62,tz-sin(ia+1.2)*11,k);
   // landing stage at the foot of the road, with a little shelter
