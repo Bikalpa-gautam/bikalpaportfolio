@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import {std as std0,meshH,WIND,ss,mix,add,bake,rbox,GFX} from './common.js?v=21';
-import {Trail} from './fx.js?v=21';
-import {buildCar,TRAFFIC,Heap,hull,dome,skin,curve,cut,band,refine,push,turned,walls,plumb,rims,trace,ribbon,poly,soft,block,put,lathe,tube,rod,wheelGeo,bikeWheel,bicycle,rimMat,heapMat,meshes} from './cars.js?v=21';
-import {Eye} from './cam.js?v=21';
+import {std as std0,meshH,WIND,ss,mix,add,bake,rbox,GFX} from './common.js?v=22';
+import {Trail} from './fx.js?v=22';
+import {buildCar,TRAFFIC,Heap,hull,dome,skin,curve,cut,band,refine,push,turned,walls,plumb,rims,trace,ribbon,poly,soft,block,put,lathe,tube,rod,wheelGeo,bikeWheel,bicycle,rimMat,heapMat,meshes} from './cars.js?v=22';
+import {Eye} from './cam.js?v=22';
 // Everything you can get into. Anything on wheels, hooves or skis shares one ground model (grip, slope, air time);
 // boats, the helicopter and the balloon have their own.
 const std=(c,o={})=>std0(c,{dry:true,...o}),paint=c=>std(c,{roughness:.32,metalness:.12}),chrome=()=>std('#cfd3d8',{roughness:.25,metalness:.7}),dark=()=>std('#22262e');
@@ -229,7 +229,7 @@ export class Fleet{
   /* ---------- getting in and out ---------- */
   // what could be used from here: own vehicles, cars in traffic, animals, trams and boats that pass by
   near(p){let best=null,bd=1e9;const t=(d,r,o)=>{if(d<r&&d<bd){bd=d;best=o;}};
-    for(const v of this.list){const d=Math.hypot(v.x-p.x,v.z-p.z);if(Math.abs(v.y-p.y)<4)t(d-.4,v.k.r+2.6,{v,x:v.x,y:v.y+(v.name==='bus'?4.2:v.name==='heli'?4.4:v.k.type==='plane'?3.4:v.name==='balloon'?3.2:2.2),z:v.z,go:()=>this.enter(v,true)});}
+    for(const v of this.list){if(this.h.nofly&&this.h.nofly()&&/heli|plane|balloon/.test(v.name))continue;const d=Math.hypot(v.x-p.x,v.z-p.z);if(Math.abs(v.y-p.y)<4)t(d-.4,v.k.r+2.6,{v,x:v.x,y:v.y+(v.name==='bus'?4.2:v.name==='heli'?4.4:v.k.type==='plane'?3.4:v.name==='balloon'?3.2:2.2),z:v.z,go:()=>this.enter(v,true)});}
     for(const f of this.h.hosts()){const v=f.v,d=Math.hypot(v.x-p.x,v.z-p.z);if(Math.abs(v.y-p.y)<4&&Math.abs(v.sp)<9&&this.free_(f)>=0)t(d-1.4,v.k.r+3.4,{x:v.x,y:v.y+(v.k.car?2.2:v.name==='bus'?4.2:v.name==='heli'?4.4:3),z:v.z,go:()=>this.along(f,true)});}
     for(const c of this.ctx.cars)for(const a of c.list){if(a.off||a.x===undefined)continue;const d=Math.hypot(a.x-p.x,a.z-p.z);if(d<7&&Math.abs(a.y-p.y)<3)t(d,c.k==='bus'?5.6:4.2,{x:a.x,y:a.y+(c.k==='bus'?4:2.2),z:a.z,go:()=>this.borrow(c,a)});}
     for(const h of this.ctx.herds)for(const a of h.list){if(a.off)continue;const d=Math.hypot(a.x-p.x,a.z-p.z);if(d<5&&Math.abs((a.y||0)-p.y)<3)t(d+.6,3.6,{x:a.x,y:a.y+2.5*h.scale,z:a.z,go:()=>this.mount(h,a)});}

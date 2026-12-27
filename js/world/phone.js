@@ -1,12 +1,12 @@
-import {icon} from './icons.js?v=21';
-import {SONGS} from './radio.js?v=21';
-import {progress as S,save} from './play.js?v=21';
-import {JOBS} from './action.js?v=21';
-import {ROUNDS} from './hunt.js?v=21';
-import {SKIN,HAIR,bit,hairType} from './net.js?v=21';
+import {icon} from './icons.js?v=22';
+import {SONGS} from './radio.js?v=22';
+import {progress as S,save} from './play.js?v=22';
+import {JOBS} from './action.js?v=22';
+import {ROUNDS} from './hunt.js?v=22';
+import {SKIN,HAIR,bit,hairType} from './net.js?v=22';
 // The phone: everything that is not steering lives in here.
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const APPS=[['friends','Friends','friends','#5b7fe0'],['music','Music','note','#e85d9a'],['hunt','Hunt','blade','#7d9a3a'],['shop','Shop','bag','#b8432f'],['jobs','Jobs','job','#e2a93c'],['car','Garage','wrench','#d9633b'],['map','Map','pin','#3a9a6a'],['places','Taxi','car','#e0b02c'],['moves','Moves','dance','#9a6bff'],['style','Style','brush','#3fb6a8'],['camera','Camera','shutter','#3b4252'],['sky','Sky','sun','#4f9fd8'],['passport','Passport','stamp','#8a5a3c']];
+const APPS=[['friends','Friends','friends','#5b7fe0'],['music','Music','note','#e85d9a'],['hunt','Hunt','blade','#7d9a3a'],['monsoon','Monsoon','storm','#4a5fc0'],['shop','Shop','bag','#b8432f'],['jobs','Jobs','job','#e2a93c'],['car','Garage','wrench','#d9633b'],['map','Map','pin','#3a9a6a'],['places','Taxi','car','#e0b02c'],['moves','Moves','dance','#9a6bff'],['style','Style','brush','#3fb6a8'],['camera','Camera','shutter','#3b4252'],['sky','Sky','sun','#4f9fd8'],['passport','Passport','stamp','#8a5a3c']];
 const CL=['#d9633b','#e85d9a','#c21f3a','#f2b84b','#ffe14a','#3a9a6a','#3fb6a8','#2ee6ff','#2f6fb3','#5b4a7a','#f7f2e8','#8d8780','#26303f','#1d1d1f'],NEON=['','#ff3fa4','#2ee6ff','#9a6bff','#3dffa2','#ff8a2a','#ffe14a'],RIM=['#c9ced5','#1d1f25','#e2b13c','#d9633b','#e85d9a','#f7f2e8'],MOVES=[['wave','Wave'],['dance','Dance'],['dance2','Groove'],['cheer','Cheer'],['clap','Clap'],['point','Point'],['ground','Sit'],['lean','Lean'],['talk','Talk'],['phone','Phone']];
 const ERR={wrong:'That does not match.',code:'Wrong invite code.',full:'All six homes are taken.',taken:'That name is taken.',name:'2 to 16 letters or numbers.',password:'At least 8 characters.',wait:'Too many tries. Wait a little.',setup:'The server needs its invite code first.',origin:'This page may not use the server.'};
 const dot=(c,on,a)=>`<button class="dot${on?' on':''}" style="--c:${c||'transparent'}" ${a} aria-label="${c||'none'}"></button>`,row=(t,h)=>`<div class="row"><span>${t}</span><div>${h}</div></div>`,flip=(t,on,a)=>`<button class="flip${on?' on':''}" ${a} aria-pressed="${!!on}"><span>${t}</span><i></i></button>`;
@@ -49,7 +49,7 @@ export class Phone{
     if(k==='chat'){if(v('m').trim()){N.send(['c',v('m')]);f.elements.m.value='';}return;}if(k==='note'){if(v('m').trim()&&v('to')!==''){N.send(['w',+v('to'),v('m')]);this.h.toast('Left at the door');f.elements.m.value='';}return;}
     const b=f.querySelector('button.wide');b.disabled=true;try{if(k==='pass'){await N.post('/password',{old:v('old'),pass:v('pass')},true);this.note='Changed.';}else{await N.enter('/'+k,{id:v('id').trim(),pass:v('pass'),...(k==='join'?{code:v('code').trim(),look:this.h.look()}:{})});this.tab='street';document.activeElement&&document.activeElement.blur();}}catch(e){this.note=esc(ERR[e.message]||'No answer from the server.');b.disabled=false;const n=f.querySelector('.note');if(n){n.textContent=ERR[e.message]||'No answer from the server.';return;}}this.draw();}
   click(e){const h=this.h,N=h.net,A=h.action,t=s=>e.target.closest(s);let q;
-    if(q=t('[data-app]')){const k=q.dataset.app;if(k==='map'){this.toggle(false);h.atlas();}else if(k==='camera'){this.toggle(false);h.photo();}else if(k==='passport'){this.toggle(false);h.passport();}else this.go(k);return;}
+    if(q=t('[data-app]')){const k=q.dataset.app;if(k==='map'){this.toggle(false);h.atlas();}else if(k==='monsoon'){this.toggle(false);h.monsoon();}else if(k==='camera'){this.toggle(false);h.photo();}else if(k==='passport'){this.toggle(false);h.passport();}else this.go(k);return;}
     if(q=t('[data-go]')){this.note='';this.sure='';this.go(q.dataset.go);return;}
     if(q=t('[data-song]')){if(!h.sfx.on)h.sfx.toggle(true);A.venue=false;h.sfx.tune(+q.dataset.song);h.sfx.radio.loud(1);h.toast(h.sfx.station);this.draw();return;}if(t('[data-stop]')){A.venue=false;h.sfx.radioOff();this.draw();return;}
     if(q=t('[data-hunt]')){this.toggle(false);h.hunt.start(+q.dataset.hunt);return;}if(t('[data-hunt-stop]')){h.hunt.stop();this.draw();return;}
