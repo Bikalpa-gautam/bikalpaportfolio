@@ -1,7 +1,7 @@
-import {THINGS,GUNS,TIER,pictures} from './guns.js?v=22';
-import {HARD} from './rivals.js?v=22';
-import {PLATE} from './arms.js?v=22';
-import {progress as S_} from './play.js?v=22';
+import {THINGS,GUNS,TIER,pictures} from './guns.js?v=23';
+import {HARD} from './rivals.js?v=23';
+import {PLATE} from './arms.js?v=23';
+import {progress as S_} from './play.js?v=23';
 // What one sees of a match apart from the world: strip compass, the storm's clock, who is left, what one carries, what lies here, hits,
 // the lobby and the end. Also the thumbs' buttons on a phone.
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),$=(e,s)=>e.querySelector(s);

@@ -1,10 +1,10 @@
 import * as THREE from 'three';
-import {meshH,ss,mix,rbox,std,SEASON,GFX} from './common.js?v=22';
-import {boneIn,boneNow,restHand} from './human.js?v=22';
-import {iron,paint as coat,boards} from './landmarks.js?v=22';
-import {progress as S,save} from './play.js?v=22';
-import {GUNS,RAIL,thing} from './guns.js?v=22';
-import {Arms} from './arms.js?v=22';
+import {meshH,ss,mix,rbox,std,SEASON,GFX} from './common.js?v=23';
+import {boneIn,boneNow,restHand} from './human.js?v=23';
+import {iron,paint as coat,boards} from './landmarks.js?v=23';
+import {progress as S,save} from './play.js?v=23';
+import {GUNS,RAIL,thing} from './guns.js?v=23';
+import {Arms} from './arms.js?v=23';
 // Getting through the rainforest: ducking into ferns, climbing trees, keeping animals off with a blade, a bow, a rifle that
 // only makes them sleep, or fire. Nothing here dies; whoever runs out of strength wakes up at the last camp.
 const V=new THREE.Vector3(),W=new THREE.Vector3(),Q3=new THREE.Vector3(),Q=new THREE.Quaternion(),M=()=>new THREE.Matrix4(),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));

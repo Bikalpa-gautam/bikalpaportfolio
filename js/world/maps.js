@@ -1,14 +1,14 @@
 import * as THREE from 'three';
-import {trafficParts,TRAFFIC,COLOURS} from './cars.js?v=22';
-import {COARSE,mergeSoft,rbox,hipRoof,tiled,std,rnd,reseed,pick,ss,mix,hash,fbm,ridge,ellipse,polyDist,lineDist,nearAny,inst,setInst,add,merge,plant,terrainMesh,meshH,gnd,waterMesh,Roads,traffic,trees,clouds,stars,houses,bunting,smoke,birds,sway,hullGeo,SEASON,weathered,ranges,mist,lamps,walkers,paint,paint2,shade,field,WIND} from './common.js?v=22';
-import {lanes,laneList,oldTown} from './town.js?v=22';
-import {quayLevel,quayWalls} from './quay.js?v=22';
-import {LANES,middle,pokhara,pavements} from './lakeside.js?v=22';
-import {bridges} from './bridges.js?v=22';
-import {fuse as bake,herd,boulders,bananas,cards,bushGeo,rockGeo,crags,draped,alpine} from './nature.js?v=22';
-import {ashlar,lime,concrete,boards,brick,rubble,copper,gold,iron,paint as coat,pane,flags,arches,stoneBridge,coach,steamer,dinghy,cascade,foam,sprayMat} from './landmarks.js?v=22';
-import {leafMaterial,leafTint} from './foliage.js?v=22';
-import {LAYER,GFX} from './common.js?v=22';
+import {trafficParts,TRAFFIC,COLOURS} from './cars.js?v=23';
+import {COARSE,mergeSoft,rbox,hipRoof,tiled,std,rnd,reseed,pick,ss,mix,hash,fbm,ridge,ellipse,polyDist,lineDist,nearAny,inst,setInst,add,merge,plant,terrainMesh,meshH,gnd,waterMesh,Roads,traffic,trees,clouds,stars,houses,bunting,smoke,birds,sway,hullGeo,SEASON,weathered,ranges,mist,lamps,walkers,paint,paint2,shade,field,WIND} from './common.js?v=23';
+import {lanes,laneList,oldTown} from './town.js?v=23';
+import {quayLevel,quayWalls} from './quay.js?v=23';
+import {LANES,middle,pokhara,pavements} from './lakeside.js?v=23';
+import {bridges} from './bridges.js?v=23';
+import {fuse as bake,herd,boulders,bananas,cards,bushGeo,rockGeo,crags,draped,alpine} from './nature.js?v=23';
+import {ashlar,lime,concrete,boards,brick,rubble,copper,gold,iron,paint as coat,pane,flags,arches,stoneBridge,coach,steamer,dinghy,cascade,foam,sprayMat} from './landmarks.js?v=23';
+import {leafMaterial,leafTint} from './foliage.js?v=23';
+import {LAYER,GFX} from './common.js?v=23';
 // the big buildings of the town that is being built; walls.js makes them solid
 let MASS=[];const mass=(g,step)=>{if(step)g.userData.step=step;MASS.push(g);return g;};
 

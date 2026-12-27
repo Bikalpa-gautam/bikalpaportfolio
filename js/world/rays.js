@@ -1,4 +1,4 @@
-import {meshH} from './common.js?v=22';
+import {meshH} from './common.js?v=23';
 // What lies between two points: trunks, walls and the ground, worked out along the line instead of step by step. Bullets and eyes use it.
 let stamp=1;
 export class Rays{

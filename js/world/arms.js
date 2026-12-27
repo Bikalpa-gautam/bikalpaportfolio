@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import {GFX,meshH,ss,mix} from './common.js?v=22';
-import {GUNS,AMMO,THINGS,GK,RAIL,thing} from './guns.js?v=22';
-import {Rays} from './rays.js?v=22';
-import {boards} from './landmarks.js?v=22';
+import {GFX,meshH,ss,mix} from './common.js?v=23';
+import {GUNS,AMMO,THINGS,GK,RAIL,thing} from './guns.js?v=23';
+import {Rays} from './rays.js?v=23';
+import {boards} from './landmarks.js?v=23';
 // The hands in a match: two guns, a blade, what is thrown, what heals. Shots are worked out along a line the moment they are fired; what
 // flies is only the light of the tracer. Opponents come from match.foes(), so it is the same for friends and for computer opponents.
 const V=new THREE.Vector3(),W=new THREE.Vector3(),U=new THREE.Vector3(),R=Math.random,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
