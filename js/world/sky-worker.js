@@ -108,12 +108,13 @@ root.BGSky=function(canvas,post){
   const gl=canvas.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:true,depth:true,stencil:false,powerPreference:'high-performance'});if(!gl)return null;
   const prog=(a,b)=>{const p=gl.createProgram();for(const [t,s] of [[gl.VERTEX_SHADER,a],[gl.FRAGMENT_SHADER,b]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);gl.attachShader(p,h);p[t]=h;}gl.linkProgram(p);p.u={};return p;};
   const U=(p,n)=>n in p.u?p.u[n]:(p.u[n]=gl.getUniformLocation(p,n));
-  const G={scene:prog(FULL,SCENE),copy:prog(FULL,COPY),mesh:prog(MV,MF),spr:prog(SV,SF),hole:prog(FULL,HOLE),mist:prog(FULL,MIST)};
-  for(const k in G)if(!gl.getProgramParameter(G[k],gl.LINK_STATUS)&&!gl.isContextLost()){post({t:'fail',m:k+' '+gl.getProgramInfoLog(G[k])+' '+gl.getShaderInfoLog(G[k][gl.FRAGMENT_SHADER])+gl.getShaderInfoLog(G[k][gl.VERTEX_SHADER])});return null;}
+  // the sky first, so that it stands there at once; everything that flies in it is made after the first picture
+  const G={scene:prog(FULL,SCENE),copy:prog(FULL,COPY)},sane=()=>{for(const k in G)if(!gl.getProgramParameter(G[k],gl.LINK_STATUS)&&!gl.isContextLost()){post({t:'fail',m:k+' '+gl.getProgramInfoLog(G[k])+' '+gl.getShaderInfoLog(G[k][gl.FRAGMENT_SHADER])+gl.getShaderInfoLog(G[k][gl.VERTEX_SHADER])});return false;}return true;};if(!sane())return null;
+  const rest=()=>{PK=[0,1,2].map(k=>mesh(peak(k)));BR=mesh(bridge());GL=mesh(glider());Object.assign(G,{mesh:prog(MV,MF),spr:prog(SV,SF),hole:prog(FULL,HOLE),mist:prog(FULL,MIST)});return sane();};
   const tex=(w,h,d,mip)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,d);const w_=d?gl.REPEAT:gl.CLAMP_TO_EDGE;gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,w_);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,w_);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,mip?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);if(mip)gl.generateMipmap(gl.TEXTURE_2D);return t;};
   const N=tex(...noise(),true),R=tex(...skyline(),false),S=tex(4,4,null,false),fb=gl.createFramebuffer();
   const mesh=([P,I,L])=>{const v=gl.createVertexArray();gl.bindVertexArray(v);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(L?P.concat(L):P),gl.STATIC_DRAW);[3,3,4].reduce((o,n,i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,40,o);return o+n*4;},0);const i=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,i);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(I),gl.STATIC_DRAW);return {v,n:I.length,l0:P.length/10,l:L?L.length/10:0};};
-  const empty=gl.createVertexArray(),PK=[0,1,2].map(k=>mesh(peak(k))),BR=mesh(bridge()),GL=mesh(glider());
+  const empty=gl.createVertexArray();let PK,BR,GL;
   const MAXS=240,SD=new Float32Array(MAXS*10),sv=gl.createVertexArray(),sb=gl.createBuffer();gl.bindVertexArray(sv);gl.bindBuffer(gl.ARRAY_BUFFER,sb);gl.bufferData(gl.ARRAY_BUFFER,SD.byteLength,gl.DYNAMIC_DRAW);[4,4,2].reduce((o,n,i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,40,o);gl.vertexAttribDivisor(i,1);return o+n*4;},0);gl.bindVertexArray(null);
   // state of the flight
   let W=2,H=2,dpr=1,lv=0,alive=true,frames=0,raf=0,last=0,t=0,slow=16,cool=0,ups=0,pal=PAL.naya.map(lin),trip=false,p=0,pt=0,dive=0,clear=0,first=true,white=false,glow=0;
@@ -153,7 +154,7 @@ root.BGSky=function(canvas,post){
     if(clear){gl.bindTexture(gl.TEXTURE_2D,S);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);mist();return;}
     gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(0,0,S.w,S.h);use(G.scene);gl.uniform2f(U(G.scene,'uF'),tn*as,tn);gl.uniform1f(U(G.scene,'uPx'),2*tn/S.h);gl.uniform1f(U(G.scene,'uFr'),frames%16);gl.uniform1f(U(G.scene,'uQ'),lv<3?18:lv<5?14:11);gl.uniform3f(U(G.scene,'uGl'),g.x,g.y,g.z);full();
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.bindTexture(gl.TEXTURE_2D,S);
-    use(G.copy);full();gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.enable(gl.DEPTH_TEST);
+    use(G.copy);full();if(!G.mesh)return;gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.enable(gl.DEPTH_TEST);
     const put=(m,w,kind)=>{gl.uniformMatrix4fv(U(G.mesh,'uW'),false,w);gl.uniform1f(U(G.mesh,'uKind'),kind);gl.uniform1f(U(G.mesh,'uGlow'),glow);gl.bindVertexArray(m.v);gl.drawElements(gl.TRIANGLES,m.n,gl.UNSIGNED_SHORT,0);if(m.l)gl.drawArrays(gl.LINES,m.l0,m.l);};
     use(G.mesh);for(const k of [...peaks].sort((a,b)=>b.z-a.z))if(k.z>g.z-60)put(PK[k.k],model(k.x,k.y,k.z,k.s,k.a),0);put(BR,model(-118,0,brZ,1,.05),1);
     const L=trip?mix(.1,.42,ss(0,1,p)):0;if(L){gl.disable(gl.DEPTH_TEST);gl.blendFunc(gl.ZERO,gl.SRC_ALPHA);use(G.hole);gl.uniform1f(U(G.hole,'uA'),as);gl.uniform1f(U(G.hole,'uH'),L*(as<.9?.72:1)*ss(0,1.2,t));gl.uniform2f(U(G.hole,'uAt'),.5,.66);gl.uniform1f(U(G.hole,'uRim'),0);full();gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.uniform1f(U(G.hole,'uRim'),1);full();gl.enable(gl.DEPTH_TEST);use(G.mesh);}
@@ -170,9 +171,9 @@ root.BGSky=function(canvas,post){
   }
   const next=root.requestAnimationFrame?f=>root.requestAnimationFrame(f):f=>setTimeout(()=>f(performance.now()),16);
   function loop(now){raf=0;if(!alive)return;const real=Math.min(1500,now-(last||now-16));last=now;let dt=real/1000;t+=dt;if(clear===-1)clear=t;while(dt>0){const s=Math.min(.034,dt);fly(s);dt-=s;}
-    draw();frames++;if(dive&&!white&&t-dive>1.12){white=true;post({t:'white'});}if(first){first=false;post({t:'first'});}if(frames%10===0)post({t:'n',n:frames,lv,ms:Math.round(slow)});
-    // slower than the screen: draw the clouds smaller; fast for long: one step larger again, but only once
-    slow+=(Math.min(real,250)-slow)*(real>70?.4:.12);if(++cool>(real>70?3:14)&&frames>2){if(slow>23&&lv<LV.length-1){lv+=slow>110?3:slow>60?2:1;lv=Math.min(lv,LV.length-1);cool=0;slow=17;size();}else if(slow<17.6&&lv>0&&cool>260&&ups<1){ups++;lv--;cool=0;size();}}
+    draw();frames++;if(!G.mesh&&!rest()){alive=false;return;}if(dive&&!white&&t-dive>1.12){white=true;post({t:'white'});}if(first){first=false;post({t:'first'});}if(frames%10===0)post({t:'n',n:frames,lv,ms:Math.round(slow)});
+    // slower than the screen: draw the clouds smaller; fast for long: one step larger again, but only twice
+    slow+=(Math.min(real,250)-slow)*(real>70?.4:.12);if(++cool>(real>70?3:14)&&frames>2){if(slow>23&&lv<LV.length-1){lv+=slow>110?3:slow>60?2:1;lv=Math.min(lv,LV.length-1);cool=0;slow=17;size();}else if(slow<17.6&&lv>0&&cool>240&&ups<2){ups++;lv--;cool=0;size();}}
     if(clear>0&&t-clear>2)return stop();raf=next(loop);}
   function stop(){if(!alive)return;alive=false;const x=gl.getExtension('WEBGL_lose_context');if(x)x.loseContext();post({t:'end'});}
   canvas.addEventListener&&canvas.addEventListener('webglcontextlost',e=>{e.preventDefault&&e.preventDefault();if(alive){alive=false;post({t:'fail',m:'lost'});}});

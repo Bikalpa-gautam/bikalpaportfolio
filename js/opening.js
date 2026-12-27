@@ -4,10 +4,10 @@
 const O=window.BGOpen=window.BGOpen||{},D=document,SRC='js/world/sky-worker.js?v=23',calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 O.want=null;
 O.sky=function(host,ref,o){ // o: pal (colours of a place), trip (a journey), lv (how coarse to begin)
-  const S={frames:0,lv:0,ms:0,alive:true,by:'',fail:null,ring:null,first:null},wide=()=>({w:host.clientWidth||innerWidth,h:host.clientHeight||innerHeight,dpr:devicePixelRatio||1});let c,w=null,m=null;
+  const S={frames:0,lv:0,ms:0,alive:true,by:'',fail:null,ring:null,first:null},wide=()=>({w:innerWidth,h:innerHeight,dpr:devicePixelRatio||1});let c,w=null,m=null;
   const sheet=()=>{if(c)c.remove();c=S.canvas=D.createElement('canvas');c.className='sky';c.setAttribute('aria-hidden','true');host.insertBefore(c,ref);};
   const hear=e=>{if(e.t==='n'){S.frames=e.n;S.lv=e.lv;S.ms=e.ms;O.lv=e.lv;}else if(e.t==='first'){S.frames=1;c.classList.add('in');host.classList.add('flying');S.first&&S.first();}else if(e.t==='white'){S.white&&S.white();}else if(e.t==='ring')S.ring&&S.ring();else if(e.t==='fail'){if(S.alive&&S.by==='worker')here(e.m);else lost(e.m);}else if(e.t==='end'){if(w)w.terminate();w=null;}};
-  const go=()=>({t:'go',pal:o.pal,trip:o.trip,lv:o.lv||(matchMedia('(pointer: coarse)').matches?2:0),...wide()});
+  const go=()=>({t:'go',pal:o.pal,trip:o.trip,lv:o.lv||(matchMedia('(pointer: coarse)').matches?2:1),...wide()});
   const lost=why=>{if(!S.alive)return;console.info('sky:',why);close();host.classList.remove('flying');S.fail&&S.fail();};
   // no drawing in workers here: the same scene on the page itself
   function here(why){if(w)w.terminate();w=null;S.by='page';sheet();const run=()=>{if(!S.alive)return;try{m=window.BGSky(c,hear);}catch(e){why=e;}if(!m)return lost(why||'no webgl');m.msg(go());for(const q of late)m.msg(q);late=[];};
@@ -33,7 +33,7 @@ O.progress=k=>{if(k>real){real=Math.min(1,k);since=performance.now();}};
 function creep(){const g=D.getElementById('gate');if(!g){clearInterval(timer);return;}const s=(performance.now()-since)/1000,goal=real>=1?1:Math.min(.985,real+(1-real)*.16*(1-Math.exp(-s/5)));if(goal>shown){shown+=(goal-shown)*(real>=1?.5:.22);if(real>=1&&shown>.995)shown=1;sweep();O.gate&&O.gate.p(shown);}if(shown>=1)clearInterval(timer);}
 // a press before the world is there is kept: its button waits in a ring of light
 O.hold=s=>{O.want=s;const g=D.getElementById('gate');g.classList.add('wait');for(const [i,v] of [['enter-sound',true],['enter-quiet',false]])D.getElementById(i).classList.toggle('sel',v===s);};
-function begin(){const g=D.getElementById('gate');if(!g||!D.getElementById('enter-quiet'))return requestAnimationFrame(begin);
+function begin(){const g=D.getElementById('gate');if(!g||!D.getElementById('enter-quiet'))return setTimeout(begin,8);
   const h=D.documentElement.dataset,s=O.sky(g,g.querySelector('.gate-shade'),{pal:h.first||'naya'});if(s){O.gate=s;s.fail=()=>{g.classList.add('still');O.gate=null;};if(!s.alive)s.fail();}else g.classList.add('still');
   since=performance.now();timer=setInterval(creep,200);
   g.addEventListener('click',e=>{const b=e.target.closest('#enter-sound,#enter-quiet');if(b&&!O.app)O.hold(b.id==='enter-sound');});
