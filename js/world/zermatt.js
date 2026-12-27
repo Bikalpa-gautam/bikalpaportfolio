@@ -5,6 +5,7 @@ import {fuse as bake,ranges,crags,draped,alpine} from './nature.js?v=23';
 import {houses,hipRoof,tiled,gableRoof} from './house.js?v=23';
 import {ashlar,lime,concrete,boards,iron,paint as coat,pane,gold,arches} from './landmarks.js?v=23';
 import {church} from './maps.js?v=23';
+import {bed,glacier,ice} from './zermatt2.js?v=23';
 // A ski area below a peak like a tooth: village, two lifts, six runs and a park with jumps.
 
 /* ---------- the runs: middle line, half width, colour ---------- */
@@ -24,6 +25,7 @@ function wild(x,z){const X=Math.abs(x),up=ss(720,420,z);let h=fall(z+(fbm(x*.004
   h+=170*ss(430,900,X)*ss(900,-300,z)+235*ss(250,760,X)*ss(500,720,z)+ss(770,1500,z)*(300+520*ridge(x*.0042+7,z*.0034+2,4))+ss(820,1500,z)*150*(ridge(x*.013,z*.013)-.4);
   h+=(fbm(x*.0065+2,z*.0065+8)-.5)*74*up*ss(40,260,X+Math.abs(z)*.25)+(ridge(x*.012+4,z*.012-3)-.45)*44*ss(300,520,X)*up+(fbm(x*.03,z*.03)-.5)*7*up;
   h+=95*Math.pow(ridge(x*.0055+1,z*.0055+3),2)*ss(-600,-860,z);return h;}
+bed(wild);
 const flat=(h,x,z,cx,cz,r,y)=>mix(h,y,ss(r+34,r,Math.hypot(x-cx,z-cz)));
 // every run as a row of points four metres apart, always going down
 export const RUNS=DEF.map(d=>{const cv=new THREE.CatmullRomCurve3(d.p.map(([x,z])=>new THREE.Vector3(x,0,z)),false,'centripetal'),L=cv.getLength(),n=Math.ceil(L/4),P=[];for(let i=0;i<=n;i++){const q=cv.getPointAt(i/n);P.push([q.x,q.z,flat(flat(flat(wild(q.x,q.z),q.x,q.z,0,0,52,231),q.x,q.z,-6,-572,34,446),q.x,q.z,60,712,96,42)]);}
@@ -41,13 +43,13 @@ const ALP=[60,712];
 export const ZERMATT={
   id:'alps',name:'Zermatt',size:2500,res:470,bound:1090,own:true,town:true,snowy:true,cold:true,hedge:'#8d8a80',
   runs:RUNS.map(r=>({c:r.c==='#23262c'?'#3a3f4a':r.c,w:r.w,P:r.P})),lifts:LIFTS.map(l=>[l.a,l.b]),spawn:[10,14],yaw:.4,lat:46,windDir:2.4,windBase:2.6,cloud:.3,
-  goto:[['Village',[60,700]],['Middle station',[10,14]],['Top',[-8,-566]],['Snow park',[-205,-500]],['Race run',[-34,34]]],
+  goto:[['Village',[60,700]],['Middle station',[10,14]],['Top',[-8,-566]],['Snow park',[-205,-500]],['Race run',[-34,34]],['Ice cave',[204,-608]]],
   water(){return false;},
-  height(x,z){let h=wild(x,z);h=flat(h,x,z,0,0,52,231);h=flat(h,x,z,-6,-572,34,446);h=mix(h,42,ss(150,96,Math.hypot((x-ALP[0])*.8,z-ALP[1]))*1);const r=run(x,z);if(r)h=mix(h,r.h,ss(24,1,r.e));return h;},
+  height(x,z){let h=wild(x,z);h=flat(h,x,z,0,0,52,231);h=flat(h,x,z,-6,-572,34,446);h=mix(h,42,ss(150,96,Math.hypot((x-ALP[0])*.8,z-ALP[1]))*1);const r=run(x,z);if(r)h=mix(h,r.h,ss(24,1,r.e));return glacier(x,z,h);},
   color(x,z,h,sl,o,gx,gz){const n=fbm(x*.08,z*.08);paint(o,'#8a8f7c');paint(o,'#6f7a66',ss(.45,.6,fbm(x*.015,z*.015))*ss(300,220,h));shade(o,.9+n*.18);
     const r=run(x,z);alpine(o,x,z,h,sl,gx,gz,{steep0:.75,steep1:1.3,rock0:380,rock1:460,snow0:60,snow1:120,snowSteep:1.1,minH:40,granite:'#8f8d89',rockA:'#77726a',rockB:'#97907f',rockC:'#524d47'});
     o[3]=r?ss(5,.5,r.e):0;if(r&&r.e<4)paint2(o,'#f7f8f9','#dfe7f2',n*.6,ss(4,-1,r.e));},
-  places:[{id:'valley',name:'Village',pos:[60,700]},{id:'mid',name:'Middle station',pos:[6,0]},{id:'summit',name:'Top station',pos:[-8,-572]},{id:'jumps',name:'Snow park',pos:[-310,-250]},{id:'gates',name:'Race run',pos:[-160,250]},{id:'fox',name:'Fox trail',pos:[-330,330]},{id:'horn',name:'Matterhorn',pos:[620,-3560],far:true}],
+  places:[{id:'valley',name:'Village',pos:[60,700]},{id:'mid',name:'Middle station',pos:[6,0]},{id:'summit',name:'Top station',pos:[-8,-572]},{id:'ice',name:'Ice cave',pos:[236,-634]},{id:'jumps',name:'Snow park',pos:[-310,-250]},{id:'gates',name:'Race run',pos:[-160,250]},{id:'fox',name:'Fox trail',pos:[-330,330]},{id:'horn',name:'Matterhorn',pos:[620,-3560],far:true}],
   thermals:[[200,-100],[-420,-200],[380,300],[-300,420],[0,-480],[60,560]],
   async build(scene,ctx){
     await rest();reseed(911);const {upd,night,col,plat}=ctx,map=this,lite=GFX.lite;ctx.cars=[];
@@ -74,6 +76,7 @@ export const ZERMATT={
     await rest();ctx.park=[['balloon',150,690,0,'#d9633b'],['heli',-6,-600,2.6,'#d7332a']];
     await rest();ctx.zips=[];ctx.radars=[];ctx.buskers=[];ctx.taken=[];ctx.dogs=[];ctx.bells=[];
     await rest();birds(scene,upd,ctx.thermals,{per:3,flocks:2});clouds(scene,upd,this.size,ctx.thermals);stars(scene,night);
+    await rest();reseed(4478);await ice(scene,ctx,map);
   }
 };
 const seg=(x,z,[ax,az],[bx,bz])=>{const dx=bx-ax,dz=bz-az,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz)));return Math.hypot(x-ax-dx*t,z-az-dz*t);};
