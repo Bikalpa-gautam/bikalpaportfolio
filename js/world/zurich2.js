@@ -28,7 +28,7 @@ export function land(x,z,h){const R2=x*x+z*z;if(R2<OLD*OLD)return h;const R=Math
     const T=box(x,z,-1650,232,112,30);if(T<60&&d>1)h=mix(h,2.9,ss(60,3,T)*ss(1,7,d));
     for(const [a,b] of LOBBY){const q=Math.hypot(x-a,z-b);if(q<16&&d>-2)h=mix(h,2.5,ss(16,6,q));}
     const dx=PK[0]-PA[0],dz=PK[1]-PA[1],l2=dx*dx+dz*dz,t=((x-PA[0])*dx+(z-PA[1])*dz)/l2;if(t>-.05&&t<1){const q=Math.abs((x-PA[0])*dz-(z-PA[1])*dx)/Math.sqrt(l2);h=Math.max(h,mix(PA[2],PK[2],Math.max(0,t))-1.2-Math.max(0,q-6)*(.72+.5*fbm(x*.03,z*.03))-Math.max(0,q-90)*.8);if(q<30)h=mix(h,mix(PA[2],PK[2],Math.max(0,t))-.9,ss(30,7,q));}}
-  if(x>-1440&&x<-960&&z>560&&z<1040){const u=x-VD[0],v=z-VD[1],r=Math.hypot(u,v*.85);if(r<205){const p=33+fbm(x*.03,z*.03)*5+48*ss(-58,-114,u)+36*ss(-122,-152,u)+96*ss(79,95,u)*(.82+.4*ridge(x*.02,z*.02,3));h=mix(h,p,ss(205,140,r)*w);}}
+  if(x>-1440&&x<-960&&z>560&&z<1040){const u=x-VD[0],v=z-VD[1],r=Math.hypot(u,v*.85);if(r<205){const p=33+fbm(x*.03,z*.03)*5+48*ss(-58,-114,u)+40*ss(-118,-138,u)+96*ss(79,95,u)*(.82+.4*ridge(x*.02,z*.02,3));h=mix(h,p,ss(205,140,r)*w);}}
   return h;}
 // the paint on it: lawns, paved ground, meadows round the runway
 export function tint(o,x,z,h,sl){
@@ -50,8 +50,8 @@ export async function farRoads(scene,ctx,map,roads){const r=R2=draped(map),W=5,G
   await A([[-640,-120],[-830,-95],[-1040,-70],[-1245,-42],[-1420,-40],[-1545,-42],[-1572,-160],[-1590,-300],[-1545,-400],[-1500,-455],[-1500,-560],[-1500,-660],[-1470,-745],[-1440,-820],[-1420,-920],[-1270,-1130],[-950,-1340]]);
   await A([[-950,-1340],[-720,-1440],[-500,-1470],[-250,-1500],[80,-1560],[430,-1530],[720,-1420],[1010,-1330]]);
   // over the upper Rhine on a bridge of its own: the river lies higher than the sea there
-  const X=1110,deck=(x,z)=>{const d=Math.abs(z-rz(X)),g=meshH(map,x,z);return Math.abs(x-X)<14&&d<44?Math.max(g,25.5+.9*(1-(d/44)**2)):g;};r.deck={x:X,z:rz(X),f:deck};
-  await A([[1010,-1330],[1060,-1180],[1110,-1010],[1110,-940],[1110,rz(X)],[1110,-770],[1180,-620],[1330,-480],[1412,-330],[1412,-150]],W,{on:deck});
+  const X=1110,D=46,zm=rz(X),ya=meshH(map,X,zm-D),yb=meshH(map,X,zm+D),deck=(x,z)=>{const q=(z-zm)/D;return Math.abs(x-X)<14&&q>-1&&q<1?mix(ya,yb,(q+1)/2):meshH(map,x,z);};r.deck={x:X,z:zm,ya,yb,D};
+  await A([[1010,-1330],[1060,-1180],[1110,-1040],[1110,-985]]);await A([[1110,-985],[1110,-940],[1110,-870],[1110,-825]],W,{on:deck});await A([[1110,-825],[1112,-760],[1180,-620],[1330,-480],[1412,-330],[1412,-150]]);
   await A([[860,-120],[1040,-110],[1230,-150],[1412,-150]]);await A([[1412,-150],[1410,60],[1430,300],[1480,510]]);await A([[680,260],[900,350],[1200,430],[1480,510]]);
   await A([[-700,380],[-900,410],[-1130,400],[-1330,310],[-1480,232],[-1560,222],[-1700,222],[-1766,222],[-1772,340],[-1756,400],[-1738,452]]);
   await A([[-1766,222],[-1850,130],[-1860,-60],[-1740,-120],[-1572,-160]]);await A([[-1130,400],[-1190,520],[-1235,650],[-1215,760],[-1212,880]],4);
