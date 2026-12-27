@@ -1,5 +1,5 @@
-import {icon} from './icons.js?v=23';
-import {progress as S,save} from './play.js?v=23';
+import {icon} from './icons.js?v=24';
+import {progress as S,save} from './play.js?v=24';
 // A round in the rainforest: whoever has brought down the most dangerous animals when the time is up has won.
 // With friends the server keeps the time and the score; alone it runs in the browser and remembers the best result.
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),KN=['jaguar','peccary','caiman','anaconda','bushmaster','coral','boa','spider'];

@@ -1,7 +1,8 @@
-import {lamplit} from './lamp.js?v=23';
+import {whole} from './slice.js?v=24';
+import {lamplit} from './lamp.js?v=24';
 import * as THREE from 'three';
-import {C,GFX,SEASON,SKY,std,inst,rbox,mergeSoft,LAYER} from './common.js?v=23';
-import {SURF,SURF_GLSL} from './surface.js?v=23';
+import {C,GFX,SEASON,SKY,std,inst,rbox,mergeSoft,LAYER} from './common.js?v=24';
+import {SURF,SURF_GLSL} from './surface.js?v=24';
 // The houses of Zürich, Pokhara and the islands. Walls are worked out in the shader from the size of each house: plaster, brick, ashlar or
 // boards, windows set back into the wall with frames, glass, curtains and rooms, surrounds, shutters, arches, bands between the floors.
 // Parts that stand out from the wall throw a shadow along the sun, as the real ones would.
@@ -284,7 +285,8 @@ const gableWall=(ov,t=.05)=>{const s=1-1/ov-t,p=z=>[[-.5,0,z],[.5,0,z],[.5,s,z],
 
 /* ---------- houses ---------- */
 // list items: {x,z,w,d,h,ry,body,roof,type:'hip'|'gable'|'flat'|'chalet',tank,top,trim}
-export function houses(scene,map,list,night,col){const Z=map.id==='zurich',nep=!Z&&(map.id==='pokhara'||list.some(o=>o.type==='flat')),lite=GFX.lite;
+export const houses=(...a)=>whole(housing(...a));
+export function* housing(scene,map,list,night,col){const Z=map.id==='zurich',nep=!Z&&(map.id==='pokhara'||list.some(o=>o.type==='flat')),lite=GFX.lite;
   const bodies=[],gw=[],cw=[],hips=[],gables=[],slabs=[],para=[],tanks=[],plinths=[],balc=[],ridge=[],pipe=[],mans=[],mw=[],caps=[],corb=[],OV=Z?1.16:1.1;
   let own=7;const dice=()=>(own=(own*16807)%2147483647)/2147483647;
   for(const o of list){if(!nep&&!o.win){own=1+Math.floor(Math.abs(o.x*917.3+o.z*431.7)*10)%2147483600;for(let i=0;i<4;i++)dice();dress(o,dice);}o.ov=o.type==='chalet'?1.32:o.type==='mansard'?1.05:o.type==='gable'?OV:1.12;o.rise??=o.type==='chalet'?o.w*.36:o.type==='gable'?o.w*.62*OV/1.1:o.w*.5;if(map.id==='pokhara'&&!o.nw){own=1+Math.floor(Math.abs(o.x*917.3+o.z*431.7)*10)%2147483600;for(let i=0;i<4;i++)dice();dressN(o,dice);}const wn=nep?o.nw?codeN(o):[0,0,0,0]:code(o.win,o);const y=map.height(o.x,o.z),t=o.type||'hip',cs=Math.cos(o.ry),sn=Math.sin(o.ry),[nf,fh]=floors(o.h,o.nf),seed=Math.abs(Math.sin(o.x*3.7+o.z*1.3))*90,kind=nep?0:t==='chalet'?2:Z&&Math.hypot(o.x+5,o.z+50)<150?0:1,S=q=>[kind+nf*10,fh,q,seed],F=[0,Math.floor(o.w/2.5+.35)<2?-o.w*.2:0,.5,3];
@@ -304,12 +306,12 @@ export function houses(scene,map,list,night,col){const Z=map.id==='zurich',nep=!
     if(o.oriel&&o.face!==undefined){const q=o.oriel,h=q.n*fh,out=o.w/2+.36,W2=code({...o.win,g:1,p:9,w:Math.min(q.w-.5,1.15),bars:1,shut:0,jit:0,frame:o.win.frame===6?1:o.win.frame},{...o,blank:0},true);
       bodies.push({...at(out,fh+h/2,q.u),sx:.8,sy:h,sz:q.w,c:q.c,S:[kind+q.n*10,fh,h/2,seed+5],F:[o.face,0,0,0],W:W2});
       hips.push({...at(out-.02,fh+h+.24,q.u),sx:.56,sy:.52,sz:q.w*.6,c:o.roof});corb.push({...at(out-.06,fh-.16,q.u),sx:.8,sy:.4,sz:q.w*.96,c:'#b9ae95'});}
-    col&&col.push([o.x,o.z,Math.max(o.w,o.d)*.62]);}
+    col&&col.push([o.x,o.z,Math.max(o.w,o.d)*.62]);yield;}
   (map.houses??=[]).push(...list);
   const box=()=>new THREE.BoxGeometry(1,1,1),wm=wallMat(nep),walls=(g,l)=>{if(!l.length)return;const a=new Float32Array(l.length*4),f=new Float32Array(l.length*4),w=new Float32Array(l.length*4);l.forEach((q,i)=>{a.set(q.S,i*4);f.set(q.F,i*4);if(q.W)w.set(q.W,i*4);});g.setAttribute('aS',new THREE.InstancedBufferAttribute(a,4));g.setAttribute('aW',new THREE.InstancedBufferAttribute(w,4));l.at=new THREE.InstancedBufferAttribute(f,4);g.setAttribute('aF',l.at);scene.add(inst(g,wm,l));};
-  walls(box(),bodies);walls(gableWall(OV),gw);if(mw.length)walls(mansardWall(1.05),mw);walls(gableWall(1.32),cw);const put=(g,m,l,sh=true)=>{if(l.length)scene.add(inst(g,m,l,sh));},rm=()=>nep?tiled(std('#ffffff',{roughness:.5,metalness:.2,surf:-1}),0,0,true):tiled(std('#ffffff',{grain:.5,bump:.4,span:3.1}));
-  put(hipGeo(),rm(),hips);put(gableRoof(),rm(),gables);if(mans.length)put(mansardRoof(),rm(),mans);if(caps.length)put(box(),std('#ffffff',{span:1.7,grain:.3,bump:.3}),caps);if(corb.length)put(mergeSoft([new THREE.BoxGeometry(1,.4,1).translate(0,.3,0),new THREE.BoxGeometry(.7,.35,.82).translate(-.15,-.05,0),new THREE.BoxGeometry(.35,.3,.6).translate(-.32,-.35,0)]),std('#ffffff',{span:1.7,grain:.4}),corb);
-  put(box(),std('#ffffff',{surf:LAYER.concrete,span:3.1,grain:.9}),slabs);
+  yield;walls(box(),bodies);yield;walls(gableWall(OV),gw);yield;if(mw.length)walls(mansardWall(1.05),mw);walls(gableWall(1.32),cw);const put=(g,m,l,sh=true)=>{if(l.length)scene.add(inst(g,m,l,sh));},rm=()=>nep?tiled(std('#ffffff',{roughness:.5,metalness:.2,surf:-1}),0,0,true):tiled(std('#ffffff',{grain:.5,bump:.4,span:3.1}));
+  yield;put(hipGeo(),rm(),hips);yield;put(gableRoof(),rm(),gables);if(mans.length)put(mansardRoof(),rm(),mans);if(caps.length)put(box(),std('#ffffff',{span:1.7,grain:.3,bump:.3}),caps);if(corb.length)put(mergeSoft([new THREE.BoxGeometry(1,.4,1).translate(0,.3,0),new THREE.BoxGeometry(.7,.35,.82).translate(-.15,-.05,0),new THREE.BoxGeometry(.35,.3,.6).translate(-.32,-.35,0)]),std('#ffffff',{span:1.7,grain:.4}),corb);
+  yield;put(box(),std('#ffffff',{surf:LAYER.concrete,span:3.1,grain:.9}),slabs);yield;
   // a low wall round the roof
   put(mergeSoft([[0,.5,1,.05],[0,-.5,1,.05],[.5,0,.05,1],[-.5,0,.05,1]].map(([x,z,w,d])=>new THREE.BoxGeometry(w,1,d).translate(x*.95,.5,z*.95))),std('#ffffff',{span:2.2}),para,false);
   put(box(),std('#ffffff',{surf:LAYER.stone,span:1.7,grain:.9}),plinths);

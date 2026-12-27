@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {rbox,GFX} from './common.js?v=23';
+import {rbox,GFX} from './common.js?v=24';
 // What is carried and found in the last-one-standing match: seven guns of my own design, each named after an animal of the forest and
 // painted a little like it, and everything else that lies about. Every thing is one mesh, so that hundreds can be drawn at once.
 // ammo; dmg per hit; rate in seconds between shots; mag; load time; spread when aiming and from the hip; kick; far: full damage up to here

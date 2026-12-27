@@ -1,6 +1,7 @@
-import {lamplit} from './lamp.js?v=23';
+import {rest} from './slice.js?v=24';
+import {lamplit} from './lamp.js?v=24';
 import * as THREE from 'three';
-import {GFX,SKY,std as std0,rbox,noise} from './common.js?v=23';
+import {GFX,SKY,std as std0,rbox,noise} from './common.js?v=24';
 // Car bodies are pulled over smooth outlines like the clay model of a studio: an outline seen from above, a profile for the sides, the
 // nose and the tail, and a cabin on top. Windows, lamps, grille, wheel arches and shut lines are then cut out of that skin.
 // The same shapes serve the cars to drive, the traffic and what is parked at the kerb. All designs are our own.
@@ -346,6 +347,8 @@ export function slimKit(t){let A=slim.get(t);if(A)return A;const K=carKit(t,fals
 const ones=new Map(),pour=(H,M,q,ro,me,ti,c)=>{if(!q)return;const p=q.attributes.position.array,n=q.attributes.normal.array,a=q.attributes.color&&!c?q.attributes.color.array:null,l=c?lin(c):null;for(let i=0;i<p.length;i+=3){H.p.push(p[i],p[i+1],p[i+2]);H.n.push(n[i],n[i+1],n[i+2]);if(a)H.c.push(a[i],a[i+1],a[i+2]);else H.c.push(l.r,l.g,l.b);M.push(ro,me,ti);}},mixGeo=(H,M)=>{const g=H.out();g.setAttribute('aM',new THREE.Float32BufferAttribute(M,3));return g;};
 export function onePiece(t,lamps=true){const k=t+lamps;let g=ones.get(k);if(g)return g;const A=slimKit(t),H=new Heap(),M=[];pour(H,M,A.paint,.38,.16,1,'#ffffff');pour(H,M,A.glass,.05,.1,0,'#0c1114');pour(H,M,A.matte,.88,0,0);pour(H,M,A.gloss,.26,.3,0);if(lamps){pour(H,M,A.lf,.14,.1,0,'#7d868b');pour(H,M,A.lr,.2,0,0,'#5a0b0e');}ones.set(k,g=mixGeo(H,M));return g;}
 export const mixO=()=>P('mix',{vertexColors:true,roughness:1,metalness:1,envMapIntensity:1.15});
+// the models of a place one after the other, before anything asks for them all at once
+export async function carsSoon(types){for(const t of types){carKit(t,1);await rest();slimKit(t);await rest();onePiece(t);await rest();}}
 export function trafficParts(types,C){const out=[],m=kitMats();[...new Set(types)].forEach(t=>{const A=slimKit(t),on=i=>types[i%types.length]===t;
     out.push({geo:onePiece(t,false),y:0,colors:C,on,o:mixO()},{geo:A.lf,y:0,colors:['#aab2b6'],on,flat:1,o:m.lf},{geo:A.lr,y:0,colors:['#8f1216'],on,flat:1,o:m.lr},{geo:mini(t),y:0,colors:C,on,flat:1,far:1,o:mixO()});});return out;}
 // a car more than a block away: body, a dark band of glass, four dark wheels

@@ -1,9 +1,9 @@
 import * as THREE from 'three';
-import {GFX,meshH,ss,mix} from './common.js?v=23';
-import {GUNS,GK,THINGS} from './guns.js?v=23';
-import {VEST,HELM,PLATE} from './arms.js?v=23';
-import {CAMPS,FIELD} from './camps.js?v=23';
-import {crew,stranger,boneNow} from './human.js?v=23';
+import {GFX,meshH,ss,mix} from './common.js?v=24';
+import {GUNS,GK,THINGS} from './guns.js?v=24';
+import {VEST,HELM,PLATE} from './arms.js?v=24';
+import {CAMPS,FIELD} from './camps.js?v=24';
+import {crew,stranger,boneNow} from './human.js?v=24';
 // Computer opponents. One browser thinks for all of them and tells the others where they are; every browser draws them.
 // They land at the camps, pick up what lies there, keep inside the circle, look and listen, take cover behind trunks, and miss as people do.
 const D_=m=>m.hard===HARD[0]?2:m.hard===HARD[2]?.7:1;

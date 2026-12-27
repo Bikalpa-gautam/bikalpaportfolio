@@ -1,9 +1,9 @@
 import * as THREE from 'three';
-import {std,add,rbox,meshH,ss,mix,fbm,rnd,pick,inst,GFX,LAYER} from './common.js?v=23';
-import {fuse as bake} from './nature.js?v=23';
-import {ashlar,boards,iron,paint as coat,concrete,pane,rubble} from './landmarks.js?v=23';
-import {leafMaterial,leafTint} from './foliage.js?v=23';
-import {plantGeo,overgrown} from './jungle.js?v=23';
+import {std,add,rbox,meshH,ss,mix,fbm,rnd,pick,inst,GFX,LAYER} from './common.js?v=24';
+import {fuse as bake} from './nature.js?v=24';
+import {ashlar,boards,iron,paint as coat,concrete,pane,rubble} from './landmarks.js?v=24';
+import {leafMaterial,leafTint} from './foliage.js?v=24';
+import {plantGeo,overgrown} from './jungle.js?v=24';
 // Places in the forest north of the river: a temple on the hill, a cargo plane that came down, a rangers' fort, a sawmill, a weather
 // station, fishers' huts and hamlets. Every room can be entered. `finds` are the spots where something may lie: x, y, z, how good (1 to 3).
 export const FIELD={x:250,z:-330,r:520};
@@ -13,7 +13,7 @@ export const WAYS=[[[332,-192],[380,-166],[404,-152]],[[441,-366],[428,-392],[42
   [[440,-360],[500,-322],[545,-304]],[[556,-284],[504,-212],[458,-164]],[[372,-472],[326,-512],[298,-536]],[[288,-560],[292,-596],[300,-612]],[[20,-330],[34,-362],[42,-376]]];
 
 /* ---------- parts of buildings; everything is in the coordinates of its place ---------- */
-class Kit{
+export class Kit{
   constructor(scene,ctx,map,p,ry=0){this.ctx=ctx;this.S=ctx.solids;this.map=map;this.x=p.x;this.z=p.z;this.y=p.y;this.ry=ry;this.c=Math.cos(ry);this.s=Math.sin(ry);const g=this.g=new THREE.Group();g.position.set(p.x,p.y,p.z);g.rotation.y=ry;scene.add(g);this.scene=scene;this.lite=GFX.lite;}
   L(a,b){return [this.x+a*this.c+b*this.s,this.z-a*this.s+b*this.c];}
   mesh(geo,m,a,y,b,r=0){return add(this.g,geo,m,a,y,b,r);}

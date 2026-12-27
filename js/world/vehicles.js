@@ -1,8 +1,9 @@
+import {rest} from './slice.js?v=24';
 import * as THREE from 'three';
-import {std as std0,meshH,WIND,ss,mix,add,bake,rbox,GFX} from './common.js?v=23';
-import {Trail} from './fx.js?v=23';
-import {buildCar,TRAFFIC,Heap,hull,dome,skin,curve,cut,band,refine,push,turned,walls,plumb,rims,trace,ribbon,poly,soft,block,put,lathe,tube,rod,wheelGeo,bikeWheel,bicycle,rimMat,heapMat,meshes} from './cars.js?v=23';
-import {Eye} from './cam.js?v=23';
+import {std as std0,meshH,WIND,ss,mix,add,bake,rbox,GFX} from './common.js?v=24';
+import {Trail} from './fx.js?v=24';
+import {buildCar,TRAFFIC,Heap,hull,dome,skin,curve,cut,band,refine,push,turned,walls,plumb,rims,trace,ribbon,poly,soft,block,put,lathe,tube,rod,wheelGeo,bikeWheel,bicycle,rimMat,heapMat,meshes} from './cars.js?v=24';
+import {Eye} from './cam.js?v=24';
 // Everything you can get into. Anything on wheels, hooves or skis shares one ground model (grip, slope, air time);
 // boats, the helicopter and the balloon have their own.
 const std=(c,o={})=>std0(c,{dry:true,...o}),paint=c=>std(c,{roughness:.32,metalness:.12}),chrome=()=>std('#cfd3d8',{roughness:.25,metalness:.7}),dark=()=>std('#22262e');
@@ -213,8 +214,8 @@ const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 export class Fleet{
   constructor(h){this.h=h;this.list=[];this.cur=null;this.ride=null;this.zip=null;this.shake=0;this.camMode=0;this.fov=60;this.flash=0;this.dragT=9;this.eye=new Eye(this);this.hand={x:0,y:0,run:false,jump:false};this.board=null;this.behind=false;
     this.beam=new THREE.SpotLight(0xfff0cf,0,75,.52,.65,1.25);this.beam.castShadow=false;}
-  attach(scene,ctx,map){this.scene=scene;this.ctx=ctx;this.map=map;this.list=[];this.cur=null;this.ride=null;this.zip=null;this.board=null;this.eye.start();this.tr=new Trail(scene,1100);scene.add(this.beam,this.beam.target);
-    for(const [k,x,z,yaw,c,o] of ctx.park)this.spawn(k,x,z,yaw,c,o);}
+  async attach(scene,ctx,map){this.scene=scene;this.ctx=ctx;this.map=map;this.list=[];this.cur=null;this.ride=null;this.zip=null;this.board=null;this.eye.start();this.tr=new Trail(scene,1100);scene.add(this.beam,this.beam.target);
+    for(const [k,x,z,yaw,c,o] of ctx.park){this.spawn(k,x,z,yaw,c,o);await rest();}}
   spawn(k,x,z,yaw,c,o={}){const K=KIND[k],M={map:this.map.id,...o},g=new THREE.Group(),b=bake(MODEL[k](c||'#d9633b',M),false);g.add(b);this.scene.add(g);
     const v={k:K,name:k,g,b,M,x,z,y:0,yaw,vx:0,vz:0,vy:0,sp:0,steer:0,pitch:0,roll:0,lean:0,slip:0,rpm:0,load:0,grounded:true,onRoad:false,snd:!!K.engine,home:[x,z,yaw],t:0,wet:0,gas:0,color:c,spin:0,...(o.y!==undefined?{y:o.y}:{})};
     v.y=o.y??(K.type==='boat'?0:this.gh(x,z,1e9));this.list.push(v);this.place(v);return v;}
