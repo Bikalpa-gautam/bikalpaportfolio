@@ -6,6 +6,8 @@ import {lanes,laneList,oldTown} from './town.js?v=23';
 import {quayLevel,quayWalls} from './quay.js?v=23';
 import {LANES,middle,pokhara,pavements} from './lakeside.js?v=23';
 import {bridges} from './bridges.js?v=23';
+import {OLD,land as farLand,tint as farTint,farRoads,woods,homes,frame,HG,AP} from './zurich2.js?v=23';
+import {farBuild} from './zurich3.js?v=23';
 import {fuse as bake,herd,boulders,bananas,cards,bushGeo,rockGeo,crags,draped,alpine} from './nature.js?v=23';
 import {ashlar,lime,concrete,boards,brick,rubble,copper,gold,iron,paint as coat,pane,flags,arches,stoneBridge,coach,steamer,dinghy,cascade,foam,sprayMat} from './landmarks.js?v=23';
 import {leafMaterial,leafTint} from './foliage.js?v=23';
@@ -72,14 +74,18 @@ const swiss=(x,z,w,h)=>h>58?{x,z,w,d:w*1.2,h:3.6+rnd()*1.6,ry:rnd()*6.28,type:'c
   :{x,z,w,d:w*1.25,h:4+rnd()*2.6,ry:rnd()*6.28,type:rnd()<.6?'gable':'hip',body:pick(['#e9e1d0','#e2d6be','#ece7da','#dfcaa6','#d2c0a2','#cccdc2','#dcc09c','#e6d5b8']),roof:pick(['#9d5a42','#8b4d3d','#746f6b','#6e5040','#a4624a'])};
 
 export const ZURICH={
-  id:'zurich',snowy:true,name:'Zürich',size:2600,res:452,bound:1220,fieldPal:ZFIELD,hedge:'#55793b',
+  id:'zurich',snowy:true,name:'Zürich',size:4300,res:452,bound:2060,wood:2600,
+  // the first map (2600 m) keeps its squares; further out they are wider, finer again along the shore of the Lucerne lake
+  span:{x:[[-2150,-1780,12.4],[-1780,-1300,9],[-1300,1300,2600/452],[1300,2150,12.4]],z:[[-2150,-1300,12.4],[-1300,1300,2600/452],[1300,2150,12.4]]},fieldPal:ZFIELD,hedge:'#55793b',
   spawn:[52,-40],yaw:-.62,lat:47.4,windDir:.15,windBase:4.5,
-  pool:(x,z)=>x>FALLS-2&&x<1300&&Math.abs(z-rhineZ(x))<16?17.4:0,
-  goto:[['ETH',[52,-40]],['Hauptbahnhof',[-60,-104]],['Chinagarten',[CHINA[0]+8,CHINA[1]-6]],['Uetliberg',[-198,-34]],['Rapperswil',[425,592]],['Rhine Falls',[-172,-832]],['Glärnisch',[176,872]]],
+  pool:(x,z)=>x>FALLS-2&&x<2150&&Math.abs(z-rhineZ(x))<16?17.4:0,
+  goto:[['ETH',[52,-40]],['Hauptbahnhof',[-60,-104]],['Uetliberg',[-198,-34]],['Rapperswil',[425,592]],['Rhine Falls',[-172,-832]],['Glärnisch',[176,872]],['Hönggerberg',[HG[0]+34,HG[1]+38]],['Airport',[AP[0]-206,AP[1]+18]]],
   // the Limmat carries swimmers out of the lake, towards the station
   current(x,z,o){const d=Math.abs(x-zRiver(z));if(z<34&&d<9){o[0]=-Math.sin(Math.atan(.35))*2.6;o[1]=-2.6;}else o[0]=o[1]=0;},
   water(x,z){return this.height(x,z)<-.5;},
-  height(x,z){
+  height(x,z){const h=this.land(x,z);return x*x+z*z<OLD*OLD?h:farLand(x,z,h);},
+  // the land of the first map
+  land(x,z){
     const R=Math.hypot(x,z);
     let h=4+fbm(x*.008,z*.008)*9;
     h+=ss(250,800,R)*38*fbm(x*.003+5,z*.003+1);
@@ -121,6 +127,7 @@ export const ZURICH={
     if(z<-680&&z>-1040&&Math.abs(z-rhineZ(x))<30&&h>-1&&h<17&&x>FALLS-60)paint(o,'#8a8378',ss(30,16,Math.abs(z-rhineZ(x)))*.6);
     // bare limestone on the steep banks below the falls
     if(z<-760&&z>-1000){const d=Math.hypot(x-FALLS+22,(z-rhineZ(x)));if(d<82)paint2(o,'#8d8474','#665f54',fbm(x*.21,z*.21+h*.3,3),ss(.42,.85,sl+(n-.5)*.5)*ss(-1,.6,h)*ss(82,58,d)*.95);}
+    farTint(o,x,z,h,sl);
   },
   places:[
     {id:'eth',name:'ETH Zürich',pos:[72,-44]},
@@ -131,7 +138,13 @@ export const ZURICH={
     {id:'utli',name:'Uetliberg',pos:[-213,-40]},
     {id:'rap',name:'Rapperswil',pos:[458,618]},
     {id:'rhine',name:'Rhine Falls',pos:[FALLS,-860]},
-    {id:'glar',name:'Glärnisch',pos:[250,960],far:true}
+    {id:'glar',name:'Glärnisch',pos:[250,960],far:true},
+    {id:'hongg',name:'ETH Hönggerberg',pos:[-1466,-540]},
+    {id:'west',name:'Zürich West',pos:[-1404,-52]},
+    {id:'air',name:'Airport',pos:[1440,-140]},
+    {id:'luz',name:'Lucerne',pos:[-1612,268]},
+    {id:'pil',name:'Pilatus',pos:[-1893,668],far:true},
+    {id:'lwv',name:'Landwasser Viaduct',pos:[-1212,846]}
   ],
   thermals:[[-180,-60],[-230,200],[140,-120],[320,40],[-420,-300],[200,700],[500,760],[-500,500],[700,-300],[0,-600],[-60,380],[380,-560]],
   async build(scene,ctx){
@@ -159,7 +172,7 @@ export const ZURICH={
     await rest();const lane=lanes(zRiver,RINGP),walks=laneList(lane).map(([p,w])=>roads.add(p.filter((_,i)=>i%2===0||i===p.length-1),w,'#8d8984',{sett:1})).filter((_,i)=>i<11);
     await rest();for(const [p,d,w] of [[bhf,4.6,3],[bhf,-4.6,3],[lq,3.3,1.8],[RINGP.slice(0,4),3.4,1.7]])roads.add(p.map((a,i)=>{const b=p[Math.max(0,i-1)],c=p[Math.min(p.length-1,i+1)],x=c[0]-b[0],z=c[1]-b[1],l=Math.hypot(x,z);return [a[0]-z/l*d,a[1]+x/l*d];}),w,'#aba394',p===lq?{on:bank.on}:{});
     await rest();roads.add(bank.line(0,7.85),3.45,'#aba394',{on:bank.on,lift:.1});roads.add(bank.line(0,10.7).filter(p=>p[1]>17&&p[1]<33),3.6,'#aba394',{on:bank.on,lift:.08});roads.add(bank.line(1,7.4),2.95,'#aba394',{on:bank.on,lift:.1});roads.add(bank.line(1,13.3),2.9,'#aba394',{on:bank.on,lift:.1});
-    await rest();await bits(roads.lay(scene));await rest();bridges(scene,ctx,this,roads);
+    await rest();roads.build(scene);bridges(scene,ctx,this,roads);await rest();const farNet=await farRoads(scene,ctx,this,roads);
     await rest();for(const c of roads.curves)if(c.on)c.yf=c.on;plat.push({at:bank});this.pad=bank;
     await rest();ctx.surf=roads.grid();ctx.roads=roads;
     await rest();ctx.cars.push({k:'car',list:traffic(scene,upd,this,[lw,le,ring,...country].map(cv=>roads.curves.find(c=>c.curve===cv)),40,carParts(COLOURS),{speed:11,night,honk:ctx.honk}),colors:COLOURS});
@@ -172,13 +185,14 @@ export const ZURICH={
     await rest();for(let i=0;i<14;i++){const a=i/14*6.28;extra.push({x:LIND[0]+Math.cos(a)*6.5,y:9.25,z:LIND[1]+Math.sin(a)*6.5,c:'#6f9c4c',s:.95,fixed:1});}
     await rest();for(let i=0;i<6;i++)extra.push({x:CHINA[0]+(rnd()-.5)*26,z:CHINA[1]+(rnd()-.5)*26,c:pick(['#c2663f','#6f9c4c','#8bb35f']),s:1,fixed:1});
     await rest();for(let z=-96;z<20;z+=11)extra.push({x:tx(z)-4.2,z,c:'#7fa857',s:.78,fixed:1,up:1.7},{x:tx(z)+4.2,z:z+5,c:'#7fa857',s:.78,fixed:1,up:1.7});
-    await rest();ctx.trees=await bits(planting(scene,this,3800,(x,z,h,sl)=>{
+    await rest();extra.push(...await woods(this));const first=Object.create(this,{height:{value:(x,z)=>this.land(x,z)}});
+    await rest();ctx.trees=trees(scene,first,3800,(x,z,h,sl)=>{const r=wood(x,z,h,sl);return x*x+z*z<OLD*OLD?r:null;},extra);function wood(x,z,h,sl){
       if(h<1.6||h>150||sl>1.15)return null;if(Math.hypot(x+5,z+40)<92&&rnd()<.94)return null;if(Math.hypot(x-62,z+44)<44||x>58&&x<94&&z>-78&&z<-10)return null;const pi=piste(x,z);if(pi&&pi[0]<14)return null;
       if(lineDist(x,z,bhf)<6||lineDist(x,z,promW)<5||lineDist(x,z,promE)<5)return null;
       const forest=fbm(x*.012+7,z*.012);if(forest<.5&&rnd()<.88)return null;
       if(forest<.5&&h<40&&rnd()<.3)return {tall:true,c:pick(['#6f9c4c','#7fa857']),s:.9};
       return forest>.55||h>60?{pine:rnd()<.72,c:pick(['#2f5a3e','#3c6a47','#4c7a55','#2b4f38']),s:1.15}:{c:pick(['#7da557','#6a9850','#8cb262','#9fb85a','#5f8f45']),s:1.05};
-    },extra));
+    }
     await rest();this.dug=true;
     /* ---------- the old town ---------- */
     await rest();const list=[],town=await oldTown(this,{zr:zRiver,roads,l:lane,bhf,lq,poly:POLY,quays:[promE,promW,wq],uet:[[-60,-30],[-100,-8],[-140,-20],[-160,-52]],
@@ -186,7 +200,7 @@ export const ZURICH={
     await rest();const chim=[];V.forEach(([x,z])=>{village(this,list,x,z,14,48,swiss);if(!this.water(x,z)){const [cx,cz]=beside(roads,x+8,z+8,8);church(scene,this,cx,cz,rnd()*6,pick(['#4e7d6e','#8f5a45','#5f6670']));col.push([cx,cz,7]);for(let i=list.length-1;i>=0;i--)if(Math.hypot(list[i].x-cx,list[i].z-cz)<10)list.splice(i,1);chim.push([x,this.height(x,z)+9,z]);}});
     await rest();village(this,list,435,595,26,40,swiss);
     await rest();for(const [x,z,r] of ALPS)village(this,list,x,z,5,r*.6,swiss);
-    await rest();offRoad(list,roads);list.push(...town);await bits(housing(scene,this,list,night,col));await rest();smoke(scene,upd,chim);for(const r of ctx.trees.rec)if(bank(r.x,r.z)!==null||Math.hypot(r.x-24,r.z-30)<13||town.some(o=>Math.hypot(o.x-r.x,o.z-r.z)<Math.max(o.w,o.d)*.62+.8)||Math.hypot(r.x+5,r.z+40)<95&&laneList(lane).some(([p,w])=>lineDist(r.x,r.z,p)<w/2+.5))ctx.trees.remove(r);
+    await rest();offRoad(list,roads);list.push(...town,...homes(this));houses(scene,this,list,night,col);smoke(scene,upd,chim);for(const r of ctx.trees.rec)if(bank(r.x,r.z)!==null||Math.hypot(r.x-24,r.z-30)<13||town.some(o=>Math.hypot(o.x-r.x,o.z-r.z)<Math.max(o.w,o.d)*.62+.8)||Math.hypot(r.x+5,r.z+40)<95&&laneList(lane).some(([p,w])=>lineDist(r.x,r.z,p)<w/2+.5))ctx.trees.remove(r);
     await rest();const bells=[];ctx.bells=bells;
     await rest();herd(scene,upd,this,V.map(([x,z])=>[x+45,z-30,26]),44,['#f4f2ec','#3b3330','#8a5a3c','#f4f2ec','#b07a4a'],{bells,herds:ctx.herds});
     await rest();herd(scene,upd,this,ALPS.map(([x,z,r])=>[x+8,z+6,r*.55]),34,['#8a5a3c','#f4f2ec','#6b4a35','#b07a4a'],{bells,herds:ctx.herds});
@@ -268,7 +282,7 @@ export const ZURICH={
     await rest();add(ut,new THREE.BoxGeometry(5.2,.22,5.2),iron('#6b7076'),0,30.45,0);for(let i=0;i<4;i++){const a=i*Math.PI/2;for(const y of [31,31.55])add(ut,new THREE.BoxGeometry(5.2,.07,.07),iron('#7c8187'),Math.sin(a)*2.56,y,Math.cos(a)*2.56,a);for(let k=-6;k<=6;k++)add(ut,new THREE.BoxGeometry(.04,1.1,.04),iron('#7c8187'),Math.sin(a)*2.56+Math.cos(a)*k*.42,31,Math.cos(a)*2.56-Math.sin(a)*k*.42);}add(ut,new THREE.CylinderGeometry(.06,.14,7,8),coat('#c8cbce'),0,35,0);
     await rest();scene.add(mass(bake(ut)));col.push([ux,uz,3.4]);
     /* ---------- Rhine: upstream water, the falls with spray, Laufen castle ---------- */
-    await rest();const rs=[];for(let x=FALLS-2;x<=1300;x+=8){const z=rhineZ(x);rs.push(x,0,z-16,x,0,z+16);}
+    await rest();const rs=[];for(let x=FALLS-2;x<=2146;x+=8){const z=rhineZ(x);rs.push(x,0,z-16,x,0,z+16);}
     await rest();const rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(rs),3));
     await rest();const idx=[];for(let i=0;i<rs.length/6-1;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2);}rg.setIndex(idx);rg.computeVertexNormals();
     await rest();waterMesh(scene,this,upd,{y:17.4,geo:rg,shallow:'#79bcc0',deep:'#3c7f98',amp:.6});
@@ -300,10 +314,12 @@ export const ZURICH={
     /* ---------- sky, haze, far mountains ---------- */
     await rest();birds(scene,upd,ctx.thermals,{per:4,flocks:4});clouds(scene,upd,this.size,ctx.thermals);stars(scene,night);
     await rest();ranges(scene,upd,[
-      {r:2150,f:2.2,seed:3,haze:.3,hazeY:90,rock:'#5d6b4c',dark:'#3f4f38',amp:a=>60+50*Math.max(0,-Math.sin(a))+40*Math.max(0,-Math.cos(a))},
-      {r:2600,f:3.4,seed:7,haze:.34,hazeY:200,rock:'#77716a',dark:'#4d5a45',snow:'#eceef0',snowY:300,amp:a=>110+520*Math.pow(Math.max(0,Math.sin(a)),1.4)+40*Math.max(0,-Math.cos(a))},
-      {r:3000,f:5,seed:11,haze:.46,hazeY:260,rock:'#77736f',dark:'#5a5f58',snow:'#eceef0',snowY:340,amp:a=>90+640*Math.pow(Math.max(0,Math.sin(a+.25)),1.6)}]);
+      {r:3650,f:2.2,seed:3,haze:.36,hazeY:150,rock:'#5d6b4c',dark:'#3f4f38',amp:a=>112+80*Math.max(0,-Math.sin(a))+66*Math.max(0,-Math.cos(a))},
+      {r:4350,f:3.4,seed:7,haze:.38,hazeY:330,rock:'#77716a',dark:'#4d5a45',snow:'#eceef0',snowY:480,amp:a=>190+860*Math.pow(Math.max(0,Math.sin(a)),1.4)+70*Math.max(0,-Math.cos(a))},
+      {r:5000,f:5,seed:11,haze:.48,hazeY:430,rock:'#77736f',dark:'#5a5f58',snow:'#eceef0',snowY:560,amp:a=>160+1070*Math.pow(Math.max(0,Math.sin(a+.25)),1.6)}]);
     await rest();mist(scene,upd,mistSpots(this,[[60,120,900],[300,480,900],[-150,-860,500],[-400,0,1100],[200,-400,1000]],70));
+    /* ---------- the new land around it ---------- */
+    await rest();reseed(880221);await frame(scene,this);await farBuild(scene,ctx,this,farNet);
   }
 };
 // boulders at the water's edge, ledges and shrubs on the banks below the falls, foam and drifting spray
