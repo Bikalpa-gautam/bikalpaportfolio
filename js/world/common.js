@@ -279,12 +279,12 @@ export function waterMesh(scene,map,upd,o={}){
       ${o.shore?`{float rh=n2(rw.xz/max(length(rw.xz),.01)*19.)*.10;skyc=mix(uSkyHor*vec3(${o.shore}),skyc,smoothstep(.03,.24,rw.y+rh-.05));}`:''}
       totalEmissiveRadiance+=skyc*fr*(1.-gFoam);diffuseColor.rgb*=1.-fr*.8;`).replace('#include <color_fragment>',`#include <color_fragment>
       float gh=texture2D(uDepth,(vWP/uSize+.5)*(uN/(uN+1.))+.5/(uN+1.)).r*48.-8.;float dep=max(uY-gh,0.);
-      vec3 wc=mix(uShallow,uDeep,1.-exp(-dep*.36));wc*=.86+.28*fb(vWP*.011+uT*.004);
+      vec3 wc=mix(uShallow,uDeep,1.-exp(-dep*.36));${o.tint||''}wc*=.86+.28*fb(vWP*.011+uT*.004);
       float sw=n2(vWP*.13+vec2(uT*.05,0.)),lace=fb(vWP*.9+vec2(sin(uT*.35),cos(uT*.3))*.5),run=sin(dep*5.2-uT*1.05+sw*6.);
       float foam=(1.-smoothstep(.04,.62+.3*sw,dep))*smoothstep(.34,.62,lace+.18)+(1.-smoothstep(.5,2.1,dep))*smoothstep(.72,1.,run)*smoothstep(.42,.66,lace)*.8;
       gFoam=clamp(foam,0.,1.)*step(gh,uY+.6);diffuseColor.rgb=mix(wc,vec3(.74,.77,.77),gFoam*.88);
       diffuseColor.a=mix(max(mix(.30,1.,1.-exp(-dep*${(o.murk||.85).toFixed(2)})),.12),1.,gFoam*.8);`);};
-  mat.customProgramCacheKey=()=>'water3'+(GFX.lite?'l':'')+(o.murk||'')+(o.shore||'');
+  mat.customProgramCacheKey=()=>'water3'+(GFX.lite?'l':'')+(o.murk||'')+(o.shore||'')+(o.tint?'t':'');
   const water=new THREE.Mesh(wg,mat);water.position.y=y;water.receiveShadow=true;scene.add(water);
   return water;
 }
