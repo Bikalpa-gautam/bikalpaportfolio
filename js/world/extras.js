@@ -1,10 +1,10 @@
 import * as THREE from 'three';
-import {std as std0,add,bake,inst,setInst,meshH,rnd,reseed,pick,mix,ss,glow,bunting,WIND,GFX,hullGeo} from './common.js?v=22';
-import {zRiver,tx,shore,HB,LIND,CHINA,seti} from './maps.js?v=22';
-import {xmas,winter} from './weather.js?v=22';
-import {Beast,loadDog} from './beast.js?v=22';
-import {stranger} from './human.js?v=22';
-import {crown,leafMaterial,leafTint} from './foliage.js?v=22';
+import {std as std0,add,bake,inst,setInst,meshH,rnd,reseed,pick,mix,ss,glow,bunting,WIND,GFX,hullGeo} from './common.js?v=23';
+import {zRiver,tx,shore,HB,LIND,CHINA,seti} from './maps.js?v=23';
+import {xmas,winter} from './weather.js?v=23';
+import {Beast,loadDog} from './beast.js?v=23';
+import {stranger} from './human.js?v=23';
+import {crown,leafMaterial,leafTint} from './foliage.js?v=23';
 // What makes the two places worth poking around in: vehicles to take, ziplines, musicians, dogs, speed cameras,
 // and in December the Christmas market, the street lights and somebody in red under a paraglider.
 const std=(c,o={})=>std0(c,{dry:true,...o});

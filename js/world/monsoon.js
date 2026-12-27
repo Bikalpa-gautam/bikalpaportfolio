@@ -1,14 +1,14 @@
 import * as THREE from 'three';
-import {GFX,meshH,ss,mix} from './common.js?v=22';
-import {icon} from './icons.js?v=22';
-import {progress as S_,save} from './play.js?v=22';
-import {GUNS,AMMO,THINGS,GK,TK,TIER,RAIL,Rack,pictures,thing} from './guns.js?v=22';
-import {Arms,PLATE} from './arms.js?v=22';
-import {Rivals,HARD} from './rivals.js?v=22';
-import {Storm,Chutes,chute,transport} from './storm.js?v=22';
-import {CAMPS,FIELD} from './camps.js?v=22';
-import {crew} from './human.js?v=22';
-import {Screen} from './screen.js?v=22';
+import {GFX,meshH,ss,mix} from './common.js?v=23';
+import {icon} from './icons.js?v=23';
+import {progress as S_,save} from './play.js?v=23';
+import {GUNS,AMMO,THINGS,GK,TK,TIER,RAIL,Rack,pictures,thing} from './guns.js?v=23';
+import {Arms,PLATE} from './arms.js?v=23';
+import {Rivals,HARD} from './rivals.js?v=23';
+import {Storm,Chutes,chute,transport} from './storm.js?v=23';
+import {CAMPS,FIELD} from './camps.js?v=23';
+import {crew} from './human.js?v=23';
+import {Screen} from './screen.js?v=23';
 // Monsoon: thirty people jump out of a plane over the forest, look for what they need, and the storm drives them together. Whoever is left
 // at the end has won. Everything that has to be the same for all (the way of the plane, what lies where, the circles, the supplies)
 // follows from one number. With friends, the browser of whoever started thinks for the computer opponents.
