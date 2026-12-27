@@ -48,7 +48,7 @@ export function isles(x,z,h){
   if(x>800&&x<920&&abs(z-60)<50){const d=ellipse(x,z,SB[0],SB[1],30,15,.4)+(fbm(x*.06,z*.06)-.5)*.3;h=max(h,mix(-6,1.15,pow(ss(1.9,.1,d),.7)));}
   return h;}
 /* ---------- what the new ground is painted with ---------- */
-export function isleHue(x,z,h,sl,o){const n=fbm(x*.08,z*.08),m=fbm(x*.02+1,z*.02+4);
+export function isleHue(x,z,h,sl,o){if(h<-5&&(x<-1300||x>1300||z<-1300||z>1300)){paint(o,'#d9ce9d');return true;}const n=fbm(x*.08,z*.08),m=fbm(x*.02+1,z*.02+4);
   if(x<-745&&z>200){const r=hypot(x-VO[0],z-VO[1]);if(r>VR+95)return false;if(h<-.6&&r>100)return false;const a=atan2(z-VO[1],x-VO[0]),f=abs(sin(a*11+(fbm(x*.012+5,z*.012)-.5)*4+sin(a*5)*.8)),up=ss(120,215,h+n*50);
     paint(o,'#6f9a4c');paint(o,'#4f8444',m);shade(o,.84+n*.3);paint(o,'#3a6a3a',ss(.55,.1,f)*.6*ss(12,40,h));paint(o,'#8fae5c',ss(.8,1,f)*.45*ss(20,60,h));
     paint2(o,'#5a4a40','#75594a',n,up*.92);paint2(o,'#3c3430','#4a3e38',n,ss(.95,1.7,sl)*.55*ss(14,40,h));paint(o,'#8c5640',ss(.5,.72,fbm(x*.03+8,z*.03))*up*.5);
