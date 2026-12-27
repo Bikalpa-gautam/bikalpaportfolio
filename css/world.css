@@ -34,33 +34,38 @@ a{color:inherit}
 /* ---------- title screen ---------- */
 #gate{position:fixed;inset:0;z-index:60;overflow:hidden;cursor:default}
 .gate-sky,.gate-shade{position:absolute;inset:0;transition:opacity 1.5s ease}
-/* a picture of the very view that is being built: first in a few coloured spots, then sharp, then alive */
-.gate-sky{--p:url(../assets/ui/title.webp?v=23);background:var(--p) center/cover,url(data:image/webp;base64,UklGRngAAABXRUJQVlA4IGwAAAAQBACdASoYAAoAPrVInkmnJCKhMAgA4BaJQBOgBAxDTjNyQL2W92GrsADeNBm/YKbR3dVheVg4xg/b4twCSRkgfq2gS64LDAxrOpTOZWUAEa3vV4fEk5Iq5fL/iSeCnQ0KFrjgJdF72AdgAAA=) center/cover #7f86a8;transform:scale(1.07);transition:opacity 1.5s ease,transform 8s cubic-bezier(.15,.6,.2,1)}
-@media(max-aspect-ratio:9/10){.gate-sky{--p:url(../assets/ui/title-tall.webp?v=23);background:var(--p) center/cover,url(data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAADwAQCdASoOABAAAoBCJQBOgCDpfa6ZQZwA99QHXOqZSReztFsY4uG6Rsy2e/fjcjT9kxpuMDrdGfwJVZOb4ZaSlM6wbTnmOKcNxmC4NGoszR+ePrQAAA==) center/cover #7f86a8}}
-[data-first=zurich] .gate-sky{background:url(../assets/ui/zurich.webp?v=23) center/cover #7f86a8}[data-first=pokhara] .gate-sky{background:url(../assets/ui/pokhara.webp?v=23) center/cover #7f86a8}
-#gate.named .gate-sky,#gate.quick .gate-sky{transform:none}
-#gate.ready .gate-sky{opacity:0}
+/* the sky of the opening (js/opening.js) flies over this evening; without it the picture of the bay stands there and drifts a little */
+.gate-sky{background:linear-gradient(#2a2353,#6b3a72 34%,#b9626a 50%,#e08a62 56%,#a06478 62%,#7d5077)}
+.sky{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .5s}.sky.in{opacity:1}
+[data-first=zurich] .gate-sky{background:linear-gradient(#35568f,#8aa5cd 44%,#f0d8c0 56%,#8ea2c8 64%,#7488b0)}[data-first=alps] .gate-sky{background:linear-gradient(#173a72,#5f97cd 40%,#dcedf6 56%,#a9c6e4 64%,#7fa6d2)}[data-first=pokhara] .gate-sky{background:linear-gradient(#46568f,#c08f98 40%,#ffc98a 56%,#c0857f 64%,#8a6a80)}[data-first=amazon] .gate-sky{background:linear-gradient(#1f4a48,#76a274 40%,#f4dc90 56%,#7fa883 64%,#4c7a62)}
+#gate:is(.still,.broken) .gate-sky{inset:-4%;background:url(../assets/ui/title.webp?v=23) center/cover #7f86a8;animation:drift 26s ease-in-out infinite alternate}
+@media(max-aspect-ratio:9/10){#gate:is(.still,.broken) .gate-sky{background-image:url(../assets/ui/title-tall.webp?v=23)}}
+[data-first=zurich] #gate:is(.still,.broken) .gate-sky{background-image:url(../assets/ui/zurich.webp?v=23)}[data-first=pokhara] #gate:is(.still,.broken) .gate-sky{background-image:url(../assets/ui/pokhara.webp?v=23)}[data-first=alps] #gate:is(.still,.broken) .gate-sky{background-image:url(../assets/ui/alps.webp?v=23)}[data-first=amazon] #gate:is(.still,.broken) .gate-sky{background-image:url(../assets/ui/amazon.webp?v=23)}
+@keyframes drift{from{transform:translate3d(-1.2%,.8%,0)}to{transform:translate3d(1.2%,-.8%,0) scale(1.05)}}
+#gate.still.ready .gate-sky{opacity:0}#gate.thin .gate-sky{display:none}
 /* the evening darkens towards the edges, so that the name and the buttons stand out from the picture */
-.gate-shade{background:radial-gradient(120% 78% at 50% 30%,rgba(38,24,74,.62) 0%,rgba(38,24,74,.3) 42%,rgba(38,24,74,0) 70%),linear-gradient(rgba(30,20,62,.5),rgba(30,20,62,0) 46%,rgba(30,20,62,0) 66%,rgba(30,20,62,.66))}
+.gate-shade{pointer-events:none;background:radial-gradient(96% 40% at 50% 30%,rgba(38,24,74,.55) 0%,rgba(38,24,74,.3) 50%,rgba(38,24,74,0) 100%),linear-gradient(rgba(30,20,62,.34),rgba(30,20,62,0) 46%,rgba(30,20,62,0) 72%,rgba(30,20,62,.5))}
 #gate-canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;opacity:0;transition:opacity .8s}
-#gate.named #gate-canvas{opacity:.3}#gate.ready #gate-canvas{opacity:1}
-/* the name lights up from left to right while the world loads. Two moves that cancel out, so that it runs on by itself while the page is busy */
-#gate-lit{position:absolute;inset:0;overflow:hidden;pointer-events:none;transform:translateX(-100%);-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent);transition:opacity .8s}
-#gate-lit canvas{position:absolute;inset:0;width:100%;height:100%;transform:translateX(100%)}
-#gate.named #gate-lit{animation:lit 10s cubic-bezier(.12,.55,.35,1) forwards}#gate.named #gate-lit canvas{animation:back 10s cubic-bezier(.12,.55,.35,1) forwards}
-@keyframes lit{from{transform:translateX(-92%)}to{transform:translateX(-4%)}}@keyframes back{from{transform:translateX(92%)}to{transform:translateX(4%)}}
+#gate.named #gate-canvas{opacity:.34}#gate.ready #gate-canvas{opacity:1}
+/* the name lights up from left to right with the world (moved by js/opening.js). Two moves that cancel out, so that it runs on by itself while the page is busy */
+#gate-lit{position:absolute;inset:0;overflow:hidden;pointer-events:none;transform:translateX(-96%);-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent);transition:opacity .8s,transform .5s linear}
+#gate-lit canvas{position:absolute;inset:0;width:100%;height:100%;transform:translateX(96%);transition:transform .5s linear}
 #gate.ready #gate-lit{opacity:0}@media(prefers-reduced-motion:reduce){#gate-lit{display:none}}
-.gate-actions{position:absolute;left:0;right:0;bottom:max(7.5vh,40px);display:flex;gap:14px;justify-content:center;flex-wrap:wrap;opacity:0;transform:translateY(22px);transition:opacity .9s .5s var(--ease),transform 1.1s .5s var(--ease);pointer-events:none}
-#gate.ready .gate-actions{opacity:1;transform:none;pointer-events:auto}
-.gate-actions button{display:flex;align-items:center;gap:13px;min-width:272px;justify-content:center;border-radius:99px;padding:16px 32px 18px 26px;font:400 27px/1 var(--serif);color:var(--cream);background:var(--glass);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:1px solid rgba(244,239,230,.34);transition:transform .35s var(--ease),background .3s,color .3s,box-shadow .35s}
+.gate-actions{position:absolute;left:0;right:0;bottom:max(7.5vh,40px);display:flex;gap:14px;justify-content:center;flex-wrap:wrap;animation:rise 1s .25s var(--ease) backwards}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}}[data-back] :is(.gate-actions,#gate-canvas,#gate-lit){display:none!important}
+.gate-actions button{position:relative;display:flex;align-items:center;gap:13px;min-width:272px;justify-content:center;border-radius:99px;padding:16px 32px 18px 26px;font:400 27px/1 var(--serif);color:var(--cream);background:var(--glass);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:1px solid rgba(244,239,230,.34);transition:transform .35s var(--ease),background .3s,color .3s,box-shadow .35s}
 .gate-actions svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;margin-top:2px}
 .gate-actions button:hover,.gate-actions button:focus-visible{transform:translateY(-3px);background:var(--cream);color:var(--ink)}
 .gate-actions button:active{transform:scale(.97)}
 #enter-sound{background:linear-gradient(100deg,#e0653a,#c8456b);border-color:rgba(255,214,184,.55);animation:lure 3.2s ease-in-out infinite}
 #enter-sound:hover,#enter-sound:focus-visible{background:var(--cream);animation:none}
+/* pressed before the world is there: a light runs round the button until it is */
+.gate-actions button i{position:absolute;inset:-7px;border-radius:99px;overflow:hidden;opacity:0;transition:opacity .4s;pointer-events:none;padding:3px;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.gate-actions button i:before{content:"";position:absolute;left:50%;top:50%;width:420px;height:420px;margin:-210px;background:conic-gradient(rgba(255,226,186,.16) 0 52%,#ffd9a4 88%,#fffaf0 98%,rgba(255,226,186,.16));animation:turn 1.7s linear infinite}@keyframes turn{to{transform:rotate(1turn)}}
+#gate.wait .gate-actions button{transition:opacity .5s,transform .35s var(--ease)}#gate.wait button.sel{animation:none;transform:none;background:var(--cream);color:var(--ink)}#gate.wait button.sel i{opacity:1}#gate.wait button:not(.sel){opacity:.5;animation:none}
 @keyframes lure{0%,100%{box-shadow:0 14px 44px -14px rgba(224,86,70,.7),0 0 0 0 rgba(255,190,150,.4)}55%{box-shadow:0 16px 54px -10px rgba(224,86,70,.95),0 0 0 12px rgba(255,190,150,0)}}
 #gate.gone{pointer-events:none}#gate.gone .gate-shade{opacity:0;transition-duration:1.2s}#gate.gone .gate-actions{opacity:0;transform:translateY(30px);transition:.4s ease-in}
-#gate.quick>*:not(.gate-sky){visibility:hidden}#gate.off{opacity:0;pointer-events:none;transition:opacity .9s}#gate.broken .gate-sky{opacity:1}
+#gate.quick>*:not(.gate-sky,.sky){visibility:hidden}#gate.off{opacity:0;pointer-events:none;transition:opacity .9s}#gate.broken .gate-sky{opacity:1}
 @media(max-width:700px){.gate-actions{flex-direction:column;align-items:center;gap:11px}.gate-actions button{width:min(320px,82vw);font-size:26px}}
 
 /* ---------- HUD ---------- */
@@ -170,7 +175,13 @@ kbd.wide{min-width:100px}
 /* ---------- travel + fade ---------- */
 #travel{position:fixed;inset:0;z-index:55;color:var(--cream);overflow:hidden;background:linear-gradient(#3a2f74,#8d4577 56%,#d9775c);display:grid;place-content:end center;justify-items:center;gap:10px;padding-bottom:12vh;clip-path:inset(100% 0 0 0);transition:clip-path .8s cubic-bezier(.77,0,.18,1)}
 #travel-map{position:absolute;inset:0;width:100%;height:100%}
-#travel>div,#travel>em{position:relative;text-shadow:0 2px 30px rgba(30,16,60,.7)}#travel-pic{position:absolute;inset:0;background-position:center;background-size:cover;opacity:0;transform:scale(1.12);transition:opacity .7s,transform 5s cubic-bezier(.2,.6,.3,1)}#travel.on #travel-pic.in{opacity:1;transform:none}#travel:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(rgba(38,24,74,.62),rgba(38,24,74,.22) 48%,rgba(38,24,74,.86))}#travel>canvas,#travel>div,#travel>em{z-index:2}
+#travel>div,#travel>em{position:relative;text-shadow:0 2px 30px rgba(30,16,60,.7);transition:opacity .45s}
+#travel-pic{position:absolute;inset:0;background-position:center;background-size:cover;opacity:0;transform:scale(1.12);transition:opacity .7s,transform 5s cubic-bezier(.2,.6,.3,1)}#travel.on #travel-pic.in{opacity:1;transform:none}
+#travel:before{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(rgba(38,24,74,.62),rgba(38,24,74,.22) 48%,rgba(38,24,74,.86))}#travel>canvas{z-index:1}#travel>div,#travel>em{z-index:3}
+/* over the clouds: the place shows through an opening in the sky, which grows on the way there */
+#travel.sea #travel-pic{inset:auto;left:50%;top:34%;width:max(100vh,64vw);height:78vh;margin:-39vh 0 0 calc(max(100vh,64vw)*-.5)}#travel.sea #travel-map{display:none}#travel.sea:before{background:linear-gradient(rgba(38,24,74,0) 58%,rgba(38,24,74,.6))}
+#travel.thin{clip-path:inset(0);transition:none;background:none;pointer-events:none}#travel.thin #travel-pic{display:none}#travel.thin:before,#travel.thin>div,#travel.thin>em{opacity:0}#travel:before{transition:opacity .5s}
+@media(max-aspect-ratio:9/10){#travel.sea #travel-pic{width:150vw;height:62vh;margin:-31vh 0 0 -75vw}}
 #travel.on{clip-path:inset(0 0 0 0)}
 #travel div{display:flex;align-items:center;gap:22px;font:400 clamp(44px,7.5vw,110px) var(--serif)}
 #travel i{display:block;width:clamp(60px,14vw,220px);height:2px;background:rgba(244,239,230,.3);position:relative;overflow:hidden}

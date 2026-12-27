@@ -57,5 +57,7 @@ export function mountGate(canvas){
   function stop(){alive=false;cancelAnimationFrame(raf);ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);}
   const start=()=>{if(!alive)return;build();host.classList.add('named');};
   (document.fonts?document.fonts.load('400 100px "Instrument Serif"').then(start,start):start());
-  return {stop,burst(){if(reduced||!N)return stop();gone=performance.now();const cx=W/2,cy=H*.5;for(let k=0;k<N;k++){const dx=px[k]-cx,dy=py[k]-cy,d=Math.hypot(dx,dy)+1,f=2+Math.random()*7;vx[k]+=dx/d*f+(Math.random()-.5)*4;vy[k]+=dy/d*f*.7-Math.random()*5;}if(!raf)raf=requestAnimationFrame(loop);}};
+  // how far the world is, 0…1 (js/opening.js lights up the name and lets the sun rise)
+  const progress=k=>window.BGOpen&&window.BGOpen.progress&&window.BGOpen.progress(k);
+  return {stop,progress,burst(){if(reduced||!N)return stop();gone=performance.now();const cx=W/2,cy=H*.5;for(let k=0;k<N;k++){const dx=px[k]-cx,dy=py[k]-cy,d=Math.hypot(dx,dy)+1,f=2+Math.random()*7;vx[k]+=dx/d*f+(Math.random()-.5)*4;vy[k]+=dy/d*f*.7-Math.random()*5;}if(!raf)raf=requestAnimationFrame(loop);}};
 }
